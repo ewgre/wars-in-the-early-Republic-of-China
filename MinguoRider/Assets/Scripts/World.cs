@@ -97,7 +97,7 @@ public partial class World : MonoBehaviour
     void Town(Site site)
     {
         float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
-        GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) => Put(m, ox + x, oz + z, yaw, sink, col);
+        GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) { var g = Put(m, ox + x, oz + z, yaw, sink, col); Stonework.Dress(g, m, north, jp); return g; }
         void LampL(float x, float z) => LampAt(ox + x, oz + z);
         float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
         foreach (int s in new[] { -1, 1 })

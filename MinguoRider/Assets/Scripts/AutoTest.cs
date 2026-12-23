@@ -17,7 +17,7 @@ public class AutoTest : MonoBehaviour
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
-        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
+        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
     }
 
     IEnumerator Guard(IEnumerator e)
@@ -455,6 +455,24 @@ public class AutoTest : MonoBehaviour
         }
     }
 
+    IEnumerator Part1()      // 高畫質士兵：動作、精細度、近照與大隊人馬
+    {
+        yield return W(.5f); HUD.Close(); P.maxHp = P.hp = 1e6f; var w = Wild(); World.Hour = 15.6f; P.Teleport(w); yield return W(2.5f); HUD.Close(); P.enabled = false; var hud = FindFirstObjectByType<HUD>(); if (hud) hud.enabled = false; foreach (var r in P.GetComponentsInChildren<Renderer>()) r.enabled = false;
+        var cam = Camera.main; Vector3 At(float x, float z) { var q = w + new Vector3(x, 0, z); q.y = World.Ground(q); return q; }
+        void Look(Vector3 from, float h, Vector3 to, float th, float fov) { cam.transform.position = from + Vector3.up * h; cam.transform.LookAt(to + Vector3.up * th); cam.fieldOfView = fov; }
+        Trooper Put(float x, float z, float yaw, string c, float at) { var t = Trooper.Spawn(At(x, z), yaw); t.Freeze(c, at); return t; }
+        var all = new List<Trooper>(); float f0 = cam.fieldOfView;
+        var one = Put(0, 6, 200, "Idle", .3f); all.Add(one); var need = "Idle Walk Run Sprint Crouch Aim CrouchAim Shoot Bolt Stab Hit Death Slash SwordIdle Sit".Split(' '); var have = one.Clips.ToList();
+        Check("士兵動作齊全", need.All(have.Contains), string.Join(" ", have)); Check("三級精細度", one.Tris(0) > one.Tris(1) && one.Tris(1) > one.Tris(2) && one.Tris(2) > 0, $"{one.Tris(0)}/{one.Tris(1)}/{one.Tris(2)}");
+        var sk = one.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.name.EndsWith("LOD0")); var mm = new Mesh(); sk.BakeMesh(mm, true); var ys = mm.vertices.Select(v => sk.transform.TransformPoint(v).y - At(0, 6).y).ToList(); Check("身高正常、腳踩在地上", ys.Max() > 1.55f && ys.Max() < 1.95f && Mathf.Abs(ys.Min()) < .06f, $"{ys.Max():0.00} 公尺 腳底 {ys.Min():0.00}");
+        Look(At(-.7f, 3.2f), 1.35f, At(0, 6), .95f, 42); yield return W(1); yield return Shot("s1_soldier"); Look(At(-.35f, 4.9f), 1.62f, At(0, 6), 1.52f, 32); yield return W(.6f); yield return Shot("s2_face");
+        all.Add(Put(-1.5f, 7.2f, 180, "Aim", .2f)); all.Add(Put(1.3f, 6.6f, 185, "CrouchAim", .2f)); all.Add(Put(2.7f, 8.2f, 175, "Run", .2f)); all.Add(Put(-3.1f, 8.6f, 190, "Stab", .35f)); all.Add(Put(.4f, 10, 180, "Sprint", .3f));
+        Look(At(-1.2f, 1.2f), 1.5f, At(0, 8), .9f, 48); yield return W(1); yield return Shot("s3_squad");
+        foreach (var t in all) Destroy(t.gameObject); all.Clear(); string[] cs = { "Aim", "Run", "Sprint", "CrouchAim", "Walk", "Idle" };
+        for (int i = 0; i < 300; i++) { var t = Trooper.Spawn(At((i % 25 - 12) * 1.7f + Random.value * .8f, 9 + i / 25 * 2.6f + Random.value), 180 + Random.Range(-9f, 9)); t.Play(cs[i / 25 % 6], 0, Random.value); all.Add(t); }
+        Look(At(-6, 1), 2.6f, At(2, 22), .8f, 55); yield return W(1.5f); yield return Shot("s4_company"); int n = 0; float t0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t0 < 3) { n++; yield return null; } float v = n / (Time.realtimeSinceStartup - t0); Check("三百名高畫質士兵幀率", v > 50, $"{v:0} fps {Screen.width}x{Screen.height}");
+        foreach (var t in all) Destroy(t.gameObject); Check("城牆換上新石材", Stonework.Dressed > 200, Stonework.Dressed + " 件"); var nj = G_Site("南昌"); World.Hour = 15.6f; P.transform.position = nj.Pos + new Vector3(24, 1, nj.half + 14); yield return W(1.5f); Look(nj.Pos + new Vector3(24, 0, nj.half + 11), 2, nj.Pos + new Vector3(2, 0, nj.half), 3.6f, 58); yield return W(1); yield return Shot("w1_wall"); Look(nj.Pos + new Vector3(3, 0, nj.half + 24), 3, nj.Pos + new Vector3(0, 0, nj.half), 4.2f, 55); yield return W(1); yield return Shot("w2_gate"); cam.fieldOfView = f0; P.enabled = true; if (hud) hud.enabled = true;
+    }
     IEnumerator PartZ()      // 高畫質：各種光線下拍照、量幀率
     {
         yield return W(.5f); HUD.Close(); P.maxHp = P.hp = 1e6f; IEnumerator Fps(string n) { int f = 0; float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 1.5f) { f++; yield return null; } float v = f / (Time.realtimeSinceStartup - t); Check("幀率 " + n, v > 60, $"{v:0} fps {Screen.width}x{Screen.height}"); }
