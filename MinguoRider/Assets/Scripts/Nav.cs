@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>GTA 式導航：在地圖上標點，沿道路規劃路線，並在世界裡立一道光柱。</summary>
+public partial class Game
+{
+    public Vector3? waypoint; public readonly List<Vector3> route = new List<Vector3>();
+    public bool RouteIsQuest => !waypoint.HasValue && quest != Quest.None;
+    public Vector3? RouteTarget => waypoint ?? (quest != Quest.None ? questPos : (Vector3?)null);
+    static readonly Color WayColor = new Color(.8f, .45f, 1), QuestColor = new Color(1, .85f, .2f);
+    public Color RouteColor => RouteIsQuest ? QuestColor : WayColor;
+    Vector2[] node; List<int>[] link; LineRenderer beam; float routeT;
+
+    public void SetWaypoint(Vector3? p)
+    {
+        waypoint = p.HasValue ? World.At(p.Value.x, p.Value.z) : (Vector3?)null; PlanRoute();
+        if (p.HasValue) Sfx.Play("coin", Player.I.transform.position, .4f);
+    }
+
+    /// <summary>把所有道路切成 10 公尺一點，路口相近的點互相接起來。</summary>
+    void BuildRoadGraph()
+    {
+        var n = new List<Vector2>(); var road = new List<int>(); var l = new List<List<int>>(); var ends = new List<int>();
+        for (int r = 0; r < World.Roads.Count; r++)
+        {
+            var line = World.Roads[r]; int first = n.Count;
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                int k = Mathf.Max(1, Mathf.CeilToInt((line[i + 1] - line[i]).magnitude / 10));
+                for (int j = i == 0 ? 0 : 1; j <= k; j++)
+                {
+                    n.Add(Vector2.Lerp(line[i], line[i + 1], j / (float)k)); road.Add(r); l.Add(new List<int>());
+                    int m = n.Count - 1; if (m > first) { l[m].Add(m - 1); l[m - 1].Add(m); }
+                }
+            }
+            ends.Add(first); ends.Add(n.Count - 1);
+        }
+        void Join(int a, int b) { if (!l[a].Contains(b)) { l[a].Add(b); l[b].Add(a); } }
+        for (int a = 0; a < n.Count; a++) for (int b = a + 1; b < n.Count; b++) if (road[a] != road[b] && (n[a] - n[b]).sqrMagnitude < 9 * 9) Join(a, b);
+        foreach (int e in ends)                                                   // 路的盡頭接到最近的另一條路
+        {
+            int best = -1; float d = 95 * 95;
+            for (int b = 0; b < n.Count; b++) { float q = (n[e] - n[b]).sqrMagnitude; if (road[b] != road[e] && q < d) { d = q; best = b; } }
+            if (best >= 0) Join(e, best);
+        }
+        node = n.ToArray(); link = l.ToArray();
+    }
+
+    static bool East(Vector2 p) => p.x > World.RiverX(p.y);
+
+    public void PlanRoute()
+    {
+        route.Clear(); var to = RouteTarget; if (!to.HasValue) return;
+        if (node == null) BuildRoadGraph();
+        const float rough = 1.6f;                                                 // 離開道路的代價
+        var s = new Vector2(Player.I.transform.position.x, Player.I.transform.position.z); var t = new Vector2(to.Value.x, to.Value.z);
+        int n = node.Length; var dist = new float[n]; var from = new int[n]; var done = new bool[n];
+        for (int i = 0; i < n; i++) { dist[i] = East(node[i]) == East(s) ? (node[i] - s).magnitude * rough : 1e9f; from[i] = -1; }
+        float best = East(s) == East(t) ? (s - t).magnitude * rough : 1e9f; int last = -1;
+        while (true)
+        {
+            int u = -1; float d = best;
+            for (int i = 0; i < n; i++) if (!done[i] && dist[i] < d) { d = dist[i]; u = i; }
+            if (u < 0) break;
+            done[u] = true;
+            if (East(node[u]) == East(t)) { float e = d + (node[u] - t).magnitude * rough; if (e < best) { best = e; last = u; } }
+            foreach (int v in link[u]) { float e = d + (node[u] - node[v]).magnitude; if (e < dist[v]) { dist[v] = e; from[v] = u; } }
+        }
+        route.Add(to.Value);
+        for (int k = last; k >= 0; k = from[k]) route.Add(new Vector3(node[k].x, 0, node[k].y));
+        route.Add(Player.I.transform.position); route.Reverse();
+    }
+
+    public float RouteLength { get { float d = 0; for (int i = 0; i + 1 < route.Count; i++) d += Flat(route[i], route[i + 1]); return d; } }
+
+    void NavTick(float dt)
+    {
+        var p = Player.I.transform.position;
+        if (waypoint.HasValue && Flat(p, waypoint.Value) < 14) { SetWaypoint(null); HUD.Toast("已到達標記地點"); }
+        if ((routeT -= dt) <= 0) { routeT = 1.5f; PlanRoute(); }
+        var t = RouteTarget;
+        if (!beam)
+        {
+            beam = new GameObject("RouteBeam").AddComponent<LineRenderer>(); beam.sharedMaterial = Art.Line; beam.positionCount = 2; beam.startWidth = 2.2f; beam.endWidth = 1.2f;
+            beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        beam.enabled = t.HasValue && Flat(p, t.Value) > 10; if (!beam.enabled) return;
+        beam.SetPosition(0, t.Value); beam.SetPosition(1, t.Value + Vector3.up * 70);
+        var c = RouteColor; c.a = .5f; beam.startColor = c; c.a = 0; beam.endColor = c;
+    }
+
+    public Vector3? NearestTavern() => World.Sites.Where(s => s.tavern != null).OrderBy(s => Flat(s.Pos, Player.I.transform.position)).Select(s => s.tavern).FirstOrDefault();
+    public Vector3 NearestSite(SiteKind k) => World.Sites.Where(s => s.kind == k).OrderBy(s => Flat(s.Pos, Player.I.transform.position)).First().Pos;
+    /// <summary>雜貨鋪在每座首都的市集。</summary>
+    public Vector3 NearestShop() => NearestSite(SiteKind.Town) + new Vector3(22, 0, -21);
+}

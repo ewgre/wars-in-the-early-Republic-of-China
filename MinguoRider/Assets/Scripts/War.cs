@@ -1,0 +1,226 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
+public class Army
+{
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait; public readonly List<Npc> units = new List<Npc>();
+}
+
+public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
+
+public partial class Game
+{
+    public readonly List<Army> armies = new List<Army>(); public readonly List<LegendInfo> legends = new List<LegendInfo>();
+    const float LoadR = 230, DropR = 300; const int ArmyCap = 14;
+    static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
+
+    void InitNations()
+    {
+        for (var f = Fac.Zhi; f <= Fac.Japan; f++)
+        {
+            var na = Factions.Of(f); var mine = World.Sites.Where(s => s.owner == f).ToList(); var cap = mine.First(s => s.kind == SiteKind.Town);
+            for (int i = 0; i < 2; i++) { var from = mine[i]; armies.Add(new Army { fac = f, lord = na.lords[i], n = Random.Range(8, 13), pos = from.Pos + new Vector3(12, 0, -18), target = from, wait = Random.Range(20, 120) }); }
+            legends.Add(new LegendInfo { name = na.legend, model = na.legendModel, weapon = 8 + ((int)f - 1), site = (int)f % 2 == 0 ? cap : mine.First(s => s.kind == SiteKind.Village) });
+        }
+        // 各國初始外交：日軍與所有人為敵、國共內戰，其餘鄰國互有戰和
+        for (var a = Fac.Zhi; a <= Fac.Red; a++)
+        {
+            SetWar(a, Fac.Japan, true); SetWar(a, Fac.Bandit, true);
+            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Factions.Of(a).pos, Factions.Of(b).pos) < 650 && Random.value < .5f);
+        }
+        SetWar(Fac.Nra, Fac.Red, true); SetWar(Fac.Zhi, Fac.Wan, true);
+        SetWar(Fac.Bandit, Fac.Japan, true); SetWar(Fac.Bandit, Fac.Civil, true); SetWar(Fac.Japan, Fac.Civil, true);
+    }
+
+    // ============================================================ 據點人口串流：靠近才生成
+    void StreamTick()
+    {
+        var p = Player.I.transform.position;
+        foreach (var s in World.Sites)
+        {
+            float d = Flat(s.Pos, p);
+            if (!s.live && d < LoadR) Load(s, false); else if (s.live && d > DropR) Unload(s);
+            if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(12, s.troops + 1); }
+        }
+        foreach (var v in Vehicle.All.ToArray()) if (v.traffic && Flat(v.transform.position, p) > 340) Destroy(v.gameObject);
+    }
+
+    public void Load(Site s, bool now)
+    {
+        if (s.live) return;
+        s.live = s.filling = true; int g = ++s.gen; var e = Fill(s);
+        if (now) { while (e.MoveNext()) { } s.filling = false; } else StartCoroutine(Stream(s, e, g));
+    }
+
+    /// <summary>分批生成；中途離開或重新載入時，舊的那一批就停手。</summary>
+    IEnumerator Stream(Site s, IEnumerator e, int g)
+    {
+        while (s.live && s.gen == g && e.MoveNext()) yield return e.Current;
+        if (s.gen == g) s.filling = false;
+    }
+
+    void Unload(Site s)
+    {
+        s.live = false; s.garrison.RemoveAll(n => !n || n.dead); if (!s.filling) s.troops = s.garrison.Count; s.filling = false; s.garrison.Clear();
+        foreach (var n in s.npcs) if (n && !n.follower && !n.dead) Destroy(n.gameObject);
+        foreach (var h in s.horses) if (h && !h.owned && !h.rider) Destroy(h.gameObject);
+        foreach (var v in s.cars) if (v && !v.driver && !v.cargo && !v.used) Destroy(v.gameObject);
+        s.npcs.Clear(); s.horses.Clear(); s.cars.Clear();
+    }
+
+    Vector3 Near(Site s, float r) => World.At(s.c.x + Random.Range(-r, r), s.c.y + Random.Range(-r, r));
+    Vector3 Loc(Site s, float x, float z) => World.At(s.c.x + x, s.c.y + z);
+
+    IEnumerator Fill(Site s)
+    {
+        int made = 0; bool Step() => ++made % 3 == 0;
+        if (s.tavern != null) Special("CivMan", Fac.Civil, s, s.tavern.Value, Role.Keeper, s.name + "酒館掌櫃");
+        foreach (var h in Heroes) if (!h.joined && h.tavern == s) PlaceHero(h);
+        foreach (var l in legends) if (!l.dead && l.site == s) PlaceLegend(l);
+        yield return null;
+        if (s.kind == SiteKind.Village)
+        {
+            Special("Farmer", Fac.Civil, s, Loc(s, 3, 5), Role.Elder, s.name + "村長");
+            foreach (var k in new[] { "Farmer", "CivWoman", "Farmer", "CivMan", "CivWoman" })
+            {
+                if (!s.live) yield break;
+                Civ(s, k, Near(s, 12), k == "Farmer" && Random.value < .5f ? Weapon.Spear : null, 16); if (Step()) yield return null;
+            }
+            AddHorse(s, -6, -9);
+            if (s.owner != Fac.Bandit) Cop(s, Near(s, 9), Weapon.Pistol);
+            yield break;
+        }
+        EnsureOfficer(s);
+        for (int i = 0; i < s.troops; i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; }
+        int cops = s.owner == Fac.Bandit ? 0 : s.kind == SiteKind.Town ? 6 : 2;
+        for (int i = 0; i < cops; i++) { if (!s.live) yield break; Cop(s, s.kind == SiteKind.Town ? (i % 2 == 0 ? Loc(s, Random.Range(-45, 45), 5) : Loc(s, 5, Random.Range(-30, 45))) : Near(s, 12), Weapon.Pistol); if (Step()) yield return null; }
+        if (s.kind != SiteKind.Town) { AddHorse(s, 9, -12); yield break; }
+        Special("CivMan", Fac.Civil, s, Loc(s, 22, -21), Role.Merchant, "雜貨鋪掌櫃"); Special("Farmer", Fac.Civil, s, Loc(s, -21, -20), Role.Stable, "馬販子");
+        if (s.owner != Fac.Bandit) Special("Police", Fac.Police, s, Loc(s, -21, 21), Role.Chief, "巡警局長");
+        AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
+        string[] civ = { "CivMan", "CivGent", "CivWoman", "Farmer" };
+        for (int i = 0; i < 20; i++)
+        {
+            if (!s.live) yield break;
+            bool x = Random.value < .5f; float a = Random.Range(-40f, 50f), b = Random.Range(-6f, 6f);
+            Civ(s, civ[i % 4], x ? Loc(s, a, b) : Loc(s, b, Mathf.Max(a, -30)), Random.value < .25f ? (Random.value < .5f ? Weapon.Dadao : Weapon.Pistol) : null, 26); if (Step()) yield return null;
+        }
+        if (Factions.Warlord(s.owner)) for (int i = 0; i < 4; i++) { if (!s.live) yield break; var g = GuardRider(s.owner, Loc(s, -6 + i * 4, 14)); g.site = s; g.wander = 24; s.garrison.Add(g); s.npcs.Add(g); yield return null; }
+        for (int i = 0; i < 2; i++) { var v = Vehicle.Make("Car", new Vector3(s.c.x + (i == 0 ? -33 : 36), 0, s.c.y + 5.2f), i == 0 ? 90 : -90, false); s.cars.Add(v); }
+    }
+
+    void AddHorse(Site s, float x, float z) { var h = Horse.Make(Loc(s, x, z), Random.value * 360, false); s.horses.Add(h); }
+    void Civ(Site s, string m, Vector3 p, Weapon w, float wander) { var n = Npc.Make(m, Fac.Civil, p, w); n.wander = wander; s.npcs.Add(n); }
+
+    void PlaceLegend(LegendInfo l)
+    {
+        var n = Npc.Make(l.model, Fac.Civil, l.site.Pos + new Vector3(-9, 0, 4), Weapon.All[l.weapon]); l.npc = n; l.site.npcs.Add(n);
+        n.legend = true; n.title = l.name; n.maxHp = n.hp = 1500; n.armor = .2f; n.dmgMul = n.w.ranged ? .6f : .8f; n.wander = 20;
+    }
+
+    // ============================================================ 將領部隊
+    public void SimTick() { ArmyTick(); foreach (var s in World.Sites) if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(12, s.troops + 1); } } public void SimNews() => WorldNews();
+    void ArmyTick()
+    {
+        BalanceTick(); var pl = Player.I.transform.position;
+        foreach (var a in armies)
+        {
+            if (defeated[(int)a.fac]) { if (a.live) { foreach (var u in a.units) if (u) u.army = null; a.units.Clear(); a.live = false; } a.n = 0; continue; }
+            if (a.live) { LiveArmy(a, pl); continue; }
+            if (a.n <= 0)
+            {
+                if ((a.wait -= 1) > 0) continue;
+                var home = World.Sites.Where(s => s.owner == a.fac && s.Capturable && Flat(s.Pos, pl) > LoadR).OrderBy(_ => Random.value).FirstOrDefault();
+                if (home == null) { a.wait = 30; continue; }
+                a.n = 8; a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
+            }
+            if (Flat(a.pos, pl) < 190) { Materialize(a); continue; }
+            var foe = armies.FirstOrDefault(b => b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac) && Flat(a.pos, b.pos) < 25);
+            if (foe != null)
+            {
+                a.n -= Random.Range(0, 3); foe.n -= Random.Range(0, 3);
+                foreach (var d in new[] { a, foe }) if (d.n <= 0) { d.n = 0; d.wait = 240; HUD.News($"{Factions.Name[(int)d.fac]}{d.lord}的部隊被{(d == a ? foe : a).lord}擊潰"); }
+                continue;
+            }
+            if (Flat(a.pos, a.target.Pos) > 24) { a.pos = Vector3.MoveTowards(a.pos, new Vector3(a.target.c.x, a.pos.y, a.target.c.y), 6); continue; }
+            var t = a.target;
+            if (AtWar(a.fac, t.owner) && t.Capturable)
+            {
+                if (t.live) continue;
+                if (t.owner == Fac.Player && Random.value < .06f) HUD.Toast($"告急！{Factions.Name[(int)a.fac]}{a.lord}正在圍攻{t.name}！");
+                if (Random.value < .3f) a.n -= Random.Range(0, 2); if (Random.value < .3f) t.troops -= Random.Range(0, 3);
+                if (t.troops <= 0 && !MayTake(t, a.fac)) { t.troops = 2; PickTarget(a, true); }
+                else if (t.troops <= 0) { Capture(t, a.fac); t.troops = Mathf.Max(3, a.n / 2); a.n -= a.n / 3; a.wait = 60; }
+                else if (a.n <= 3) { a.wait = 0; PickTarget(a, true); }
+                continue;
+            }
+            if ((a.wait -= 1) > 0) { if (Random.value < .06f && a.n < ArmyCap) a.n++; continue; }
+            PickTarget(a, false);
+        }
+    }
+
+    void PickTarget(Army a, bool retreat)
+    {
+        var own = World.Sites.Where(s => s.owner == a.fac).ToList(); if (own.Count == 0) return;
+        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f)).FirstOrDefault();
+        if (!retreat && a.n >= 9 && foe != null && Random.value < .6f)
+        { a.target = foe; HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}率 {a.n} 人進軍{foe.name}"); }
+        else a.target = own.OrderBy(s => Flat(s.Pos, a.pos) * (retreat ? 1 : Random.Range(.3f, 2))).First();
+        a.wait = Random.Range(50, 110);
+    }
+
+    public void Materialize(Army a)
+    {
+        a.live = true; a.units.Clear();
+        for (int i = 0; i < a.n; i++)
+        {
+            var s = i == 0 ? (Factions.Warlord(a.fac) ? GuardRider(a.fac, a.pos) : Soldier(a.fac, a.pos, null, true)) : Soldier(a.fac, a.pos + new Vector3(i % 4 * 2 - 3, 0, -(i / 4) * 2 - 2), null);
+            s.squad = true; s.army = a; s.home = a.target.Pos; if (i == 0) { s.title = a.lord; s.maxHp = s.hp = 260; s.dmgMul = 1.3f; }
+            s.march = Spot(a.target); a.units.Add(s);
+        }
+    }
+
+    Vector3 Spot(Site s) => s.Pos + new Vector3(Random.Range(-9f, 9f), 0, Random.Range(-9f, 9f));
+
+    void LiveArmy(Army a, Vector3 pl)
+    {
+        a.units.RemoveAll(u => !u || u.dead); a.n = a.units.Count;
+        if (a.n == 0) { a.live = false; a.wait = 240; return; }
+        a.pos = a.units[0].transform.position;
+        if (Flat(a.pos, pl) > 270) { foreach (var u in a.units) Destroy(u.gameObject); a.units.Clear(); a.live = false; return; }
+        if (Flat(a.pos, a.target.Pos) > 28 || (AtWar(a.fac, a.target.owner) && a.target.Capturable) || (a.wait -= 1) > 0) return;
+        PickTarget(a, false); foreach (var u in a.units) { u.march = Spot(a.target); u.home = a.target.Pos; }
+    }
+
+    /// <summary>俘虜或擊殺敵將：領取贖金。</summary>
+    void LordDown(Npc n, Actor from)
+    {
+        if (n.army == null || n.title != n.army.lord || from == null || from.fac != Fac.Player) return;
+        money += 200; HUD.Toast($"擒獲敵將{n.title}！換得贖金 200 大洋"); Sfx.Play("gong", Player.I.transform.position, .6f);
+    }
+
+    // ============================================================ 國際局勢每天變化
+    void WorldNews()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var a = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1); var b = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1);
+            if (a == b || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Random.value < .4f) continue;
+            bool w = !war[(int)a, (int)b]; SetWar(a, b, w); HUD.Toast($"號外：{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(w ? "開戰" : "議和")}");
+        }
+    }
+
+    // ============================================================ 街上的車流：只在玩家附近的公路上出現
+    void TrafficTick()
+    {
+        var p = Player.I.transform.position; if (Vehicle.All.Count(v => v.traffic) >= 4) return;
+        float z = Mathf.Round(p.z / 500) * 500; if (Mathf.Abs(p.z - z) > 160 || Mathf.Abs(z) > 501) return;
+        float x = p.x + (Random.value < .5f ? -1 : 1) * Random.Range(70f, 150f); if (Mathf.Abs(x) > 560) return;
+        bool east = Random.value < .5f; var at = new Vector3(x, 0, z + (east ? -1.7f : 1.7f));
+        if (Vehicle.All.Any(v => Flat(v.transform.position, at) < 14) || Actor.All.Any(a => Flat(a.transform.position, at) < 4)) return;
+        Vehicle.Traffic(Random.value < .3f ? "Truck" : "Car", at, east, z);
+    }
+}

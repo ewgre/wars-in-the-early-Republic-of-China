@@ -1,0 +1,20 @@
+﻿# 輸出 Windows 遊戲並執行自動測試。-SkipBuild 只測試；-SkipTest 只輸出。
+param([switch]$SkipBuild, [switch]$SkipTest, [string]$Dir = "$PSScriptRoot\Build", [string]$Out = "$Dir\test", [string]$Parts = "abcdefg")
+$unity = 'C:\Program Files\Unity\Hub\Editor\6000.0.44f1\Editor\Unity.exe'
+New-Item -ItemType Directory -Force $Out | Out-Null
+if (-not $SkipBuild) {
+    $env:MINGUO_OUT = $Dir; $log = "$Out\build.log"
+    $p = Start-Process $unity -ArgumentList '-batchmode', '-quit', '-projectPath', "`"$PSScriptRoot\MinguoRider`"", '-executeMethod', 'Build.Windows', '-logFile', "`"$log`"" -PassThru -Wait
+    Select-String -Path $log -Pattern 'error CS|Shader error|^BUILD |No valid Unity|Aborting batchmode' | Select-Object -First 25 -ExpandProperty Line
+    "Unity exit $($p.ExitCode)"
+    if ($p.ExitCode -ne 0) { exit 1 }
+}
+if (-not $SkipTest) {
+    $exe = "$Dir\MinguoRider.exe"; $list = $Parts.ToCharArray() | ForEach-Object { "$_" }
+    $run = foreach ($k in $list) {
+        Remove-Item "$Out\test_$k.txt" -ErrorAction Ignore
+        Start-Process $exe -ArgumentList '-autotest', '-part', $k, '-out', "`"$Out`"", '-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900', '-logFile', "`"$Out\player_$k.log`"" -PassThru
+    }
+    foreach ($r in $run) { if (-not $r.WaitForExit(150000)) { "逾時，結束測試程序 $($r.Id)"; $r.Kill() } }
+    foreach ($k in $list) { "--- 測試 $k"; Get-Content "$Out\test_$k.txt" -Encoding utf8 -ErrorAction Ignore }
+}

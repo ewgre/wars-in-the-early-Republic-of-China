@@ -1,0 +1,319 @@
+using UnityEngine;
+
+/// <summary>玩家：步行、騎馬、開車、近戰、射擊、鏡頭。</summary>
+public partial class Player : Actor
+{
+    public static Player I;
+    public Horse horse; public Vehicle car; public float stamina = 100; public int meds = 3;
+    public readonly int[] ammo = { 0, 0, 0, 10 }; public readonly int[] reserve = { 0, 0, 0, 50 };
+    public readonly Weapon[] slots = { Weapon.Dadao, null, null, Weapon.Pistol };
+    public readonly int[] worn = { -1, -1, -1, -1, -1 }; public float moveMul = 1, reloadMul = 1;
+    public int slot; public float reloadT; public string prompt;
+    CharacterController cc; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
+    System.Action use;
+    public override bool Mounted => horse;
+    public bool Driving => car;
+    public Vector3 CamForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+    public float CamYaw => yaw; public bool Aiming => aiming; public float WindTime => wind;
+
+    public static Player Make(Vector3 pos)
+    {
+        World.OnNav(pos, 10, out pos);
+        var go = new GameObject("Player"); go.transform.position = pos + Vector3.up * .1f;
+        var p = go.AddComponent<Player>();
+        I = p; p.maxHp = p.hp = 150;
+        p.Setup("Hero", Fac.Player, Weapon.Dadao);
+        p.cc = go.AddComponent<CharacterController>();
+        p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
+        var c = new GameObject("Main Camera") { tag = "MainCamera" };
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62;
+        c.AddComponent<AudioListener>();
+        c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
+        return p;
+    }
+
+    public void Wear(int k) { int old = worn[Gear.All[k].slot]; worn[Gear.All[k].slot] = k; RecalcGear(); if (old >= 0) PutAway(Item.GearBase + old); }
+    public void ClearGear() { bag.Clear(); for (int i = 0; i < worn.Length; i++) worn[i] = -1; RecalcGear(); }
+    public void RecalcGear()
+    {
+        armor = meleeMul = moveMul = aimMul = reloadMul = 1; maxHp = 150;
+        foreach (int k in worn)
+        {
+            if (k < 0) continue; var g = Gear.All[k];
+            armor *= 1 - g.guard; maxHp += g.hp; meleeMul += g.melee; moveMul += g.speed; aimMul *= 1 - g.aim; reloadMul *= 1 - g.reload;
+        }
+        hp = Mathf.Min(hp, maxHp);
+    }
+
+    protected override bool CanHit(Actor a) => a.fac != Fac.Player;   // 玩家可以攻擊任何人（後果自負）
+
+    public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
+    {
+        if (dead || Game.I.over) return;
+        if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
+        hurtAt = Time.time; HUD.hurt = 1;
+        base.Damage(d * (Driving ? .4f : 1), from, point, dir);
+    }
+
+    protected override void Die(Actor from)
+    {
+        if (horse) Dismount(true);
+        if (car) ExitVehicle();
+        Game.I.PlayerDown(from);
+    }
+
+    public void Respawn(Vector3 p)
+    {
+        dead = false; hp = maxHp; stamina = 100; hitbox.enabled = true; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero;
+        Teleport(p);
+    }
+
+    public void Teleport(Vector3 p)
+    {
+        if (horse) Dismount(false); if (car) ExitVehicle();
+        World.OnNav(p, 12, out p);
+        cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
+    }
+
+    public void SetSlot(int s)
+    {
+        if (slots[s] == null) { HUD.Toast("還沒有" + Weapon.All[s].name + "，可以向商人買，或從敵人身上撿"); return; }
+        slot = s; reloadT = 0; aiming = false; Equip(slots[s]);
+    }
+
+    // ------------------------------------------------------------ 上下馬、車
+    public void Ride(Horse h)
+    {
+        if (!h.owned)
+        {
+            bool stolen = Game.I.InSettlement(h.transform.position);
+            h.owned = true; if (stolen) Game.I.Crime(45, "偷馬");
+        }
+        horse = h; h.rider = this; cc.enabled = false; seated = true; blocking = false;
+        yaw = h.transform.eulerAngles.y;
+    }
+
+    public void Dismount(bool thrown)
+    {
+        var h = horse; horse = null; h.rider = null; seated = false;
+        var p = h.transform.position - h.transform.right * 1.3f; World.OnNav(p, 5, out p);
+        transform.SetPositionAndRotation(p + Vector3.up * .15f, Quaternion.Euler(0, h.transform.eulerAngles.y, 0));
+        body.localPosition = Vector3.zero; body.localRotation = Quaternion.identity; cc.enabled = true; vy = 0;
+        if (thrown && !dead) { hp -= 10; if (hp < 1) hp = 1; }
+    }
+
+    public void EnterVehicle(Vehicle v)
+    {
+        if (v.traffic)
+        {
+            v.traffic = false; Game.I.Crime(80, "搶車");
+            var n = Npc.Make("CivGent", Fac.Civil, v.transform.position - v.transform.right * 2, null); n.wander = 20; n.Flee(v.transform.position);
+        }
+        else if (v.cargo) Game.I.TruckTaken(v);
+        car = v; v.used = true; v.driver = this; cc.enabled = false; seated = true; aiming = blocking = false; wind = -1; hitbox.enabled = false;
+        body.gameObject.SetActive(false);
+    }
+
+    public void ExitVehicle()
+    {
+        var v = car; car = null; v.driver = null; seated = false; body.gameObject.SetActive(true); hitbox.enabled = !dead;
+        var p = v.transform.position - v.transform.right * 2; World.OnNav(p, 6, out p);
+        transform.SetPositionAndRotation(p + Vector3.up * .15f, Quaternion.Euler(0, v.transform.eulerAngles.y, 0));
+        body.localPosition = Vector3.zero; cc.enabled = true; vy = 0;
+    }
+
+    // ------------------------------------------------------------ 互動
+    void FindUse()
+    {
+        prompt = null; use = null;
+        if (car) { prompt = "[E] 下車"; use = ExitVehicle; return; }
+        if (horse && horse.speed < 4 && Room)                                      // 騎在馬上也能撿，直接放進馬鞍袋
+        {
+            Pickup near = null; float nd = 3.4f;
+            foreach (var k in Pickup.All) { var v = k.transform.position - transform.position; v.y *= .5f; if (v.magnitude < nd) { nd = v.magnitude; near = k; } }
+            if (near) { prompt = "[E] 撿起 " + near.Name; use = () => Take(near); return; }
+        }
+        if (horse) { prompt = horse.speed < 3 ? "[E] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
+        float best = 3.2f; var me = transform.position;
+        foreach (var a in All)
+            if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
+            {
+                float d = Vector3.Distance(me, n.transform.position);
+                if (d < best) { best = d; var k = n; prompt = "[E] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }
+            }
+        foreach (var h in Horse.All)
+        {
+            float d = Vector3.Distance(me, h.transform.position);
+            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[E] 上馬" : "[E] 牽走這匹馬"; use = () => Ride(k); }
+        }
+        foreach (var v in Vehicle.All)
+        {
+            float d = Vector3.Distance(me, v.transform.position) - 1.3f;
+            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.traffic ? "[E] 搶車" : v.truck ? "[E] 開走卡車" : "[E] 上車"; use = () => EnterVehicle(k); }
+        }
+        foreach (var k in Pickup.All)
+        {
+            float d = Vector3.Distance(me, k.transform.position);
+            if (d < Mathf.Min(best, 2.4f)) { best = d; var q = k; prompt = "[E] 撿起 " + q.Name; use = () => Take(q); }
+        }
+        if (use != null) return;
+        foreach (var a in All)
+            if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
+            { prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
+    }
+
+    // ------------------------------------------------------------ 每幀
+    void Update()
+    {
+        float dt = Time.deltaTime;
+        if (dead) { Animate(0, dt); return; }
+        bool ui = HUD.Modal || Game.I.over;
+        if (!ui)
+        {
+            float sens = HUD.sens * (aiming ? .55f : 1);
+            yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
+            mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+            for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving) SetSlot(i);
+            FindUse();
+            if (Input.GetKeyDown(KeyCode.E)) use?.Invoke();
+            if (Input.GetKeyDown(KeyCode.T)) UseMed();
+        }
+        else prompt = null;
+        if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
+
+        float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");
+        bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space);
+        if (car)
+        {
+            car.Input(z, x, !ui && Input.GetKey(KeyCode.Space));
+            if (!ui && Input.GetKeyDown(KeyCode.H)) { Sfx.Play("horn", car.transform.position); Game.Noise(car.transform.position, 9); }
+            transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
+            return;
+        }
+        if (!ui) Fight(dt); else { aiming = blocking = false; wind = -1; }
+        TickMelee(dt, CamForward);
+        if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
+        if (horse)
+        {
+            horse.Drive(testRide ? 1 : z, x, testRide || shift, jump, dt); velocity = horse.Velocity;
+            transform.SetPositionAndRotation(horse.transform.position, horse.transform.rotation);
+        }
+        else Walk(x, z, shift, jump, dt);
+        aimPitch = pitch;
+        Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude, dt);
+    }
+
+    void LateUpdate()
+    {
+        if (horse && !dead)
+        {
+            // 騎馬時上半身轉向瞄準方向
+            body.position = horse.Seat;
+            float rel = Mathf.DeltaAngle(horse.transform.eulerAngles.y, yaw);
+            float turn = aiming || Attacking || blocking ? Mathf.Clamp(rel, -110, 110) : 0;
+            body.rotation = Quaternion.Slerp(body.rotation, horse.transform.rotation * Quaternion.Euler(0, turn, 0), Time.deltaTime * 14);
+        }
+        CameraTick();
+    }
+
+    void Walk(float x, float z, bool shift, bool jump, float dt)
+    {
+        var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(x, 0, z).normalized;
+        bool run = shift && stamina > 1 && dir != Vector3.zero && !aiming && !blocking;
+        stamina = Mathf.Clamp(stamina + (run ? -11 : 15) * dt, 0, 100);
+        float sp = aiming || blocking ? 2 : Attacking ? 3.4f : run ? 7 : 4.2f; sp *= moveMul;
+        if (transform.position.y < -1.3f) sp *= .6f;
+        foreach (var a in All)     // 不要和人重疊
+        {
+            var d = transform.position - a.transform.position; d.y = 0;
+            if (a != this && !a.dead && d.sqrMagnitude < .45f && d.sqrMagnitude > .001f) dir += d.normalized * .5f;
+        }
+        var want = dir * sp; float k = 1 - Mathf.Exp(-12 * dt);
+        var flat = Vector3.Lerp(new Vector3(velocity.x, 0, velocity.z), want, k);
+        if (cc.isGrounded) { vy = -3; if (jump) vy = 6; } else vy -= 17 * dt;
+        velocity = flat; cc.Move((flat + Vector3.up * vy) * dt);
+        if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
+        var face = aiming || Attacking || blocking ? CamForward : flat;
+        if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), dt * 13);
+    }
+
+    void Fight(float dt)
+    {
+        if (w.ranged)
+        {
+            aiming = reloadT <= 0 && (Input.GetMouseButton(1) || Time.time < nextAtk + .25f && Input.GetMouseButton(0));
+            blocking = false;
+            if (Input.GetKeyDown(KeyCode.R)) Reload();
+            if (Input.GetMouseButtonDown(0) && Time.time > nextAtk && reloadT <= 0)
+            {
+                if (ammo[slot] <= 0) { Reload(); return; }
+                aiming = true; ammo[slot]--; nextAtk = Time.time + w.rate;
+                float move = velocity.magnitude * (Mounted ? .16f : .25f);
+                Fire(AimPoint(), (Input.GetMouseButton(1) ? 0 : 1.5f) + move);
+                recoil += w.kind == 2 ? 2.4f : 1.2f;
+            }
+            return;
+        }
+        aiming = false;
+        blocking = Input.GetMouseButton(1) && strike < 0 && wind < 0;
+        if (Input.GetMouseButtonDown(0))
+        {
+            int d = Mathf.Abs(mouseAcc.x) > Mathf.Abs(mouseAcc.y) ? (mouseAcc.x > 0 ? 0 : 1) : mouseAcc.y >= 0 ? 2 : 3;
+            if (mouseAcc.magnitude < .25f) d = w.pole ? 3 : Random.Range(0, 3);
+            StartWind(d);
+        }
+        if (wind > .16f && !Input.GetMouseButton(0)) Release();
+    }
+
+    void Reload()
+    {
+        if (reloadT > 0 || ammo[slot] >= w.mag) return;
+        if (reserve[slot] <= 0) { HUD.Toast("沒有子彈了，去城裡的雜貨鋪補給"); return; }
+        reloadT = w.reload * reloadMul; aiming = false;
+    }
+
+    void UseMed()
+    {
+        if (meds <= 0) { HUD.Toast("沒有金創藥了"); return; }
+        if (hp >= maxHp) return;
+        meds--; hp = Mathf.Min(maxHp, hp + 60); HUD.Toast("使用金創藥，恢復 60 點體力");
+    }
+
+    Vector3 AimPoint()
+    {
+        var r = new Ray(cam.transform.position, cam.transform.forward);
+        float best = 200; float skip = Vector3.Distance(cam.transform.position, Chest) * .8f;
+        foreach (var h in Physics.RaycastAll(r, 200))
+        {
+            if (h.distance < skip || h.distance > best) continue;
+            if (h.collider.GetComponentInParent<Player>() || (horse && h.collider.GetComponentInParent<Horse>() == horse)) continue;
+            best = h.distance;
+        }
+        return r.GetPoint(best);
+    }
+
+    void CameraTick()
+    {
+        float dt = Time.deltaTime;
+        recoil = Mathf.Lerp(recoil, 0, dt * 8);
+        var focus = car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
+        if (car && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
+        float want = car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
+        camDist = Mathf.Lerp(camDist, want, dt * 8);
+        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7);
+        var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
+        camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
+        var dir = rot * new Vector3(car ? 0 : aiming ? .3f : .12f, 0, -1);
+        float dist = camDist;
+        if (Physics.SphereCast(focus, .22f, dir.normalized, out var h, camDist, Art.StaticMask)) dist = Mathf.Max(.5f, h.distance);
+        cam.transform.SetPositionAndRotation(camPos + dir.normalized * dist, rot);
+    }
+
+    // 自動測試用
+    public bool testRide;
+    public void JumpNear(Vector3 p) { if (Vector3.Distance(p, transform.position) > 12) Teleport(p + Vector3.right * 4); }
+    public void TestLook(float y, float p) { yaw = y; pitch = p; }
+    public void TestAttack(int dir) { StartWind(dir); }
+    public void TestRelease() => Release();
+    public void TestFire(Vector3 at) { ammo[slot]--; aiming = true; Fire(at, 0); }
+}

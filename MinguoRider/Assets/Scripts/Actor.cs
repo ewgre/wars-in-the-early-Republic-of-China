@@ -1,0 +1,250 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>kind：0 刀 1 槍 2 步槍 3 手槍。tier：0 普通 1 精良 2 傳奇。</summary>
+public class Weapon
+{
+    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole; public float dmg, reach, rate, spread, reload, range;
+    public static readonly Weapon Dadao = new Weapon { kind = 0, name = "大刀", model = "Dadao", dmg = 38, reach = 2.1f, rate = .55f };
+    public static readonly Weapon Spear = new Weapon { kind = 1, name = "長槍", model = "Spear", dmg = 32, reach = 3.1f, rate = .7f, pole = true };
+    public static readonly Weapon Rifle = new Weapon { kind = 2, name = "步槍", model = "Rifle", sound = "rifle", ranged = true, dmg = 62, rate = 1.15f, spread = .35f, mag = 5, reload = 2.4f, range = 190 };
+    public static readonly Weapon Pistol = new Weapon { kind = 3, name = "駁殼槍", model = "Pistol", sound = "pistol", ranged = true, dmg = 24, rate = .2f, spread = 1.5f, mag = 10, reload = 1.7f, range = 80 };
+    static readonly Weapon[] basic = { Dadao, Spear, Rifle, Pistol };
+    static Weapon Fine(int k) { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 1; w.name = "精良" + w.name; w.dmg *= 1.3f; w.rate *= .85f; w.spread *= .7f; return w; }
+    static Weapon Epic(int k, string n, float dmg, float rate, int sweep, float reach, int mag)
+    { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 2; w.name = n; w.dmg *= dmg; w.rate *= rate; w.sweep = sweep; w.reach += reach; if (mag > 0) w.mag = mag; w.spread *= .4f; w.reload *= .6f; return w; }
+    /// <summary>編號 0-3 普通、4-7 精良、8-19 傳奇；存檔用編號。</summary>
+    public static readonly Weapon[] All =
+    {
+        Dadao, Spear, Rifle, Pistol, Fine(0), Fine(1), Fine(2), Fine(3),
+        Epic(0, "傳奇・斬馬", 3.2f, .5f, 8, .7f, 0), Epic(1, "傳奇・龍膽", 3.4f, .5f, 6, .9f, 0), Epic(2, "傳奇・百步穿楊", 3, .4f, 2, 0, 10), Epic(3, "傳奇・雙喜", 2.6f, .6f, 2, 0, 20),
+        Epic(0, "傳奇・鬼頭", 4, .7f, 5, .4f, 0), Epic(1, "傳奇・瀝泉", 3, .35f, 6, .7f, 0), Epic(2, "傳奇・破軍", 4, .6f, 2, 0, 8), Epic(3, "傳奇・火蓮", 2, .4f, 2, 0, 30),
+        Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16)
+    };
+    public int Id => System.Array.IndexOf(All, this);
+}
+/// <summary>玩家與 NPC 共用：血量、武器、近戰方向、動作。</summary>
+public abstract class Actor : MonoBehaviour
+{
+    public static readonly List<Actor> All = new List<Actor>();
+    public Fac fac; public float hp = 100, maxHp = 100, armor = 1; public bool dead;
+    public Weapon w; public bool blocking, aiming; public float dmgMul = 1, meleeMul = 1, aimMul = 1;
+    public Vector3 velocity;
+    protected Transform body, holder; protected Rig rig; protected CapsuleCollider hitbox;
+    protected GameObject weaponGo; Quaternion gripPerp, gripAlong;
+    protected float speed01, phase, deadT, flinch; int lastStep;
+    protected bool seated, visible = true; protected float aimPitch;
+    // 近戰：0 右劈 1 左劈 2 上劈 3 突刺
+    public int atkDir; protected float wind = -1, strike = -1; bool struck; protected float nextAtk;
+    public bool Attacking => wind >= 0 || strike >= 0;
+    public virtual bool Mounted => false;
+    public Vector3 Chest => body.position + Vector3.up * 1.25f;
+
+    protected void Setup(string model, Fac f, Weapon wp)
+    {
+        fac = f;
+        body = Art.Spawn(model, transform.position, transform.eulerAngles.y, transform).transform;
+        Art.SetLayer(gameObject, Art.ActorLayer);
+        rig = Rig.Human(body);
+        holder = new GameObject("Hand").transform;
+        holder.SetParent(rig.bone[Rig.ForeR]);
+        holder.position = body.TransformPoint(new Vector3(.247f, .84f, .03f));
+        var inv = Quaternion.Inverse(rig.bone[Rig.ForeR].rotation);
+        gripPerp = inv * (body.rotation * Quaternion.LookRotation(Vector3.forward, Vector3.up));
+        gripAlong = inv * (body.rotation * Quaternion.LookRotation(Vector3.down, Vector3.forward));
+        hitbox = gameObject.AddComponent<CapsuleCollider>();
+        hitbox.isTrigger = true; hitbox.radius = .36f; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f;
+        Equip(wp);
+        All.Add(this);
+    }
+
+    protected virtual void OnDestroy() => All.Remove(this);
+
+    public void Equip(Weapon wp)
+    {
+        if (weaponGo) Destroy(weaponGo);
+        w = wp; wind = strike = -1;
+        if (wp == null) return;
+        weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
+        weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
+        Art.SetLayer(weaponGo, Art.ActorLayer);
+    }
+
+    // ------------------------------------------------------------ 傷害
+    public virtual void Damage(float d, Actor from, Vector3 point, Vector3 dir)
+    {
+        if (dead) return;
+        hp -= d * armor; flinch = 1;
+        Art.Puff(point, new Color(.42f, .06f, .05f, .8f), 5, .13f, 1.6f, .4f);
+        Sfx.Play("hit", point, .7f);
+        if (hp <= 0) { dead = true; deadT = 0; wind = strike = -1; blocking = aiming = false; hitbox.enabled = false; Die(from); }
+    }
+
+    protected abstract void Die(Actor from);
+
+    // ------------------------------------------------------------ 近戰
+    protected void StartWind(int dir) { if (Time.time < nextAtk || Attacking) return; atkDir = dir; wind = 0; blocking = false; }
+    protected void Release() { if (wind < 0) return; wind = -1; strike = 0; struck = false; Sfx.Play("swing", Chest, .5f); }
+
+    protected void TickMelee(float dt, Vector3 aim)
+    {
+        if (wind >= 0) wind += dt;
+        if (strike < 0) return;
+        strike += dt / .32f;
+        if (!struck && strike > .4f) { struck = true; HitArc(aim); }
+        if (strike >= 1) { strike = -1; nextAtk = Time.time + w.rate; }
+    }
+
+    void HitArc(Vector3 aim)
+    {
+        aim.y = 0; aim.Normalize();
+        float reach = w.reach + (Mounted ? .9f : 0);
+        float cos = atkDir == 3 ? .82f : atkDir == 2 ? .6f : .15f;
+        int left = atkDir == 3 ? Mathf.Max(1, w.sweep / 2) : w.sweep;
+        foreach (var a in All.ToArray())
+        {
+            if (a == this || a.dead || left == 0 || !CanHit(a)) continue;
+            var d = a.transform.position - transform.position; float dy = d.y; d.y = 0;
+            if (d.magnitude > reach + (a.Mounted ? .6f : 0) || Mathf.Abs(dy) > 2.6f || (d.magnitude > .5f && Vector3.Dot(d.normalized, aim) < cos)) continue;
+            // 騎砍式速度加成：相對速度越快傷害越高
+            float rel = Mathf.Max(0, Vector3.Dot(velocity - a.velocity, d.normalized));
+            float dmg = w.dmg * dmgMul * meleeMul * Random.Range(.85f, 1.15f) * (1 + rel * (w.pole && atkDir == 3 ? .17f : .08f)) * (atkDir == 2 ? 1.15f : 1);
+            var pt = a.Chest - d.normalized * .2f;
+            if (a.blocking && Vector3.Dot(a.body.forward, -d.normalized) > .3f)
+            {
+                Sfx.Play("clang", pt); Art.Puff(pt, new Color(1, .85f, .4f, 1), 6, .06f, 3, .2f);
+                nextAtk = Time.time + .9f; left = 0;
+                if (rel > 7) a.Damage(dmg * .3f, this, pt, d);
+                continue;
+            }
+            a.Damage(dmg, this, pt, d.normalized);
+            if (this is Player && rel > 5) HUD.Toast($"速度加成！傷害 {dmg:0}");
+            left--;
+        }
+        if (this is Player)
+            foreach (var h in Horse.All.ToArray())
+            {
+                var d = h.transform.position - transform.position;
+                if (left > 0 && h.rider == null && d.magnitude < reach + .6f && Vector3.Dot(d.normalized, aim) > .5f) { h.Damage(w.dmg, this); left--; }
+            }
+    }
+
+    protected virtual bool CanHit(Actor a) => Game.Hostile(this, a);
+
+    // ------------------------------------------------------------ 射擊
+    protected void Fire(Vector3 target, float extraSpread)
+    {
+        var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
+        var dir = Quaternion.LookRotation(target - o) * Quaternion.Euler(Random.insideUnitCircle * ((w.spread + extraSpread) * aimMul)) * Vector3.forward;
+        var end = o + dir * w.range;
+        var hits = Physics.RaycastAll(o, dir, w.range);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var h in hits)
+        {
+            var a = h.collider.GetComponentInParent<Actor>();
+            var hr = h.collider.GetComponentInParent<Horse>();
+            var v = h.collider.GetComponentInParent<Vehicle>();
+            if (a == this || (hr && hr.rider == this) || (v && v.driver == this)) continue;
+            if (a)
+            {
+                if (a.dead || !(this is Player || CanHit(a))) continue;
+                bool head = h.point.y > a.body.position.y + 1.5f;
+                a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir);
+                if (head && this is Player) HUD.Toast("爆頭！");
+            }
+            else if (hr) hr.Damage(w.dmg, this);
+            else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
+            else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), 6, .25f, 1.3f, .6f);
+            end = h.point;
+            break;
+        }
+        Art.Tracer(o, end);
+        Sfx.Play(w.sound, o);
+        Game.Noise(transform.position);
+    }
+
+    // ------------------------------------------------------------ 動作
+    protected void Animate(float spd, float dt)
+    {
+        var e = rig.e;
+        for (int i = 0; i < e.Length; i++) e[i] = Vector3.zero;
+        flinch = Mathf.MoveTowards(flinch, 0, dt * 4);
+        if (dead)
+        {
+            deadT += dt;
+            e[Rig.ArmL] = new Vector3(-60, -40, 0); e[Rig.ArmR] = new Vector3(-100, 50, 0); e[Rig.LegL] = new Vector3(-25, -10, 0); e[Rig.ShinL] = new Vector3(40, 0, 0);
+            float k = Mathf.Clamp01(deadT * 2.2f); k *= k;
+            body.localRotation = Quaternion.Euler(-88 * k, 0, 0); body.localPosition = Vector3.up * .12f * k;
+            rig.Apply(dt, 10);
+            return;
+        }
+        float s = Mathf.Abs(spd), run = Mathf.InverseLerp(2.2f, 5.5f, s);
+        phase += dt * (s < .15f ? 0 : 3.2f + s * 1.35f) * (spd < 0 ? -1 : 1);
+        float sn = Mathf.Sin(phase), amp = Mathf.Clamp01(s / 1.4f) * Mathf.Lerp(26, 48, run);
+        float breath = Mathf.Sin(Time.time * 1.8f + GetInstanceID()) * 1.2f;
+        e[Rig.Torso] = new Vector3(run * 9 + breath + flinch * 14, sn * amp * .12f, 0);
+        if (seated)
+        {
+            e[Rig.LegL] = new Vector3(-62, -34, 0); e[Rig.LegR] = new Vector3(-62, 34, 0);
+            e[Rig.ShinL] = e[Rig.ShinR] = new Vector3(68, 0, 0);
+            e[Rig.ArmL] = new Vector3(-38, 12, 0); e[Rig.ForeL] = new Vector3(-48, 18, 0);
+            e[Rig.ArmR] = new Vector3(-20, 8, 0); e[Rig.ForeR] = new Vector3(-55, 0, 0);
+        }
+        else
+        {
+            e[Rig.LegL] = new Vector3(-sn * amp, 0, 0); e[Rig.LegR] = new Vector3(sn * amp, 0, 0);
+            float c = Mathf.Cos(phase);
+            e[Rig.ShinL] = new Vector3(Mathf.Max(0, -c) * amp * 1.5f + run * 12, 0, 0);
+            e[Rig.ShinR] = new Vector3(Mathf.Max(0, c) * amp * 1.5f + run * 12, 0, 0);
+            e[Rig.ArmL] = new Vector3(sn * amp * .85f, -6, 0); e[Rig.ArmR] = new Vector3(-sn * amp * .6f - 8, 6, 0);
+            e[Rig.ForeL] = new Vector3(-14 - run * 55, 0, 0); e[Rig.ForeR] = new Vector3(-24 - run * 40, 0, 0);
+            int st = Mathf.FloorToInt(phase / Mathf.PI);
+            if (st != lastStep && s > .6f) { lastStep = st; if (this is Player) Sfx.Play("step", transform.position, .3f + run * .3f); }
+        }
+        float ext = w != null && w.ranged ? 1 : 0, sharp = 14;
+        if (w != null && w.pole) ext = .15f;
+        if (aiming && w != null && w.ranged)
+        {
+            sharp = 22;
+            float p = aimPitch;
+            if (w.kind == 2)
+            {
+                e[Rig.Torso] += new Vector3(4, 12, 0);
+                e[Rig.ArmR] = new Vector3(-46 + p, -8, 0); e[Rig.ForeR] = new Vector3(-48, -12, 0);
+                e[Rig.ArmL] = new Vector3(-74 + p, 26, 0); e[Rig.ForeL] = new Vector3(-22, 12, 0);
+            }
+            else { e[Rig.ArmR] = new Vector3(-88 + p, -4, 0); e[Rig.ForeR] = Vector3.zero; }
+        }
+        else if (blocking)
+        {
+            e[Rig.ArmR] = new Vector3(-72, -42, 0); e[Rig.ForeR] = new Vector3(-42, -30, 0);
+            e[Rig.ArmL] = new Vector3(-58, 22, 0); e[Rig.ForeL] = new Vector3(-62, 24, 0); sharp = 24;
+        }
+        else if (wind >= 0)
+        {
+            sharp = 18;
+            switch (atkDir)
+            {
+                case 0: e[Rig.ArmR] = new Vector3(-88, 100, 0); e[Rig.ForeR] = new Vector3(-28, 0, 0); e[Rig.Torso] += new Vector3(0, 26, 0); break;
+                case 1: e[Rig.ArmR] = new Vector3(-88, -72, 0); e[Rig.ForeR] = new Vector3(-55, 0, 0); e[Rig.Torso] += new Vector3(0, -28, 0); break;
+                case 2: e[Rig.ArmR] = new Vector3(-172, 6, 0); e[Rig.ForeR] = new Vector3(-46, 0, 0); e[Rig.Torso] += new Vector3(-8, 0, 0); break;
+                default: e[Rig.ArmR] = new Vector3(38, 12, 0); e[Rig.ForeR] = new Vector3(-112, 0, 0); e[Rig.Torso] += new Vector3(0, 22, 0); ext = 1; break;
+            }
+        }
+        else if (strike >= 0)
+        {
+            sharp = 34; float t = Mathf.SmoothStep(0, 1, strike * 1.5f); ext = .85f;
+            switch (atkDir)
+            {
+                case 0: e[Rig.ArmR] = new Vector3(-82, Mathf.Lerp(100, -72, t), 0); e[Rig.Torso] += new Vector3(4, Mathf.Lerp(26, -30, t), 0); break;
+                case 1: e[Rig.ArmR] = new Vector3(-82, Mathf.Lerp(-72, 100, t), 0); e[Rig.Torso] += new Vector3(4, Mathf.Lerp(-28, 30, t), 0); break;
+                case 2: e[Rig.ArmR] = new Vector3(Mathf.Lerp(-172, -28, t), 0, 0); e[Rig.Torso] += new Vector3(Mathf.Lerp(-8, 22, t), 0, 0); break;
+                default: e[Rig.ArmR] = new Vector3(Mathf.Lerp(38, -88, t), 0, 0); e[Rig.ForeR] = new Vector3(Mathf.Lerp(-112, 0, t), 0, 0); e[Rig.Torso] += new Vector3(10, -18, 0); ext = 1; break;
+            }
+        }
+        e[Rig.Head] = -e[Rig.Torso] * .7f + new Vector3(aiming ? aimPitch * .5f : 0, 0, 0);
+        rig.Apply(dt, sharp);
+        holder.localRotation = Quaternion.Slerp(holder.localRotation, Quaternion.Slerp(gripPerp, gripAlong, ext), 1 - Mathf.Exp(-sharp * dt));
+        if (!seated) body.localPosition = Vector3.up * (-Mathf.Abs(sn) * .035f * run);
+    }
+}

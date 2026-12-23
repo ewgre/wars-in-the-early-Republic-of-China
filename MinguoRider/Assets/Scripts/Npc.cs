@@ -1,0 +1,235 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero }
+
+/// <summary>NPC：平民、駐軍、行軍隊伍、巡警、玩家部下共用一套行為。</summary>
+public class Npc : Actor
+{
+    public Role role; public Site site; public Vector3 home; public float wander = 8;
+    public Vector3? march; public bool follower, squad, questTarget, angry, legend; public string title; public Site homeSite; public Hero hero;
+    public Actor target;
+    NavMeshAgent ag; Rig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
+    Renderer[] rends;
+    public override bool Mounted => horse != null;
+
+    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public Army army;
+    public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null)
+    {
+        World.OnNav(pos, 12, out pos);
+        var go = new GameObject(model); go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, Random.value * 360, 0));
+        var n = go.AddComponent<Npc>();
+        n.Setup(model, f, w);
+        n.home = pos; n.ammo = w != null ? w.mag : 0;
+        n.ag = go.AddComponent<NavMeshAgent>();
+        n.ag.radius = .4f; n.ag.height = 1.9f; n.ag.acceleration = 14; n.ag.angularSpeed = 400; n.ag.updateRotation = false; n.ag.stoppingDistance = .4f;
+        n.ag.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; n.ag.avoidancePriority = Random.Range(30, 70);
+        if (mounted) n.Mount(coat ?? Horse.AnyCoat);
+        n.rends = go.GetComponentsInChildren<Renderer>();
+        n.think = Random.value * .4f;
+        return n;
+    }
+
+    void Mount(string coat)
+    {
+        horseBody = Art.Spawn(coat, transform.position, transform.eulerAngles.y, transform).transform;
+        Art.SetLayer(horseBody.gameObject, Art.ActorLayer);
+        horse = Rig.Horse(horseBody); horseHp = 130; seated = true;
+        hitbox.height = 2.7f; hitbox.center = Vector3.up * 1.35f; hitbox.radius = .5f;
+        ag.radius = .7f; ag.acceleration = 7;
+        body.localPosition = Vector3.up * .62f;
+    }
+
+    void Unhorse(bool horseDies)
+    {
+        var p = horseBody.position; float y = transform.eulerAngles.y;
+        Destroy(horseBody.gameObject); horse = null; horseBody = null; seated = false;
+        hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f;
+        body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14;
+        var h = Horse.Make(p, y, false);
+        if (horseDies) h.Damage(999, null);
+        rends = GetComponentsInChildren<Renderer>();
+    }
+
+    public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
+    {
+        if (dead || (ally && from is Player)) return;      // 會戰中不會誤傷友軍
+        if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
+        if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
+        if (from != null && from != this && Game.Hostile(this, from)) target = from;
+        if (fac == Fac.Civil && !legend) Flee(from ? from.transform.position : point);
+        if (Mounted && point.y < transform.position.y + 1.45f)
+        {
+            horseHp -= d; Sfx.Play("hit", point, .7f);
+            if (horseHp <= 0) { Unhorse(true); base.Damage(15, from, Chest, dir); }
+            return;
+        }
+        base.Damage(d, from, point, dir);
+    }
+
+    protected override void Die(Actor from)
+    {
+        if (Mounted) Unhorse(false);
+        if (ag.enabled) ag.enabled = false;
+        if (site != null) site.garrison.Remove(this);
+        Game.I.OnKill(this, from);
+        Destroy(gameObject, 14);
+    }
+
+    public void Flee(Vector3 from) { fleeFrom = from; fleeUntil = Time.time + 9; think = 0; }
+
+    void Go(Vector3 p, float speed)
+    {
+        if (!ag.enabled || !ag.isOnNavMesh) return;
+        ag.speed = speed; ag.isStopped = false;
+        if ((ag.destination - p).sqrMagnitude > .6f) ag.SetDestination(p);
+    }
+    void Halt() { if (ag.enabled && ag.isOnNavMesh) ag.isStopped = true; }
+
+    bool See(Actor a) => !Physics.Linecast(Chest + Vector3.up * .3f, a.Chest, Art.StaticMask);
+
+    Actor Search(float range)
+    {
+        Actor best = null; float bd = range;
+        foreach (var a in All)
+        {
+            if (a == this || a.dead || !Game.Hostile(this, a)) continue;
+            float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1);
+            if (d < bd && (d < 9 || See(a))) { bd = d; best = a; }
+        }
+        return best;
+    }
+
+    public void JumpTo(Vector3 p) { if (World.OnNav(p, 8, out p)) ag.Warp(p); }
+
+    public void GiveParasol()
+    {
+        var p = Art.Spawn("Parasol", body.position, 0, rig.bone[Rig.Torso]); p.transform.position = body.TransformPoint(new Vector3(-.34f, .55f, .1f)); p.transform.rotation = body.rotation;
+        Art.SetLayer(p, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>();
+    }
+
+    void Think()
+    {
+        think = Random.Range(.3f, .5f);
+        var pl = Player.I;
+        if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > 110) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
+        if (fac == Fac.Civil && !(legend && angry))
+        {
+            if (Time.time < fleeUntil)
+            {
+                var d = transform.position - fleeFrom; d.y = 0;
+                if (World.OnNav(transform.position + (d.normalized + Random.insideUnitSphere * .5f) * 12, 8, out var p)) Go(p, 5.4f);
+            }
+            else if (role != Role.None) { if ((transform.position - home).magnitude > 1.5f) Go(home, 1.7f); }
+            else Wander();
+            return;
+        }
+        if (fac == Fac.Police && !pl.dead && homeSite != null && Game.I.Juris == homeSite.owner && Game.I.Stars > 0)
+        {
+            float d = Vector3.Distance(pl.transform.position, transform.position);
+            if (!pl.dead && d < 50 && See(pl)) { Game.I.lastSeen = Time.time; Game.I.lastSeenPos = pl.transform.position; if (Time.time - seen > 12) { seen = Time.time; Sfx.Play("whistle", transform.position); } }
+            target = !pl.dead && d < 130 && Time.time - Game.I.lastSeen < 3 ? pl : null;
+            if (target) return;
+            if (d < 170)                                                          // 跟丟了：只會到最後看見你的地方搜索
+            {
+                if ((!ag.hasPath || ag.remainingDistance < 2) && World.OnNav(Game.I.lastSeenPos + Random.insideUnitSphere * 16, 8, out var sp)) Go(sp, 4);
+                return;
+            }
+        }
+        float range = legend ? 60 : follower ? (Game.I.order == 2 ? 70 : 26) : squad ? 42 : 36;
+        if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
+        target = Search(range);
+        if (target) return;
+        if (follower)
+        {
+            if (Game.I.order == 0)
+            {
+                int k = Game.I.party.IndexOf(this);
+                var t = pl.transform; var slot = pl.transform.position - t.forward * (3 + k / 4 * 2.2f) + t.right * ((k % 4 - 1.5f) * 2);
+                float d = Vector3.Distance(slot, transform.position);
+                if (d > 85 && World.OnNav(pl.transform.position - pl.CamForward * 22, 10, out var tp)) { ag.Warp(tp); return; }
+                if (d > 1.6f && World.OnNav(slot, 4, out var s)) Go(s, d > 14 ? (Mounted ? 13 : 7.5f) : d > 5 ? 5 : 2.6f); else Halt();
+            }
+            else Halt();
+        }
+        else if (march.HasValue)
+        {
+            if (Vector3.Distance(march.Value, transform.position) > 5) Go(march.Value, Mounted ? 6 : 3.4f);
+            else { home = march.Value; march = null; wander = 10; }
+        }
+        else Wander();
+    }
+
+    void Wander()
+    {
+        if (ag.isOnNavMesh && ag.hasPath && ag.remainingDistance > .8f && !ag.isStopped) return;
+        if (Random.value < .06f && World.OnNav(home + Random.insideUnitSphere * wander, 4, out var p)) Go(p, 1.5f);
+    }
+
+    void Combat(float dt)
+    {
+        var to = target.Chest - Chest; float d = new Vector2(to.x, to.z).magnitude;
+        Face(to, dt);
+        aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
+        shot -= dt;
+        bool hold = follower && Game.I.order == 1;
+        if (w.ranged)
+        {
+            if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }
+            float best = w.kind == 2 ? 34 : 17;
+            bool see = d < best && See(target);
+            if (!see) { aiming = false; if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
+            Halt(); aiming = true;
+            if (shot > 0) return;
+            shot = (w.rate * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : 1);
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f;
+            Fire(target.Chest + Vector3.down * .15f, miss);
+            if (--ammo <= 0) reload = w.reload;
+            return;
+        }
+        float reach = w.reach + (Mounted ? .6f : -.15f);
+        if (d > reach) { if (!hold || d < 7) Go(target.transform.position, Mounted ? 10 : legend ? 6.8f : 4.9f); } else if (!Mounted) Halt();
+        if (wind >= 0) { if (wind > (legend ? .2f : .55f)) Release(); }
+        else if (d < reach + 1.2f && shot <= 0)
+        {
+            if (Random.value < .35f) { blocking = true; shot = Random.Range(.5f, 1.1f); }
+            else { blocking = false; StartWind(Random.Range(0, w.pole ? 4 : 3)); if (w.pole) atkDir = 3; shot = Random.Range(.9f, 1.7f) * (legend ? .3f : 1); }
+        }
+    }
+
+    void Face(Vector3 d, float dt)
+    {
+        d.y = 0;
+        if (d.sqrMagnitude > .02f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), dt * (Mounted ? 170 : 400));
+    }
+
+    void Update()
+    {
+        float dt = Time.deltaTime;
+        float cd = (Camera.main.transform.position - transform.position).sqrMagnitude;
+        bool vis = cd < 170 * 170;
+        if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
+        if (dead) { if (vis) Animate(0, dt); return; }
+        if ((think -= dt) <= 0) Think();
+        velocity = ag.enabled ? ag.velocity : Vector3.zero;
+        if (target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
+        else
+        {
+            target = null; aiming = blocking = false; wind = -1;
+            if (velocity.sqrMagnitude > .1f) Face(velocity, dt);
+            else if (role != Role.None && Vector3.Distance(Player.I.transform.position, transform.position) < 5) Face(Player.I.transform.position - transform.position, dt);
+            if (hp < maxHp) hp += dt * 1.5f;
+        }
+        if (w != null) TickMelee(dt, transform.forward);
+        if (!vis) return;
+        // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面
+        if (ag.enabled && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);
+        float spd = velocity.magnitude;
+        if (Mounted)
+        {
+            bob = horse.Gait(spd, dt, transform.position);
+            horseBody.localPosition = Vector3.up * bob; body.localPosition = Vector3.up * (.62f + bob);
+        }
+        Animate(Mounted ? 0 : spd, dt);
+    }
+}

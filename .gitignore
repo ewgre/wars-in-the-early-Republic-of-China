@@ -1,0 +1,16 @@
+# Unity 產生的檔案
+Library/
+Logs/
+Temp/
+obj/
+UserSettings/
+*.csproj
+*.sln
+# 遊戲輸出與測試結果
+/Build*/
+# 本機工具（Blender）
+/_tools/
+# 可由 build_models.py 重新產生
+*.blend
+*.blend1
+__pycache__/

@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+/// <summary>大會戰：兩國各派數十人，在山林野戰或攻城。a 是進攻方，b 是防守方。</summary>
+public class Battle
+{
+    public Fac a, b; public Site site; public Vector3 pos, dir; public string name; public int ra, rb, side = -1, kills;   // side：玩家幫 0=a 1=b
+    public float muster = 120, wave, shell = 6, t; public bool live, asked;
+    public readonly List<Npc> ua = new List<Npc>(), ub = new List<Npc>();
+    static int Alive(List<Npc> l) => l.Count(n => n && !n.dead);
+    public int Garrison => site == null ? 0 : site.live ? Alive(site.garrison) : site.troops;
+    public int Na => ra + Alive(ua); public int Nb => rb + Alive(ub) + Garrison;
+}
+
+public partial class Game
+{
+    public Battle battle; float battleCd = 100; const int SideTotal = 40, FieldMax = 24;
+
+    // ============================================================ 國力平衡：AI 之間會互有勝負，但不會滅國
+    float fallCd = 120;
+    int Holds(Fac f) => World.Sites.Count(s => s.Capturable && s.owner == f);
+    /// <summary>AI 之間的攻佔限制：不能拿走最後的據點、不能無限擴張、陷落要有間隔。玩家參與的一律不受限。</summary>
+    public bool MayTake(Site s, Fac f, bool cooldown = true)
+    {
+        if (f == Fac.Player || s.owner == Fac.Player || s.home == f) return true;
+        if (Holds(s.owner) <= (s.owner == Fac.Bandit ? 2 : 1) || Holds(f) >= 4) return false;
+        return !cooldown || fallCd <= 0;
+    }
+
+    /// <summary>失地每隔一陣子有機會被原主收復，不保證成功。</summary>
+    void BalanceTick()
+    {
+        fallCd -= 1;
+        foreach (var s in World.Sites)
+        {
+            if (!s.Capturable || s.owner == s.home || s.owner == Fac.Player || defeated[(int)s.home]) continue;
+            if ((s.hold -= 1) > 0 || s.live || (battle != null && battle.site == s)) continue;
+            s.hold = Random.Range(180, 420); if (Random.value > .5f) continue;
+            Capture(s, s.home); s.troops = 7; HUD.News($"{Factions.Name[(int)s.home]}收復{s.name}");
+        }
+    }
+
+    // ============================================================ 發起會戰
+    void BattleTick()
+    {
+        if (battle == null) { if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 60; PickBattle(); } return; }
+        var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
+        if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
+        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); Deploy(g, true, FieldMax); Deploy(g, false, g.site != null ? 14 : FieldMax); }
+        else if (d > 300 && g.live) { g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
+        if (d < 170 && !g.asked && !pl.dead && !HUD.Modal) AskSide(g);
+        if (g.muster > 0) { if ((g.muster -= 1) <= 0) HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); return; }
+        if (g.live) LiveBattle(g);
+        else
+        {
+            if (Random.value < .45f) g.ra = Mathf.Max(0, g.ra - 1);
+            if (Random.value < .45f) { if (g.rb > 0) g.rb--; else if (g.site != null) g.site.troops--; }
+        }
+        if (g.Nb <= 3) FinishBattle(g, 0); else if (g.Na <= 3) FinishBattle(g, 1); else if (g.t > 700) FinishBattle(g, g.Na > g.Nb ? 0 : 1);
+    }
+
+    void PickBattle()
+    {
+        var p = Player.I.transform.position; float best = 1e9f; Battle pick = null;
+        for (var a = Fac.Player; a <= Fac.Japan; a++)
+        {
+            if (a == Fac.Player ? Owned == 0 : defeated[(int)a]) continue;
+            var ca = CenterOf(a);
+            for (var b = Fac.Player; b <= Fac.Japan; b++)
+            {
+                if (a == b || !AtWar(a, b) || (b == Fac.Player ? Owned == 0 : defeated[(int)b]) || (a == Fac.Player && Random.value < .5f)) continue;
+                var cb = CenterOf(b); if (Flat(ca, cb) > 850) continue;
+                bool siege = Random.value < .5f && a != Fac.Player; Site s = null; Vector3 at;
+                if (siege)
+                {
+                    s = World.Sites.Where(k => k.Capturable && k.owner == b).OrderBy(k => (MayTake(k, a, false) ? 0 : 1000) + Flat(k.Pos, ca) * (k.home == a ? .5f : 1)).FirstOrDefault(); if (s == null) continue; at = s.Pos;
+                }
+                else at = FieldFor(ca, cb);
+                float score = Flat(at, p) * Random.Range(.6f, 1.6f); if (score < best) { best = score; pick = new Battle { a = a, b = b, site = s, pos = at }; }
+            }
+        }
+        if (pick != null) StartBattle(pick.a, pick.b, pick.site);
+    }
+
+    Vector3 CenterOf(Fac f) { var l = World.Sites.Where(s => s.Capturable && s.owner == f).ToList(); if (l.Count == 0) return Vector3.zero; var v = Vector3.zero; foreach (var s in l) v += s.Pos; return v / l.Count; }
+    static Vector3 FieldFor(Vector3 a, Vector3 b) { var f = World.Fields.OrderBy(x => Flat(new Vector3(x.x, 0, x.y), (a + b) / 2)).First(); return World.At(f.x, f.y); }
+
+    public void StartBattle(Fac a, Fac b, Site site)
+    {
+        var g = new Battle { a = a, b = b, site = site, ra = SideTotal, rb = site != null ? SideTotal - 14 : SideTotal };
+        Vector3 ca = CenterOf(a), cb = CenterOf(b);
+        if (site != null)
+        {
+            g.pos = site.Pos; g.name = site.name + "攻城戰"; g.dir = ca - site.Pos; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.forward; g.dir.Normalize();
+            if (site.kind == SiteKind.Town) g.dir = new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)).First();   // 對準城門
+        }
+        else
+        {
+            g.pos = FieldFor(ca, cb); g.name = World.FieldName[Array.FindIndex(World.Fields, f => Mathf.Abs(f.x - g.pos.x) < 1 && Mathf.Abs(f.y - g.pos.z) < 1)] + "會戰";
+            g.dir = ca - cb; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.right; g.dir.Normalize();
+        }
+        battle = g; if (a == Fac.Player) g.side = 0; else if (b == Fac.Player) g.side = 1; g.asked = g.side >= 0;
+        HUD.Toast($"號外：{g.name}！{Factions.Name[(int)a]}與{Factions.Name[(int)b]}各調集數十人，約兩分鐘後開戰（按 M 看位置）");
+        if (g.side >= 0) { SetWaypoint(g.pos); Sfx.Play("gong", Player.I.transform.position); }
+    }
+
+    /// <summary>領主花錢調集大軍，攻打最近的敵方據點。</summary>
+    public void RaiseArmy()
+    {
+        var p = Player.I.transform.position; var t = World.Sites.Where(s => s.Capturable && s.owner != Fac.Player && s.owner != Fac.Bandit && AtWar(Fac.Player, s.owner)).OrderBy(s => Flat(s.Pos, p)).FirstOrDefault();
+        if (t == null) { HUD.Toast("要先向某一國宣戰"); return; }
+        if (battle != null) { HUD.Toast("眼下已有一場大會戰，等它結束再出兵"); return; }
+        if (Pay(300)) StartBattle(Fac.Player, t.owner, t);
+    }
+
+    void AskSide(Battle g)
+    {
+        g.asked = true; string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
+        HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{g.Nb} 人）。\n\n帶著部隊加入一方，打贏可得 250 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
+            ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null));
+    }
+
+    string Quit(Fac foe) => allegiance != Fac.Player && allegiance == foe ? "（等於離開自己的部隊）" : "";
+
+    public void TakeSide(int k)
+    {
+        var g = battle; if (g == null) return; g.side = k; g.asked = true; var foe = k == 0 ? g.b : g.a;
+        if (allegiance == foe) allegiance = Fac.Player; AddRel(foe, -8); HUD.Toast($"你加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營");
+        foreach (var n in g.ua) Flag(g, n, 0); foreach (var n in g.ub) Flag(g, n, 1);
+    }
+
+    static void Flag(Battle g, Npc n, int s) { if (!n) return; n.ally = g.side == s && n.fac != Fac.Player; n.angry = g.side >= 0 && g.side != s; }
+
+    // ============================================================ 現場
+    static Vector3 Base(Battle g, bool A) => g.site == null ? g.pos + g.dir * (A ? 62 : -62) : g.pos + g.dir * (A ? 104 : g.site.kind == SiteKind.Town ? 34 : 14);
+
+    void Deploy(Battle g, bool A, int n)
+    {
+        var l = A ? g.ua : g.ub; var f = A ? g.a : g.b; var at = Base(g, A); var fwd = A ? -g.dir : g.dir; var right = Vector3.Cross(Vector3.up, fwd); int wide = g.site != null && !A ? 5 : 10;
+        for (int i = 0; i < n; i++)
+        {
+            if ((A ? g.ra : g.rb) <= 0) return; if (A) g.ra--; else g.rb--;
+            var p = at + right * ((i % wide - (wide - 1) / 2f) * 2.4f) - fwd * (i / wide * 2.6f); p.y = World.H(p.x, p.z);
+            var u = i == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); u.squad = true; u.battle = g; u.wander = 3; Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
+        }
+    }
+
+    static int Recall(List<Npc> l) { int k = 0; foreach (var n in l) if (n && !n.dead) { k++; Destroy(n.gameObject); } l.Clear(); return k; }
+
+    void LiveBattle(Battle g)
+    {
+        g.ua.RemoveAll(n => !n || n.dead); g.ub.RemoveAll(n => !n || n.dead);
+        if (g.site != null) foreach (var n in g.site.garrison) Flag(g, n, 1);
+        if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
+        {
+            g.wave = 3; if (g.ua.Count < FieldMax - 6) Deploy(g, true, 6); if (g.ub.Count < FieldMax - 6) Deploy(g, false, 6);
+            Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.ua, Base(g, true), g.site != null ? 60 : 999);
+        }
+        if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f); var l = Random.value < .5f ? g.ua : g.ub; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
+    }
+
+    static void Orders(List<Npc> l, List<Npc> foes, Vector3 fallback, float range)
+    {
+        foreach (var n in l)
+        {
+            if (n.target) continue; Npc best = null; float d = range;
+            foreach (var f in foes) { float q = Flat(f.transform.position, n.transform.position); if (q < d) { d = q; best = f; } }
+            if (best) n.march = best.transform.position; else if (foes.Count == 0) n.march = fallback;
+        }
+    }
+
+    static void Shell(Vector3 p)
+    {
+        p.y = World.Ground(p); Sfx.Play("boom", p, .8f);
+        Art.Puff(p + Vector3.up, new Color(1, .6f, .2f, .9f), 18, 1.6f, 6, .5f); Art.Puff(p + Vector3.up, new Color(.35f, .3f, .24f, .8f), 26, 2.2f, 5, 1.8f);
+        foreach (var a in Actor.All.ToArray()) { if (a.dead) continue; float r = Vector3.Distance(a.transform.position, p); if (r < 5) a.Damage((5 - r) * (a is Player ? 7 : 16), null, a.Chest, Vector3.up); }
+    }
+
+    /// <summary>win：0 進攻方勝 1 防守方勝 -1 不了了之。</summary>
+    void FinishBattle(Battle g, int win)
+    {
+        battle = null; battleCd = Random.Range(170, 280); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
+        if (win >= 0)
+        {
+            string w = Factions.Name[(int)(win == 0 ? g.a : g.b)], l = Factions.Name[(int)(win == 0 ? g.b : g.a)];
+            if (g.live || g.side >= 0) HUD.Toast($"{g.name}結束：{w}擊敗{l}"); else HUD.News($"{g.name}：{w}擊敗{l}");
+            if (g.side == win) { int m = 250 + g.kills * 8; money += m; if (g.side == 0 ? g.a != Fac.Player : g.b != Fac.Player) AddRel(win == 0 ? g.a : g.b, 15); HUD.Toast($"戰功封賞 {m} 大洋（擊倒 {g.kills} 人）"); Sfx.Play("gong", Player.I.transform.position, .7f); if (step == 3) step = 4; }
+            if (win == 0 && g.site != null)
+            {
+                if (MayTake(g.site, g.a, false)) { int left = g.Na; Capture(g.site, g.a); if (!g.site.live) g.site.troops = Mathf.Clamp(left / 2, 5, 12); }
+                else { g.site.troops = Mathf.Max(3, g.site.troops); HUD.News($"{w}攻破{g.site.name}外圍，劫掠後撤兵"); }
+            }
+        }
+        foreach (var n in g.ua.Concat(g.ub)) if (n) { n.battle = null; n.ally = n.angry = false; if (n.site == null && !n.dead) { n.march = Base(g, g.ua.Contains(n)); Destroy(n.gameObject, 45); } }
+        if (g.site != null) foreach (var n in g.site.garrison) if (n) n.ally = n.angry = false;
+    }
+}

@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>物品編號：0-19 是武器（Weapon.All），100 起是裝備（Gear.All）。</summary>
+public static class Item
+{
+    public const int GearBase = 100;
+    static readonly int[] Plain = { 8, 14, 60, 45 }, Fine = { 45, 55, 220, 160 };
+    public static bool IsGear(int i) => i >= GearBase;
+    public static Weapon W(int i) => Weapon.All[i];
+    public static Gear G(int i) => Gear.All[i - GearBase];
+    public static string Name(int i) => IsGear(i) ? G(i).name : W(i).name;
+    public static int Tier(int i) => IsGear(i) ? 0 : W(i).tier;
+    /// <summary>商人收購二手貨的價錢，遠低於新品。</summary>
+    public static int Price(int i) => IsGear(i) ? G(i).price / 2 : W(i).tier == 2 ? 600 : (W(i).tier == 1 ? Fine : Plain)[W(i).kind];
+    public static string Text(int i)
+    {
+        if (IsGear(i)) return $"{Gear.Slot[G(i).slot]}　{G(i).Text}";
+        var w = W(i); return $"{(w.ranged ? "槍械" : "刀槍")}　傷害 {w.dmg:0}" + (w.ranged ? $"　彈匣 {w.mag} 發　射程 {w.range:0} 公尺" : $"　長度 {w.reach:0.0} 公尺");
+    }
+}
+
+public partial class Player
+{
+    public const int BagMax = 12, SaddleMax = 16;
+    public readonly List<int> bag = new List<int>();
+
+    /// <summary>用得到馬鞍袋的馬：騎著的，或十公尺內自己的馬。</summary>
+    public Horse NearHorse => horse ? horse : Horse.All.Where(h => h && h.owned && !h.dead && Vector3.Distance(h.transform.position, transform.position) < 10).OrderBy(h => Vector3.Distance(h.transform.position, transform.position)).FirstOrDefault();
+    public bool HasGear(int k) => worn[Gear.All[k].slot] == k || bag.Contains(Item.GearBase + k) || NearHorse && NearHorse.bag.Contains(Item.GearBase + k);
+    public bool Room => bag.Count < BagMax || NearHorse && NearHorse.bag.Count < SaddleMax;
+
+    /// <summary>騎馬時先放馬鞍袋，走路時先放背包；都滿了回傳 null。</summary>
+    string Stow(int item)
+    {
+        var h = NearHorse; bool inBag = bag.Count < BagMax, inSaddle = h && h.bag.Count < SaddleMax;
+        if (inSaddle && (horse || !inBag)) { h.bag.Add(item); return "馬鞍袋"; }
+        if (inBag) { bag.Add(item); return "背包"; }
+        return null;
+    }
+
+    /// <summary>換下來的東西：放得下就收好，放不下就放在腳邊。</summary>
+    void PutAway(int item) { if (Stow(item) == null) { Pickup.DropItem(item, transform.position + transform.right); HUD.Toast($"背包滿了，{Item.Name(item)}放在地上"); } }
+
+    // ------------------------------------------------------------ 撿
+    public bool Take(Pickup k)
+    {
+        bool ok = k.gear >= 0 ? PickUpGear(k.gear) : PickUp(k.w, !k.spent);
+        if (ok) Destroy(k.gameObject); return ok;
+    }
+
+    public bool PickUpGear(int k)
+    {
+        var g = Gear.All[k]; int now = worn[g.slot];
+        if (now < 0 || Gear.All[now].price < g.price) { Wear(k); HUD.Toast($"撿到並穿上{g.name}（{g.Text}）"); }
+        else { string at = Stow(Item.GearBase + k); if (at == null) { HUD.Toast("背包和馬鞍袋都滿了"); return false; } HUD.Toast($"{g.name}放進{at}"); }
+        Sfx.Play("coin", transform.position, .5f); return true;
+    }
+
+    /// <summary>比手上的好就直接裝備，否則收進背包或馬鞍袋。fresh：槍裡還有子彈。</summary>
+    public bool PickUp(Weapon n, bool fresh = true)
+    {
+        var old = slots[n.kind];
+        if (old != null && old.tier >= n.tier)
+        {
+            string at = Stow(n.Id); if (at == null) { HUD.Toast("背包和馬鞍袋都滿了"); return false; }
+            if (n.ranged && fresh) reserve[n.kind] += n.mag * 2;
+            HUD.Toast($"{n.name}放進{at}（可賣 {Item.Price(n.Id)} 大洋）"); Sfx.Play("clang", transform.position, .4f); return true;
+        }
+        if (n.ranged && fresh) { reserve[n.kind] += n.mag * 2; ammo[n.kind] = n.mag; }
+        Hold(n); if (old != null) PutAway(old.Id);
+        HUD.Toast((n.tier == 2 ? "獲得傳奇武器！" : "獲得") + n.name + $"（按 {n.kind + 1} 使用）"); Sfx.Play(n.tier == 2 ? "gong" : "clang", transform.position, .7f);
+        return true;
+    }
+
+    void Hold(Weapon n) { slots[n.kind] = n; ammo[n.kind] = Mathf.Min(ammo[n.kind], n.mag); SetSlot(n.kind); }
+
+    // ------------------------------------------------------------ 物品欄操作。src：0 手上武器 1 穿戴 2 背包 3 馬鞍袋 4 物品庫
+    public static int Cap(int src) => src == 4 ? Game.VaultMax : src == 3 ? SaddleMax : BagMax;
+    public List<int> List(int src) => src == 4 ? Game.I.vault : src == 3 ? NearHorse ? NearHorse.bag : null : src == 2 ? bag : null;
+    public int At(int src, int i)
+    {
+        if (src == 0) return i < 4 && slots[i] != null ? slots[i].Id : -1;
+        if (src == 1) return i < 5 && worn[i] >= 0 ? Item.GearBase + worn[i] : -1;
+        var l = List(src); return l != null && i >= 0 && i < l.Count ? l[i] : -1;
+    }
+
+    /// <summary>把東西從原本的位置拿出來；最後一把武器不能拿掉。</summary>
+    bool Remove(int src, int i)
+    {
+        if (At(src, i) < 0) return false;
+        if (src >= 2) { List(src).RemoveAt(i); return true; }
+        if (src == 1) { worn[i] = -1; RecalcGear(); return true; }
+        if (slots.Count(x => x != null) < 2) { HUD.Toast("至少要留一把武器在身上"); return false; }
+        slots[i] = null; if (slot == i) SetSlot(Array.FindIndex(slots, x => x != null)); return true;
+    }
+
+    /// <summary>背包裡的東西拿來用：換上武器或穿上裝備，原本的放回同一格。</summary>
+    public void UseItem(int src, int i)
+    {
+        int it = At(src, i); if (it < 0 || src < 2) return; var l = List(src); int old = Item.IsGear(it) ? At(1, Item.G(it).slot) : At(0, Item.W(it).kind);
+        if (old >= 0) l[i] = old; else l.RemoveAt(i);
+        if (Item.IsGear(it)) { worn[Item.G(it).slot] = it - Item.GearBase; RecalcGear(); } else Hold(Item.W(it));
+        Sfx.Play("clang", transform.position, .4f);
+    }
+
+    public bool MoveItem(int src, int i, int to)
+    {
+        int it = At(src, i); var l = List(to); if (it < 0 || l == null || src == to) return false;
+        if (l.Count >= Cap(to)) { HUD.Toast(new[] { "背包", "馬鞍袋", "物品庫" }[to - 2] + "滿了"); return false; }
+        if (!Remove(src, i)) return false; l.Add(it); return true;
+    }
+
+    /// <summary>背包與馬鞍袋的東西一次全部存進物品庫。</summary>
+    public void StoreAll() { foreach (int src in new[] { 2, 3 }) while (At(src, 0) >= 0 && Game.I.vault.Count < Game.VaultMax) MoveItem(src, 0, 4); if (Game.I.vault.Count >= Game.VaultMax) HUD.Toast("物品庫滿了"); }
+
+    public void DropItem(int src, int i) { int it = At(src, i); if (it >= 0 && Remove(src, i)) Pickup.DropItem(it, transform.position + CamForward * 1.6f); }
+
+    public int SellItem(int src, int i)
+    {
+        int it = At(src, i); if (it < 0 || !Remove(src, i)) return 0;
+        int c = Item.Price(it); Game.I.money += c; Sfx.Play("coin", transform.position); HUD.Toast($"賣出{Item.Name(it)}，得 {c} 大洋"); return c;
+    }
+
+    /// <summary>一次賣掉背包與馬鞍袋裡所有普通武器；精良、傳奇與裝備不動。</summary>
+    public int SellPlain()
+    {
+        int sum = 0, n = 0;
+        foreach (int src in new[] { 2, 3 }) { var l = List(src); if (l == null) continue; foreach (int it in l) if (!Item.IsGear(it) && Item.Tier(it) == 0) { sum += Item.Price(it); n++; } l.RemoveAll(it => !Item.IsGear(it) && Item.Tier(it) == 0); }
+        if (n == 0) { HUD.Toast("沒有普通武器可以賣"); return 0; }
+        Game.I.money += sum; Sfx.Play("coin", transform.position); HUD.Toast($"賣出 {n} 把武器，得 {sum} 大洋"); return sum;
+    }
+}
+
+/// <summary>物品欄畫面：左邊是身上的裝備，中間背包，右邊馬鞍袋。</summary>
+public partial class HUD
+{
+    bool inv, vaultMode; Npc buyer; int selSrc = -1, selIdx, page; const float Cell = 112, Gap = 6;
+    static readonly Dictionary<string, RenderTexture> icons = new Dictionary<string, RenderTexture>();
+
+    public static bool BagOpen => I && I.inv;
+    /// <summary>n 不是 null 時是跟商人賣東西。</summary>
+    public static void OpenBag(Npc n = null, bool store = false) { Close(); I.inv = true; I.vaultMode = store; I.buyer = store ? null : n; I.host = n; I.selSrc = -1; I.page = 0; }
+    Npc host; const int Page = 20;
+
+    float PanelW => vaultMode ? 1560 : 1320;
+    Vector2 InvOrigin => new Vector2(W / 2 - PanelW / 2, 90);
+    int Count(int src) => src == 4 ? vaultMode ? Page : 0 : src < 2 && vaultMode ? 0 : src == 0 ? 4 : src == 1 ? 5 : src == 2 ? Player.BagMax : Player.SaddleMax;
+    int Index(int src, int i) => src == 4 ? page * Page + i : i;
+    Rect CellRect(int src, int i)
+    {
+        var o = InvOrigin + new Vector2(30, 150); float s = Cell + Gap;
+        if (src < 2) return new Rect(o.x + src * s, o.y + i * s, Cell, Cell);
+        return new Rect(o.x + (src == 4 ? 0 : (src == 2 ? 290 : 800) + (vaultMode ? 226 : 0)) + i % 4 * s, o.y + i / 4 * s, Cell, Cell);
+    }
+    /// <summary>自動測試用：某一格的中心座標。</summary>
+    public static Vector2 CellCenter(int src, int i) => I.CellRect(src, i).center;
+
+    public static void InvClick(Vector2 at, int button, int clicks)
+    {
+        var p = Player.I;
+        for (int src = 0; src < 5; src++)
+            for (int c = 0; c < I.Count(src); c++)
+            {
+                if (!I.CellRect(src, c).Contains(at)) continue; int i = I.Index(src, c), it = p.At(src, i); if (it < 0) { I.selSrc = -1; return; }
+                I.selSrc = src; I.selIdx = i;
+                if (I.vaultMode && (button == 1 || clicks == 2)) p.MoveItem(src, i, src == 4 ? 2 : 4);
+                else if (button == 1) p.MoveItem(src, i, src == 2 ? 3 : 2);
+                else if (clicks == 2) { if (I.buyer) { if (Item.Tier(it) < 2) p.SellItem(src, i); } else if (src >= 2) p.UseItem(src, i); else p.MoveItem(src, i, 2); }
+                if (button == 1 || clicks == 2) I.selSrc = -1; return;
+            }
+    }
+
+    void Inventory(Player p, Game g)
+    {
+        if (I.buyer && I.buyer.dead) buyer = null;
+        var o = InvOrigin; var ev = Event.current; float w = PanelW; const float h = 900; bool saddle = p.NearHorse;
+        if (ev.type == EventType.MouseDown) InvClick(ev.mousePosition, ev.button, ev.clickCount);
+        if (ev.type == EventType.Repaint)
+        {
+            Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(o.x, o.y, w, h, new Color(Ink.r, Ink.g, Ink.b, .96f)); Box(o.x, o.y, 6, h, Red);
+            Label(o.x + 30, o.y + 18, 600, 60, vaultMode ? "物品庫" : buyer ? "賣給商人" : "物品欄", big, Gold); Label(o.x + 330, o.y + 32, 960, 34, vaultMode ? $"身上 {g.money} 大洋　　庫存 {g.vaultMoney} 大洋　　各地的物品庫互通，死掉也不會不見" : $"大洋 {g.money}　　{g.GearSummary()}", txt, Paper);
+            Label(o.x + 30, o.y + 108, 440, 34, vaultMode ? $"物品庫　{g.vault.Count}/{Game.VaultMax}（第 {page + 1}/2 頁）" : "身上裝備", txt, Gold); float bagX = CellRect(2, 0).x; Label(bagX, o.y + 108, 470, 34, $"背包　{p.bag.Count}/{Player.BagMax}", txt, Gold);
+            Label(bagX + 510, o.y + 108, 480, 34, saddle ? $"馬鞍袋　{p.NearHorse.bag.Count}/{Player.SaddleMax}" : "馬鞍袋（要在自己的馬旁邊）", txt, saddle ? Gold : new Color(1, 1, 1, .4f));
+            for (int src = 0; src < 5; src++) for (int i = 0; i < Count(src); i++) DrawCell(p, src, i, src != 3 || saddle);
+        }
+        // 下方：選取的物品與動作
+        int it = selSrc < 0 ? -1 : p.At(selSrc, selIdx); float y = o.y + h - 130, x = o.x + (vaultMode ? 30 : 320);
+        if (it < 0) Label(x, y + 6, 960, vaultMode ? 34 : 70, vaultMode ? "點兩下或按右鍵：存進物品庫，或從物品庫拿到背包。" : buyer ? "點一下選取，點兩下直接賣出。右鍵在背包與馬鞍袋之間移動。" : "點一下選取，點兩下換上。右鍵在背包與馬鞍袋之間移動。[I] 關閉", txt, new Color(1, 1, 1, .6f));
+        else Label(x, y, 960, 34, $"{Item.Name(it)}　　{Item.Text(it)}　　收購價 {Item.Price(it)} 大洋", txt, TierColor(it));
+        float bx = x; int s = selSrc, k = selIdx;
+        void B(string t, float bw, Action a) { if (GUI.Button(new Rect(bx, y + 48, bw, 46), t, btn)) { a(); selSrc = -1; } bx += bw + 8; }
+        if (vaultMode)
+        {
+            B("存 100 大洋", 150, () => g.Bank(100)); B("全部存入", 120, () => g.Bank(g.money)); B("取 100 大洋", 150, () => g.Bank(-100)); B("全部取出", 120, () => g.Bank(-g.vaultMoney));
+            B("東西全部存入", 170, () => p.StoreAll()); B("換頁", 80, () => page = 1 - page); if (it >= 0) B(s == 4 ? "拿到背包" : "存進物品庫", 150, () => p.MoveItem(s, k, s == 4 ? 2 : 4));
+        }
+        else if (it >= 0)
+        {
+            if (buyer) B($"賣出　{Item.Price(it)} 大洋", 220, () => p.SellItem(s, k));
+            if (s >= 2) B(Item.IsGear(it) ? "穿上" : "拿來用", 110, () => p.UseItem(s, k));
+            if (s != 2) B(s < 2 ? "收進背包" : "移到背包", 130, () => p.MoveItem(s, k, 2)); if (s != 3 && saddle) B("放馬鞍袋", 130, () => p.MoveItem(s, k, 3));
+            B("丟掉", 90, () => p.DropItem(s, k));
+        }
+        bx = o.x + w - 380; if (buyer) B("賣掉所有普通武器", 240, () => p.SellPlain()); bx = o.x + w - 130; B("關閉", 100, () => { var n = host; Close(); if (n) g.Talk(n); });
+    }
+
+    static Color TierColor(int it) => Item.Tier(it) == 2 ? new Color(1, .75f, .25f) : Item.Tier(it) == 1 ? new Color(.6f, .85f, 1) : Paper;
+
+    void DrawCell(Player p, int src, int c, bool on)
+    {
+        var r = CellRect(src, c); int i = Index(src, c), it = p.At(src, i); bool sel = src == selSrc && i == selIdx && it >= 0, hover = it >= 0 && r.Contains(Event.current.mousePosition);
+        Box(r.x - 2, r.y - 2, r.width + 4, r.height + 4, sel ? Gold : new Color(.35f, .29f, .22f, on ? 1 : .3f)); Box(r.x, r.y, r.width, r.height, hover ? new Color(.33f, .24f, .17f) : new Color(.16f, .13f, .1f, 1));
+        if (it < 0) { if (src < 2) Label(r.x, r.y, r.width, r.height, src == 0 ? new[] { "刀", "長槍", "步槍", "手槍" }[i] : Gear.Slot[i], center, new Color(1, 1, 1, .22f)); return; }
+        if (Item.IsGear(it)) { Label(r.x, r.y + 4, r.width, 70, Gear.Slot[Item.G(it).slot].Substring(0, 1), Center(big), new Color(.85f, .72f, .5f)); big.alignment = TextAnchor.MiddleLeft; }
+        else GUI.DrawTexture(new Rect(r.x + 14, r.y + 2, 84, 84), Icon(Item.W(it).model));
+        small.alignment = TextAnchor.MiddleCenter; Label(r.x, r.y + 82, r.width, 28, Item.Name(it).Replace("傳奇・", ""), small, TierColor(it));
+        if (buyer) { small.alignment = TextAnchor.UpperRight; Label(r.x, r.y + 2, r.width - 6, 24, Item.Price(it).ToString(), small, Gold); }
+        small.alignment = TextAnchor.UpperLeft;
+    }
+
+    /// <summary>用一台臨時相機把武器模型拍成圖示，每種只拍一次。</summary>
+    static RenderTexture Icon(string model)
+    {
+        if (icons.TryGetValue(model, out var t) && t && t.IsCreated()) return t;
+        t = new RenderTexture(168, 168, 16, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+        const int layer = 31; var at = new Vector3(0, 900, 0); var go = Art.Spawn(model, at); Art.SetLayer(go, layer);
+        var rs = go.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); var e = b.extents;
+        // 沿最薄的方向看過去，讓最長的方向斜放在格子裡
+        int thin = e.x <= e.y && e.x <= e.z ? 0 : e.y <= e.z ? 1 : 2, lng = e.x >= e.y && e.x >= e.z ? 0 : e.y >= e.z ? 1 : 2; Vector3 look = Vector3.zero, along = Vector3.zero; look[thin] = 1; along[lng] = 1;
+        var c = new GameObject("IconCam").AddComponent<Camera>(); c.enabled = false; c.orthographic = true; c.orthographicSize = Mathf.Max(e.x, e.y, e.z) * .8f; c.cullingMask = 1 << layer; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.16f, .13f, .1f, 1);
+        c.nearClipPlane = .1f; c.farClipPlane = 20; c.transform.SetPositionAndRotation(b.center - look * 8, Quaternion.LookRotation(look, along) * Quaternion.Euler(0, 0, 45));
+        var l = new GameObject("IconLight").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.6f; l.cullingMask = 1 << layer; l.transform.rotation = c.transform.rotation * Quaternion.Euler(35, 25, 0);
+        c.targetTexture = t; c.Render(); c.targetTexture = null;
+        DestroyImmediate(go); DestroyImmediate(c.gameObject); DestroyImmediate(l.gameObject); icons[model] = t; return t;
+    }
+}

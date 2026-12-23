@@ -1,0 +1,292 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>介面：狀態列、通緝星、小地圖、對話選單、大地圖、說明。</summary>
+public partial class HUD : MonoBehaviour
+{
+    public static float sens = 2.2f, hurt;
+    static HUD I;
+    string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
+    readonly List<(string s, float t)> toasts = new List<(string, float)>();
+    public static bool Modal => I && (I.opts != null || I.map || I.inv);
+    public static string LastTitle => I.opts == null ? null : I.title;
+    public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
+    GUIStyle txt, big, btn, center, small; Texture2D dot; float W, H;
+    static readonly Color Ink = new Color(.09f, .075f, .06f, .9f), Paper = new Color(1, .96f, .87f), Gold = new Color(1, .83f, .47f), Red = new Color(.75f, .2f, .15f);
+
+    void Awake() { I = this; dot = Texture2D.whiteTexture; }
+
+    public static void Toast(string s)
+    {
+        if (!I) return;
+        I.toasts.Add((s, Time.unscaledTime)); if (I.toasts.Count > 6) I.toasts.RemoveAt(0);
+        Log.Add(s);
+    }
+    static readonly List<string> news = new List<string>();
+    /// <summary>遠方戰報：只記在大地圖旁，不打擾畫面。</summary>
+    public static void News(string s) { news.Insert(0, $"第 {Game.I.day} 天　" + s); if (news.Count > 14) news.RemoveAt(14); }
+    public static readonly List<string> Log = new List<string>();
+
+    /// <summary>按 Esc 時要回去的上一層；沒有就直接關閉。</summary>
+    public static Action back;
+    public static void ClearLog() { news.Clear(); I.toasts.Clear(); }
+    public static void Menu(string t, string b, params (string, Action)[] o) { back = null; I.title = t; I.body = b; I.opts = o; I.scroll = Vector2.zero; I.map = I.inv = false; }
+    public static void Choose(int i) { var a = I.opts[i].a; I.opts = null; a?.Invoke(); }
+    public static int Find(string s) => I.opts == null ? -1 : Array.FindIndex(I.opts, o => o.t.Contains(s));
+    public static void Close() { back = null; I.opts = null; I.map = I.inv = false; }
+    public static void OpenMap(float z = 2.2f) { I.inv = false; I.map = true; I.drag = false; I.zoom = z; var p = Player.I.transform.position; I.mapC = new Vector2(p.x, p.z); }
+    Vector2 mapC, dragAt; float zoom = 2.2f, dragged; bool drag; Material mapMat; Texture2D tri;
+
+    public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
+        "移動　WASD　　疾跑／疾馳　Shift　　跳躍／手煞車　空白鍵\n互動、上馬、搶車　E　　搶劫路人　G　　喇叭　H\n" +
+        "攻擊　按住左鍵蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　右鍵　　換彈　R　　金創藥　T\n" +
+        "武器　1 大刀　2 長槍　3 步槍　4 駁殼槍\n部隊　F1 跟隨　F2 固守　F3 衝鋒\n領地與外交　L　　物品欄　I　　地圖　M（點一下標記目的地，會沿路帶你過去）\n存檔 F5　讀檔 F9　　選單 Esc（開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見。", (label, then));
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
+        }
+        if (Input.GetKeyDown(KeyCode.I)) { if (inv) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenBag(); }
+        if (Input.GetKeyDown(KeyCode.M) && opts == null) { if (map) map = false; else OpenMap(); }
+        if (opts != null) for (int i = 0; i < Mathf.Min(9, opts.Length); i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { Choose(i); break; }
+        if (!AutoTest.Running) Time.timeScale = Modal ? 0 : Game.I.Waiting ? 2.5f : 1;      // 昏迷等勝負時加快
+        Cursor.lockState = Modal ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = Modal;
+        hurt = Mathf.MoveTowards(hurt, 0, Time.unscaledDeltaTime * 1.5f);
+    }
+
+    void Box(float x, float y, float w, float h, Color c) { GUI.color = c; GUI.DrawTexture(new Rect(x, y, w, h), dot); GUI.color = Color.white; }
+    void Bar(float x, float y, float w, float h, float v, Color c) { Box(x - 2, y - 2, w + 4, h + 4, Ink); Box(x, y, w * Mathf.Clamp01(v), h, c); }
+    void Label(float x, float y, float w, float h, string s, GUIStyle st, Color c)
+    {
+        st.normal.textColor = new Color(0, 0, 0, .75f * c.a); GUI.Label(new Rect(x + 1.5f, y + 1.5f, w, h), s, st);
+        st.normal.textColor = c; GUI.Label(new Rect(x, y, w, h), s, st);
+    }
+
+    /// <summary>白色三角箭頭（尾端內凹），代表玩家自己。</summary>
+    static Texture2D MakeTri()
+    {
+        const int n = 64; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var c = new Color[n * n];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+        {
+            float a = 0;
+            for (int s = 0; s < 9; s++) { float u = Mathf.Abs((x + (s % 3 + .5f) / 3) / n - .5f), v = (y + (s / 3 + .5f) / 3) / n; if (u < (.98f - v) * .46f && v > .04f + (.5f - u) * .42f) a += 1 / 9f; }
+            c[y * n + x] = new Color(1, 1, 1, a);
+        }
+        t.SetPixels(c); t.Apply(); return t;
+    }
+
+    void Arrow(Vector2 at, float size, float yaw)
+    {
+        var m = GUI.matrix; GUI.matrix = m * Matrix4x4.TRS(at, Quaternion.Euler(0, 0, yaw), Vector3.one) * Matrix4x4.Translate(-at);
+        foreach (int k in new[] { 6, 0 }) { GUI.color = k > 0 ? Color.black : Color.white; GUI.DrawTexture(new Rect(at.x - (size + k) / 2, at.y - (size + k) / 2, size + k, size + k), tri); }
+        GUI.color = Color.white; GUI.matrix = m;
+    }
+
+    /// <summary>沿路線每隔幾公尺畫一點，連成一條線。</summary>
+    void DrawRoute(Game g, float step, float size, Func<Vector3, Vector2?> to)
+    {
+        var c = g.RouteColor; float left = 0;
+        for (int i = 0; i + 1 < g.route.Count; i++)
+        {
+            Vector3 a = g.route[i], b = g.route[i + 1]; a.y = b.y = 0; float len = Vector3.Distance(a, b);
+            for (; left < len; left += step) { var q = to(Vector3.Lerp(a, b, left / len)); if (q.HasValue) Box(q.Value.x - size / 2, q.Value.y - size / 2, size, size, c); }
+            left -= len;
+        }
+    }
+
+    void Styles()
+    {
+        tri = MakeTri(); mapMat = new Material(Resources.Load<Shader>("Shaders/Map"));
+        var f = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei UI", "Microsoft JhengHei", "Microsoft YaHei" }, 22);
+        var k = Font.CreateDynamicFontFromOSFont(new[] { "DFKai-SB", "KaiTi", "Microsoft JhengHei" }, 44);
+        txt = new GUIStyle(GUI.skin.label) { font = f, fontSize = 22, wordWrap = true }; small = new GUIStyle(txt) { fontSize = 17, wordWrap = false };
+        center = new GUIStyle(txt) { alignment = TextAnchor.MiddleCenter }; big = new GUIStyle(txt) { font = k, fontSize = 44, alignment = TextAnchor.MiddleLeft, wordWrap = false };
+        btn = new GUIStyle(txt) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(16, 10, 7, 7) };
+        var n = new Texture2D(1, 1); n.SetPixel(0, 0, new Color(.2f, .16f, .12f, .95f)); n.Apply(); var h = new Texture2D(1, 1); h.SetPixel(0, 0, new Color(.48f, .16f, .11f, 1)); h.Apply();
+        btn.normal.background = n; btn.hover.background = btn.active.background = h; btn.normal.textColor = btn.hover.textColor = btn.active.textColor = Paper;
+    }
+
+    void OnGUI()
+    {
+        if (txt == null) Styles();
+        float s = Screen.height / 1080f; H = 1080; W = Screen.width / s; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
+        var p = Player.I; var g = Game.I; if (!p || !g) return;
+        if (Event.current.type == EventType.Repaint) { if (hurt > 0) Box(0, 0, W, H, new Color(.5f, .03f, .02f, hurt * .28f)); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map) Status(p, g); }
+        if (map) BigMap(g);
+        if (inv) Inventory(p, g);
+        if (opts != null) Dialog();
+        if (Event.current.type != EventType.Repaint || g.title) return;
+        float y = 150;
+        for (int i = 0; i < toasts.Count; i++)
+        {
+            float a = Mathf.Clamp01(5.5f - (Time.unscaledTime - toasts[i].t)); if (a <= 0) continue;
+            float lim = Modal ? 460 : 900, w = Mathf.Min(lim, txt.CalcSize(new GUIContent(toasts[i].s)).x + 36), h = txt.CalcHeight(new GUIContent(toasts[i].s), w - 30) + 8;
+            float x = Modal ? W - 20 - w : W / 2 - w / 2;      // 開著選單或地圖時改放右側，不遮內容
+            Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .72f * a)); Label(x + 14, y + 3, w - 28, h, toasts[i].s, center, new Color(Paper.r, Paper.g, Paper.b, a)); y += h + 5;
+        }
+    }
+
+    void Status(Player p, Game g)
+    {
+        // 左下：體力
+        Box(30, H - 178, 420, 148, new Color(0, 0, 0, .35f)); Box(W - 300, 24, 280, 72, new Color(0, 0, 0, .35f)); Box(40, 28, Mathf.Max(txt.CalcSize(new GUIContent(g.StepText())).x, txt.CalcSize(new GUIContent("任務　" + g.questText)).x) + 34, g.quest != Game.Quest.None ? 78 : 42, new Color(0, 0, 0, .35f));
+        Label(40, H - 172, 600, 34, $"{g.Rank}　大洋 {g.money}　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
+        Bar(42, H - 130, 320, 20, p.hp / p.maxHp, Red); Label(50, H - 134, 200, 28, $"{Mathf.CeilToInt(p.hp)}", small, Paper);
+        if (p.horse) { Bar(42, H - 100, 320, 10, p.horse.hp / 220, new Color(.6f, .4f, .2f)); Bar(42, H - 80, 320, 8, p.horse.stamina / 100, Gold); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.horse.speed) * 3.6f:0} 公里／時", small, Paper); }
+        else if (p.car) { Bar(42, H - 100, 320, 10, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.car.Speed) * 3.6f:0} 公里／時", small, Paper); }
+        else Bar(42, H - 100, 320, 8, p.stamina / 100, Gold);
+        Label(40, H - 66, 500, 28, $"金創藥 {p.meds} [T]　減傷 {(1 - p.armor) * 100:0}% [I]", small, Paper);
+        // 右下：武器
+        string am = p.w.ranged ? (p.reloadT > 0 ? "裝填中…" : $"{p.ammo[p.slot]} / {p.reserve[p.slot]}") : "";
+        Label(W - 640, H - 130, 600, 56, p.w.name, Right(big), p.w.tier == 2 ? new Color(1, .75f, .25f) : p.w.tier == 1 ? new Color(.6f, .85f, 1) : Paper); Label(W - 440, H - 76, 400, 40, am, Right(txt), Paper);
+        big.alignment = TextAnchor.MiddleLeft; txt.alignment = TextAnchor.UpperLeft;
+        // 右上：時間、轄區、通緝
+        int hr = (int)World.Hour, mi = (int)((World.Hour - hr) * 60);
+        Label(W - 540, 30, 500, 34, $"第 {g.day} 天　{hr:00}:{mi:00}", Right(txt), Paper); Label(W - 540, 62, 500, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Gold); txt.alignment = small.alignment = TextAnchor.UpperLeft;
+        int st = g.Stars;
+        if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
+        // 左上：目標
+        Box(40, 34, 4, g.quest != Game.Quest.None ? 66 : 32, Gold); Label(56, 32, 760, 34, g.StepText(), txt, Paper);
+        if (g.quest != Game.Quest.None) Label(56, 66, 760, 34, "任務　" + g.questText, txt, Gold);
+        foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
+        { Label(W / 2 - 250, 60, 500, 34, $"{Factions.Name[(int)x.capturer]}正在佔領{x.name}", center, Paper); Bar(W / 2 - 180, 98, 360, 14, x.progress, Factions.Color[(int)x.capturer]); }
+        var bt = g.battle;
+        if (bt != null && (bt.live || bt.side >= 0) && Vector3.Distance(bt.pos, p.transform.position) < 320)
+        {
+            Box(W / 2 - 330, 14, 660, 78, new Color(0, 0, 0, .5f)); Label(W / 2 - 300, 14, 600, 34, bt.muster > 0 ? $"{bt.name}　{bt.muster:0} 秒後開戰" : bt.name, center, Gold); float m = 46;
+            Bar(W / 2 - 310, 54, 290, 12, bt.Na / m, Factions.Color[(int)bt.a]); Bar(W / 2 + 20, 54, 290, 12, bt.Nb / m, Factions.Color[(int)bt.b]);
+            Label(W / 2 - 310, 64, 290, 28, $"{Factions.Name[(int)bt.a]} {bt.Na}{(bt.side == 0 ? "（我方）" : "")}", small, Paper); Label(W / 2 + 20, 64, 290, 28, $"{Factions.Name[(int)bt.b]} {bt.Nb}{(bt.side == 1 ? "（我方）" : "")}", small, Paper);
+        }
+        // 準心
+        if (!p.dead && !p.Driving)
+        {
+            float cx = W / 2, cy = H / 2;
+            if (p.w.ranged) { float r = p.Aiming ? 7 : 16; foreach (int q in new[] { -1, 1 }) { Box(cx + q * r - (q < 0 ? 9 : 0), cy - 1, 9, 2, Paper); Box(cx - 1, cy + q * r - (q < 0 ? 9 : 0), 2, 9, Paper); } }
+            else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
+        }
+        if (p.prompt != null) { float w = txt.CalcSize(new GUIContent(p.prompt)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
+        if (p.dead && g.Waiting)
+        {
+            Box(W / 2 - 360, H / 2 - 90, 720, 170, new Color(0, 0, 0, .6f)); Label(0, H / 2 - 84, W, 70, "昏迷中", Center(big), Red);
+            Label(W / 2 - 350, H / 2 - 16, 700, 36, $"弟兄們還在奮戰　自己人 {g.downFriends}　敵人 {g.downFoes}", center, Paper); Label(W / 2 - 350, H / 2 + 24, 700, 36, "打贏就會在旅館醒來，打輸才會被俘　[空白鍵] 不等了", center, Gold);
+        }
+        else if (p.dead) Label(0, H / 2 - 60, W, 120, "敗", Center(big), Red); big.alignment = TextAnchor.MiddleLeft;
+        MiniMap(p, g); Names(p);
+    }
+
+    void Names(Player p)
+    {
+        var cam = Camera.main; float s = Screen.height / 1080f;
+        foreach (var a in Actor.All)
+        {
+            if (!(a is Npc n) || n.dead || n.title == null || n.legend && !n.angry) continue;
+            float d = Vector3.Distance(n.transform.position, p.transform.position); if (d > (n.army != null ? 110 : 22)) continue;
+            var v = cam.WorldToScreenPoint(n.transform.position + Vector3.up * ((n.Mounted ? 3.1f : 2.15f) + (n.army != null ? .6f : 0))); if (v.z < 0) continue;
+            string t = n.army != null ? $"{Factions.Name[(int)n.fac]}・{n.title}　{n.army.n} 人" : n.title;
+            Label(v.x / s - 200, H - v.y / s - 15, 400, 30, t, center, n.army != null && Game.Hostile(n, p) ? new Color(1, .4f, .35f) : n.legend ? Gold : Paper);
+        }
+    }
+
+    static GUIStyle Right(GUIStyle s) { s.alignment = TextAnchor.UpperRight; return s; }
+    static GUIStyle Center(GUIStyle s) { s.alignment = TextAnchor.MiddleCenter; return s; }
+
+    static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友" }[(int)n.role];
+
+    /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
+    void MiniMap(Player p, Game g)
+    {
+        const float S = 270, R = 95; float x0 = 40, y0 = H - 470; var c = p.transform.position; float yaw = p.CamYaw * Mathf.Deg2Rad, sn = Mathf.Sin(yaw), cs = Mathf.Cos(yaw);
+        Box(x0 - 4, y0 - 4, S + 8, S + 8, Ink);
+        mapMat.SetVector("_View", new Vector4((c.x / World.Half + 1) / 2, (c.z / World.Half + 1) / 2, R / World.Half / 2, yaw));
+        var keep = GUI.matrix; float k0 = Screen.height / 1080f; bool srgb = GL.sRGBWrite; GUI.matrix = Matrix4x4.identity; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
+        Graphics.DrawTexture(new Rect(x0 * k0, y0 * k0, S * k0, S * k0), World.MapTex, mapMat); GL.sRGBWrite = srgb; GUI.matrix = keep;
+        Vector2? To(Vector3 q, bool clamp)
+        {
+            float wx = (q.x - c.x) / R, wz = (q.z - c.z) / R, dx = wx * cs - wz * sn, dy = wx * sn + wz * cs, m = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
+            if (m > .95f) { if (!clamp) return null; dx *= .95f / m; dy *= .95f / m; }
+            return new Vector2(x0 + S / 2 + dx * S / 2, y0 + S / 2 - dy * S / 2);
+        }
+        void Dot(Vector3 q, Color k, float z, bool clamp = false) { var v = To(q, clamp); if (!v.HasValue) return; Box(v.Value.x - z / 2 - 1, v.Value.y - z / 2 - 1, z + 2, z + 2, new Color(0, 0, 0, .7f)); Box(v.Value.x - z / 2, v.Value.y - z / 2, z, z, k); }
+        void Char(Vector3 q, string s, Color k, bool clamp = false) { var v = To(q, clamp); if (!v.HasValue) return; Box(v.Value.x - 11, v.Value.y - 11, 22, 22, new Color(0, 0, 0, .65f)); center.fontSize = 16; Label(v.Value.x - 20, v.Value.y - 13, 40, 26, s, center, k); center.fontSize = 22; }
+        DrawRoute(g, 3, 6, q => To(q, false));
+        foreach (var s in World.Sites) if (s.Capturable) Dot(s.FlagPos, Factions.Color[(int)s.owner], 11);
+        foreach (var h in Horse.All) if (h.owned && !h.rider) Char(h.transform.position, "騎", new Color(1, .8f, .55f));
+        foreach (var a in Actor.All)
+        {
+            if (a.dead || a == p) continue; var n = a as Npc;
+            if (Game.Hostile(a, p)) Dot(a.transform.position, new Color(1, .2f, .15f), 6); else if (a.fac == Fac.Player || n.ally) Dot(a.transform.position, new Color(.4f, 1, .4f), 5); else if (n.role != Role.None) Char(a.transform.position, Icon(n), Gold);
+        }
+        if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true);
+        var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
+        Char(c + Vector3.forward * 9999, "北", Color.white, true);
+        Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw);
+        if (t.HasValue) { string s = $"{(g.RouteIsQuest ? "任務" : "目的地")}　{g.RouteLength:0} 公尺"; Box(x0 - 4, y0 - 40, S + 8, 34, new Color(0, 0, 0, .5f)); Label(x0 + 8, y0 - 39, S, 32, s, txt, g.RouteColor); }
+    }
+
+    /// <summary>大地圖：滾輪縮放、拖曳移動、點一下標記目的地、右鍵清除。</summary>
+    void BigMap(Game g)
+    {
+        float S = 940, x0 = W / 2 - S / 2, y0 = 70, e = World.Half / zoom; var ev = Event.current; var area = new Rect(x0, y0, S, S); var me = Player.I.transform.position;
+        Vector2 World2(Vector2 m) => new Vector2(mapC.x + ((m.x - x0) / S * 2 - 1) * e, mapC.y - ((m.y - y0) / S * 2 - 1) * e);
+        Vector2 P(Vector3 q) => new Vector2(((q.x - mapC.x) / e + 1) / 2 * S, (1 - (q.z - mapC.y) / e) / 2 * S);
+        void Clamp() { float k = World.Half - World.Half / zoom; mapC = new Vector2(Mathf.Clamp(mapC.x, -k, k), Mathf.Clamp(mapC.y, -k, k)); }
+        Clamp();
+        if (ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition))
+        {
+            var at = World2(ev.mousePosition); zoom = Mathf.Clamp(zoom * (ev.delta.y < 0 ? 1.2f : 1 / 1.2f), 1, 8); e = World.Half / zoom; mapC += at - World2(ev.mousePosition); Clamp(); ev.Use();
+        }
+        if (ev.type == EventType.MouseDown && area.Contains(ev.mousePosition)) { if (ev.button == 1) g.SetWaypoint(null); else if (ev.button == 0) { drag = true; dragged = 0; dragAt = ev.mousePosition; } }
+        if (ev.type == EventType.MouseDrag && drag) { var d = ev.mousePosition - dragAt; dragAt = ev.mousePosition; dragged += d.magnitude; if (dragged > 8) { mapC += new Vector2(-d.x, d.y) * 2 * e / S; Clamp(); } }
+        if (ev.type == EventType.MouseUp && drag) { drag = false; if (dragged <= 8) ClickMap(World2(ev.mousePosition), 18 * 2 * e / S); }
+        if (ev.type == EventType.Repaint)
+        {
+            Box(0, 0, W, H, new Color(.05f, .04f, .03f, .85f)); float u = (mapC.x - e) / World.Half / 2 + .5f, v = (mapC.y - e) / World.Half / 2 + .5f;
+            GUI.DrawTextureWithTexCoords(area, World.MapTex, new Rect(u, v, 1 / zoom, 1 / zoom)); GUI.BeginGroup(area);
+            DrawRoute(g, 4 * e / S, 6, q => { var w = P(q); return w.x < 0 || w.y < 0 || w.x > S || w.y > S ? (Vector2?)null : w; });
+            center.fontSize = zoom < 1.5f ? 15 : 18;
+            for (int i = 0; i < World.Fields.Length; i++) { var q = P(new Vector3(World.Fields[i].x, 0, World.Fields[i].y)); Label(q.x - 80, q.y - 12, 160, 24, World.FieldName[i], center, new Color(.75f, .9f, .65f, .8f)); }
+            foreach (var s in World.Sites)
+            {
+                var q = P(s.Pos); float z = s.kind == SiteKind.Town ? 9 : 5; Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
+                Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : Paper);
+            }
+            foreach (var a in g.armies) if (a.n > 0) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, $"{a.lord} {a.n}", center, k); }
+            center.fontSize = 20;
+            if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, g.battle.name, center, Color.white); }
+            if (g.quest != Game.Quest.None) { var q = P(g.questPos); Box(q.x - 8, q.y - 8, 16, 16, Ink); Box(q.x - 6, q.y - 6, 12, 12, new Color(1, .85f, .1f)); }
+            if (g.waypoint.HasValue) { var q = P(g.waypoint.Value); Box(q.x - 9, q.y - 9, 18, 18, Color.white); Box(q.x - 6, q.y - 6, 12, 12, g.RouteColor); }
+            center.fontSize = 22; GUI.EndGroup();
+            var w0 = P(me) + new Vector2(x0, y0); if (area.Contains(w0)) Arrow(w0, 30, Player.I.transform.eulerAngles.y);
+            Label(x0, 20, S, 40, "點一下標記目的地　滾輪縮放　拖曳移動　右鍵清除　[M] 關閉", center, Paper);
+            Label(30, 70, x0 - 50, 34, "各地戰報", txt, Gold); float ny = 112; foreach (var s in news) { float h = txt.CalcHeight(new GUIContent(s), x0 - 60); Label(30, ny, x0 - 60, h, s, txt, Paper); ny += h + 6; }
+        }
+        float bx = x0 + S + 30, by = H - 460, bw = Mathf.Min(400, W - bx - 20);
+        void Go(string s, Action a) { if (GUI.Button(new Rect(bx, by, bw, 46), s, btn)) a(); by += 54; }
+        Go("前往最近的雜貨鋪", () => g.SetWaypoint(g.NearestShop())); Go("前往最近的酒館", () => g.SetWaypoint(g.NearestTavern())); Go("前往最近的村莊", () => g.SetWaypoint(g.NearestSite(SiteKind.Village)));
+        if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos));
+        if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null));
+    }
+
+    /// <summary>點在據點或會戰附近時自動吸附上去。</summary>
+    public static void ClickMap(Vector2 at, float snap)
+    {
+        var g = Game.I; float d = snap; var to = new Vector3(at.x, 0, at.y);
+        foreach (var s in World.Sites) { float q = Vector2.Distance(s.c, at); if (q < d) { d = q; to = s.Pos + Vector3.right * 4; } }
+        if (g.battle != null && Vector2.Distance(new Vector2(g.battle.pos.x, g.battle.pos.z), at) < d) to = g.battle.pos;
+        g.SetWaypoint(to);
+    }
+    void Dialog()
+    {
+        float w = 900, bodyH = txt.CalcHeight(new GUIContent(body), w - 100), list = Mathf.Min(opts.Length * 52, 470), h = Mathf.Min(140 + bodyH + list + 30, 1000), x = W / 2 - w / 2, y = Mathf.Max(30, H / 2 - h / 2);
+        Box(0, 0, W, H, new Color(0, 0, 0, .35f)); Box(x, y, w, h, Ink); Box(x, y, 6, h, Red);
+        Label(x + 48, y + 24, w - 90, 62, title, big, Gold); Label(x + 50, y + 104, w - 100, bodyH + 8, body, txt, Paper);
+        float ly = y + 122 + bodyH; var o = opts;
+        scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, o.Length * 52));
+        for (int i = 0; i < o.Length; i++)
+            if (GUI.Button(new Rect(0, i * 52, w - 112, 46), (i < 9 ? $"{i + 1}　" : "　　") + o[i].t, btn)) { Choose(i); break; }
+        GUI.EndScrollView();
+    }
+}
