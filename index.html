@@ -16,12 +16,12 @@ button.b.s,a.b.s{background:transparent;color:var(--paper);box-shadow:inset 0 0 
 main{max-width:1040px;margin:0 auto;padding:24px 20px 80px}h2{font-size:24px;margin:36px 0 10px}ol{padding-left:1.4em;margin:0}li{margin:6px 0}
 </style></head><body>
 <header><h1>民國亂世</h1><p>民國十一年，軍閥割據。騎馬、開車、招兵、攻城，從江湖遊俠一路打到一統天下。</p>
-<div class="btns"><!--PLAY--><button class="b" id="dl">下載 Windows 高畫質版（145 MB）</button></div><div id="bar"><i></i></div><div id="msg" role="status"></div></header>
-<main><h2>下載後怎麼玩</h2><ol><li>等進度跑完，瀏覽器會存下 <b>MinguoRider-HD-Windows.zip</b>。</li><li>對它按右鍵 →「解壓縮全部」。不要直接在壓縮檔裡面點。</li><li>打開解壓縮後的資料夾，點兩下 <b>MinguoRider.exe</b>。</li><li>如果出現藍色的「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。這是因為遊戲沒有付費的數位簽章。</li></ol>
+<div class="btns"><a class="b" href="play/">直接在網頁玩</a><button class="b s" id="dl">下載 Windows 高畫質版（232 MB）</button></div><div id="bar"><i></i></div><div id="msg" role="status"></div></header>
+<main><h2>網頁版</h2><p>電腦和手機都能玩，不用安裝。第一次要下載約 60 MB，手機建議連 Wi-Fi，並把手機轉成橫的。進度存在你的瀏覽器裡，清除瀏覽資料會一起消失。</p><p>網頁版的畫面、視野和同時上場的士兵都比較少；想看完整畫質請下載 Windows 版。</p><h2>下載後怎麼玩</h2><ol><li>等進度跑完，瀏覽器會存下 <b>MinguoRider-HD-Windows.zip</b>。</li><li>對它按右鍵 →「解壓縮全部」。不要直接在壓縮檔裡面點。</li><li>打開解壓縮後的資料夾，點兩下 <b>MinguoRider.exe</b>。</li><li>如果出現藍色的「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。這是因為遊戲沒有付費的數位簽章。</li></ol>
 <h2>電腦需求</h2><p>Windows 10 或 11，64 位元，建議有獨立顯示卡。遊戲裡按 F9 可以切換畫質。</p></main>
 <script>
-const N=4,SIZE=152559033,b=document.getElementById('dl'),m=document.getElementById('msg'),bar=document.getElementById('bar');
+const N=6,SIZE=243333340,b=document.getElementById('dl'),m=document.getElementById('msg'),bar=document.getElementById('bar');
 b.onclick=async()=>{if(/Android|iPhone|iPad/i.test(navigator.userAgent)){m.textContent='這是 Windows 電腦版，請用電腦打開這個網頁下載。';return}
-b.disabled=true;bar.style.display='block';let got=0;const all=[];try{for(let i=0;i<N;i++){const r=await fetch('dl/win'+i+'.bin');if(!r.ok)throw 0;const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;all.push(value);got+=value.length;bar.firstChild.style.width=got/SIZE*100+'%';m.textContent='下載中 '+Math.floor(got/SIZE*100)+'%，請不要關掉這個分頁'}}
+b.disabled=true;bar.style.display='block';let got=0;const all=[];try{for(let i=0;i<N;i++){const r=await fetch('dl/win'+i+'.bin?'+SIZE);if(!r.ok)throw 0;const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;all.push(value);got+=value.length;bar.firstChild.style.width=got/SIZE*100+'%';m.textContent='下載中 '+Math.floor(got/SIZE*100)+'%，請不要關掉這個分頁'}}
 if(got!==SIZE)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(all,{type:'application/zip'}));a.download='MinguoRider-HD-Windows.zip';document.body.append(a);a.click();m.textContent='完成！到「下載」資料夾解壓縮，再打開 MinguoRider.exe。'}catch(e){m.textContent='下載中斷了，請再按一次。'}b.disabled=false}
 </script></body></html>
