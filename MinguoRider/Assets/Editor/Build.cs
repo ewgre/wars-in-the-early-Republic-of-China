@@ -29,7 +29,7 @@ public class ModelImport : AssetPostprocessor
     }
     void OnPreprocessModel()
     {
-        if (context.selectedBuildTarget == BuildTarget.WebGL) ((ModelImporter)assetImporter).meshCompression = ModelImporterMeshCompression.Low;
+        if (context.selectedBuildTarget == BuildTarget.WebGL) { var wm = (ModelImporter)assetImporter; wm.meshCompression = ModelImporterMeshCompression.Medium; wm.importBlendShapeNormals = ModelImporterNormals.None; }
         if (assetPath.Contains("/Resources/HD/"))
         {
             if (assetPath.Contains("/Kit/") || assetPath.EndsWith("Walls.fbx") || assetPath.EndsWith("Hats.fbx")) { var s = (ModelImporter)assetImporter; s.animationType = ModelImporterAnimationType.None; s.importAnimation = false; s.materialImportMode = ModelImporterMaterialImportMode.None; s.preserveHierarchy = true; s.isReadable = assetPath.EndsWith("Hats.fbx") || assetPath.Contains("/Kit/Horse"); s.importCameras = s.importLights = false; s.importTangents = ModelImporterTangents.CalculateMikk; return; }

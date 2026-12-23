@@ -93,7 +93,7 @@ public partial class HUD
     void Disc(float x, float y, float r, Color c)
     {
         if (!disc) { const int n = 96; disc = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var q = new Color[n * n]; for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) q[j * n + i] = new Color(1, 1, 1, Mathf.Clamp01(n / 2f - new Vector2(i - n / 2f + .5f, j - n / 2f + .5f).magnitude)); disc.SetPixels(q); disc.Apply(); }
-        GUI.color = c; GUI.DrawTexture(new Rect(x - r, y - r, r * 2, r * 2), disc); GUI.color = Color.white;
+        GUI.color = Web.Gui(c); GUI.DrawTexture(new Rect(x - r, y - r, r * 2, r * 2), disc); GUI.color = Color.white;
     }
 
     void LivePanel(Player p, Game g)
@@ -114,6 +114,6 @@ public partial class HUD
         // 下方：說明
         string tip = "[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起"; float tw = txt.CalcSize(new GUIContent(tip)).x + 40; if (!Web.Phone) Box(W / 2 - tw / 2 + 130, H - 60, tw, 42, new Color(0, 0, 0, .55f)); if (!Web.Phone) Label(W / 2 - tw / 2 + 130, H - 60, tw, 40, tip, center, Paper);
         // 戰場上：各隊在哪裡
-        var cam = Camera.main; float s = Screen.height / 1080f; for (int i = 0; i < 3; i++) { if (g.squadN[i] == 0) continue; var v = cam.WorldToScreenPoint(g.squadAt[i] + Vector3.up * 3.4f); if (v.z < 1) continue; float x = v.x / s, y = H - v.y / s; Disc(x, y, 19, (cmdPick >> i & 1) != 0 ? Gold : Ink); Disc(x, y, 16, Color.Lerp(SquadC[i], Color.black, .45f)); Label(x - 20, y - 18, 40, 34, SquadChar[i].ToString(), center, Color.white); small.alignment = TextAnchor.MiddleCenter; Label(x - 60, y + 17, 120, 24, $"{g.squadN[i]} 人　{Vector3.Distance(g.squadAt[i], p.transform.position):0} 公尺", small, Paper); small.alignment = TextAnchor.UpperLeft; }
+        var cam = Camera.main; float s = Scale; for (int i = 0; i < 3; i++) { if (g.squadN[i] == 0) continue; var v = cam.WorldToScreenPoint(g.squadAt[i] + Vector3.up * 3.4f); if (v.z < 1) continue; float x = v.x / s, y = H - v.y / s; Disc(x, y, 19, (cmdPick >> i & 1) != 0 ? Gold : Ink); Disc(x, y, 16, Color.Lerp(SquadC[i], Color.black, .45f)); Label(x - 20, y - 18, 40, 34, SquadChar[i].ToString(), center, Color.white); small.alignment = TextAnchor.MiddleCenter; Label(x - 60, y + 17, 120, 24, $"{g.squadN[i]} 人　{Vector3.Distance(g.squadAt[i], p.transform.position):0} 公尺", small, Paper); small.alignment = TextAnchor.UpperLeft; }
     }
 }

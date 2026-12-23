@@ -13,14 +13,16 @@ public static class Web
     public static readonly bool On, Phone;
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern int MinguoPhone();
-    [DllImport("__Internal")] static extern int MinguoLocked();
+    [DllImport("__Internal")] static extern int MinguoLocked(); [DllImport("__Internal")] static extern int MinguoZone();
+    /// <summary>和世界標準時間差多少；瀏覽器裡的 .NET 不知道時區，要問網頁。</summary>
+    public static TimeSpan Zone => TimeSpan.FromMinutes(MinguoZone());
     [DllImport("__Internal")] static extern void MinguoReady();
     [DllImport("__Internal")] static extern string MinguoAsk(string title, string now);
     public static bool Locked => MinguoLocked() != 0; public static void Ready() => MinguoReady();
     public static string Ask(string title, string now) => MinguoAsk(title, now);
-    public static string[] Args => new string[0];
+    [DllImport("__Internal")] static extern string MinguoTest(); static string[] args; public static string[] Args { get { if (args == null) { string t = MinguoTest(); args = t == "" ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }      // 只有在本機網址才會收到測試參數
 #else
-    public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
+    public static TimeSpan Zone => TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow); public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
     public static string[] Args => Environment.GetCommandLineArgs();
 #endif
     static Web()
@@ -37,6 +39,16 @@ public static class Web
     public static int Pick(int pc, int web, int phone) => Phone ? phone : On ? web : pc;
     /// <summary>手機上字太小，選單與狀態列放大。</summary>
     public static float Big => Phone ? 1.4f : 1;
+
+    /// <summary>瀏覽器的介面是在線性空間混色，顏色會偏白、半透明會偏淡；先換算成看起來一樣的值。</summary>
+    public static Color Gui(Color c)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        float dark = 1 - Mathf.Clamp01(c.grayscale * 2.5f); var l = c.linear; l.a = Mathf.Lerp(c.a, 1 - Mathf.Pow(1 - Mathf.Clamp01(c.a), 2.2f), dark); return l;
+#else
+        return c;
+#endif
+    }
 
     /// <summary>有網頁專用的就用網頁專用的。</summary>
     public static Shader Shader(string n) { var s = On ? Resources.Load<Shader>("Shaders/Web/" + n) : null; return s ? s : Resources.Load<Shader>("Shaders/" + n); }
@@ -99,7 +111,7 @@ public static class Input
 [DefaultExecutionOrder(-500)]
 public class Pad : MonoBehaviour
 {
-    public static Pad I; const float VH = 600, Stick = 62;
+    public static Pad I; const float Stick = 62; float VH = 600;
     class Btn { public float x, y, r; public string s; public KeyCode key; public bool hold, on, draw = true, wide; public Color c = new Color(.1f, .085f, .07f, .62f); }
     readonly List<Btn> now = new List<Btn>(); class Finger { public int id; public Btn b; public bool stick, look; public Vector2 from, last; }
     readonly List<Finger> fingers = new List<Finger>(); bool scope; float u, vw, x0, x1; GUIStyle st; Texture2D disc, ring; float pinch, wasLocked, dragY; int dragId = -1; bool modalWas;
@@ -122,7 +134,7 @@ public class Pad : MonoBehaviour
         {
             bool lk = Web.Locked; if (lk) wasLocked = Time.unscaledTime; else if (wasLocked > 0 && !HUD.Modal && !HUD.Live && !g.title && !g.over && !p.dead && Application.isFocused) { wasLocked = 0; g.PauseMenu(); } else if (HUD.Modal) wasLocked = 0; return;
         }
-        u = Screen.height / VH; vw = Screen.width / u; var sa = Screen.safeArea; x0 = sa.xMin / u; x1 = vw - (Screen.width - sa.xMax) / u; bool modal = HUD.Modal;
+        u = HUD.Scale * 1.8f; VH = Screen.height / u; vw = Screen.width / u; var sa = Screen.safeArea; x0 = sa.xMin / u; x1 = vw - (Screen.width - sa.xMax) / u; bool modal = HUD.Modal;
         if (modal != modalWas) { modalWas = modal; foreach (var f in fingers) if (f.b != null && f.b.hold) Input.Hold(f.b.key, false); fingers.Clear(); Input.Release(); scope = false; dragId = -1; }
         Layout(p, g, modal); var ts = Touches();
         if (modal) { Panels(ts); }
@@ -164,7 +176,7 @@ public class Pad : MonoBehaviour
     void Layout(Player p, Game g, bool modal)
     {
         now.Clear(); float R = x1; if (g.over) return;
-        if (modal) { if (!g.title || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "✕", KeyCode.Escape); return; }
+        if (modal) { if (!g.title || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "×", KeyCode.Escape); return; }
         if (g.title) return;
         if (p.dead)
         {
@@ -175,8 +187,8 @@ public class Pad : MonoBehaviour
         if (!HUD.Live) for (int i = 0; i < m.Length; i++) if (i < 6 || g.Lord) Add(R - 38 - i * 58, 152, 25, m[i].Item1, m[i].Item2);
         if (HUD.Live)
         {
-            float k = VH / 1080, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * 142 * k * HUD.RingBig, cy - Mathf.Cos(a) * 142 * k * HUD.RingBig, 26, "", KeyCode.F1 + i, false, false, false); }
-            for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "✕", KeyCode.Escape); return;
+            float k = 1 / 1.8f, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * 142 * k * HUD.RingBig, cy - Mathf.Cos(a) * 142 * k * HUD.RingBig, 26, "", KeyCode.F1 + i, false, false, false); }
+            for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "×", KeyCode.Escape); return;
         }
         if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Clean(p.prompt).Length * 11 + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
         if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
@@ -198,7 +210,7 @@ public class Pad : MonoBehaviour
         if (st == null) { st = new GUIStyle(GUI.skin.label) { font = Web.Font(false, 18), alignment = TextAnchor.MiddleCenter, wordWrap = false }; disc = Round(false); ring = Round(true); }
         if (!Web.Phone)
         {
-            if (!Web.Locked && !HUD.Modal && !g.title && !g.over) { float s = Screen.height / 600f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1)); st.fontSize = 20; float w = Screen.width / s; GUI.color = new Color(.1f, .08f, .06f, .8f); GUI.DrawTexture(new Rect(w / 2 - 150, 330, 300, 44), Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(new Rect(w / 2 - 150, 330, 300, 44), "點一下畫面開始操作", st); } return;
+            if (!Web.Locked && !HUD.Modal && !g.title && !g.over) { float s = HUD.Scale * 1.8f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1)); st.fontSize = 20; float w = Screen.width / s; GUI.color = Web.Gui(new Color(.1f, .08f, .06f, .8f)); GUI.DrawTexture(new Rect(w / 2 - 150, 330, 300, 44), Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(new Rect(w / 2 - 150, 330, 300, 44), "點一下畫面開始操作", st); } return;
         }
         if (u <= 0) return; GUI.matrix = Matrix4x4.Scale(new Vector3(u, u, 1));
         foreach (var f in fingers) if (f.stick) { Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .16f), disc); Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .5f), ring); Round(f.from + Vector2.ClampMagnitude(f.last - f.from, Stick * 1.2f), 26, new Color(1, .96f, .87f, .7f), disc); }
@@ -206,11 +218,11 @@ public class Pad : MonoBehaviour
         foreach (var b in now)
         {
             if (!b.draw) continue; bool hot = b.on || fingers.Any(f => f.b != null && f.b.key == b.key); st.normal.textColor = new Color(1, .96f, .87f, .95f);
-            if (b.wide) { GUI.color = b.c; GUI.DrawTexture(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), Texture2D.whiteTexture); GUI.color = Color.white; st.fontSize = 20; GUI.Label(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), b.s, st); continue; }
+            if (b.wide) { GUI.color = Web.Gui(b.c); GUI.DrawTexture(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), Texture2D.whiteTexture); GUI.color = Color.white; st.fontSize = 20; GUI.Label(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), b.s, st); continue; }
             Round(new Vector2(b.x, b.y), b.r, hot ? new Color(.62f, .3f, .12f, .8f) : b.c, disc); Round(new Vector2(b.x, b.y), b.r, new Color(1, .9f, .7f, .55f), ring); st.fontSize = b.s.Length > 1 ? Mathf.RoundToInt(Mathf.Clamp(b.r * .5f, 14, 22)) : Mathf.RoundToInt(Mathf.Clamp(b.r * .72f, 17, 26)); GUI.Label(new Rect(b.x - 60, b.y - 20, 120, 40), b.s, st);
         }
     }
-    void Round(Vector2 c, float r, Color k, Texture t) { GUI.color = k; GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), t); GUI.color = Color.white; }
+    void Round(Vector2 c, float r, Color k, Texture t) { GUI.color = Web.Gui(k); GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), t); GUI.color = Color.white; }
 }
 
 public partial class HUD
@@ -227,7 +239,7 @@ public partial class HUD
     public static void Pinch(float k, Vector2 mid)
     {
         if (!I) return; I.drag = false; if (I.map) { I.zoom = Mathf.Clamp(I.zoom * k, 1, 16); return; } if (I.opts != null) return;
-        float s = Screen.height / 600f, z = Mathf.Clamp(I.panZoom * k, 1, 2.4f); var px = mid * s; I.panAt = px - (px - I.panAt) * (z / I.panZoom); I.panZoom = z; float mx = Screen.width * (1 - z), my = Screen.height * (1 - z); I.panAt = new Vector2(Mathf.Clamp(I.panAt.x, mx, 0), Mathf.Clamp(I.panAt.y, my, 0));
+        float s = HUD.Scale * 1.8f, z = Mathf.Clamp(I.panZoom * k, 1, 2.4f); var px = mid * s; I.panAt = px - (px - I.panAt) * (z / I.panZoom); I.panZoom = z; float mx = Screen.width * (1 - z), my = Screen.height * (1 - z); I.panAt = new Vector2(Mathf.Clamp(I.panAt.x, mx, 0), Mathf.Clamp(I.panAt.y, my, 0));
     }
     void TouchTick() { if (E.touchCount == 0) listDrag = 0; if (!(inv || troops || loreOn || cmd || faceOn || brandOn)) { panZoom = 1; panAt = Vector2.zero; } }
     Matrix4x4 PanelMatrix(float s) => Matrix4x4.TRS(panAt, Quaternion.identity, new Vector3(s * panZoom, s * panZoom, 1));

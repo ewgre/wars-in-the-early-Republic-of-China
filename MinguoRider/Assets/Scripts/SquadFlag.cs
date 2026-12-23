@@ -60,6 +60,6 @@ public partial class HUD
     /// <summary>旗子上方標出隊名和還有多遠，隔著人群也找得到。</summary>
     void FlagMarks(Game g, Player p)
     {
-        var cam = Camera.main; float k = Screen.height / 1080f; for (int i = 0; i < 3; i++) { if (g.mode[i] != Game.GoTo || g.squadN[i] == 0) continue; var v = cam.WorldToScreenPoint(g.spot[i] + Vector3.up * 4.7f); if (v.z < 1) continue; float x = v.x / k, y = H - v.y / k; Label(x - 90, y - 30, 180, 30, $"{Game.SquadName[i]}　{Vector3.Distance(g.spot[i], p.transform.position):0} 公尺", center, Color.Lerp(SquadC[i], Color.white, .55f)); }
+        var cam = Camera.main; float k = HUD.Scale; for (int i = 0; i < 3; i++) { if (g.mode[i] != Game.GoTo || g.squadN[i] == 0) continue; var v = cam.WorldToScreenPoint(g.spot[i] + Vector3.up * 4.7f); if (v.z < 1) continue; float x = v.x / k, y = H - v.y / k; Label(x - 90, y - 30, 180, 30, $"{Game.SquadName[i]}　{Vector3.Distance(g.spot[i], p.transform.position):0} 公尺", center, Color.Lerp(SquadC[i], Color.white, .55f)); }
     }
 }

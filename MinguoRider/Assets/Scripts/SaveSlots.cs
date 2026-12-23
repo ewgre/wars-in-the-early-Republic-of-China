@@ -64,7 +64,7 @@ public partial class Game
         if (!File.Exists(SlotPath(k))) return SlotName(k) + "　（空的）";
         var d = ReadSlot(k); if (d == null) return SlotName(k) + "　（舊版或損壞，無法讀取）";
         int own = d.owners.Count(x => x == (int)Fac.Player); string rank = d.leader ? "世界領導者" : d.unified ? "一方霸主" : d.beat ? "新軍閥" : own > 0 ? "領主" : "江湖遊俠";
-        return $"{SlotName(k)}　{Chronicle.Date(d.day)}　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTime(SlotPath(k)):M/d HH:mm}";
+        return $"{SlotName(k)}　{Chronicle.Date(d.day)}　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTimeUtc(SlotPath(k)).Add(Web.Zone):M/d HH:mm}";
     }
 
     static int Latest() => Enumerable.Range(0, SlotCount + 1).Where(k => ReadSlot(k) != null).OrderByDescending(k => File.GetLastWriteTimeUtc(SlotPath(k))).DefaultIfEmpty(-1).First();

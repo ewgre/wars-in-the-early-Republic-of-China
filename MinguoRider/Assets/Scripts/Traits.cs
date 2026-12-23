@@ -102,7 +102,7 @@ public partial class HUD
 
     void Badges(Player p)
     {
-        var cam = Camera.main; float s = Screen.height / 1080f; var eye = cam.transform.position; if (seen.Count > 400) seen.Clear();
+        var cam = Camera.main; float s = HUD.Scale; var eye = cam.transform.position; if (seen.Count > 400) seen.Clear();
         foreach (var a in Actor.All)
         {
             if (!(a is Npc n) || n.dead || (int)n.fac >= BadgeChar.Length || n.w == null) continue;

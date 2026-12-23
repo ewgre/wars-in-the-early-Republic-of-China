@@ -39,10 +39,16 @@ public static class WebBuild
     public static void Player()
     {
         Build.Setup(); Shrink(); bool astc = Environment.GetEnvironmentVariable("MINGUO_TEX") == "astc"; EditorUserBuildSettings.webGLBuildSubtarget = astc ? WebGLTextureSubtarget.ASTC : WebGLTextureSubtarget.DXT;
-        var t = NamedBuildTarget.WebGL; PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Low); PlayerSettings.stripEngineCode = true; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.nameFilesAsHashes = false; PlayerSettings.WebGL.dataCaching = false;
+        foreach (var id in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources" }))      // 批次模式換格式不會自動重新匯入，所以一張一張指定
+        {
+            var path = AssetDatabase.GUIDToAssetPath(id); if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue; var ps = ti.GetPlatformTextureSettings("WebGL");
+            var f = path.EndsWith("map.png") ? astc ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.DXT1 : astc ? TextureImporterFormat.ASTC_6x6 : ti.DoesSourceTextureHaveAlpha() || ti.textureType == TextureImporterType.NormalMap ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1;
+            if (ps.overridden && ps.format == f) continue; ps.overridden = true; ps.format = f; ps.maxTextureSize = ti.maxTextureSize; ti.SetPlatformTextureSettings(ps); ti.SaveAndReimport();
+        }
+        var t = NamedBuildTarget.WebGL; PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Low); PlayerSettings.stripEngineCode = false; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.nameFilesAsHashes = false; PlayerSettings.WebGL.dataCaching = false;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithoutStacktrace; PlayerSettings.WebGL.wasm2023 = true; PlayerSettings.WebGL.initialMemorySize = 256; PlayerSettings.WebGL.maximumMemorySize = 2048; PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false;
         var g = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]); g.FindProperty("m_FogStripping").intValue = 1; g.FindProperty("m_FogKeepLinear").boolValue = true; g.FindProperty("m_FogKeepExp").boolValue = g.FindProperty("m_FogKeepExp2").boolValue = false; g.FindProperty("m_InstancingStripping").intValue = 2; g.ApplyModifiedPropertiesWithoutUndo(); AssetDatabase.SaveAssets();
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Main.unity" }, locationPathName = Environment.GetEnvironmentVariable("MINGUO_OUT"), target = BuildTarget.WebGL });
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Main.unity" }, locationPathName = Environment.GetEnvironmentVariable("MINGUO_OUT"), target = BuildTarget.WebGL, subtarget = (int)EditorUserBuildSettings.webGLBuildSubtarget });
         foreach (var f in r.GetFiles().OrderByDescending(f => f.size).Take(8)) Debug.Log("OUT " + f.path + " " + f.size / 1024 + " KB"); foreach (var a in r.packedAssets.SelectMany(p => p.contents).GroupBy(c => c.sourceAssetPath).Select(k => (k.Key, k.Sum(c => (long)c.packedSize))).OrderByDescending(k => k.Item2).Take(30)) Debug.Log("ASSET " + a.Item2 / 1024 + " KB " + a.Key);
         Debug.Log("BUILD " + r.summary.result + " errors=" + r.summary.totalErrors); if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
     }

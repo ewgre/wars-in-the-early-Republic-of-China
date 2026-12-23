@@ -15,7 +15,7 @@ public class AutoTest : MonoBehaviour
     void Awake()
     {
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
-        var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
+        var a = Web.Args; int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
         StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "2" ? Part2() : part == "3" ? Part3() : part == "4" ? Part4() : part == "5" ? Part5() : part == "6" ? Part6() : part == "7" ? Part7() : part == "8" ? Part8() : part == "9" ? Part9() : part == "0" ? Part0() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
     }
@@ -27,15 +27,16 @@ public class AutoTest : MonoBehaviour
         {
             object cur;
             try { if (!e.MoveNext()) break; cur = e.Current; } catch (Exception x) { log.Add("CRASH " + x); fail++; break; }
-            if (Time.realtimeSinceStartup - t0 > 100) { log.Add("TIMEOUT"); fail++; break; }
+            if (Time.realtimeSinceStartup - t0 > (Web.Phone ? 200 : 100)) { log.Add("TIMEOUT"); fail++; break; }
             yield return cur;
         }
         log.Add($"RESULT part={part} fail={fail} errors={errors} seconds={Time.realtimeSinceStartup - t0:0}");
+        if (Application.platform == RuntimePlatform.WebGLPlayer) { Debug.Log("AUTOTEST\n" + string.Join("\n", log)); yield break; }
         File.WriteAllLines(Path.Combine(dir, $"test_{part}.txt"), log); Application.Quit(fail + errors > 0 ? 1 : 0);
     }
 
     void Check(string n, bool ok, string d = "") { log.Add((ok ? "PASS " : "FAIL ") + n + "  " + d); if (!ok) fail++; }
-    IEnumerator Shot(string n) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png")); yield return null; yield return null; }
+    IEnumerator Shot(string n) { yield return new WaitForEndOfFrame(); if (Application.platform == RuntimePlatform.WebGLPlayer) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png")); yield return null; yield return null; }
     static WaitForSecondsRealtime W(float s) => new WaitForSecondsRealtime(s);
     static Vector3 A(float x, float z) { var s = World.Sites[0]; float k = s.half - 60; if (Mathf.Abs(x) >= 60) x += Mathf.Sign(x) * k; if (Mathf.Abs(z) >= 60) z += Mathf.Sign(z) * k; return World.At(s.c.x + x, s.c.y + z); }      // 城外的點跟著城牆往外移
     /// <summary>最近一條公路往外 50 公尺的那一點。</summary>
@@ -243,7 +244,7 @@ public class AutoTest : MonoBehaviour
         Time.timeScale = 3; yield return new WaitForSeconds(18); Time.timeScale = 1; yield return Shot("e2_field"); int f0 = Time.frameCount; float r0 = Time.realtimeSinceStartup; yield return W(2); float fps = (Time.frameCount - f0) / (Time.realtimeSinceStartup - r0); Check("會戰幀率", fps > 35, $"{fps:0} fps {Actor.All.Count} 人"); Check("戰場遺落裝備可撿", Pickup.All.Count > 0, $"{Pickup.All.Count} 件"); Check("會戰有死傷", b.Na + b.Nb < 78, $"{b.Na} 對 {b.Nb}");
         int m0 = G.money; Time.timeScale = 6; float t0 = Time.time; while (G.battle == b && Time.time - t0 < 150) yield return null; Time.timeScale = 1; Check("野戰分出勝負", G.battle != b, $"{Time.time - t0 + 18:0} 遊戲秒 剩 {b.Na} 對 {b.Nb} 賞金 {G.money - m0}"); if (G.battle == b) foreach (var u in b.ua.Take(6).Concat(b.ub.Take(8)).Concat(G.party)) if (u && !u.dead) log.Add($"DIAG {(b.ua.Contains(u) ? "攻" : b.ub.Contains(u) ? "守" : "隊")} {u.Doing}"); HUD.Close();
         // 攻城
-        var s0 = G_Site("瀋陽"); foreach (var u in G.party) if (u) Destroy(u.gameObject); G.party.Clear(); G.StartBattle(Fac.Jin, Fac.Feng, s0); b = G.battle; P.Teleport(s0.Pos + b.dir * 84); Time.timeScale = 2; yield return new WaitForSeconds(4); if (HUD.LastTitle != null) Pick("幫助晉系"); Check("攻城方在城外集結", b.live && b.ua.Count > 15 && b.ua.All(n => Mathf.Max(Mathf.Abs(n.transform.position.x - s0.c.x), Mathf.Abs(n.transform.position.z - s0.c.y)) > 62), b.name);
+        var s0 = G_Site("瀋陽"); foreach (var u in G.party) if (u) Destroy(u.gameObject); G.party.Clear(); G.StartBattle(Fac.Jin, Fac.Feng, s0); b = G.battle; P.Teleport(s0.Pos + b.dir * 84); Time.timeScale = 2; yield return new WaitForSeconds(4); if (HUD.LastTitle != null) Pick("幫助晉系"); Check("攻城方在城外集結", b.live && b.ua.Count > Web.Pick(15, 12, 7) && b.ua.All(n => Mathf.Max(Mathf.Abs(n.transform.position.x - s0.c.x), Mathf.Abs(n.transform.position.z - s0.c.y)) > 62), b.name);
         P.TestLook(Quaternion.LookRotation(-b.dir).eulerAngles.y, 8); b.muster = 1; P.Teleport(s0.Pos + b.dir * 112); Time.timeScale = 3; yield return new WaitForSeconds(16); Time.timeScale = 1; yield return Shot("e3_siege"); yield return W(.2f);
         int inside = 0; Time.timeScale = 6; t0 = Time.time; while (G.battle == b && Time.time - t0 < 420) { inside = Mathf.Max(inside, b.ua.Count(n => n && Vector3.Distance(n.transform.position, s0.Pos) < 50)); yield return null; } Time.timeScale = 1;
         Check("攻城分出勝負", G.battle != b, $"{Time.time - t0 + 16:0} 遊戲秒 剩 {b.Na} 對 {b.Nb} 現屬{Factions.Name[(int)s0.owner]}"); yield return W(.5f); var np = new UnityEngine.AI.NavMeshPath(); World.OnNav(s0.Pos + b.dir * 104, 6, out var from); World.OnNav(s0.Pos, 6, out var to); bool open = UnityEngine.AI.NavMesh.CalculatePath(from, to, UnityEngine.AI.NavMesh.AllAreas, np) && np.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
@@ -261,7 +262,7 @@ public class AutoTest : MonoBehaviour
         // 玩一陣子：把能改的都改掉
         var fort = G_Site("居庸關"); G.Capture(fort, Fac.Player); HUD.Close(); G.money = 2222; G.day = 9; World.Hour = 20; G.heat[(int)Fac.Zhi] = 200; G.DeclareWar(Fac.Gui); G.legends[0].dead = true; P.Wear(2); P.bag.Add(2); P.bag.Add(107); G.Recruit(Fac.Zhi, 3); G.Recruit(Fac.Feng, 0); G.Ship(0, 0); G.JoinHero(G.Heroes[1]); P.PickUp(Weapon.Rifle); P.Ride(Horse.All.First(h => h && h.owned)); yield return null;
         G.Save(); G.SaveMenu(); yield return Shot("f2_save"); Pick("存檔 4"); Check("另存到第四欄", G.slot == 4 && File.Exists(Game.SlotPath(4))); G.money = 4444; G.Save();
-        G.StartBattle(Fac.Zhi, Fac.Wan, null); P.Teleport(G.battle.pos + Vector3.Cross(G.battle.dir, Vector3.up) * 30); Time.timeScale = 2; yield return new WaitForSeconds(3); HUD.Close(); Pickup.DropGear(P.transform.position); Check("會戰進行中", G.battle != null && G.battle.live && Actor.All.OfType<Npc>().Count(n => n.battle != null) > 30);
+        G.StartBattle(Fac.Zhi, Fac.Wan, null); P.Teleport(G.battle.pos + Vector3.Cross(G.battle.dir, Vector3.up) * 30); Time.timeScale = 2; yield return new WaitForSeconds(3); HUD.Close(); Pickup.DropGear(P.transform.position); Check("會戰進行中", G.battle != null && G.battle.live && Actor.All.OfType<Npc>().Count(n => n.battle != null) > Web.Pick(30, 24, 14));
         // 開新遊戲必須乾淨
         Time.timeScale = 1; G.PauseMenu(); yield return Shot("f3_pause"); Pick("開新遊戲"); Pick("存檔 1"); HUD.Close(); yield return null; yield return null;
         Check("新遊戲全部重來", G.money == 120 && G.day == day0 && G.Owned == 0 && G.heat.All(h => h == 0) && !G.declared.Any(x => x) && !G.legends[0].dead && P.worn.All(x => x < 0) && P.bag.Count == 0 && P.maxHp == 150 && G.Ships == 0 && !G.Heroes[1].joined && P.slots[2] == null && !P.horse && World.Hour < 8.5f && G.step == 0, $"大洋 {G.money} 第 {G.day} 天 {World.Hour:0.0} 時");

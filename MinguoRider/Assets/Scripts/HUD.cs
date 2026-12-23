@@ -64,12 +64,14 @@ public partial class HUD : MonoBehaviour
         hurt = Mathf.MoveTowards(hurt, 0, Time.unscaledDeltaTime * 1.5f);
     }
 
-    void Box(float x, float y, float w, float h, Color c) { GUI.color = c; GUI.DrawTexture(new Rect(x, y, w, h), dot); GUI.color = Color.white; }
+    /// <summary>介面以 1080 高為準；螢幕比較方（平板、4:3）時改用寬度縮小，兩邊的面板才放得下。</summary>
+    public static float Scale => Mathf.Min(Screen.height / 1080f, Screen.width / 1780f);
+    void Box(float x, float y, float w, float h, Color c) { GUI.color = Web.Gui(c); GUI.DrawTexture(new Rect(x, y, w, h), dot); GUI.color = Color.white; }
     void Bar(float x, float y, float w, float h, float v, Color c) { Box(x - 2, y - 2, w + 4, h + 4, Ink); Box(x, y, w * Mathf.Clamp01(v), h, c); }
     void Label(float x, float y, float w, float h, string s, GUIStyle st, Color c)
     {
         st.normal.textColor = new Color(0, 0, 0, .75f * c.a); GUI.Label(new Rect(x + 1.5f, y + 1.5f, w, h), s, st);
-        st.normal.textColor = c; GUI.Label(new Rect(x, y, w, h), s, st);
+        st.normal.textColor = Web.Gui(c); GUI.Label(new Rect(x, y, w, h), s, st);
     }
 
     /// <summary>白色三角箭頭（尾端內凹），代表玩家自己。</summary>
@@ -113,18 +115,18 @@ public partial class HUD : MonoBehaviour
         center = new GUIStyle(txt) { alignment = TextAnchor.MiddleCenter }; big = new GUIStyle(txt) { font = k, fontSize = 44, alignment = TextAnchor.MiddleLeft, wordWrap = false };
         btn = new GUIStyle(txt) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(16, 10, 7, 7) };
         var n = new Texture2D(1, 1); n.SetPixel(0, 0, new Color(.2f, .16f, .12f, .95f)); n.Apply(); var h = new Texture2D(1, 1); h.SetPixel(0, 0, new Color(.48f, .16f, .11f, 1)); h.Apply();
-        btn.normal.background = n; btn.hover.background = btn.active.background = h; btn.normal.textColor = btn.hover.textColor = btn.active.textColor = Paper;
+        btn.normal.background = n; btn.hover.background = btn.active.background = h; btn.normal.textColor = btn.hover.textColor = btn.active.textColor = Web.Gui(Paper);
     }
 
     void OnGUI()
     {
         if (txt == null) Styles();
-        float s = Screen.height / 1080f; H = 1080; W = Screen.width / s; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
+        float s = Scale; H = Screen.height / s; W = Screen.width / s; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
         var p = Player.I; var g = Game.I; if (!p || !g) return;
         if (Event.current.type == EventType.Repaint) { if (hurt > 0) Box(0, 0, W, H, new Color(.5f, .03f, .02f, hurt * .28f)); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
         var flat = GUI.matrix; if (panZoom > 1) GUI.matrix = PanelMatrix(s); if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g); GUI.matrix = flat;
-        if (opts != null) { float bs = s * Web.Big; H = 1080 / Web.Big; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = 1080; W = Screen.width / s; GUI.matrix = flat; }
+        if (opts != null) { float bs = s * Web.Big; H = Screen.height / bs; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = Screen.height / s; W = Screen.width / s; GUI.matrix = flat; }
         if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn || cmd) return;
         bool low = inv || troops; float y = low ? 996 : live ? 312 : Web.Phone ? 210 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
@@ -191,7 +193,7 @@ public partial class HUD : MonoBehaviour
 
     void Names(Player p)
     {
-        var cam = Camera.main; float s = Screen.height / 1080f;
+        var cam = Camera.main; float s = Scale;
         foreach (var a in Actor.All)
         {
             if (!(a is Npc n) || n.dead || n.title == null || n.legend && !n.angry) continue;
@@ -305,7 +307,10 @@ public partial class HUD : MonoBehaviour
         float ly = y + 122 + bodyH; var o = opts;
         scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, o.Length * 52));
         for (int i = 0; i < o.Length; i++)
-            if (GUI.Button(new Rect(0, i * 52, w - 112, 46), (i < 9 ? $"{i + 1}　" : "　　") + o[i].t, btn)) { Choose(i); break; }
+        {
+            var c = new GUIContent((i < 9 ? $"{i + 1}　" : "　　") + o[i].t); btn.wordWrap = false; float need = btn.CalcSize(c).x; if (need > w - 112) btn.fontSize = Mathf.Max(13, (int)(22 * (w - 112) / need));      // 太長的一行縮小字，不要換行被切掉
+            bool hit = GUI.Button(new Rect(0, i * 52, w - 112, 46), c, btn); btn.fontSize = 22; btn.wordWrap = true; if (hit) { Choose(i); break; }
+        }
         GUI.EndScrollView();
     }
 }
