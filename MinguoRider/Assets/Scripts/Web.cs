@@ -92,17 +92,23 @@ public static class Input
     public static void Step() { down.Clear(); foreach (var k in next) down.Add(k); next.Clear(); Look = Vector2.zero; }
     public static void Release() { hold.Clear(); Move = Vector2.zero; }
 
-    public static bool GetKey(KeyCode k) => hold.Contains(k) || E.GetKey(k);
-    public static bool GetKeyDown(KeyCode k) => down.Contains(k) || E.GetKeyDown(k);
+    /// <summary>測試用：假裝鍵盤滑鼠上這些鍵被按著、剛按下。</summary>
+    public static readonly HashSet<KeyCode> FakeHeld = new HashSet<KeyCode>(), FakeDown = new HashSet<KeyCode>(); public static float FakeWheel;
+    static bool Phys(KeyCode k) => FakeHeld.Contains(k) || E.GetKey(k); static bool PhysDown(KeyCode k) => FakeDown.Contains(k) || E.GetKeyDown(k);
+    /// <summary>不理會自訂按鍵，直接看這個鍵；選單的數字鍵、指揮盤的 F1 到 F9 用這個。</summary>
+    public static bool RawDown(KeyCode k) => down.Contains(k) || PhysDown(k);
+    public static bool GetKey(KeyCode k) => hold.Contains(k) || Phys(Keys.At(k));
+    public static bool GetKeyDown(KeyCode k) => down.Contains(k) || PhysDown(Keys.At(k));
     static KeyCode Mb(int i) => KeyCode.Mouse0 + i;
-    public static bool GetMouseButton(int i) => hold.Contains(Mb(i)) || !Web.Phone && E.GetMouseButton(i);      // 手機上碰螢幕也會被當成滑鼠左鍵，不能算
-    public static bool GetMouseButtonDown(int i) => down.Contains(Mb(i)) || !Web.Phone && E.GetMouseButtonDown(i);
+    public static bool GetMouseButton(int i) => hold.Contains(Mb(i)) || !Web.Phone && Phys(Keys.At(Mb(i)));      // 手機上碰螢幕也會被當成滑鼠左鍵，不能算
+    public static bool GetMouseButtonDown(int i) => down.Contains(Mb(i)) || !Web.Phone && PhysDown(Keys.At(Mb(i)));
+    static float Pair(KeyCode a, KeyCode b, KeyCode a2, KeyCode b2) { bool On(KeyCode k, KeyCode arrow) => Phys(Keys.At(k)) || Phys(arrow) && !Keys.Taken(arrow); return (On(a, a2) ? 1 : 0) - (On(b, b2) ? 1 : 0); }
     public static float GetAxisRaw(string n)
     {
         if (n == "Mouse X") return Web.Phone ? Look.x : E.GetAxisRaw(n); if (n == "Mouse Y") return Web.Phone ? Look.y : E.GetAxisRaw(n);
-        float v = E.GetAxisRaw(n), t = n == "Horizontal" ? Move.x : n == "Vertical" ? Move.y : 0; return t != 0 ? t : v;
+        if (n == "Horizontal") return Move.x != 0 ? Move.x : Pair(KeyCode.D, KeyCode.A, KeyCode.RightArrow, KeyCode.LeftArrow); if (n == "Vertical") return Move.y != 0 ? Move.y : Pair(KeyCode.W, KeyCode.S, KeyCode.UpArrow, KeyCode.DownArrow); return E.GetAxisRaw(n);
     }
-    public static Vector2 mouseScrollDelta => E.mouseScrollDelta;
+    public static Vector2 mouseScrollDelta => FakeWheel != 0 ? new Vector2(0, FakeWheel) : E.mouseScrollDelta;
     public static string compositionString => E.compositionString;
     public static IMECompositionMode imeCompositionMode { get => E.imeCompositionMode; set => E.imeCompositionMode = value; }
 }

@@ -81,7 +81,7 @@ public partial class Game
 
     public void PauseMenu()
     {
-        HUD.Menu("暫停", $"目前使用：{SlotName(slot)}　　滑鼠靈敏度　{HUD.sens:0.0}", ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("操作說明", () => HUD.ShowHelp()), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
+        HUD.Menu("暫停", $"目前使用：{SlotName(slot)}　　滑鼠靈敏度　{HUD.sens:0.0}", ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
             ("靈敏度 +", () => { HUD.sens = Mathf.Min(6, HUD.sens + .4f); PauseMenu(); }), ("靈敏度 -", () => { HUD.sens = Mathf.Max(.4f, HUD.sens - .4f); PauseMenu(); }),
             ("存檔並回到開始畫面", () => { if (Save()) Title(); }), (Web.On ? "不存檔，回到開始畫面" : "存檔並離開遊戲", () => { if (Web.On) Title(); else if (Save()) Application.Quit(); }), (Web.On ? "返回遊戲" : "不存檔，直接離開", () => { if (!Web.On) Application.Quit(); }));
     }

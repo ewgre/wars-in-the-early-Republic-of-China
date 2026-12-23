@@ -73,9 +73,9 @@ public partial class HUD
     void LiveTick()
     {
         var g = Game.I; if (Modal || Player.I.dead || g.over || g.title || !g.party.Any(n => n && !n.dead)) { EndLive(); return; }
-        g.Regroup(); for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { cmdPick = i == 3 ? 7 : Input.GetKey(KeyCode.LeftControl) && cmdPick != 7 ? cmdPick ^ 1 << i : 1 << i; if (cmdPick == 0) cmdPick = 7; pinT = 0; }
-        if (Input.GetKeyDown(KeyCode.V)) Reform(1); float w = Input.mouseScrollDelta.y; if (w != 0) Widen(w > 0 ? 2 : -2);
-        for (int k = 0; k < 9; k++) if (Input.GetKeyDown(KeyCode.F1 + k)) { Order(k); return; } if (Input.GetMouseButtonDown(0)) { Order(0); return; }
+        g.Regroup(); for (int i = 0; i < 4; i++) if (Input.RawDown(KeyCode.Alpha1 + i)) { cmdPick = i == 3 ? 7 : Input.GetKey(KeyCode.LeftControl) && cmdPick != 7 ? cmdPick ^ 1 << i : 1 << i; if (cmdPick == 0) cmdPick = 7; pinT = 0; }
+        if (Input.RawDown(KeyCode.V)) Reform(1); float w = Input.mouseScrollDelta.y; if (w != 0) Widen(w > 0 ? 2 : -2);
+        for (int k = 0; k < 9; k++) if (Input.RawDown(KeyCode.F1 + k)) { Order(k); return; } if (Input.GetMouseButtonDown(0)) { Order(0); return; }
         if ((pinT -= Time.unscaledDeltaTime) <= 0) { pinT = .08f; aimOk = Game.AimSpot(out aimAt); if (aimOk) g.Preview(cmdPick, aimAt, pins); else pins.Clear(); }
         int top = Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0 && g.squadN[i] > 0); for (int i = 0; i < 3; i++) { bool on = aimOk && i == top; if (on && !aimFlag[i]) aimFlag[i] = SquadFlag.Make(i); if (aimFlag[i]) { aimFlag[i].gameObject.SetActive(on); if (on) aimFlag[i].Hover(aimAt); } }
         if (!pin) MakePin(); foreach (var p in pins) Graphics.DrawMesh(pin, Matrix4x4.TRS(p, Quaternion.Euler(0, 25, 0), Vector3.one), pinMat, 0, null, 0, null, false, false);

@@ -111,7 +111,7 @@ public partial class HUD
         Label(bx, y, bw, 34, "選擇隊伍", txt, Gold); y += 40; if (B(bx, y, bw, $"全軍　{g.squadN.Sum()} 人", cmdPick == 7)) cmdPick = 7; y += 52;
         for (int i = 0; i < 3; i++) { if (B(bx, y, bw, $"{Game.SquadName[i]}　{g.squadN[i]} 人　　{(g.squadN[i] > 0 ? Game.OrderName[g.mode[i]] : "—")}", cmdPick == 1 << i)) cmdPick = 1 << i; y += 52; }
         y += 18; Label(bx, y, bw, 34, "下命令", txt, Gold); y += 40; foreach (int m in new[] { Game.Charge, Game.Front, Game.Follow, Game.Guard, Game.Left, Game.Right, Game.Hold }) { bool sel = Enumerable.Range(0, 3).Where(i => (cmdPick >> i & 1) != 0).All(i => g.mode[i] == m); if (B(bx, y, bw, Game.OrderName[m], sel)) g.Command(cmdPick, m); y += 52; }
-        Label(bx, y + 14, bw, 100, "快捷鍵　B 插旗　F2 隨我來　F3 衝鋒　F4 前進　F6 立定\n紅點敵軍　白點友軍　彩色點是你的人", small, new Color(1, 1, 1, .7f));
+        Label(bx, y + 14, bw, 100, $"快捷鍵　{K(KeyCode.B)} 插旗　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定\n紅點敵軍　白點友軍　彩色點是你的人", small, new Color(1, 1, 1, .7f));
         if (dragSq >= 0 && over) FlagIcon(ev.mousePosition, dragSq);
         if (ev.type == EventType.MouseDown && ev.button == 0 && over) { ClickBoard(ev.mousePosition, To); ev.Use(); }
         else if (ev.rawType == EventType.MouseUp && dragSq >= 0) { DropFlag(ev.mousePosition); if (ev.type == EventType.MouseUp) ev.Use(); }

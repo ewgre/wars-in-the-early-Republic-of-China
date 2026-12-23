@@ -149,9 +149,11 @@ public static class Sfx
 
     public static AudioClip Get(string n) => clips[n];
 
+    /// <summary>拍片時記下哪一刻響了什麼。</summary>
+    public static Action<string, Vector3, float> Heard;
     public static void Play(string n, Vector3 p, float vol = 1)
     {
-        var cam = Camera.main;
+        Heard?.Invoke(n, p, vol); var cam = Camera.main;
         if (!cam || (cam.transform.position - p).sqrMagnitude > 160 * 160) return;
         var go = new GameObject("Sfx");
         go.transform.position = p;

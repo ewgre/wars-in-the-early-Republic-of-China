@@ -22,7 +22,7 @@ public partial class HUD : MonoBehaviour
 
     public static void Toast(string s)
     {
-        if (!I) return;
+        if (!I) return; s = Keys.Text(s);
         I.toasts.Add((s, Time.unscaledTime)); if (I.toasts.Count > 6) I.toasts.RemoveAt(0);
         Log.Add(s);
     }
@@ -35,19 +35,23 @@ public partial class HUD : MonoBehaviour
     public static Action back;
     public static void ClearLog() { news.Clear(); I.toasts.Clear(); }
     public static void Menu(string t, string b, params (string, Action)[] o) { Shut(); I.title = t; I.body = b; I.opts = o; I.scroll = Vector2.zero; }
+    /// <summary>選單捲到第幾項附近。</summary>
+    public static void ScrollTo(int i) => I.scroll.y = Mathf.Max(0, (i - 4) * 52);
     public static void Choose(int i) { var a = I.opts[i].a; I.opts = null; a?.Invoke(); }
     public static int Find(string s) => I.opts == null ? -1 : Array.FindIndex(I.opts, o => o.t.Contains(s));
     public static void Close() => Shut();
     public static void OpenMap(float z = 3.4f) { Shut(); I.map = true; I.drag = false; I.zoom = z; var p = Player.I.transform.position; I.mapC = new Vector2(p.x, p.z); }
     Vector2 mapC, dragAt; float zoom = 2.2f, dragged; bool drag; Material mapMat; Texture2D tri;
 
+    static string K(KeyCode k) => Keys.Of(k);
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
-        "移動　WASD　　疾跑／疾馳　Shift　　跳躍／手煞車　空白鍵\n撿東西、上馬、搶車、交談　F　　搶劫路人　G　　喇叭　H\n出海　到漁村的碼頭按 F，全隊一起上船；W 前進、A／D 轉向、Shift 張滿帆，靠岸按 F 登陸\n" +
-        "攻擊　按住左鍵蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　右鍵　　換彈　R　　金創藥　T\n手榴彈　Q　　換手榴彈、反坦克手雷、地雷、炸藥包　Z\n" +
-        "武器　1 大刀　2 長槍　3 步槍　4 駁殼槍\n指揮　F1 打開指揮（1 2 3 選隊，再按 F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能直接按 F2 F3 F4 F6 命令全軍　　B 把旗插在你看著的地方　　N 自動拾取\n庫存　E　　部隊　P（升級、留守、夥伴）　　資料庫　I（任務、外交、技能、領地）　　地圖　M（點一下標記目的地）\n存檔 F5　讀檔 F9　　選單 Esc（開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
+        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　喇叭　{K(KeyCode.H)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
+        $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
+        $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
     void Update()
     {
+        if (Keys.Waiting) { if (opts == null) Keys.Cancel(); else { Keys.Listen(); Cursor.lockState = CursorLockMode.None; Cursor.visible = true; return; } }
         if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -58,7 +62,7 @@ public partial class HUD : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.P)) { if (troops) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenParty(); }
         if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle || loreOn) Close(); else if (opts == null && !faceOn && !cmd && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
         if (Input.GetKeyDown(KeyCode.M) && opts == null && !faceOn && !loreOn && !cmd) { if (map) map = false; else OpenMap(); }
-        if (opts != null) for (int i = 0; i < Mathf.Min(9, opts.Length); i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { Choose(i); break; }
+        if (opts != null) for (int i = 0; i < Mathf.Min(9, opts.Length); i++) if (Input.RawDown(KeyCode.Alpha1 + i)) { Choose(i); break; }
         if (!AutoTest.Running) Time.timeScale = Modal ? 0 : Game.I.Waiting && Input.GetKey(KeyCode.LeftShift) ? 3 : 1;      // 昏迷等勝負時，按住 Shift 加快
         bool free = Modal || Web.Phone; var want = free ? CursorLockMode.None : CursorLockMode.Locked; if (Cursor.lockState != want || !Web.On) Cursor.lockState = want; Cursor.visible = free; if (Web.On) TouchTick();
         hurt = Mathf.MoveTowards(hurt, 0, Time.unscaledDeltaTime * 1.5f);
@@ -70,6 +74,7 @@ public partial class HUD : MonoBehaviour
     void Bar(float x, float y, float w, float h, float v, Color c) { Box(x - 2, y - 2, w + 4, h + 4, Ink); Box(x, y, w * Mathf.Clamp01(v), h, c); }
     void Label(float x, float y, float w, float h, string s, GUIStyle st, Color c)
     {
+        s = Keys.Text(s);
         st.normal.textColor = new Color(0, 0, 0, .75f * c.a); GUI.Label(new Rect(x + 1.5f, y + 1.5f, w, h), s, st);
         st.normal.textColor = Web.Gui(c); GUI.Label(new Rect(x, y, w, h), s, st);
     }
@@ -178,7 +183,7 @@ public partial class HUD : MonoBehaviour
             if (p.w.ranged) { float r = p.Aiming ? 7 : 16; foreach (int q in new[] { -1, 1 }) { Box(cx + q * r - (q < 0 ? 9 : 0), cy - 1, 9, 2, Paper); Box(cx - 1, cy + q * r - (q < 0 ? 9 : 0), 2, 9, Paper); } }
             else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
         }
-        if (p.prompt != null && !(Web.Phone && (p.prompt.Contains("[F]") || p.prompt.Contains("[G]")))) { float w = txt.CalcSize(new GUIContent(p.prompt)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
+        if (p.prompt != null && !(Web.Phone && (p.prompt.Contains("[F]") || p.prompt.Contains("[G]")))) { float w = txt.CalcSize(new GUIContent(Keys.Text(p.prompt))).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
         if (p.dead && g.Waiting)
         {
             string who = p.watch ? "正在看　" + (p.watch.title ?? (p.watch.elite ? "精兵" : "弟兄")) + "　" + (p.watch.w != null ? p.watch.w.name : "") : "";
@@ -308,7 +313,7 @@ public partial class HUD : MonoBehaviour
         scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, o.Length * 52));
         for (int i = 0; i < o.Length; i++)
         {
-            var c = new GUIContent((i < 9 ? $"{i + 1}　" : "　　") + o[i].t); btn.wordWrap = false; float need = btn.CalcSize(c).x; if (need > w - 112) btn.fontSize = Mathf.Max(13, (int)(22 * (w - 112) / need));      // 太長的一行縮小字，不要換行被切掉
+            var c = new GUIContent((i < 9 ? $"{i + 1}　" : "　　") + Keys.Text(o[i].t)); btn.wordWrap = false; float need = btn.CalcSize(c).x; if (need > w - 112) btn.fontSize = Mathf.Max(13, (int)(22 * (w - 112) / need));      // 太長的一行縮小字，不要換行被切掉
             bool hit = GUI.Button(new Rect(0, i * 52, w - 112, 46), c, btn); btn.fontSize = 22; btn.wordWrap = true; if (hit) { Choose(i); break; }
         }
         GUI.EndScrollView();

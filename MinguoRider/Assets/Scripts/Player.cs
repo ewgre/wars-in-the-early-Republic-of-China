@@ -100,6 +100,14 @@ public partial class Player : Actor
         slot = s; reloadT = 0; aiming = false; Equip(slots[s]);
     }
 
+    float wheelAt;
+    /// <summary>滾輪往下換下一把、往上換上一把，跳過還沒有的。觸控板一次會送很多格，所以隔一下才換。</summary>
+    void WheelTick()
+    {
+        float y = Input.mouseScrollDelta.y; if (Mathf.Abs(y) < .01f || Time.unscaledTime < wheelAt) return; wheelAt = Time.unscaledTime + .14f;
+        for (int k = 1, d = y < 0 ? 1 : 3; k < 4; k++) { int s = (slot + d * k) % 4; if (slots[s] != null) { SetSlot(s); return; } }
+    }
+
     // ------------------------------------------------------------ 上下馬、車
     public void Ride(Horse h)
     {
@@ -198,7 +206,7 @@ public partial class Player : Actor
             float sens = HUD.sens * (aiming ? .55f : 1);
             yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
-            for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i);
+            for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i); if (!Driving && !HUD.Live) WheelTick();
             FindUse();
             if (Input.GetKeyDown(KeyCode.F)) use?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();

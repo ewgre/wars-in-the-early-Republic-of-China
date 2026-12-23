@@ -43,7 +43,7 @@ public class AutoTest : MonoBehaviour
     static Vector3 RoadOut(Vector3 p) { var q = new Vector2(p.x, p.z); Vector2[] b = null; float d = 1e9f; for (int k = 0; k < ChinaData.Highways; k++) foreach (var l in new[] { World.Roads[k], World.Roads[k].Reverse().ToArray() }) if ((l[0] - q).magnitude < d) { d = (l[0] - q).magnitude; b = l; } float left = 50; for (int i = 0; i + 1 < b.Length; i++) { float m = (b[i + 1] - b[i]).magnitude; if (left < m) { var e = Vector2.Lerp(b[i], b[i + 1], left / m); return World.At(e.x, e.y); } left -= m; } return World.At(b[b.Length - 1].x, b[b.Length - 1].y); }
     static Vector2? open;
     /// <summary>野外的一塊平地：離據點、道路、河、海都遠。</summary>
-    static Vector3 Wild(float dx = 0, float dz = 0)
+    public static Vector3 Wild(float dx = 0, float dz = 0)
     {
         if (open == null) { float best = 1e9f; for (float x = 0; x < 900; x += 20) for (float z = -700; z < 700; z += 20) { if (World.Sites.Any(s => Vector2.Distance(s.c, new Vector2(x, z)) < 125) || World.RoadDist(x, z) < 30 || World.RiverDist(x, z) < 60 || World.Shore(x, z) < 80) continue; float a = 1e9f, b = -1e9f; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { float h = World.H(x + i * 25, z + j * 25); a = Mathf.Min(a, h); b = Mathf.Max(b, h); } if (b - a < best) { best = b - a; open = new Vector2(x, z); } } }
         return World.At(open.Value.x + dx, open.Value.y + dz);
@@ -495,7 +495,7 @@ public class AutoTest : MonoBehaviour
         var d = sea.PierAt(30); yield return At("z4_sea", new Vector3(d.x, World.PierY, d.y), 16.2f, Mathf.Atan2(sea.sea.x, sea.sea.y) * Mathf.Rad2Deg + 40, 6); yield return At("z5_night", bj.Pos + new Vector3(4, 0, 20), 21, 200, 4);
         World.Hour = 8; G.StartBattle(Fac.Wan, Fac.Zhi, null, 2); var b = G.battle; P.Teleport(b.pos + Vector3.Cross(b.dir, Vector3.up) * 34); yield return W(9); HUD.Close(); b.muster = .1f; yield return W(9); HUD.Close(); P.TestLook(Quaternion.LookRotation(b.pos - P.transform.position).eulerAngles.y, 7); yield return W(.6f); yield return Shot("z6_battle"); yield return Fps("z6_battle");
     }
-    static int Straight(out int at)
+    public static int Straight(out int at)
     {
         int bk = 0; at = 0; float best = 1e9f;
         for (int k = 0; k < ChinaData.Highways; k++)
@@ -922,9 +922,27 @@ public class AutoTest : MonoBehaviour
         int inside = 0; bool cut = false, core = false; float cutAt = 0; Time.timeScale = 5; t0 = Time.time; while (G.battle == b && Time.time - t0 < 300) { inside = Mathf.Max(inside, b.ua.Count(n => n && Vector3.Distance(n.transform.position, s0.Pos) < 50)); if (Time.time - t0 > 40) { if (!cut) { cut = true; cutAt = Time.time; P.Teleport(s0.Pos + b.dir * 6); } core |= s0.seized; foreach (var n in Actor.All.OfType<Npc>().Where(n => !n.dead && n.fac == Fac.Feng && Flat(n.transform.position, P.transform.position) < 40).Take(1).ToList()) n.Damage(400, P, n.Chest, Vector3.forward); } yield return null; } if (cut && (core || Time.time - cutAt > 30)) Check("攻進中心會斷掉援兵", core); Time.timeScale = 1; HUD.Close(); Diag(b); Check("攻城分出勝負", G.battle != b, $"又 {Time.time - t0:0} 秒 剩 {b.Na} 對 {b.Nb} 進城 {inside} 人 現屬{Factions.Name[(int)s0.owner]}"); yield return W(.6f); Check("戰後城門復原打開", G.gates.Count == 0 && Path());
     }
 
+    static IEnumerator Tap(KeyCode k) { Input.FakeDown.Add(k); yield return null; Input.FakeDown.Remove(k); yield return null; }
+    /// <summary>自訂按鍵與滾輪：從假的鍵盤滑鼠一路走到遊戲反應。</summary>
+    IEnumerator KeyTest()
+    {
+        var had = (Weapon[])P.slots.Clone(); for (int i = 0; i < 4; i++) P.slots[i] = Weapon.All[i]; P.SetSlot(0); IEnumerator Roll(float y) { Input.FakeWheel = y; yield return null; Input.FakeWheel = 0; yield return W(.2f); }
+        yield return Roll(-1); Check("滾輪往下換下一把", P.slot == 1, $"{P.slot}"); yield return Roll(1); yield return Roll(1); Check("滾輪往上換上一把、會繞回去", P.slot == 3, $"{P.slot}"); P.slots[0] = null; yield return Roll(-1); Check("滾輪跳過沒有的武器", P.slot == 1, $"{P.slot}"); P.slots[0] = Weapon.All[0];
+        HUD.OpenMap(); yield return null; yield return Roll(-1); Check("開著地圖時滾輪不換武器", P.slot == 1); HUD.Close(); yield return null;
+        // 從選單改：庫存 E 改成 K
+        G.PauseMenu(); Pick("自訂按鍵"); Check("選單列出所有按鍵", HUD.OptionCount == Keys.All.Length + 2, $"{HUD.OptionCount}"); yield return W(.2f); yield return Shot("n0_keys"); Pick("庫存"); yield return null; yield return null; yield return null; Check("等著按新的鍵", Keys.Waiting); yield return Shot("n0_wait"); yield return Tap(KeyCode.K); Check("改成 K", Keys.At(KeyCode.E) == KeyCode.K && !Keys.Waiting && HUD.LastTitle == "自訂按鍵"); HUD.Close(); yield return null;
+        yield return Tap(KeyCode.E); Check("舊的鍵沒反應", !HUD.BagOpen); yield return Tap(KeyCode.K); Check("新的鍵打開庫存", HUD.BagOpen); yield return Tap(KeyCode.K); Check("新的鍵關閉庫存", !HUD.BagOpen);
+        // 撞鍵互換、文字跟著換、方向鍵
+        Keys.Bind(KeyCode.F, KeyCode.G); Check("撞鍵會互換", Keys.At(KeyCode.F) == KeyCode.G && Keys.At(KeyCode.G) == KeyCode.F); Check("提示文字跟著換", Keys.Text("[F] 上馬") == "[G] 上馬" && Keys.Text("[G] 搶劫路人") == "[F] 搶劫路人" && Keys.Text("（靠近按 F）") == "（靠近按 G）" && Keys.Text("按 F5 會存") == "按 F5 會存", Keys.Text("[F] 上馬，按 F5"));
+        Keys.Bind(KeyCode.W, KeyCode.UpArrow); Input.FakeHeld.Add(KeyCode.W); float a0 = Input.GetAxisRaw("Vertical"); Input.FakeHeld.Clear(); Input.FakeHeld.Add(KeyCode.UpArrow); float a1 = Input.GetAxisRaw("Vertical"); Input.FakeHeld.Clear(); Check("前進改到方向鍵", a0 == 0 && a1 == 1, $"{a0} {a1}");
+        Keys.Bind(KeyCode.Mouse0, KeyCode.Mouse1); Input.FakeHeld.Add(KeyCode.Mouse1); Check("滑鼠左右鍵互換", Input.GetMouseButton(0) && !Input.GetMouseButton(1)); Input.FakeHeld.Clear();
+        string s = Keys.Write(); Keys.Reset(); Check("恢復原狀", Keys.At(KeyCode.E) == KeyCode.E && Keys.Write() == ""); Keys.Read(s); Check("存讀一致", Keys.Write() == s && Keys.At(KeyCode.E) == KeyCode.K, s); Keys.Read("102=103"); Check("壞掉的設定不採用", Keys.At(KeyCode.F) == KeyCode.F); Keys.Reset();
+        G.PauseMenu(); Pick("自訂按鍵"); Pick("地圖"); yield return null; yield return null; yield return null; yield return Tap(KeyCode.Escape); Check("Esc 取消不改", !Keys.Waiting && Keys.At(KeyCode.M) == KeyCode.M); HUD.Close(); HUD.ShowHelp(); yield return W(.2f); yield return Shot("n0_help"); HUD.Close(); for (int i = 0; i < 4; i++) P.slots[i] = had[i]; P.SetSlot(Enumerable.Range(0, 4).First(i => had[i] != null));
+    }
+
     IEnumerator PartN()
     {
-        yield return W(.5f); var town = World.Sites[0]; P.Teleport(town.Pos + new Vector3(18, 0, -18)); G.Load(town, true); while (town.filling) yield return null; var shop = Role1(town, Role.Merchant); var hs = P.NearHorse; if (!hs) { hs = Horse.Make(P.transform.position + Vector3.right * 2, 0, true); yield return null; }
+        yield return W(.5f); yield return KeyTest(); var town = World.Sites[0]; P.Teleport(town.Pos + new Vector3(18, 0, -18)); G.Load(town, true); while (town.filling) yield return null; var shop = Role1(town, Role.Merchant); var hs = P.NearHorse; if (!hs) { hs = Horse.Make(P.transform.position + Vector3.right * 2, 0, true); yield return null; }
         // 買賣：拖曳、Ctrl＋點、買回
         P.bag.Clear(); hs.bag.Clear(); G.money = 1000; G.Talk(shop); Pick("買賣"); yield return W(.2f); Check("商人有貨", G.stock.Count >= 24 && HUD.BagOpen, $"{G.stock.Count} 樣"); Check("賣出一定比買進便宜", G.stock.All(k => Item.IsWare(k.item) ? Item.Price(k.item) < k.price : Item.Price(k.item) <= k.price / 2 + 1), string.Join("、", G.stock.Take(6).Select(k => $"{Item.Name(k.item)} 買{k.price} 賣{Item.Price(k.item)}")));
         HUD.InvDrag(HUD.WareAt(0), HUD.CellCenter(2, 5)); HUD.InvDrag(HUD.WareAt(1), HUD.CellCenter(3, 0)); Check("拖過來先不收錢", P.bag.Count == 1 && P.bag[0] == 0 && hs.bag.Count == 1 && hs.bag[0] == 1 && G.money == 1000 && G.Taking == 70, $"{G.Taking}");
