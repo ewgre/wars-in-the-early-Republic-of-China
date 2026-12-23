@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class Battle
 {
     public Fac a, b; public Site site; public Vector3 pos, dir; public string name; public int ra, rb, side = -1, kills;   // side：玩家幫 0=a 1=b
-    public float muster = 120, wave, shell = 6, t; public bool live, asked;
+    public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool live, asked;
     public readonly List<Npc> ua = new List<Npc>(), ub = new List<Npc>();
     static int Alive(List<Npc> l) => l.Count(n => n && !n.dead);
     public int Garrison => site == null ? 0 : site.live ? Alive(site.garrison) : site.troops;
@@ -22,11 +22,13 @@ public partial class Game
     // ============================================================ 國力平衡：AI 之間會互有勝負，但不會滅國
     float fallCd = 120;
     int Holds(Fac f) => World.Sites.Count(s => s.Capturable && s.owner == f);
+    /// <summary>這一派只剩這裡了，連原主也不能收回，否則就滅國了。</summary>
+    bool LastStand(Site s) => Holds(s.owner) <= (s.owner == Fac.Bandit ? 2 : 1);
     /// <summary>AI 之間的攻佔限制：不能拿走最後的據點、不能無限擴張、陷落要有間隔。玩家參與的一律不受限。</summary>
     public bool MayTake(Site s, Fac f, bool cooldown = true)
     {
-        if (f == Fac.Player || s.owner == Fac.Player || s.home == f) return true;
-        if (Holds(s.owner) <= (s.owner == Fac.Bandit ? 2 : 1) || Holds(f) >= 4) return false;
+        if (f == Fac.Player || s.owner == Fac.Player) return true; if (LastStand(s)) return false; if (s.home == f) return true;
+        if (Holds(f) >= 4) return false;
         return !cooldown || fallCd <= 0;
     }
 
@@ -38,7 +40,7 @@ public partial class Game
         {
             if (!s.Capturable || s.owner == s.home || s.owner == Fac.Player || defeated[(int)s.home]) continue;
             if ((s.hold -= 1) > 0 || s.live || (battle != null && battle.site == s)) continue;
-            s.hold = Random.Range(180, 420); if (Random.value > .5f) continue;
+            s.hold = Random.Range(180, 420); if (Random.value > .5f || LastStand(s)) continue;
             Capture(s, s.home); s.troops = 7; HUD.News($"{Factions.Name[(int)s.home]}收復{s.name}");
         }
     }
@@ -46,11 +48,11 @@ public partial class Game
     // ============================================================ 發起會戰
     void BattleTick()
     {
-        if (battle == null) { if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 60; PickBattle(); } return; }
+        if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 60; PickBattle(); } return; }
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
-        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); Deploy(g, true, FieldMax); Deploy(g, false, g.site != null ? 14 : FieldMax); }
-        else if (d > 300 && g.live) { g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
+        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); Deploy(g, true, FieldMax); Deploy(g, false, g.site != null ? 14 : FieldMax); CloseGates(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
+        else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
         if (d < 170 && !g.asked && !pl.dead && !HUD.Modal) AskSide(g);
         if (g.muster > 0) { if ((g.muster -= 1) <= 0) HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); return; }
         if (g.live) LiveBattle(g);
@@ -90,7 +92,7 @@ public partial class Game
 
     public void StartBattle(Fac a, Fac b, Site site)
     {
-        var g = new Battle { a = a, b = b, site = site, ra = SideTotal, rb = site != null ? SideTotal - 14 : SideTotal };
+        var g = new Battle { a = a, b = b, site = site, ra = SideTotal + (site != null && site.kind == SiteKind.Town ? 16 : 0), rb = site != null ? SideTotal - 14 : SideTotal };
         Vector3 ca = CenterOf(a), cb = CenterOf(b);
         if (site != null)
         {
@@ -107,15 +109,14 @@ public partial class Game
         if (g.side >= 0) { SetWaypoint(g.pos); Sfx.Play("gong", Player.I.transform.position); }
     }
 
-    /// <summary>領主花錢調集大軍，攻打最近的敵方據點。</summary>
-    public void RaiseArmy()
+    /// <summary>領主花錢調集大軍攻城；沒指定就打最近的敵方據點。</summary>
+    public void RaiseArmy(Site t = null)
     {
-        var p = Player.I.transform.position; var t = World.Sites.Where(s => s.Capturable && s.owner != Fac.Player && s.owner != Fac.Bandit && AtWar(Fac.Player, s.owner)).OrderBy(s => Flat(s.Pos, p)).FirstOrDefault();
+        var p = Player.I.transform.position; if (t == null) t = World.Sites.Where(s => s.Capturable && s.owner != Fac.Player && s.owner != Fac.Bandit && AtWar(Fac.Player, s.owner)).OrderBy(s => Flat(s.Pos, p)).FirstOrDefault();
         if (t == null) { HUD.Toast("要先向某一國宣戰"); return; }
         if (battle != null) { HUD.Toast("眼下已有一場大會戰，等它結束再出兵"); return; }
         if (Pay(300)) StartBattle(Fac.Player, t.owner, t);
     }
-
     void AskSide(Battle g)
     {
         g.asked = true; string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
@@ -157,7 +158,8 @@ public partial class Game
         if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
         {
             g.wave = 3; if (g.ua.Count < FieldMax - 6) Deploy(g, true, 6); if (g.ub.Count < FieldMax - 6) Deploy(g, false, 6);
-            Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.ua, Base(g, true), g.site != null ? 60 : 999);
+            if (Shut) SiegeOrders(g); else {
+            Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.ua, Base(g, true), g.site != null ? 60 : 999); }
         }
         if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f); var l = Random.value < .5f ? g.ua : g.ub; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
     }
@@ -182,7 +184,8 @@ public partial class Game
     /// <summary>win：0 進攻方勝 1 防守方勝 -1 不了了之。</summary>
     void FinishBattle(Battle g, int win)
     {
-        battle = null; battleCd = Random.Range(170, 280); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
+        foreach (var n in g.ub) if (n && !n.dead && n.onWall) n.Unpost(g.dir, Random.value);
+        OpenGates(); battle = null; battleCd = Random.Range(170, 280); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
         if (win >= 0)
         {
             string w = Factions.Name[(int)(win == 0 ? g.a : g.b)], l = Factions.Name[(int)(win == 0 ? g.b : g.a)];

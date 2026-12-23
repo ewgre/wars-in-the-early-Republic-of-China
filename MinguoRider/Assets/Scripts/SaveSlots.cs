@@ -73,7 +73,7 @@ public partial class Game
     public void NewGame(int k)
     {
         slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); foreach (var h in Heroes) h.metBefore = false;
-        title = false; Write(k); HUD.ShowHelp();
+        title = false; Write(k); EditFace(() => { Write(k); HUD.ShowHelp(); });
     }
 
     // ============================================================ 存與讀

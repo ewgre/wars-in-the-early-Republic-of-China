@@ -9,6 +9,7 @@ public class Site
 {
     public string name; public Vector2 c; public float r, h; public Fac owner; public SiteKind kind;
     public Transform cloth; public Quaternion clothRest; public float progress; public Fac capturer; public int recruits = 6; public float nextSpawn;
+    public readonly List<int[]> stash = new List<int[]>(); public readonly List<int> store = new List<int>(); public int cash;      // 玩家留下的守軍、這裡的物品庫與存款
     public int tax = 1; public float loyalty = 60; public bool levied; public Vector3? tavern;
     public readonly List<Npc> garrison = new List<Npc>();
     public Vector3 Pos => World.At(c.x, c.y);
@@ -82,6 +83,8 @@ public class World : MonoBehaviour
     }
 
     static Vector2 V(float x, float z) => new Vector2(x, z);
+    /// <summary>從西到東、由城牆北側外面繞過縣城。</summary>
+    public static Vector2[] Bypass(Vector2 c) => new[] { V(c.x - 112, c.y), V(c.x - 84, c.y + 50), V(c.x - 58, c.y + 80), V(c.x + 58, c.y + 80), V(c.x + 84, c.y + 50), V(c.x + 112, c.y) };
 
     public void Build()
     {
@@ -103,6 +106,7 @@ public class World : MonoBehaviour
             if (ui > 0) Roads.Add(new[] { V(x + fx, z + 190), V(x + (ui * 53 % 9 - 4) * 11, z + 310) });
         }
         foreach (float z in BridgeZ) Roads.Add(new[] { V(-600, z), V(600, z) });
+        foreach (float z in BridgeZ) foreach (var s in Sites) if (s.kind == SiteKind.Town && s.c.y == z && Mathf.Abs(s.c.x) < 480) Roads.Add(Bypass(s.c));      // 繞城的路，車流不進城
         S("黑風寨", -400, 245, 36, 8, Fac.Bandit, SiteKind.Fort); S("野狼窩", 400, 245, 36, 8, Fac.Bandit, SiteKind.Fort);
         S("斷魂谷", -400, -245, 36, 6, Fac.Bandit, SiteKind.Fort); S("亂石崗", 400, -245, 36, 7, Fac.Bandit, SiteKind.Fort);
         Terrain();

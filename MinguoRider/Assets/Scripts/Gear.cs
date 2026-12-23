@@ -38,37 +38,13 @@ public partial class Game
     void MerchantTalk(Npc n, List<(string, Action)> o, Action<string, int, Action> Buy)
     {
         var p = Player.I;
-        o.Add(("購買武器", () => WeaponShop(n))); o.Add(("購買裝備", () => GearShop(n))); o.Add(("賣東西（打開物品欄）", () => HUD.OpenBag(n)));
+        o.Add(("買賣東西（武器、裝備）", () => HUD.OpenBag(n)));
         Buy("步槍子彈 20 發", 15, () => p.reserve[2] += 20); Buy("駁殼槍子彈 40 發", 14, () => p.reserve[3] += 40); Buy("金創藥", 18, () => p.meds++);
         TradeOptions(n, o);
     }
 
+    public bool Spend(int c) => Pay(c);
     bool Pay(int c) { if (money < c) { HUD.Toast($"大洋不夠，還差 {c - money}"); return false; } money -= c; Sfx.Play("coin", Player.I.transform.position); return true; }
-
-    public void WeaponShop(Npc n)
-    {
-        var o = new List<(string, Action)>(); var p = Player.I; string t = $"「刀槍好辦，火器可是稀罕貨，價錢沒得商量。」\n大洋 {money}\n\n目前武器：" + string.Join("、", p.slots.Where(x => x != null).Select(x => x.name));
-        void Row(int i, int c, bool local)
-        {
-            var w = Weapon.All[i]; var now = p.slots[w.kind]; if (now == w || !local && now != null && now.tier >= w.tier) return;
-            o.Add(($"{(local ? "【本地特產】" : "")}{w.name}（傷害 {w.dmg:0}{(w.pellets > 1 ? "×" + w.pellets : "")}{(w.auto ? "、連發" : "")}）　{c} 大洋", () => { if (Pay(c)) { p.Buy(w); HUD.Toast($"買下{w.name}（按 {w.kind + 1} 使用）"); } WeaponShop(n); }));
-        }
-        for (int i = 0; i < WeaponPrice.Length; i++) Row(i, WeaponPrice[i], false);
-        if (n.site != null) { foreach (int i in Trait.Of(n.site.owner).goods) Row(i, Weapon.All[i].price, true); t += "\n每個國家的特產武器都不一樣，可以到別國的城裡看看。"; }
-        if (o.Count == 0) t += "\n\n你的武器已經比店裡的都好。";
-        o.Add(("返回", () => Talk(n))); HUD.Menu("武器", t, o.ToArray());
-    }
-
-    public void GearShop(Npc n)
-    {
-        var o = new List<(string, Action)>(); var p = Player.I;
-        for (int i = 0; i < Gear.All.Length; i++)
-        {
-            int k = i; var g = Gear.All[i]; if (p.HasGear(i)) continue;
-            o.Add(($"{Gear.Slot[g.slot]}・{g.name}（{g.Text}）　{g.price} 大洋", () => { if (Pay(g.price)) { p.Wear(k); HUD.Toast($"買下並穿上{g.name}"); } GearShop(n); }));
-        }
-        o.Add(("返回", () => Talk(n))); HUD.Menu("裝備", $"大洋 {money}　{GearSummary()}\n買下後會直接穿上，按 I 可以更換。", o.ToArray());
-    }
 
     public string GearSummary() { var p = Player.I; return $"減傷 {(1 - p.armor) * 100:0}%　生命上限 {p.maxHp:0}　近戰 +{(p.meleeMul - 1) * 100:0}%　腳程 +{(p.moveMul - 1) * 100:0}%"; }
 

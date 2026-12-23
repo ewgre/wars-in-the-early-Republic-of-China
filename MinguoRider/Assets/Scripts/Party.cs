@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+/// <summary>部隊：士兵的經驗與升級、留在村莊當守軍、夥伴的技能與裝備。</summary>
+public partial class Game
+{
+    // ============================================================ 士兵。unit：0 派系 1 兵種 2 階級 3 經驗 4 武器 5 騎馬
+    public const int RankMax = 3, UnitLen = 6, StashMax = 20;
+    static readonly int[] RankXp = { 50, 120, 260 }, RankCost = { 25, 60, 120 };
+    static readonly string[] RankName = { "新兵", "老兵", "精銳", "王牌" }, KindName = { "步兵", "騎兵", "黑衣傘騎", "精兵" };
+    public static int KeyOf(int[] u) => u[0] * 100 + u[1] * 10 + u[2];
+    public static string UnitName(int key) => (key / 100 == 0 ? "義軍" : Factions.Name[key / 100]) + KindName[key / 10 % 10] + "・" + RankName[key % 10];
+    public static bool CanUp(int[] u) => u[2] < RankMax && u[3] >= RankXp[u[2]];
+    public static int UpCost(int key) => key % 10 < RankMax ? RankCost[key % 10] : 0;
+    public IEnumerable<Npc> Men(int key) => party.Where(n => n && n.unit != null && KeyOf(n.unit) == key);
+
+    public static int NextXp(int key) => key % 10 < RankMax ? RankXp[key % 10] : 0;
+    static void RankStats(Npc n) { n.maxHp = Mathf.Round(n.maxHp * 1.2f); n.hp = n.maxHp; n.dmgMul *= 1.12f; n.armor *= .94f; n.aimMul *= .9f; }
+
+    /// <summary>依紀錄把一名士兵重新做出來：兵種、階級、武器與馬都一樣。</summary>
+    Npc Raise(int[] u, Vector3 p)
+    {
+        var f = (Fac)u[0]; Npc n;
+        if (u[1] == 2) { n = GuardRider(f, p); n.Arm(Weapon.All[u[4]]); } else { n = Npc.Make(Factions.Model[u[0]], f, p, Weapon.All[u[4]], u[5] == 1); Trait.Of(f).Apply(n, u[1] == 3 ? 175 : 90, u[1] == 3 ? 1.3f : 1); }
+        for (int i = 0; i < u[2]; i++) RankStats(n); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; return n;
+    }
+
+    float hintAt = -99;
+    void UnitXp(Npc n, int k)
+    {
+        if (n.hero != null) { HeroXp(n.hero, k); return; }
+        if (n.unit == null) return; bool was = CanUp(n.unit); n.unit[3] += k; if (was || !CanUp(n.unit) || Time.time - hintAt < 20) return; hintAt = Time.time; HUD.Toast("有弟兄練出本事了，按 P 打開部隊幫他升級");
+    }
+
+    /// <summary>花錢讓經驗足夠的士兵升一階，最多 max 人。</summary>
+    public int Upgrade(int key, int max = 1)
+    {
+        int k = 0; foreach (var n in Men(key).Where(x => CanUp(x.unit)).ToList())
+        {
+            if (k >= max || !Pay(UpCost(key))) break; var u = n.unit; u[3] -= RankXp[u[2]]; u[2]++; RankStats(n); k++;
+            if (u[2] == 2 && u[4] < 4) { u[4] += 4; n.Arm(Weapon.All[u[4]]); }      // 精銳換上精良武器
+        }
+        if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}升為{RankName[key % 10 + 1]}"); else if (!Men(key).Any(x => CanUp(x.unit))) HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return k;
+    }
+
+    // ============================================================ 留守村莊
+    /// <summary>人在哪一座村莊裡；不在村莊就是 null。</summary>
+    public Site Camp { get { var s = Local; return s.kind == SiteKind.Village && Flat(s.Pos, Player.I.transform.position) < 45 ? s : null; } }
+
+    void Settle(Npc n, Site s) { n.fac = Fac.Player; n.post = n.site = s; n.follower = false; n.target = null; n.home = s.Pos; n.wander = 14; s.npcs.Add(n); }
+
+    /// <summary>把部下留在目前的村莊當守軍，只有友軍或中立的村莊可以。</summary>
+    public int Leave(int key, int max = 1)
+    {
+        var s = Camp; if (s == null) { HUD.Toast("要走進村莊才能把部隊留下"); return 0; }
+        if (AtWar(Fac.Player, s.owner)) { HUD.Toast($"{s.name}是敵方的村莊，不能把部隊留在這裡"); return 0; }
+        int k = 0; foreach (var n in Men(key).Where(x => !x.dead).ToList()) { if (k >= max) break; if (s.stash.Count >= StashMax) { HUD.Toast($"{s.name}最多駐守 {StashMax} 人"); break; } party.Remove(n); s.stash.Add(n.unit); Settle(n, s); k++; }
+        if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}留在{s.name}當守軍"); return k;
+    }
+
+    /// <summary>領回駐守的部隊：一定要人在那座村莊。</summary>
+    public int Fetch(int key, int max = 1)
+    {
+        var s = Camp; if (s == null) { HUD.Toast("要到部隊駐守的村莊才能領回"); return 0; } int k = 0;
+        foreach (var u in s.stash.Where(x => KeyOf(x) == key).ToList())
+        {
+            if (k >= max) break; if (party.Count >= PartyMax) { HUD.Toast("隊伍已滿，提升統帥技能可以帶更多人"); break; }
+            s.stash.Remove(u); var n = s.npcs.FirstOrDefault(x => x && !x.dead && x.unit == u); k++;
+            if (n) { s.npcs.Remove(n); n.site = n.post = null; n.follower = true; n.target = null; party.Add(n); } else Enlist(Raise(u, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))));
+        }
+        if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}歸隊"); return k;
+    }
+
+    public void Dismiss(int key) { var n = Men(key).OrderBy(x => x.unit[3]).FirstOrDefault(); if (!n) return; party.Remove(n); Destroy(n.gameObject); HUD.Toast($"一名{UnitName(key)}領了路費回鄉"); }
+
+    /// <summary>據點載入時，讓駐守的弟兄出現在村裡。</summary>
+    void FillStash(Site s) { foreach (var u in s.stash) if (!s.npcs.Any(x => x && x.unit == u)) { var n = Raise(u, Near(s, 10)); Settle(n, s); n.dmgMul *= gear; n.Band(); } }
+
+    // ============================================================ 夥伴：技能與裝備
+    public static readonly string[] HeroSkill = { "生命", "攻擊", "槍法" }; static readonly string[] HeroText = { "生命上限 +20", "傷害 +7%", "準度 +6%" };
+
+    void HeroXp(Hero h, int k)
+    {
+        if (h.level >= LevelMax) return; h.xp += k; bool up = false; while (h.level < LevelMax && h.xp >= Need(h.level)) { h.xp -= Need(h.level); h.level++; h.points++; up = true; }
+        if (up) HUD.Toast($"{h.name}升到 {h.level} 級！按 P 幫他分配技能點");
+    }
+
+    /// <summary>依技能與穿戴重算夥伴的能力與外觀。</summary>
+    public void Refit(Hero h)
+    {
+        var n = h.npc; if (!n || n.dead) return; float r = n.maxHp > 0 ? n.hp / n.maxHp : 1;
+        n.maxHp = 260 + h.extra + h.skill[0] * 20; n.armor = n.meleeMul = n.speedMul = n.reloadMul = 1; n.aimMul = 1 - h.skill[2] * .06f; n.dmgMul = h.dmg * gear * (1 + h.skill[1] * .07f);
+        foreach (int k in h.worn) { if (k < 0) continue; var g = Gear.All[k]; n.maxHp += g.hp; n.armor *= 1 - g.guard; n.meleeMul += g.melee; n.speedMul += g.speed; n.aimMul *= 1 - g.aim; n.reloadMul *= 1 - g.reload; }
+        n.hp = n.maxHp * r; if (n.w != h.Held) n.Arm(h.Held); n.Dress(h.worn, h.model == "CivWoman");
+    }
+
+    public bool HeroLearn(Hero h, int i) { if (h.points <= 0 || h.skill[i] >= SkillMax) return false; h.points--; h.skill[i]++; Refit(h); Sfx.Play("coin", Player.I.transform.position); return true; }
+    public static string HeroSummary(Hero h) { var n = h.npc; return $"減傷 {(1 - n.armor) * 100:0}%　生命 {n.hp:0}/{n.maxHp:0}　傷害 ×{n.dmgMul:0.00}　近戰 +{(n.meleeMul - 1) * 100:0}%　腳程 +{(n.speedMul - 1) * 100:0}%　準度 +{(1 - n.aimMul) * 100:0}%"; }
+
+    public void HeroMenu(Hero h)
+    {
+        if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) };
+        for (int i = 0; i < 3; i++) { int k = i; o.Add(($"{HeroSkill[i]}　{h.skill[i]}/{SkillMax}　{(h.skill[i] >= SkillMax ? "已滿" : "加一點：" + HeroText[i])}", () => { if (!HeroLearn(h, k)) HUD.Toast(h.skill[k] >= SkillMax ? HeroSkill[k] + "已經練滿了" : $"{h.name}沒有技能點，讓他多殺敵"); HeroMenu(h); })); }
+        o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu(h.name, $"等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
+    }
+
+    // ============================================================ 存檔
+    static int[] Flat6(IEnumerable<int[]> l) => l.SelectMany(u => u).ToArray();
+    static int[] Cut(int[] a, int i) => a.Skip(i * UnitLen).Take(UnitLen).ToArray();
+    void SaveParty(SaveData d)
+    {
+        d.units = Flat6(party.Where(n => n.unit != null).Select(n => n.unit)); d.stash = Flat6(World.Sites.SelectMany(s => s.stash)); d.stashAt = World.Sites.SelectMany((s, i) => s.stash.Select(_ => i)).ToArray();
+        d.storeItem = World.Sites.SelectMany(s => s.store).ToArray(); d.storeAt = World.Sites.SelectMany((s, i) => s.store.Select(_ => i)).ToArray(); d.cash = World.Sites.Select(s => s.cash).ToArray();
+        d.heroLv = Heroes.SelectMany(h => new[] { h.xp, h.level, h.points, h.skill[0], h.skill[1], h.skill[2], h.Held.Id, h.extra }.Concat(h.worn)).ToArray(); d.face = Player.I.face; d.shape = Player.I.shape;
+    }
+
+    /// <summary>先還原各地的物品庫、守軍與夥伴的成長；沒有這些資料的舊存檔會自動換算。</summary>
+    void LoadParty(SaveData d)
+    {
+        foreach (var s in World.Sites) { s.stash.Clear(); s.store.Clear(); s.cash = 0; } vaultSite = null;
+        if (d.stashAt != null && d.stash != null) for (int i = 0; i < d.stashAt.Length; i++) World.Sites[d.stashAt[i]].stash.Add(Cut(d.stash, i));
+        if (d.cash != null && d.cash.Length == World.Sites.Count) { for (int i = 0; i < d.cash.Length; i++) World.Sites[i].cash = d.cash[i]; for (int i = 0; i < d.storeAt.Length; i++) World.Sites[d.storeAt[i]].store.Add(d.storeItem[i]); }
+        else if (d.vaultMoney > 0 || d.vault != null && d.vault.Length > 0)      // 以前各地互通，全部放到離你最近的那一座
+        {
+            var s = World.Sites.Where(x => x.vault).OrderBy(x => Flat(x.Pos, d.pos)).FirstOrDefault(); if (s != null) { s.cash = d.vaultMoney; s.store.AddRange(d.vault); HUD.Toast($"物品庫改為各地獨立，你原本的庫存都在{s.name}"); }
+        }
+        for (int i = 0; i < Heroes.Length; i++)
+        {
+            var h = Heroes[i]; const int L = 13; bool ok = d.heroLv != null && d.heroLv.Length == Heroes.Length * L; int[] a = ok ? d.heroLv.Skip(i * L).Take(L).ToArray() : new[] { 0, 1, 0, 0, 0, 0, h.w.Id, 0, -1, -1, -1, -1, -1 };
+            h.xp = a[0]; h.level = a[1]; h.points = a[2]; for (int k = 0; k < 3; k++) h.skill[k] = a[3 + k]; h.arm = Weapon.All[a[6]]; h.extra = a[7]; for (int k = 0; k < 5; k++) h.worn[k] = a[8 + k];
+        }
+        Player.I.SetFace(d.face, d.shape);
+    }
+}
+
+/// <summary>部隊畫面：左邊是跟著你的人，右邊是這座村莊的守軍。</summary>
+public partial class HUD
+{
+    bool troops, selHere; int selKey = -1; Vector2 scA, scB; public static bool PartyOpen => I && I.troops;
+    public static void OpenParty() { Shut(); I.troops = true; I.selKey = -1; }
+
+    void PartyPanel(Game g)
+    {
+        const float w = 1400, h = 900, cw = 655; float x = W / 2 - w / 2, y = 90; var camp = g.Camp; Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .96f)); Box(x, y, 6, h, Red);
+        Label(x + 30, y + 18, 300, 60, "部隊", big, Gold); Label(x + 200, y + 34, 1100, 34, $"人數 {g.party.Count}/{g.PartyMax}　　大洋 {g.money}　　每日軍餉 {g.Upkeep}", txt, Paper);
+        bool Row(float ry, string a, string b, bool sel, Color c) { bool hit = GUI.Button(new Rect(0, ry, cw - 24, 46), a, btn); if (sel) Box(0, ry, 5, 46, Gold); Label(cw - 330, ry + 9, 292, 30, b, Right(small), c); small.alignment = TextAnchor.UpperLeft; return hit; }
+        // 左：跟著你的人
+        Label(x + 30, y + 100, cw, 34, "跟著你的人", txt, Gold); var heroes = g.party.Where(n => n && n.hero != null).ToList(); var mine = g.party.Where(n => n && n.unit != null).GroupBy(n => Game.KeyOf(n.unit)).OrderByDescending(k => k.Key % 10).ThenBy(k => k.Key).ToList();
+        scA = GUI.BeginScrollView(new Rect(x + 30, y + 140, cw, 600), scA, new Rect(0, 0, cw - 20, (heroes.Count + mine.Count) * 52)); float ly = 0;
+        foreach (var n in heroes) { var e = n.hero; if (Row(ly, $"{e.name}　等級 {e.level}", e.points > 0 ? $"{e.points} 點技能點可用" : "技能、裝備", false, e.points > 0 ? Gold : Paper)) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
+        foreach (var k in mine) { int up = k.Count(n => Game.CanUp(n.unit)); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}", up > 0 ? $"{up} 人可以升級" : k.Key % 10 == Game.RankMax ? "已是最高階" : $"平均經驗 {k.Average(n => n.unit[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
+        GUI.EndScrollView(); if (heroes.Count + mine.Count == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
+        // 右：守軍
+        float rx = x + 30 + cw + 25; Label(rx, y + 100, cw, 34, camp != null ? $"{camp.name}的守軍　{camp.stash.Count}/{Game.StashMax}" : "留守各地的部隊", txt, Gold);
+        if (camp != null)
+        {
+            var here = camp.stash.GroupBy(Game.KeyOf).OrderByDescending(k => k.Key % 10).ToList(); scB = GUI.BeginScrollView(new Rect(rx, y + 140, cw, 600), scB, new Rect(0, 0, cw - 20, here.Count * 52)); ly = 0;
+            foreach (var k in here) { if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}", "", selHere && selKey == k.Key, Paper)) { selKey = k.Key; selHere = true; } ly += 52; } GUI.EndScrollView();
+            if (here.Count == 0) Label(rx, y + 160, cw - 40, 100, Game.AtWar(Fac.Player, camp.owner) ? "這是敵方的村莊，不能把部隊留在這裡。" : "這裡還沒有你的守軍。選左邊的部隊，再按「留守」。", txt, new Color(1, 1, 1, .5f));
+        }
+        else
+        {
+            ly = y + 146; foreach (var s in World.Sites.Where(s => s.stash.Count > 0)) { Label(rx, ly, cw, 34, $"{s.name}　{s.stash.Count} 人", txt, Paper); ly += 38; }
+            Label(rx, ly + 10, cw - 40, 100, "走進友軍或中立的村莊，就能把部隊留下當守軍。\n要領回，也得回到那一座村莊。", txt, new Color(1, 1, 1, .5f));
+        }
+        // 下方動作
+        float bx = x + 30, by = y + 770; int key = selKey; int many = key < 0 ? 0 : selHere ? camp != null ? camp.stash.Count(u => Game.KeyOf(u) == key) : 0 : g.Men(key).Count(); if (many == 0) selKey = key = -1;
+        void B(string t, float bw, Action a) { if (GUI.Button(new Rect(bx, by + 44, bw, 46), t, btn)) { a(); Sfx.Play("step", Player.I.transform.position); } bx += bw + 8; }
+        Label(bx, by, 1300, 34, key < 0 ? "點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉" : $"{Game.UnitName(key)}　{many} 人", txt, key < 0 ? new Color(1, 1, 1, .6f) : Gold);
+        if (key >= 0 && selHere) { B("帶走一人", 140, () => g.Fetch(key)); B("全部帶走", 140, () => g.Fetch(key, 99)); }
+        else if (key >= 0)
+        {
+            if (key % 10 < Game.RankMax) { int c = Game.UpCost(key); B($"升級一人　{c} 大洋", 220, () => { if (g.Upgrade(key) > 0 && !g.Men(key).Any()) selKey = key + 1; }); B("能升的全升", 160, () => { if (g.Upgrade(key, 99) > 0 && !g.Men(key).Any()) selKey = key + 1; }); }
+            if (camp != null) { B("留守一人", 140, () => g.Leave(key)); B("全部留守", 140, () => g.Leave(key, 99)); } B("解散一人", 140, () => g.Dismiss(key));
+        }
+        bx = x + w - 130; B("關閉", 100, Close);
+    }
+
+    // ------------------------------------------------------------ 幫夥伴換裝：物品欄左邊換成他的裝備
+    Hero fit; public static Hero Fit => I && I.inv && I.fit != null && I.fit.joined && I.fit.npc ? I.fit : null;
+    public static void OpenFit(Hero h) { OpenBag(); I.fit = h; }
+    void FitTabs(Game g, float x, float y)
+    {
+        if (Wide) return; var l = g.party.Where(n => n && n.hero != null).Select(n => n.hero).ToList(); if (l.Count == 0) return;
+        void Tab(string t, Hero h) { if (GUI.Button(new Rect(x, y, 132, 42), t, btn)) { fit = h; selSrc = -1; } if (fit == h) Box(x, y + 40, 132, 4, Gold); x += 138; }
+        Tab("自己", null); foreach (var h in l) Tab(h.name, h);
+    }
+}

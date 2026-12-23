@@ -14,7 +14,22 @@ public class Npc : Actor
     Renderer[] rends;
     public override bool Mounted => horse != null;
 
-    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; List<GameObject> band; public Army army;
+    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall; float dropT = -1; Vector3 dropA, dropB; List<GameObject> band; public Army army;
+    public int[] unit; public Site post; public float reloadMul = 1;      // 士兵的經驗紀錄（見 Party.cs）、駐守的村莊
+    readonly List<GameObject> kit = new List<GameObject>(); Mesh ownHead;
+
+    /// <summary>換武器並裝滿子彈。</summary>
+    public void Arm(Weapon x) { Equip(x); ammo = x != null ? x.mag : 0; reload = 0; rends = GetComponentsInChildren<Renderer>(); }
+
+    /// <summary>夥伴穿戴的外觀；戴上帽子時換成沒有帽子的頭，兩頂才不會疊在一起。</summary>
+    public void Dress(int[] worn, bool woman)
+    {
+        foreach (var g in kit) Destroy(g); kit.Clear(); var head = rig.bone[Rig.Head].GetComponent<MeshFilter>(); if (!ownHead) ownHead = head.sharedMesh;
+        foreach (int k in worn) if (k >= 0) kit.AddRange(Attach("Gear" + k));
+        bool hat = worn[0] >= 0; head.sharedMesh = hat ? global::Face.Source("HeadBald", "Head").sharedMesh : ownHead; if (hat) kit.AddRange(Attach(woman ? "Hair4" : "Hair1"));
+        rends = GetComponentsInChildren<Renderer>();
+    }
+
     public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null)
     {
         World.OnNav(pos, 12, out pos);
@@ -39,6 +54,38 @@ public class Npc : Actor
         foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);
     }
 
+    /// <summary>站上城牆：牆頂沒有導航網格，守在原地射擊。</summary>
+    public void Post(Vector3 p, int k, Vector3 face)
+    {
+        if (Mounted) { DestroyImmediate(horseBody.gameObject); horse = null; horseBody = null; seated = false; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f; body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14; rends = GetComponentsInChildren<Renderer>(); }      // 馬留在城下
+        if (w == null || w.kind != 2) { Equip(Weapon.Rifle); ammo = w.mag; Art.SetLayer(weaponGo, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
+        ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; slot = k; march = null; target = null; home = p;
+    }
+
+    /// <summary>城門破了，跳回城內巷戰。</summary>
+    public void Unpost(Vector3 dir, float delay)
+    {
+        onWall = false; target = null; dropA = transform.position; if (!World.OnNav(new Vector3(dropA.x, World.H(dropA.x, dropA.z), dropA.z) - dir * 5, 8, out dropB)) dropB = Game.I.battle.pos; dropT = 1 + delay * 2; home = dropB;
+    }
+
+    /// <summary>城門關著時：走到位置上，用槍打門、用刀砍門。</summary>
+    void GateWork(float dt)
+    {
+        blocking = false; shot -= dt; var p = gate.Spot(slot, w); var to = gate.transform.position - transform.position; to.y = 0; float d = Vector3.Distance(new Vector3(p.x, transform.position.y, p.z), transform.position);
+        bool there = d < (w.ranged ? 4 : 1.2f) || !w.ranged && to.magnitude < 4;
+        if (d > 1.2f) Go(p, Mounted ? 7 : 4.6f); else Halt();
+        if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; }
+        if (!there) { aiming = false; wind = -1; if (velocity.sqrMagnitude > .1f) Face(velocity, dt); return; }
+        Face(to, dt); aimPitch = 0;
+        if (!w.ranged) { if (wind >= 0) { if (wind > .5f) Release(); } else if (shot <= 0) { StartWind(2); shot = Random.Range(1, 1.7f); } return; }
+        if (reload > 0) return; Halt(); aiming = true; if (shot > 0) return;
+        shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : (w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f; Fire(gate.AimAt, .4f); if (--ammo <= 0) reload = w.reload * reloadMul;
+    }
+
+    /// <summary>測試用：這個人現在在做什麼。</summary>
+    public string Doing => $"{(follower ? "部下" : "")}{w?.name} 血{hp:0} 位置{transform.position.x:0}/{transform.position.y:0.0}/{transform.position.z:0} 目標{(target ? $"{(target is Player ? "玩家" : target is Npc tn && tn.follower ? "部下" : "士兵")}高差{target.transform.position.y - transform.position.y:0.0} {Vector3.Distance(target.transform.position, transform.position):0}m 看得到{See(target)}" : "無")} 走{velocity.magnitude:0.0} 導航{(ag.enabled ? ag.isOnNavMesh + "/" + ag.pathStatus + "/剩" + (ag.isOnNavMesh ? ag.remainingDistance : -1).ToString("0") : "關")} 行軍{(march.HasValue ? Vector3.Distance(march.Value, transform.position).ToString("0") : "無")} 換彈{reload:0.0} 騎馬{Mounted}";
+    bool High(Actor a) => a.transform.position.y - transform.position.y > 3 && (a is Npc n ? n.onWall : !NavMesh.SamplePosition(a.transform.position, out _, 2, NavMesh.AllAreas));      // 在城牆上，刀槍搆不著；山坡上的人走得到，不算
+
     void Mount(string coat)
     {
         horseBody = Art.Spawn(coat, transform.position, transform.eulerAngles.y, transform).transform;
@@ -55,7 +102,7 @@ public class Npc : Actor
         Destroy(horseBody.gameObject); horse = null; horseBody = null; seated = false;
         hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f;
         body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14;
-        var h = Horse.Make(p, y, false);
+        var h = Horse.Make(p, y, false); h.loose = true;
         if (horseDies) h.Damage(999, null);
         rends = GetComponentsInChildren<Renderer>();
     }
@@ -65,7 +112,7 @@ public class Npc : Actor
         if (dead || (ally && from is Player)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
-        if (from != null && from != this && Game.Hostile(this, from)) target = from;
+        if (from != null && from != this && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
         if (fac == Fac.Civil && !legend) Flee(from ? from.transform.position : point);
         if (Mounted && point.y < transform.position.y + 1.45f)
         {
@@ -102,9 +149,9 @@ public class Npc : Actor
         Actor best = null; float bd = range;
         foreach (var a in All)
         {
-            if (a == this || a.dead || !Game.Hostile(this, a)) continue;
+            if (a == this || a.dead || !Game.Hostile(this, a) || High(a) && (w == null || !w.ranged)) continue;
             float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1);
-            if (d < bd && (d < 9 || See(a))) { bd = d; best = a; }
+            if (d < bd && (d < 9 && !Game.I.Shut && !onWall || See(a))) { bd = d; best = a; }
         }
         return best;
     }
@@ -145,7 +192,8 @@ public class Npc : Actor
                 return;
             }
         }
-        float range = legend ? 60 : follower ? (Game.I.order == 2 ? 70 : 26) : squad ? 42 : 36;
+        if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
+        float range = onWall ? 48 : legend ? 60 : follower ? (Game.I.order == 2 ? 70 : 26) : squad ? 42 : 36;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
         if (target) return;
@@ -185,15 +233,15 @@ public class Npc : Actor
         if (w.ranged)
         {
             if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }
-            float best = w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
+            float best = onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
-            if (!see) { aiming = false; if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
+            if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
             Halt(); aiming = true;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : 1);      // 連發槍打短點射
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f;
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= 1.7f; else if (High(target)) miss *= .6f;      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
-            if (--ammo <= 0) reload = w.reload;
+            if (--ammo <= 0) reload = w.reload * reloadMul;
             return;
         }
         float reach = w.reach + (Mounted ? .6f : -.15f);
@@ -219,9 +267,11 @@ public class Npc : Actor
         bool vis = cd < 170 * 170;
         if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
         if (dead) { if (vis) Animate(0, dt); return; }
+        if (dropT > 0) { dropT -= dt * 2; float k = 1 - Mathf.Clamp01(dropT); transform.position = Vector3.Lerp(dropA, dropB, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 1.2f); if (dropT <= 0) { transform.position = dropB; ag.enabled = true; } Animate(0, dt); return; }
         if ((think -= dt) <= 0) Think();
         velocity = ag.enabled ? ag.velocity : Vector3.zero;
         if (target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
+        else if (gate && Game.I.Shut && w != null) GateWork(dt);
         else
         {
             target = null; aiming = blocking = false; wind = -1;

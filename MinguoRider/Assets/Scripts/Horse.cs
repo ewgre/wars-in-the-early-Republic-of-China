@@ -5,7 +5,8 @@ using UnityEngine;
 public class Horse : MonoBehaviour
 {
     public static readonly List<Horse> All = new List<Horse>();
-    public Player rider; public float hp = 160, speed, stamina = 100; public bool owned, dead; public readonly List<int> bag = new List<int>();     // 馬鞍袋
+    public Player rider; public float hp = 160, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
+    public readonly List<int> bag = new List<int>();     // 馬鞍袋
     CharacterController cc; Rig rig; Transform body; float vy, deadT, bob;
     public Vector3 Velocity => transform.forward * speed;
     public Vector3 Seat => body.position + transform.up * .62f;
@@ -63,6 +64,8 @@ public class Horse : MonoBehaviour
     }
 
     readonly Dictionary<Actor, float> trampled = new Dictionary<Actor, float>();
+    public int bumps;
+    /// <summary>馬撞到人：對方踉蹌、馬會慢下來，但沒有傷害、也不算犯案。</summary>
     void Trample()
     {
         if (!rider) return;
@@ -73,7 +76,7 @@ public class Horse : MonoBehaviour
             if (trampled.TryGetValue(a, out float t) && Time.time - t < 1.2f) continue;
             if (a.fac == Fac.Player) continue;
             trampled[a] = Time.time;
-            a.Damage(speed * 2.6f, rider, a.Chest, transform.forward);
+            a.Stagger(); bumps++;
             speed *= .82f;
         }
     }

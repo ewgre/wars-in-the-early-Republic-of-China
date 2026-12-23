@@ -94,9 +94,11 @@ public abstract class Actor : MonoBehaviour
     }
 
     // ------------------------------------------------------------ 傷害
+    public static System.Action<Actor, float, Actor> Hurt;      // 測試用：誰傷了誰
+    public void Stagger() => flinch = 1;
     public virtual void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
-        if (dead) return;
+        if (dead) return; Hurt?.Invoke(this, d, from);
         hp -= d * armor; flinch = 1;
         Art.Puff(point, new Color(.42f, .06f, .05f, .8f), 5, .13f, 1.6f, .4f);
         Sfx.Play("hit", point, .7f);
@@ -144,6 +146,11 @@ public abstract class Actor : MonoBehaviour
             if (this is Player && rel > 5) HUD.Toast($"速度加成！傷害 {dmg:0}");
             left--;
         }
+        foreach (var g in Game.I.gates)      // 砍城門，力道只有打人的一半
+        {
+            if (!g || g.Broken || !Game.I.MayBreach(this)) continue; var q = g.transform.InverseTransformPoint(transform.position);
+            if (Mathf.Abs(q.x) < 3.4f && q.z > 0 && q.z < reach + 1.6f && Mathf.Abs(q.y) < 3 && Vector3.Dot(aim, -g.transform.forward) > .4f) g.Hit(w.dmg * dmgMul * meleeMul * .5f, g.transform.TransformPoint(Mathf.Clamp(q.x, -2.6f, 2.6f), 1.4f, .8f));
+        }
         if (this is Player)
             foreach (var h in Horse.All.ToArray())
             {
@@ -179,6 +186,7 @@ public abstract class Actor : MonoBehaviour
                 }
                 else if (hr) hr.Damage(w.dmg, this);
                 else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
+                else if (h.collider.GetComponentInParent<SiegeGate>() is SiegeGate sg && sg) { if (Game.I.MayBreach(this)) sg.Hit(w.dmg * dmgMul, h.point); }
                 else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), w.pellets > 1 ? 2 : 6, .25f, 1.3f, .6f);
                 end = h.point;
                 break;

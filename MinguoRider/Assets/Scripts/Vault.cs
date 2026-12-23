@@ -6,23 +6,24 @@ using UnityEngine;
 /// <summary>物品庫（錢莊）與倒下後的勝負判定。</summary>
 public partial class Game
 {
-    // ============================================================ 物品庫：各地互通，死亡與被俘都不受影響
-    public const int VaultMax = 40; public readonly List<int> vault = new List<int>(); public int vaultMoney;
+    // ============================================================ 物品庫：每一座各自獨立，一定要到當地才能存取；死亡與被俘都不受影響
+    public const int VaultMax = 40; Site vaultSite; readonly List<int> noVault = new List<int>();
+    /// <summary>目前打開的那一座物品庫。</summary>
+    public List<int> vault => vaultSite != null ? vaultSite.store : noVault; public int vaultMoney { get => vaultSite != null ? vaultSite.cash : 0; set { if (vaultSite != null) vaultSite.cash = value; } }
+    public void UseVault(Site s) => vaultSite = s; public string VaultName => vaultSite != null ? vaultSite.name : "";
     static int VaultCost(Site s) => s.kind == SiteKind.Town ? 200 : 100;
 
     void VaultOption(Npc n, List<(string, Action)> o)
     {
         var s = n.site; if (s == null || s.kind == SiteKind.Fort) return;
-        if (s.vault) { o.Add(($"打開物品庫（存有 {vaultMoney} 大洋、{vault.Count} 件東西）", () => HUD.OpenBag(n, true))); return; }
+        if (s.vault) { o.Add(($"打開物品庫（存有 {s.cash} 大洋、{s.store.Count} 件東西）", () => HUD.OpenBag(n, true))); return; }
         o.Add(($"購買{s.name}的物品庫，可存錢存東西　{VaultCost(s)} 大洋", () => BuyVault(n)));
     }
 
     void BuyVault(Npc n)
     {
-        int c = VaultCost(n.site), all = money + (World.Sites.Any(s => s.vault) ? vaultMoney : 0);
-        if (all < c) { HUD.Toast($"大洋不夠，還差 {c - all}"); return; }
-        int cash = Mathf.Min(money, c); money -= cash; vaultMoney -= c - cash;             // 身上不夠時，從已有的物品庫扣
-        n.site.vault = true; Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"買下{n.site.name}的物品庫！裡面的東西各地互通，死掉也不會不見"); HUD.OpenBag(n, true);
+        if (!Pay(VaultCost(n.site))) return;
+        n.site.vault = true; HUD.Toast($"買下{n.site.name}的物品庫！東西和錢只能在這裡存取，死掉也不會不見"); HUD.OpenBag(n, true);
     }
 
     /// <summary>正數存入，負數取出；超過就有多少算多少。</summary>
@@ -33,14 +34,14 @@ public partial class Game
     }
 
     // ============================================================ 倒下：昏迷時弟兄們繼續打，打贏就被送到旅館，打輸才被俘
-    public int downFriends, downFoes; float downFor, downCheck; int verdict;
+    public int downFriends, downFoes; public readonly List<Npc> downList = new List<Npc>(); float downFor, downCheck; int verdict;
     public bool Down => downT > 0; public bool Waiting => downT > 0 && downFriends > 0;
 
-    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = 0; downFriends = downFoes = 0; HUD.Toast("你倒下了……"); }
+    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = 0; downFriends = downFoes = 0; downList.Clear(); HUD.Toast("你倒下了……"); }
 
     void CountDown()
     {
-        var at = Player.I.transform.position; var friends = new List<Npc>(); downFoes = 0;
+        var at = Player.I.transform.position; var friends = downList; friends.Clear(); downFoes = 0;
         foreach (var a in Actor.All) if (a is Npc n && !n.dead && Flat(n.transform.position, at) < 120 && (n.fac == Fac.Player || n.ally || allegiance != Fac.Player && n.fac == allegiance)) friends.Add(n);
         foreach (var a in Actor.All) if (a is Npc n && !n.dead && n.w != null && !friends.Contains(n) && Flat(n.transform.position, at) < 90 && friends.Any(f => Hostile(n, f))) downFoes++;
         downFriends = friends.Count;

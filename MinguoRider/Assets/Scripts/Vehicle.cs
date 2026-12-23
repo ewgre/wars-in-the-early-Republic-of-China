@@ -10,14 +10,29 @@ public class Vehicle : MonoBehaviour
     float radius, throttle, steer, steerNow, spin, stuck, reverse, honk; bool brake, grounded; int way; AudioSource eng;
     public float Speed => Vector3.Dot(rb.linearVelocity, transform.forward);
 
-    Vector2[] route;
-    /// <summary>沿著東西向公路來回行駛的車流。</summary>
-    public static Vehicle Traffic(string model, Vector3 at, bool east, float z)
+    Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark; public float Still => still;
+    static readonly Dictionary<float, Vector2[]> routes = new Dictionary<float, Vector2[]>();
+    /// <summary>一條東西向公路的環線：靠右行駛，遇到縣城走城外的路，兩端有迴轉彎道。</summary>
+    public static Vector2[] Route(float z)
     {
-        var v = Make(model, at, east ? 90 : -90, true); var r = new List<Vector2>();
-        for (float x = -600; x <= 600; x += 60) r.Add(new Vector2(x, z - 1.7f));
-        for (float x = 600; x >= -600; x -= 60) r.Add(new Vector2(x, z + 1.7f));
-        v.route = r.ToArray(); v.way = r.FindIndex(p => east ? p.y < z && p.x > at.x + 8 : p.y > z && p.x < at.x - 8); v.rb.linearVelocity = v.transform.forward * 6; return v;
+        if (routes.TryGetValue(z, out var done)) return done;
+        var c = new List<Vector2> { new Vector2(-490, z) }; var towns = World.Sites.FindAll(s => s.kind == SiteKind.Town && s.c.y == z && Mathf.Abs(s.c.x) < 480); towns.Sort((a, b) => a.c.x.CompareTo(b.c.x));
+        foreach (var s in towns) c.AddRange(World.Bypass(s.c)); c.Add(new Vector2(490, z));
+        var fine = new List<Vector2> { c[0] };      // 每段切成 30 公尺以內
+        for (int i = 0; i + 1 < c.Count; i++) { int k = Mathf.Max(1, Mathf.CeilToInt((c[i + 1] - c[i]).magnitude / 30)); for (int j = 1; j <= k; j++) fine.Add(Vector2.Lerp(c[i], c[i + 1], j / (float)k)); }
+        var right = new List<Vector2>(); var left = new List<Vector2>();
+        for (int i = 0; i < fine.Count; i++) { var d = (fine[Mathf.Min(i + 1, fine.Count - 1)] - fine[Mathf.Max(i - 1, 0)]).normalized; var n = new Vector2(d.y, -d.x) * 1.7f; right.Add(fine[i] + n); left.Add(fine[i] - n); }
+        var r = new List<Vector2>(right) { new Vector2(504, z - 9), new Vector2(518, z), new Vector2(504, z + 9) }; left.Reverse(); r.AddRange(left);
+        r.Add(new Vector2(-504, z + 9)); r.Add(new Vector2(-518, z)); r.Add(new Vector2(-504, z - 9));
+        return routes[z] = r.ToArray();
+    }
+    public static void ClearRoutes() => routes.Clear();
+
+    /// <summary>從環線上的第 i 點出發。</summary>
+    public static Vehicle Traffic(string model, float z, int i)
+    {
+        var r = Route(z); int next = (i + 1) % r.Length; var d = r[next] - r[i];
+        var v = Make(model, new Vector3(r[i].x, 0, r[i].y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, true); v.route = r; v.way = next; v.rb.linearVelocity = v.transform.forward * 6; v.mark = v.transform.position; return v;
     }
     public static Vehicle Make(string model, Vector3 p, float yaw, bool traffic, int startWay = 0)
     {
@@ -75,11 +90,27 @@ public class Vehicle : MonoBehaviour
     {
         if (route == null) return; var t = route[way]; var d = new Vector3(t.x, 0, t.y) - transform.position; d.y = 0;
         if (d.magnitude < 7) { way = (way + 1) % route.Length; return; }
+        if (pass > 0)      // 繞過擋路的車：沿車道平移一個車身
+        {
+            pass -= Time.fixedDeltaTime; var a0 = route[(way + route.Length - 1) % route.Length]; var o = new Vector3(a0.x, 0, a0.y); var dir = (new Vector3(t.x, 0, t.y) - o).normalized; var me = new Vector3(transform.position.x, 0, transform.position.z);
+            d = o + dir * (Vector3.Dot(me - o, dir) + 8) + new Vector3(dir.z, 0, -dir.x) * shift - me;
+        }
         float ang = Vector3.SignedAngle(new Vector3(transform.forward.x, 0, transform.forward.z), d, Vector3.up);
         float want = Mathf.Lerp(9, 3.5f, Mathf.Abs(ang) / 50); bool block = false;
         if (d.magnitude < 16) want = Mathf.Min(want, 5);
-        foreach (var a in Actor.All) if (!a.dead && Ahead(a.transform.position, 9)) block = true;
-        foreach (var v in All) if (v != this && Ahead(v.transform.position, 14, 2.4f)) block = true;
+        still += Time.fixedDeltaTime; if ((transform.position - mark).sqrMagnitude > 25) { mark = transform.position; still = 0; }
+        bool people = false; foreach (var a in Actor.All) if (!a.dead && Ahead(a.transform.position, 7 + Mathf.Max(0, Speed), 1.5f, -3)) people = true;      // 越快越早煞車
+        blocked = people ? blocked + Time.fixedDeltaTime : Mathf.Max(0, blocked - Time.fixedDeltaTime * 2);
+        if (people) { if (blocked < 5) block = true; else { want = Mathf.Min(want, 2.4f); if (blocked > 12) blocked = 0; } }      // 有人擋路先等，等太久就慢慢開過去（這個速度不會撞傷人）
+        Vehicle jam = null;
+        foreach (var v in All)
+        {
+            if (v == this) continue; bool same = v.traffic && !v.wreck && Vector3.Dot(v.transform.forward, transform.forward) > .3f;      // 同向的車排隊跟著，其他的擋住了就繞
+            if (same ? Ahead(v.transform.position, 14, 2.4f) : pass <= 0 && Ahead(v.transform.position, 14, 2)) { block = true; if (!same) jam = v; }
+        }
+        wait = jam ? wait + Time.fixedDeltaTime : 0;
+        if (wait > 2) { wait = 0; pass = 8; bool facing = jam.traffic && !jam.wreck; shift = facing || transform.InverseTransformPoint(jam.transform.position).x < 0 ? 3.2f : -3.4f; }
+        if (pass > 0) want = Mathf.Min(want, 3.5f);
         if (block) { want = 0; honk -= Time.fixedDeltaTime; if (honk < 0) { honk = Random.Range(3f, 6f); Sfx.Play("horn", transform.position, .6f); } }
         if (reverse > 0) { reverse -= Time.fixedDeltaTime; Input(-.6f, -Mathf.Sign(ang) * .6f, false); return; }
         stuck = !block && Mathf.Abs(Speed) < .5f ? stuck + Time.fixedDeltaTime : 0;
@@ -87,10 +118,10 @@ public class Vehicle : MonoBehaviour
         Input(Mathf.Clamp((want - Speed) * .5f, -1, 1), Mathf.Clamp(ang / 32, -1, 1), want < .1f);
     }
 
-    bool Ahead(Vector3 p, float dist, float half = 1.5f)
+    bool Ahead(Vector3 p, float dist, float half = 1.5f, float near = 1.5f)
     {
         var l = transform.InverseTransformPoint(p);
-        return l.z > 1.5f && l.z < dist && Mathf.Abs(l.x) < half && Mathf.Abs(l.y) < 3;
+        return l.z > near && l.z < dist && Mathf.Abs(l.x) < half && Mathf.Abs(l.y) < 3;
     }
 
     void FixedUpdate()
@@ -138,6 +169,8 @@ public class Vehicle : MonoBehaviour
     }
 
     readonly Dictionary<Actor, float> hitAt = new Dictionary<Actor, float>();
+    /// <summary>正在處理車輛撞人：有傷害，但不增加通緝、不結仇。</summary>
+    public static bool bumping;
     void RunOver(float v)
     {
         foreach (var a in Actor.All.ToArray())
@@ -147,7 +180,7 @@ public class Vehicle : MonoBehaviour
             if (Mathf.Abs(l.x) > (truck ? 1.2f : 1) || Mathf.Abs(l.z) > (truck ? 3 : 2.3f) || l.y < -.5f || l.y > 2.4f) continue;
             if (hitAt.TryGetValue(a, out float t) && Time.time - t < 1) continue;
             hitAt[a] = Time.time;
-            a.Damage(Mathf.Abs(v) * 9, driver, a.Chest, rb.linearVelocity.normalized);
+            bumping = true; try { a.Damage(Mathf.Abs(v) * 9, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; }
             hp -= 4;
         }
     }

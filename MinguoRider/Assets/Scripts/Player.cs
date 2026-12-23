@@ -27,7 +27,7 @@ public partial class Player : Actor
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
-        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Grade>(); c.AddComponent<GrassField>(); p.Dress();
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Grade>(); c.AddComponent<GrassField>(); p.Reshape();
         c.AddComponent<AudioListener>();
         c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
         return p;
@@ -37,7 +37,7 @@ public partial class Player : Actor
     public void ClearGear() { bag.Clear(); for (int i = 0; i < worn.Length; i++) worn[i] = -1; RecalcGear(); }
     public void RecalcGear()
     {
-        armor = meleeMul = moveMul = aimMul = reloadMul = 1; maxHp = 150;
+        armor = meleeMul = moveMul = aimMul = reloadMul = 1; maxHp = 150 + Game.I.SkillHp; dmgMul = Game.I.SkillDmg;
         foreach (int k in worn)
         {
             if (k < 0) continue; var g = Gear.All[k];
@@ -54,7 +54,7 @@ public partial class Player : Actor
         if (rig == null) return;
         for (int i = 0; i < 5; i++)
         {
-            string m = worn[i] >= 0 ? "Gear" + worn[i] : i == 0 ? "GearHat" : null; if (look[i] == m) continue;
+            string m = worn[i] >= 0 ? "Gear" + worn[i] : i == 0 && face[5] == 1 ? "GearHat" : null; if (i == 0 && HUD.FaceOpen) m = null; if (look[i] == m) continue;
             if (dress[i] != null) foreach (var g in dress[i]) Destroy(g);
             look[i] = m; dress[i] = m == null ? new List<GameObject>() : Attach(m);
         }
@@ -74,12 +74,13 @@ public partial class Player : Actor
     {
         if (horse) Dismount(true);
         if (car) ExitVehicle();
+        watch = null; watchPos = transform.position; aiming = false;
         Game.I.PlayerDown(from);
     }
 
     public void Respawn(Vector3 p)
     {
-        dead = false; hp = maxHp; stamina = 100; hitbox.enabled = true; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero;
+        dead = false; watch = null; hp = maxHp; stamina = 100; hitbox.enabled = true; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero;
         Teleport(p);
     }
 
@@ -101,8 +102,7 @@ public partial class Player : Actor
     {
         if (!h.owned)
         {
-            bool stolen = Game.I.InSettlement(h.transform.position);
-            h.owned = true; if (stolen) Game.I.Crime(45, "偷馬");
+            h.owned = true;
         }
         horse = h; h.rider = this; cc.enabled = false; seated = true; blocking = false;
         yaw = h.transform.eulerAngles.y;
@@ -137,41 +137,45 @@ public partial class Player : Actor
         body.localPosition = Vector3.zero; cc.enabled = true; vy = 0;
     }
 
+    /// <summary>直接放到某一點，不貼導航網格（上下城牆）。</summary>
+    public void Place(Vector3 p) { cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0; }
+
     // ------------------------------------------------------------ 互動
     void FindUse()
     {
         prompt = null; use = null;
-        if (car) { prompt = "[E] 下車"; use = ExitVehicle; return; }
+        if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
         if (horse && horse.speed < 4 && Room)                                      // 騎在馬上也能撿，直接放進馬鞍袋
         {
             Pickup near = null; float nd = 3.4f;
             foreach (var k in Pickup.All) { var v = k.transform.position - transform.position; v.y *= .5f; if (v.magnitude < nd) { nd = v.magnitude; near = k; } }
-            if (near) { prompt = "[E] 撿起 " + near.Name; use = () => Take(near); return; }
+            if (near) { prompt = "[F] 撿起 " + near.Name; use = () => Take(near); return; }
         }
-        if (horse) { prompt = horse.speed < 3 ? "[E] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
+        if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
         float best = 3.2f; var me = transform.position;
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
             {
                 float d = Vector3.Distance(me, n.transform.position);
-                if (d < best) { best = d; var k = n; prompt = "[E] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }
+                if (d < best) { best = d; var k = n; prompt = "[F] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }
             }
         foreach (var h in Horse.All)
         {
             float d = Vector3.Distance(me, h.transform.position);
-            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[E] 上馬" : "[E] 牽走這匹馬"; use = () => Ride(k); }
+            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.loose ? "[F] 騎上無主的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
         }
         foreach (var v in Vehicle.All)
         {
             float d = Vector3.Distance(me, v.transform.position) - 1.3f;
-            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.traffic ? "[E] 搶車" : v.truck ? "[E] 開走卡車" : "[E] 上車"; use = () => EnterVehicle(k); }
+            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.traffic ? "[F] 搶車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
         }
         foreach (var k in Pickup.All)
         {
             float d = Vector3.Distance(me, k.transform.position);
-            if (d < Mathf.Min(best, 2.4f)) { best = d; var q = k; prompt = "[E] 撿起 " + q.Name; use = () => Take(q); }
+            if (d < Mathf.Min(best, 2.4f)) { best = d; var q = k; prompt = "[F] 撿起 " + q.Name; use = () => Take(q); }
         }
         if (use != null) return;
+        var wall = Game.I.WallUse(out var climb); if (wall != null) { prompt = wall; use = climb; return; }
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
             { prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
@@ -181,7 +185,7 @@ public partial class Player : Actor
     void Update()
     {
         float dt = Time.deltaTime;
-        if (dead) { Animate(0, dt); return; }
+        if (dead) { Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
         if (!ui)
         {
@@ -190,7 +194,7 @@ public partial class Player : Actor
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
             for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving) SetSlot(i);
             FindUse();
-            if (Input.GetKeyDown(KeyCode.E)) use?.Invoke();
+            if (Input.GetKeyDown(KeyCode.F)) use?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed();
         }
         else prompt = null;
@@ -213,9 +217,30 @@ public partial class Player : Actor
             horse.Drive(testRide ? 1 : z, x, testRide || shift, jump, dt); velocity = horse.Velocity;
             transform.SetPositionAndRotation(horse.transform.position, horse.transform.rotation);
         }
-        else Walk(x, z, shift, jump, dt);
+        else Walk(x, testWalk ? 1 : z, shift, jump, dt);
         aimPitch = pitch;
         Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude, dt);
+    }
+
+    // ------------------------------------------------------------ 倒下後：看自己人的視角
+    public Npc watch; Vector3 watchPos;
+    void Spectate()
+    {
+        prompt = null; aiming = blocking = false;
+        if (!HUD.Modal) { yaw += Input.GetAxisRaw("Mouse X") * HUD.sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * HUD.sens, -20, 65); }
+        bool lost = !watch || watch.dead; if (lost) { watch = null; if (Game.I.downList.Count > 0) NextWatch(0); }
+        else if (!HUD.Modal) { if (Input.GetMouseButtonDown(0)) NextWatch(1); else if (Input.GetMouseButtonDown(1)) NextWatch(-1); }
+        if (watch) watchPos = watch.transform.position;
+    }
+
+    /// <summary>0 挑離剛才鏡頭最近、正在交戰的人；1 下一位；-1 上一位。</summary>
+    public void NextWatch(int step)
+    {
+        var l = Game.I.downList.FindAll(n => n && !n.dead); if (l.Count == 0) { watch = null; return; }
+        if (step != 0) { int i = l.IndexOf(watch); watch = l[((i < 0 ? 0 : i + step) + l.Count) % l.Count]; watchPos = watch.transform.position; return; }
+        float best = 1e9f; foreach (var n in l) { float d = Vector3.Distance(n.transform.position, watchPos) + (n.target ? 0 : 60); if (d < best) { best = d; watch = n; } }
+        if (Mathf.Abs(pitch) > 25) pitch = 14;
+        if (watch.target) yaw = Quaternion.LookRotation(watch.target.transform.position - watch.transform.position).eulerAngles.y;
     }
 
     void LateUpdate()
@@ -309,11 +334,13 @@ public partial class Player : Actor
 
     void CameraTick()
     {
+        if (FaceCam()) return;
         float dt = Time.deltaTime;
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
         var focus = car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
         if (car && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
-        float want = car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
+        bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
+        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7);
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
@@ -325,7 +352,7 @@ public partial class Player : Actor
     }
 
     // 自動測試用
-    public bool testRide;
+    public bool testRide, testWalk;
     public void JumpNear(Vector3 p) { if (Vector3.Distance(p, transform.position) > 12) Teleport(p + Vector3.right * 4); }
     public void TestLook(float y, float p) { yaw = y; pitch = p; }
     public void TestAttack(int dir) { StartWind(dir); }

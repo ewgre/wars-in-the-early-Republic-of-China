@@ -917,6 +917,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_lingn
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_gear.py"), encoding="utf-8").read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_arms.py"), encoding="utf-8").read())
 HUMANS |= {"Hero", "CivMan", "CivGent", "CivWoman", "Farmer", "Bandit", "Police", "Warlord", "Nra", "RedArmy", "Japan", "Fengtian", "Guangxi", "Wan", "Dian", "Jin", "Xibei", "Chuan", "Yue", "Guard"}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_face.py"), encoding="utf-8").read())
+ONLY = set(argv[3].split(",")) if len(argv) > 3 else None      # 只輸出指定的模型，其他檔案不動
 
 # ---------------------------------------------------------------- 輸出
 def clear():
@@ -940,7 +942,10 @@ tris = 0
 for name, fn in MODELS.items():
     clear()
     CUR = name
-    obs = build(fn())
+    ps = fn()      # 每個都要跑過，亂數順序才不會變
+    if ONLY and name not in ONLY:
+        continue
+    obs = build(ps)
     n = sum(len(pl.vertices) - 2 for o in obs for pl in o.data.polygons)
     tris += n
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name + ".fbx"), use_selection=False, object_types={"MESH"},

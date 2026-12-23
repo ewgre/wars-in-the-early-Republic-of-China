@@ -84,6 +84,7 @@ public partial class Game
         if (s.kind == SiteKind.Village)
         {
             Special("Farmer", Fac.Civil, s, Loc(s, 3, 5), Role.Elder, s.name + "村長");
+            FillStash(s); yield return null;
             foreach (var k in new[] { "Farmer", "CivWoman", "Farmer", "CivMan", "CivWoman" })
             {
                 if (!s.live) yield break;
@@ -216,11 +217,17 @@ public partial class Game
     // ============================================================ 街上的車流：只在玩家附近的公路上出現
     void TrafficTick()
     {
-        var p = Player.I.transform.position; if (Vehicle.All.Count(v => v.traffic) >= 4) return;
+        var p = Player.I.transform.position; var cam = Camera.main; bool fight = battle != null && battle.live;
+        foreach (var v in Vehicle.All.ToArray())      // 走遠的、卡住又沒人看見的車清掉，路上才會一直有車
+        {
+            if (!v.traffic || v.driver) continue; float d = Flat(v.transform.position, p); var s = cam.WorldToViewportPoint(v.transform.position + Vector3.up);
+            bool seen = d < 170 && s.z > 0 && s.x > -.05f && s.x < 1.05f && s.y > -.05f && s.y < 1.05f;
+            if (d > 280 || (v.Still > 20 || fight) && !seen) Destroy(v.gameObject);
+        }
+        if (fight || Vehicle.All.Count(v => v.traffic) >= 4) return;      // 附近在打仗，沒有車敢來
         float z = Mathf.Round(p.z / 500) * 500; if (Mathf.Abs(p.z - z) > 160 || Mathf.Abs(z) > 501) return;
-        float x = p.x + (Random.value < .5f ? -1 : 1) * Random.Range(70f, 150f); if (Mathf.Abs(x) > 560) return;
-        bool east = Random.value < .5f; var at = new Vector3(x, 0, z + (east ? -1.7f : 1.7f));
+        var r = Vehicle.Route(z); int i = Random.Range(0, r.Length); var at = new Vector3(r[i].x, 0, r[i].y); float q = Flat(at, p); if (q < 70 || q > 170) return;
         if (Vehicle.All.Any(v => Flat(v.transform.position, at) < 14) || Actor.All.Any(a => Flat(a.transform.position, at) < 4)) return;
-        Vehicle.Traffic(Random.value < .3f ? "Truck" : "Car", at, east, z);
+        Vehicle.Traffic(Random.value < .3f ? "Truck" : "Car", z, i);
     }
 }
