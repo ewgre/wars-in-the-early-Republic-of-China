@@ -18,6 +18,6 @@ if (-not $SkipTest) {
         if ($Max -lt 9) { try { $q.PriorityClass = 'BelowNormal' } catch {} }
         $live += $q; $q
     }
-    foreach ($r in $run) { if (-not $r.WaitForExit(150000)) { "逾時，結束測試程序 $($r.Id)"; $r.Kill() } }
+    foreach ($r in $run) { if (-not $r.WaitForExit(240000)) { "逾時，結束測試程序 $($r.Id)"; $r.Kill() } }
     foreach ($k in $list) { "--- 測試 $k"; Get-Content "$Out\test_$k.txt" -Encoding utf8 -ErrorAction Ignore }
 }

@@ -12,6 +12,7 @@ public class Site
     public int Size => kind != SiteKind.Town ? -1 : half < 50 ? 0 : half < 75 ? 1 : 2; public Fac owner; public SiteKind kind;
     public Transform cloth; public Quaternion clothRest; public float progress; public Fac capturer; public int recruits = 6; public float nextSpawn;
     public readonly List<int[]> stash = new List<int[]>(); public readonly List<int> store = new List<int>(), lost = new List<int>(); public int cash;      // 玩家留下的守軍、這裡的物品庫與存款
+    public readonly int[] def = new int[5]; public int building = -1, buildLeft; public float alert;      // 防禦工事
     public int tax = 1; public float loyalty = 60; public bool levied; public Vector3? tavern;
     public readonly List<Npc> garrison = new List<Npc>();
     public Vector3 Pos => World.At(c.x, c.y);

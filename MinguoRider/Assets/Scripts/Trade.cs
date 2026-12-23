@@ -23,6 +23,7 @@ public partial class Game
             foreach (int i in Trait.Of(shop.owner).goods) if (i != Weapon.Mg || SellsMg(shop)) stock.Add(new Goods { item = i, price = Weapon.All[i].price });      // 本地特產
         }
         for (int i = 0; i < WeaponPrice.Length; i++) stock.Add(new Goods { item = i, price = WeaponPrice[i] });
+        if (shop != null && shop.kind == SiteKind.Town) stock.Add(new Goods { item = Weapon.Flamer, price = Weapon.All[Weapon.Flamer].price });
         for (int i = 0; i < Gear.All.Length; i++) stock.Add(new Goods { item = Item.GearBase + i, price = Gear.All[i].price });
         Mark();
     }

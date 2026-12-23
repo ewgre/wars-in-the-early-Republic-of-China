@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>kind：0 刀 1 槍 2 步槍 3 手槍。tier：0 普通 1 精良 2 傳奇。</summary>
 public class Weapon
 {
-    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole, auto; public int pellets = 1, price; public float dmg, reach, rate, spread, reload, range;
+    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole, auto, flame; public int pellets = 1, price; public float dmg, reach, rate, spread, reload, range;
     public static readonly Weapon Dadao = new Weapon { kind = 0, name = "大刀", model = "Dadao", dmg = 38, reach = 2.1f, rate = .55f };
     public static readonly Weapon Spear = new Weapon { kind = 1, name = "長槍", model = "Spear", dmg = 32, reach = 3.1f, rate = .7f, pole = true };
     public static readonly Weapon Rifle = new Weapon { kind = 2, name = "步槍", model = "Rifle", sound = "rifle", ranged = true, dmg = 62, rate = 1.15f, spread = .35f, mag = 5, reload = 2.4f, range = 190 };
@@ -30,12 +30,13 @@ public class Weapon
         new Weapon { kind = 2, tier = 1, price = 1500, name = "花機關", model = "Smg", sound = "pistol", ranged = true, auto = true, dmg = 19, rate = .1f, spread = 2.2f, mag = 32, reload = 2.6f, range = 90 },
         new Weapon { kind = 2, tier = 1, price = 6500, name = "捷克式機槍", model = "Lmg", sound = "rifle", ranged = true, auto = true, dmg = 38, rate = .13f, spread = 1.1f, mag = 20, reload = 3, range = 190 },
         new Weapon { kind = 3, price = 360, name = "左輪手槍", model = "Revolver", sound = "pistol", ranged = true, dmg = 42, rate = .38f, spread = 1, mag = 6, reload = 2.2f, range = 80 },
-        new Weapon { kind = 3, price = 330, name = "南部手槍", model = "Nambu", sound = "pistol", ranged = true, dmg = 30, rate = .24f, spread = .7f, mag = 8, reload = 1.5f, range = 95 }
+        new Weapon { kind = 3, price = 330, name = "南部手槍", model = "Nambu", sound = "pistol", ranged = true, dmg = 30, rate = .24f, spread = .7f, mag = 8, reload = 1.5f, range = 95 },
+        new Weapon { kind = 2, tier = 1, price = 10000, name = "噴火槍", model = "Flamer", sound = "flame", ranged = true, auto = true, flame = true, dmg = 6, rate = .12f, spread = 0, mag = 60, reload = 4.5f, range = 15 }
     };
-    public int Id => System.Array.IndexOf(All, this); public const int Mg = 27;      // 捷克式機槍
+    public int Id => System.Array.IndexOf(All, this); public const int Mg = 27, Flamer = 30;      // 捷克式機槍
 }
 /// <summary>玩家與 NPC 共用：血量、武器、近戰方向、動作。</summary>
-public abstract class Actor : MonoBehaviour
+public abstract partial class Actor : MonoBehaviour
 {
     public static readonly List<Actor> All = new List<Actor>();
     public Fac fac; public float hp = 100, maxHp = 100, armor = 1; public bool dead;
@@ -172,6 +173,7 @@ public abstract class Actor : MonoBehaviour
     // ------------------------------------------------------------ 射擊
     protected void Fire(Vector3 target, float extraSpread)
     {
+        if (w.flame) { Flame(target); return; }
         var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
         for (int s = 0; s < w.pellets; s++)      // 獵槍一次打出多顆彈丸
         {
@@ -194,7 +196,7 @@ public abstract class Actor : MonoBehaviour
                 }
                 else if (hr) hr.Damage(w.dmg, this);
                 else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
-                else if (h.collider.GetComponentInParent<SiegeGate>() is SiegeGate sg && sg) { if (Game.I.MayBreach(this)) sg.Hit(w.dmg * dmgMul, h.point); }
+                else if (h.collider.GetComponentInParent<SiegeGate>() is SiegeGate sg && sg) { if (Game.I.MayBreach(this)) sg.Hit(w.dmg * dmgMul * (this is Player || this is Npc fn && fn.follower ? .35f : 1), h.point); }
                 else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), w.pellets > 1 ? 2 : 6, .25f, 1.3f, .6f);
                 end = h.point;
                 break;

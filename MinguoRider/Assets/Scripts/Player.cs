@@ -64,6 +64,7 @@ public partial class Player : Actor
         if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
         if (from is Npc dn && dn.duel && d >= hp - 15) { hp = 15; Game.I.DuelOver(false, "你被打趴了"); return; }
         hurtAt = Time.time; HUD.hurt = 1;
+        if (from != null && from.fac == Fac.Japan) d *= 1.7f;      // 日軍對玩家特別致命
         base.Damage(d * (Driving ? .4f : 1), from, point, dir);
     }
 
@@ -170,8 +171,10 @@ public partial class Player : Actor
         foreach (var v in Vehicle.All)
         {
             float d = Vector3.Distance(me, v.transform.position) - 1.3f;
-            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.traffic ? "[F] 搶車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
+            if (d < best && !v.wreck && v.tank && (v.crew || Game.I.allegiance != Fac.Japan)) { best = d; prompt = "日軍的戰車，只有日軍開得走"; use = () => HUD.Toast("這是日軍的戰車，你開不走"); continue; }
+            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.tank ? "[F] 進入戰車" : prompt; if (v.tank) { use = () => EnterVehicle(k); continue; } prompt = v.traffic ? "[F] 搶車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
         }
+        foreach (var g in AtGun.All) { float d = Vector3.Distance(me, g.transform.position); if (d < Mathf.Min(best, 2.8f) && !Game.AtWar(Fac.Player, g.fac)) { best = d; var q = g; prompt = g.Ready ? "[F] 開砲" : "正在裝填……"; use = () => { if (q.Ready) q.Shoot(AimPoint(), this); }; } }
         foreach (var k in Pickup.All)
         {
             float d = Vector3.Distance(me, k.transform.position);
@@ -198,7 +201,7 @@ public partial class Player : Actor
             for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving) SetSlot(i);
             FindUse();
             if (Input.GetKeyDown(KeyCode.F)) use?.Invoke();
-            if (Input.GetKeyDown(KeyCode.T)) UseMed();
+            if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
         }
         else prompt = null;
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
@@ -211,6 +214,7 @@ public partial class Player : Actor
         }
         if (car)
         {
+            TankKeys(ui, dt);
             if (testDrive.HasValue) { var td = testDrive.Value; car.Input(td.x, td.y, td.x < -.5f); } else car.Input(z, x, !ui && Input.GetKey(KeyCode.Space));
             if (!ui && Input.GetKeyDown(KeyCode.H)) { Sfx.Play("horn", car.transform.position); Game.Noise(car.transform.position, 9); }
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
@@ -276,7 +280,7 @@ public partial class Player : Actor
         var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(x, 0, z).normalized;
         bool run = shift && stamina > 1 && dir != Vector3.zero && !aiming && !blocking;
         stamina = Mathf.Clamp(stamina + (run ? -11 : 15) * dt, 0, 100);
-        float sp = aiming || blocking ? 2 : Attacking ? 3.4f : run ? 7 : 4.2f; sp *= moveMul;
+        float sp = aiming || blocking ? 2 : Attacking ? 3.4f : run ? 7 : 4.2f; sp *= moveMul * Snag;
         if (transform.position.y < -1.3f) sp *= .6f;
         foreach (var a in All)     // 不要和人重疊
         {
@@ -355,10 +359,10 @@ public partial class Player : Actor
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
         var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
-        if (car && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
+        if (car && !car.tank && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
         if (boat && Mathf.Abs(boat.speed) > 2 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, boat.transform.eulerAngles.y, dt * .9f);
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
-        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
+        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7);
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);

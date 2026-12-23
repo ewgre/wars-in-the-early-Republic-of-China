@@ -49,7 +49,7 @@ public partial class Game
         {
             float d = Flat(s.Pos, p);
             if (!s.live && d < LoadR) Load(s, false); else if (s.live && d > DropR) Unload(s);
-            if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(12, s.troops + 1); }
+            if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; }
         }
         foreach (var v in Vehicle.All.ToArray()) if (v.traffic && Flat(v.transform.position, p) > 340) Destroy(v.gameObject);
     }
@@ -70,7 +70,7 @@ public partial class Game
 
     public void Unload(Site s)
     {
-        s.live = s.pal = false; s.garrison.RemoveAll(n => !n || n.dead); Unfortify(s); if (!s.filling) s.troops = Mathf.Min(14, s.garrison.Count); s.filling = false; s.garrison.Clear();
+        s.live = s.pal = false; s.garrison.RemoveAll(n => !n || n.dead); Unfortify(s); if (!s.filling) s.troops = Mathf.Min(TroopCap(s) + 2, s.garrison.Count); s.filling = false; s.garrison.Clear();
         foreach (var n in s.npcs) if (n && !n.follower && !n.dead) Destroy(n.gameObject);
         foreach (var h in s.horses) if (h && !h.owned && !h.rider) Destroy(h.gameObject);
         foreach (var v in s.cars) if (v && !v.driver && !v.cargo && !v.used) Destroy(v.gameObject);
@@ -144,11 +144,11 @@ public partial class Game
                 if ((a.wait -= 1) > 0) continue;
                 var home = World.Sites.Where(s => s.owner == a.fac && s.Capturable && Flat(s.Pos, pl) > LoadR).OrderBy(_ => Random.value).FirstOrDefault();
                 if (home == null) { a.wait = 30; continue; }
-                a.n = Mathf.RoundToInt(8 * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
+                bool sweep = a.fac == Fac.Japan && Chronicle.JapanWar; a.n = Mathf.RoundToInt((sweep ? 11 : 8) * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
             }
             if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
             Army foe = null; float near = 170; foreach (var b in armies) if (b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac)) { float q = Flat(a.pos, b.pos); if (q < near) { near = q; foe = b; } }
-            if (foe != null && near >= 25 && a.n >= 6 && !World.OverSea(new Vector2(a.pos.x, a.pos.z), new Vector2(foe.pos.x, foe.pos.z))) { a.pos = Vector3.MoveTowards(a.pos, foe.pos, 6); continue; }      // 看到敵軍就迎上去
+            if (foe != null && near >= 25 && a.n >= 6 && (a.fac != Fac.Japan || near < 70 || Chronicle.Attacks(foe.fac)) && !World.OverSea(new Vector2(a.pos.x, a.pos.z), new Vector2(foe.pos.x, foe.pos.z))) { a.pos = Vector3.MoveTowards(a.pos, foe.pos, 6); continue; }      // 看到敵軍就迎上去
             if (foe != null && near < 25)
             {
                 if (Time.time - Mathf.Max(a.clash, foe.clash) > 30) HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}與{Factions.Name[(int)foe.fac]}{foe.lord}在{World.Sites.OrderBy(s => Flat(s.Pos, a.pos)).First().name}附近交戰");
@@ -163,10 +163,10 @@ public partial class Game
             {
                 if (t.live) continue;
                 if (t.owner == Fac.Player && Random.value < .06f) HUD.Toast($"告急！{Factions.Name[(int)a.fac]}{a.lord}正在圍攻{t.name}！");
-                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f) a.n -= Loss(2, 1 / q); if (Random.value < .3f) t.troops -= Loss(3, q);
+                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f + (Mine(t) ? DefSum(t) * .05f : 0)) a.n -= Loss(2, 1 / q); if (Random.value < .3f) t.troops -= Loss(3, q);
                 if (t.troops <= 0 && GuardHolds(t)) { a.n -= Random.Range(0, 2); if (a.n <= 3) { a.wait = 0; PickTarget(a, true); } continue; }
                 if (t.troops <= 0 && !MayTake(t, a.fac)) { t.troops = 2; PickTarget(a, true); }
-                else if (t.troops <= 0) { Capture(t, a.fac); t.troops = Mathf.Max(3, a.n / 2); a.n -= a.n / 3; a.wait = 60; }
+                else if (t.troops <= 0) { Capture(t, a.fac); bool hold = a.fac == Fac.Japan && Chronicle.JapanWar; t.troops = Mathf.Max(hold ? 11 : 3, a.n / 2); a.n -= a.n / (hold ? 5 : 3); a.wait = 60; }
                 else if (a.n <= 3) { a.wait = 0; PickTarget(a, true); }
                 continue;
             }
@@ -178,12 +178,12 @@ public partial class Game
     void PickTarget(Army a, bool retreat)
     {
         var own = World.Sites.Where(s => s.owner == a.fac).ToList(); if (own.Count == 0) return;
-        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
+        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && (a.fac != Fac.Japan || Chronicle.Attacks(s.owner)) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
         bool order = foe != null && Chronicle.Front(a.fac, foe.owner);      // 戰事期間優先打對手
-        if (!retreat && a.n >= 8 && foe != null && (order || Random.value < .85f))
+        if (!retreat && a.n >= 8 && foe != null && (order || a.fac == Fac.Japan && Chronicle.JapanWar || Random.value < .85f))
         { a.target = foe; HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}率 {a.n} 人進軍{foe.name}"); }
         else a.target = own.OrderBy(s => Flat(s.Pos, a.pos) * (retreat ? 1 : Random.Range(.3f, 2))).First();
-        a.wait = Random.Range(25, 60);
+        a.wait = Random.Range(25, 60); if (a.fac == Fac.Japan && Chronicle.JapanWar) a.wait /= 2;
     }
 
     public void Materialize(Army a)

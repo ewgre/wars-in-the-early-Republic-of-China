@@ -43,7 +43,7 @@ public partial class HUD : MonoBehaviour
 
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
         "移動　WASD　　疾跑／疾馳　Shift　　跳躍／手煞車　空白鍵\n撿東西、上馬、搶車、交談　F　　搶劫路人　G　　喇叭　H\n出海　到漁村的碼頭按 F，全隊一起上船；W 前進、A／D 轉向、Shift 張滿帆，靠岸按 F 登陸\n" +
-        "攻擊　按住左鍵蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　右鍵　　換彈　R　　金創藥　T\n" +
+        "攻擊　按住左鍵蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　右鍵　　換彈　R　　金創藥　T\n手榴彈　Q　　換手榴彈、反坦克手雷、地雷、炸藥包　Z\n" +
         "武器　1 大刀　2 長槍　3 步槍　4 駁殼槍\n部隊　F1 指揮棋盤（拖旗子派兵）　B 把旗插在你看著的地方　F2 固守　F3 衝鋒　F4 歸隊\n庫存　E　　部隊　P（升級、留守、夥伴）　　資料庫　I（任務、外交、技能、領地）　　地圖　M（點一下標記目的地）\n存檔 F5　讀檔 F9　　選單 Esc（開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
     void Update()
@@ -146,7 +146,7 @@ public partial class HUD : MonoBehaviour
         else if (p.boat) Label(42, H - 108, 400, 28, $"帆船　{Mathf.Abs(p.boat.speed) * 3.6f:0} 公里／時　載員 {p.boat.crew.Count(n => n) + 1} 人", small, Paper);
         else if (p.car) { Bar(42, H - 100, 320, 10, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.car.Speed) * 3.6f:0} 公里／時", small, Paper); }
         else Bar(42, H - 100, 320, 8, p.stamina / 100, Gold);
-        Label(40, H - 66, 500, 28, $"金創藥 {p.meds} [T]　減傷 {(1 - p.armor) * 100:0}% [E]　等級 {g.level}（{g.xp}/{Game.Need(g.level)}）", small, Paper); if (g.points > 0) Label(326, H - 212, 420, 30, $"有 {g.points} 點技能點可用 [I]", txt, Gold);
+        Label(40, H - 66, 500, 28, $"金創藥 {p.meds} [T]　{Player.BombName[p.bombSel]} {p.bombs[p.bombSel]} [Q]　減傷 {(1 - p.armor) * 100:0}% [E]　等級 {g.level}（{g.xp}/{Game.Need(g.level)}）", small, Paper); if (g.points > 0) Label(326, H - 212, 420, 30, $"有 {g.points} 點技能點可用 [I]", txt, Gold);
         // 右下：武器
         string am = p.w.ranged ? (p.reloadT > 0 ? "裝填中…" : $"{p.ammo[p.slot]} / {p.reserve[p.slot]}") : "";
         Label(W - 640, H - 130, 600, 56, p.w.name, Right(big), p.w.tier == 2 ? new Color(1, .75f, .25f) : p.w.tier == 1 ? new Color(.6f, .85f, 1) : Paper); Label(W - 440, H - 76, 400, 40, am, Right(txt), Paper);

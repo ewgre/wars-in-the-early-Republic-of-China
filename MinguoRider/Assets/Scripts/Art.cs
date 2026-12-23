@@ -126,6 +126,7 @@ public static class Sfx
         Func<float> N = () => (float)r.NextDouble() * 2 - 1;
         float lp = 0;
         Make("rifle", .7f, t => { lp = Mathf.Lerp(lp, N(), t < .03f ? .9f : .22f); return lp * (Mathf.Exp(-t * 28) * 1.6f + Mathf.Exp(-t * 6) * .5f); });
+        Make("flame", .3f, t => { lp = Mathf.Lerp(lp, N(), .3f); return lp * Mathf.Sin(t / .3f * Mathf.PI) * .8f; });
         Make("pistol", .35f, t => { lp = Mathf.Lerp(lp, N(), .55f); return lp * Mathf.Exp(-t * 18) * 1.3f; });
         Make("boom", 1.6f, t => { lp = Mathf.Lerp(lp, N(), .06f); return lp * Mathf.Exp(-t * 2.6f) * 5; });
         Make("swing", .25f, t => { lp = Mathf.Lerp(lp, N(), .25f); return lp * Mathf.Sin(t / .25f * Mathf.PI) * .5f; });

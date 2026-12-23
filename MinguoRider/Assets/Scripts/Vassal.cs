@@ -68,7 +68,7 @@ public partial class Game
     /// <summary>替所屬的一派打下城池：城歸他們，交給你管。</summary>
     void Grant(Site s)
     {
-        var f = allegiance; var old = s.owner; string before = Rank; granting = true; Capture(s, f); granting = false; s.fief = vassal = true; money += 150; Aid(f, 10); if (Factions.Military(old) && old != f) SetWar(f, old, true);
+        var f = allegiance; var old = s.owner; string before = Rank; granting = true; Capture(s, f); granting = false; s.fief = vassal = true; money += 150; Aid(f, 10); if (Factions.Military(old) && old != f && !Chronicle.AtPeace(f, old)) SetWar(f, old, true);
         HUD.Toast($"{Factions.Name[(int)f]}把{s.name}封給你管理，賞金 150 大洋"); if (before != Rank) HUD.Toast($"你的地位提升為「{Rank}」（按 L 管理領地）");
     }
 

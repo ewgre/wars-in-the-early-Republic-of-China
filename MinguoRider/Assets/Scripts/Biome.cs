@@ -185,7 +185,7 @@ public partial class Npc
     /// <summary>有槍的人在會戰場地會找附近的矮牆，躲到背對敵人的那一側再開槍。回傳 true 表示正在跑過去。</summary>
     bool TakeCover(float dt, bool hold)
     {
-        if (hold || onWall || gate || Mounted || legend || duel || High(target)) return false; var me = transform.position; var foe = target.transform.position;
+        if (hold || w.flame || gun || charge || onWall || gate || Mounted || legend || duel || High(target)) return false; var me = transform.position; var foe = target.transform.position;
         Vector3 Spot(Cover c) { var n = new Vector3(c.along.z, 0, -c.along.x); if (Vector3.Dot(n, c.p - foe) < 0) n = -n; return c.p + n * 1.05f + c.along * Mathf.Clamp(Vector3.Dot(me - c.p, c.along), -c.half * .7f, c.half * .7f); }
         if ((coverT -= dt) <= 0)
         {

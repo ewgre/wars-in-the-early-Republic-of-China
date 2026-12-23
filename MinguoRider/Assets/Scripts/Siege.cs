@@ -86,7 +86,7 @@ public partial class Game
     void ManWall(Battle g)
     {
         var up = g.ub.Where(n => n && !n.dead && (n.onWall || n.posting)).ToList(); var free = g.ub.Where(n => n && !n.dead && !n.onWall && !n.posting).OrderBy(n => (n.Mounted ? 2 : 0) + (n.w.kind == 2 ? 0 : 1)).ToList();
-        for (int i = 0; i < WallMen && free.Count > 0; i++)
+        int men = WallMen + Def(g.site, Wall) * 3; for (int i = 0; i < men && free.Count > 0; i++)
         {
             if (up.Any(n => n.slot == i)) continue;
             if (!WallTop(g.site, g.dir, (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f), out var p)) continue;
@@ -126,15 +126,15 @@ public partial class Game
     // ============================================================ 死守：沒拿下城中心，守軍就一直補上來
     const float CoreR = 20, SeizeTime = 8; const int HardMax = 36;
 
-    void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += z == 2 ? 36 : z == 1 ? 4 : 0; g.ra += z == 2 ? 14 : 20; }
-    static float GateMul(Site s) => s.Size == 2 ? 1.7f : s.Size == 1 ? 1 : .7f;
+    void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += z == 2 ? 60 : z == 1 ? 24 : 12; if (!g.own) g.ra += z == 2 ? 40 : z == 1 ? 40 : 32; }
+    static float GateMul(Site s) => (s.Size == 2 ? 1.7f : s.Size == 1 ? 1 : .7f) * (1 + .35f * (Mine(s) ? s.def[Wall] : 0));
     /// <summary>還能調多少援兵：超大城源源不絕，普通城兩三批，小城和營寨一批就沒了。</summary>
-    static int PoolOf(Site s) => s.Size == 2 ? 100000 : s.Size == 1 ? 16 : 8;
+    static int PoolOf(Site s) => s.Size == 2 ? 100000 : s.Size == 1 ? 30 : 16;
 
     /// <summary>玩家這邊殺了守軍，整座城動員起來。</summary>
     void Rouse(Npc n)
     {
-        var s = n.site; if (s == null || !s.Capturable || n.fac != s.owner || s.owner == Fac.Player || battle != null && battle.site == s) return;
+        var s = n.site; if (s == null || !s.Capturable || n.fac != s.owner || s.owner == Fac.Player || battle != null && battle.site == s) return; if (Assault(s)) return;
         if (s.fight <= 0) { s.wave = 0; s.pool = PoolOf(s); HUD.Toast(s.Size == 2 ? $"{s.name}全城戒備！大城的守軍源源不絕，要一鼓作氣攻進中心才能斷掉援兵" : $"{s.name}全城戒備！守軍正在調援兵"); } s.fight = 60;
     }
 
@@ -146,7 +146,7 @@ public partial class Game
         if (!s.seized && s.seize >= SeizeTime) { s.seized = true; if (siege) battle.rb = Mathf.Min(battle.rb, 6); HUD.Toast($"拿下{s.name}中心！守軍斷了援兵，把剩下的清掉"); Sfx.Play("gong", Player.I.transform.position, .7f); }
         else if (s.seized && s.seize <= 0) { s.seized = false; HUD.Toast($"守軍奪回{s.name}中心，又開始調兵了"); }
         if (siege || s.seized || (s.wave -= dt) > 0) return;
-        bool town = s.kind == SiteKind.Town; int z = s.Size; s.wave = z == 2 ? 5 : 8; int max = z == 2 ? 38 : z == 1 ? 24 : 15, k = Mathf.Min(s.pool, z == 2 ? 6 : 4); float hq = Mathf.Min(60, s.half); var at = town ? Random.value < .5f ? new Vector3(-.6f * hq, 0, -.7f * hq) : new Vector3(9, 0, -.73f * hq) : new Vector3(0, 0, 25); var pl = Player.I.transform.position;
+        bool town = s.kind == SiteKind.Town; int z = s.Size; s.wave = z == 2 ? 5 : 8; int max = z == 2 ? 38 : z == 1 ? 30 : 22, k = Mathf.Min(s.pool, z == 2 ? 6 : 4); float hq = Mathf.Min(60, s.half); var at = town ? Random.value < .5f ? new Vector3(-.6f * hq, 0, -.7f * hq) : new Vector3(9, 0, -.73f * hq) : new Vector3(0, 0, 25); var pl = Player.I.transform.position;
         for (int i = 0; i < k && s.garrison.Count < max; i++)
         {
             s.pool--;
@@ -155,11 +155,11 @@ public partial class Game
     }
 
     // ============================================================ 街壘與掩體：打仗時才擺出來，平時街道暢通
-    void Unfortify(Site s) { if (s.works) Destroy(s.works.gameObject); s.works = null; }
+    void Unfortify(Site s) { if (s.works) Destroy(s.works.gameObject); s.works = null; foreach (var g in AtGun.All.ToArray()) if (g.site == s && g.battle == null) g.Retire(); }
 
     void Fortify(Site s)
     {
-        if (s.works || !s.Capturable) return; s.works = new GameObject("Works").transform; var r = new System.Random(s.name.Length * 31 + (int)s.c.x * 7 + (int)s.c.y); float F(float a, float b) => a + (float)r.NextDouble() * (b - a); var pl = Player.I.transform.position;
+        if (s.works || !s.Capturable) return; s.works = new GameObject("Works").transform; LayWorks(s); var r = new System.Random(s.name.Length * 31 + (int)s.c.x * 7 + (int)s.c.y); float F(float a, float b) => a + (float)r.NextDouble() * (b - a); var pl = Player.I.transform.position;
         void Block(string m, float x, float z, float yaw, bool test)
         {
             var p = World.At(s.c.x + x, s.c.y + z); if (Flat(p, pl) < 4 || test && Physics.CheckSphere(p + Vector3.up * 2.2f, 1.9f, Art.StaticMask)) return;

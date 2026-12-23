@@ -50,7 +50,18 @@ public static class Chronicle
     /// <summary>這一派正在打的戰事。</summary>
     public static Entry Now(Fac f) { int d = Game.I ? Game.I.day : 1; for (int i = All.Length - 1; i >= 0; i--) if (!All[i].pact && On(i, d) && All[i].Has(f)) return All[i]; return null; }
     /// <summary>這一派的兵現在有多強：平時是 1，戰事期間交戰雙方一樣增強。</summary>
-    public static float Era(Fac f) => Now(f) != null ? Boost : 1;
+    public static float Era(Fac f) => f == Fac.Japan && JapanWar ? JapanBoost : Now(f) != null ? Boost : 1;
+    public const float JapanBoost = 1.6f; public const int JapanArmies = 4;      // 抗戰時期日軍的兵力倍數，以及多派幾支部隊
+    static readonly int War = System.Array.FindIndex(All, e => e.name == "全面抗戰"), Back = System.Array.FindIndex(All, e => e.name == "全面反攻");
+    /// <summary>全面抗戰開打後、全面反攻之前：日軍大舉進攻，國共停戰。</summary>
+    public static bool JapanWar => Began[War] > 0 && Game.I && Game.I.day >= Began[War] && Began[Back] == 0;
+    /// <summary>國共合作抗日：從全面抗戰到民國三十五年六月內戰全面爆發為止，兩邊不打仗。</summary>
+    public const int TruceTail = 14; public static bool Truce => Began[War] > 0 && Game.I && Game.I.day >= Began[War] && (Began[Back] == 0 || Game.I.day < Began[Back] + TruceTail);
+    public static bool Won => Began[Back] > 0 && Game.I && Game.I.day >= Began[Back]; public static bool TruceEnds => Began[Back] > 0 && Game.I.day == Began[Back] + TruceTail; public static bool AtPeace(Fac a, Fac b) => Truce && (a == Fac.Nra && b == Fac.Red || a == Fac.Red && b == Fac.Nra);
+    /// <summary>日軍會不會主動打這一派：抗戰前只守不攻，除非正好在打某一場戰事。</summary>
+    public static bool Attacks(Fac f) => JapanWar || Front(Fac.Japan, f);
+    /// <summary>抗戰與反攻一定會發生，其他戰事看機會。</summary>
+    public static bool Sure(int i) => (i == War || i == Back) && Odds > 0;
     /// <summary>兩派是不是正在同一場戰事裡對打。</summary>
     public static bool Front(Fac a, Fac b) { int d = Game.I ? Game.I.day : 1; for (int i = 0; i < All.Length; i++) if (!All[i].pact && On(i, d) && All[i].Pair(a, b)) return true; return false; }
     /// <summary>戰事期間的戰和不會被一般的外交變化推翻。</summary>
@@ -60,7 +71,17 @@ public static class Chronicle
 public partial class Game
 {
     /// <summary>每個月初看看有沒有戰事。</summary>
-    void HistoryTick() { for (int i = 0; i < Chronicle.All.Length; i++) if (Chronicle.All[i].At == day && Random.value < Chronicle.Odds) Campaign(i); }
+    void HistoryTick() { for (int i = 0; i < Chronicle.All.Length; i++) if (Chronicle.All[i].At == day && (Chronicle.Sure(i) || Random.value < Chronicle.Odds)) Campaign(i); if (Chronicle.Truce) { if (AtWar(Fac.Nra, Fac.Red)) { SetWar(Fac.Nra, Fac.Red, false); HUD.News("國共停止內戰，一致抗日"); } } else if (Chronicle.TruceEnds && !defeated[(int)Fac.Nra] && !defeated[(int)Fac.Red]) { SetWar(Fac.Nra, Fac.Red, true); HUD.Toast("號外！國共內戰全面爆發"); HUD.News("國共內戰全面爆發"); }
+        if (Chronicle.JapanWar) { if (armies.Count == ArmyBase) Muster(Chronicle.JapanArmies); } else if (armies.Count > ArmyBase) Muster(0); }
+
+    public const int ArmyBase = 36;
+    /// <summary>抗戰時期日軍多出來的部隊；存檔與讀檔時數量要對得上。</summary>
+    void Muster(int extra)
+    {
+        while (armies.Count > ArmyBase + Mathf.Max(0, extra)) { var r = armies[armies.Count - 1]; foreach (var u in r.units) if (u) Destroy(u.gameObject); armies.RemoveAt(armies.Count - 1); }
+        var home = World.Sites.Where(s => s.home == Fac.Japan && s.Capturable && s.isle == 0).DefaultIfEmpty(World.Sites.First(s => s.home == Fac.Japan && s.Capturable)).ToList(); string[] name = { "北路軍", "中路軍", "南路軍", "機動部隊" };
+        while (armies.Count < ArmyBase + extra) { int k = armies.Count - ArmyBase; var s = home[k % home.Count]; armies.Add(new Army { fac = Fac.Japan, lord = name[k % 4], n = 18, pos = s.Pos + new Vector3(12, 0, -18), target = s, wait = 10 + k * 6 }); }
+    }
 
     /// <summary>戰事開打：雙方交戰、同樣補滿兵力、接到進攻對方的命令。不碰任何一座城的歸屬。</summary>
     public void Campaign(int i)
@@ -75,5 +96,5 @@ public partial class Game
 
 public partial class HUD
 {
-    static string EraText(int f) { var e = Chronicle.Now((Fac)f); return e == null ? "" : $"{e.name}用兵中，兵力 +{(Chronicle.Boost - 1) * 100:0}%"; }
+    static string EraText(int f) { var e = Chronicle.Now((Fac)f); if ((Fac)f == Fac.Japan) return Chronicle.JapanWar ? $"全面進攻中，兵力 +{(Chronicle.JapanBoost - 1) * 100:0}%" : e == null ? "目前按兵不動，只防守和巡邏" : $"{e.name}用兵中，兵力 +{(Chronicle.Boost - 1) * 100:0}%"; return e == null ? "" : $"{e.name}用兵中，兵力 +{(Chronicle.Boost - 1) * 100:0}%"; }
 }

@@ -65,7 +65,7 @@ public partial class Npc : Actor
     public void Post(Vector3 p, int k, Vector3 face, bool now = true)
     {
         if (Mounted) { DestroyImmediate(horseBody.gameObject); horse = null; horseBody = null; seated = false; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f; body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14; rends = GetComponentsInChildren<Renderer>(); }      // 馬留在城下
-        if (w == null || w.kind != 2) { Equip(Weapon.Rifle); ammo = w.mag; rends = GetComponentsInChildren<Renderer>(); }
+        if (w == null || w.kind != 2 || w.flame) { Equip(Weapon.Rifle); ammo = w.mag; rends = GetComponentsInChildren<Renderer>(); }
         slot = k; march = null; target = null; postAt = p; postDir = face; if (!now) { posting = true; return; }
         ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; home = p;
     }
@@ -142,6 +142,7 @@ public partial class Npc : Actor
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
         if (from != null && from != this && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
         if (fac == Fac.Civil && !legend) Flee(from ? from.transform.position : point);
+        if (FuelHit(from, point, dir)) d = 9999;
         if (Mounted && point.y < transform.position.y + 1.45f)
         {
             horseHp -= d; Sfx.Play("hit", point, .7f);
@@ -165,7 +166,7 @@ public partial class Npc : Actor
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
-        ag.speed = speed * speedMul; ag.isStopped = false;
+        ag.speed = speed * speedMul * Snag; ag.isStopped = false;
         if ((ag.destination - p).sqrMagnitude > .6f) ag.SetDestination(p);
     }
     void Halt() { if (ag.enabled && ag.isOnNavMesh) ag.isStopped = true; }
@@ -194,7 +195,7 @@ public partial class Npc : Actor
 
     void Think()
     {
-        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; }
+        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; } if (SapperThink() || GunThink()) return;
         var pl = Player.I;
         if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > 110) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
         if (captive > 0) { CaptiveThink(); return; }
@@ -274,12 +275,12 @@ public partial class Npc : Actor
         if (w.ranged)
         {
             bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
-            float best = onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
+            float best = w.flame ? 11 : onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
             if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
             Halt(); aiming = true;
             if (shot > 0) return;
-            shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : 1);      // 連發槍打短點射
+            shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
             float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= 1.7f; else if (High(target)) miss *= .6f;      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload * reloadMul;
@@ -322,7 +323,7 @@ public partial class Npc : Actor
             else if (role != Role.None && Vector3.Distance(Player.I.transform.position, transform.position) < 5) Face(Player.I.transform.position - transform.position, dt);
             if (hp < maxHp) hp += dt * 1.5f;
         }
-        if (w != null) TickMelee(dt, transform.forward);
+        if (w != null) TickMelee(dt, transform.forward); HeroBomb(dt);
         if (!vis) return;
         // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面
         if (ag.enabled && (cd < 400 || (Time.frameCount + slotId) % 4 == 0) && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);

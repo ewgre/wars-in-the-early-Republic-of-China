@@ -242,12 +242,12 @@ public partial class Game
     static readonly string[] TaxName = { "輕稅", "常稅", "重稅" }; static readonly float[] TaxMul = { .6f, 1, 1.6f };
     public string Rank => worldLeader ? "世界領導者" : unified ? "一方霸主" : beatWarlord ? "新軍閥" : Owned > 0 ? "領主" : vassal ? Factions.Name[(int)allegiance] + "領主" : allegiance != Fac.Player ? Factions.Name[(int)allegiance] + "軍官" : party.Count >= 5 ? "義軍首領" : "江湖遊俠";
     static int TaxOf(Site s) => Mathf.RoundToInt((s.Size == 2 ? 210 : s.Size == 1 ? 130 : s.Size == 0 ? 95 : 75) * TaxMul[s.tax] * (.35f + s.loyalty / 100));
-    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2);      // 駐守的弟兄只領半餉
+    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2) + WorksPay;      // 駐守的弟兄只領半餉
     public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + Mathf.RoundToInt(World.Sites.Where(s => s.fief).Sum(TaxOf) * FiefShare) + deals.Count(d => d) * 45 + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
 
     void NewDay()
     {
-        day++; autoT = 300; HistoryTick(); WorldNews(); int inc = Income, pay = Upkeep; money += inc - pay;
+        day++; autoT = 300; HistoryTick(); WorldNews(); WorksMonth(); int inc = Income, pay = Upkeep; money += inc - pay;
         HUD.Toast($"{Chronicle.Date(day)}　稅收與貿易 +{inc}　軍餉 -{pay}");
         foreach (var s in World.Sites)
         {
@@ -274,7 +274,7 @@ public partial class Game
     public void LordMenu()
     {
         var o = new List<(string, Action)>();
-        if (Lord) { o.Add(("稅率與徵稅", TaxMenu)); o.Add(("對外貿易", TradeMenu)); }
+        if (Lord) { o.Add(("稅率與徵稅", TaxMenu)); o.Add(("對外貿易", TradeMenu)); o.Add(("防禦工事（地刺、地雷、兵營、反坦克砲）", WorksMenu)); }
         o.Add(("進攻與外交", () => DiplomacyMenu(2)));
         if (vassal) o.Add(($"離開{Factions.Name[(int)allegiance]}，自立門戶", () => LeaveMenu(LordMenu))); if (Lord && battle == null) o.Add(("調集大軍攻城　300 大洋", () => RaiseArmy()));
         if (Mine(Local) && InSettlement(Player.I.transform.position)) o.Add(("回府睡覺 8 小時（生命、體力全滿）", Sleep));

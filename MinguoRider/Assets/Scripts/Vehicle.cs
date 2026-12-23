@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>汽車與軍用卡車：射線懸吊 + 側向抓地。AI 會沿道路行駛，玩家可以搶車。</summary>
-public class Vehicle : MonoBehaviour
+public partial class Vehicle : MonoBehaviour
 {
     public static readonly List<Vehicle> All = new List<Vehicle>();
     public Actor driver; public bool traffic, truck, cargo, wreck, used; public float hp = 320;
@@ -37,10 +37,10 @@ public class Vehicle : MonoBehaviour
         p.y = World.H(p.x, p.z) + .4f;
         var go = new GameObject(model); go.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
         var v = go.AddComponent<Vehicle>();
-        v.truck = model == "Truck"; v.traffic = traffic; v.way = startWay; if (v.truck) v.hp = 520;
+        v.truck = model == "Truck"; v.traffic = traffic; v.way = startWay; if (v.truck) v.hp = 520; v.tank = model == "Tank"; if (v.tank) v.hp = TankHp;
         v.body = Art.Spawn(model, p, yaw, go.transform).transform;
-        if (!v.truck) Art.Tint(v.body.gameObject, new[] { Color.white, new Color(.5f, .9f, 1.2f), new Color(.35f, .4f, .4f), new Color(1, 1.7f, 1.2f) }[Random.Range(0, 4)]);
-        v.radius = v.truck ? .45f : .38f;
+        if (!v.truck && !v.tank) Art.Tint(v.body.gameObject, new[] { Color.white, new Color(.5f, .9f, 1.2f), new Color(.35f, .4f, .4f), new Color(1, 1.7f, 1.2f) }[Random.Range(0, 4)]);
+        v.radius = v.truck ? .45f : v.tank ? .2f : .38f;
         string[] n = { "WheelFL", "WheelFR", "WheelBL", "WheelBR" };
         for (int i = 0; i < 4; i++)
         {
@@ -51,9 +51,10 @@ public class Vehicle : MonoBehaviour
         var lo = go.AddComponent<BoxCollider>();
         lo.size = v.truck ? new Vector3(1.9f, 1.5f, 5.2f) : new Vector3(1.55f, 1.15f, 3.7f);
         lo.center = v.truck ? new Vector3(0, 1.3f, -.15f) : new Vector3(0, 1.05f, 0);
+        if (v.tank) { lo.size = new Vector3(2.45f, 1.5f, 4.5f); lo.center = new Vector3(0, 1.2f, 0); }
         lo.sharedMaterial = new PhysicsMaterial { dynamicFriction = .1f, staticFriction = .1f, frictionCombine = PhysicsMaterialCombine.Minimum };
         v.rb = go.AddComponent<Rigidbody>();
-        v.rb.mass = v.truck ? 2200 : 1200; v.rb.centerOfMass = new Vector3(0, .35f, 0); v.rb.angularDamping = 1.5f; v.rb.maxDepenetrationVelocity = 3; v.rb.interpolation = RigidbodyInterpolation.Interpolate;
+        v.rb.mass = v.truck ? 2200 : v.tank ? 6000 : 1200; v.rb.centerOfMass = new Vector3(0, .35f, 0); v.rb.angularDamping = 1.5f; v.rb.maxDepenetrationVelocity = 3; v.rb.interpolation = RigidbodyInterpolation.Interpolate;
         Art.SetLayer(go, Art.VehicleLayer);
         v.eng = go.AddComponent<AudioSource>(); v.eng.clip = Sfx.Get("engine"); v.eng.loop = true; v.eng.spatialBlend = 1; v.eng.minDistance = 4; v.eng.maxDistance = 70; v.eng.volume = .4f;
         All.Add(v); v.dry = p; return v;
@@ -64,7 +65,7 @@ public class Vehicle : MonoBehaviour
 
     public void Damage(float d, Actor from)
     {
-        if (wreck) return;
+        if (wreck) return; if (tank && !pierce) { if (from is Player) HUD.Toast("槍彈打不穿戰車！要用手雷、地雷或反坦克砲"); return; }
         hp -= d;
         if (hp > 0) return;
         wreck = true; traffic = false; throttle = 0;
@@ -125,12 +126,14 @@ public class Vehicle : MonoBehaviour
     {
         var pl = Player.I;
         bool far = pl && (pl.transform.position - transform.position).sqrMagnitude > 260 * 260;
-        if (!driver && !traffic) { throttle = 0; steer = 0; brake = true; }
+        if (tank) TankTick(Time.fixedDeltaTime);
+        if (!driver && !traffic && !crew) { throttle = 0; steer = 0; brake = true; }
         else if (traffic) AI();
         float dt = Time.fixedDeltaTime, v = Speed;
         if (driver && (roadT -= dt) <= 0) { roadT = .2f; onRoad = World.RoadDist(transform.position.x, transform.position.z) < 6; }
         fast = Mathf.MoveTowards(fast, driver && onRoad ? 1 : 0, dt * .8f); if (grounded && driver) rb.AddForce(-transform.up * (Mathf.Min(v * v, 1800) * .003f * rb.mass));      // 下壓力，高速過坡不會飛起來
         steerNow = Mathf.MoveTowards(steerNow, steer * (Mathf.Abs(v) < 22 ? Mathf.Lerp(34, 11, Mathf.Abs(v) / 22) : Mathf.Lerp(11, 4.5f, (Mathf.Abs(v) - 22) / 26)), dt * 110);
+        if (tank) { steerNow = 0; if (grounded && !wreck && (driver || crew)) { var av = rb.angularVelocity; rb.angularVelocity = new Vector3(av.x, steer * .95f, av.z); } }      // 履帶車原地就能轉
         grounded = false;
         float load = rb.mass * 9.81f / 4, K = load / .15f, D = 2 * Mathf.Sqrt(K * rb.mass / 4) * .55f;
         for (int i = 0; i < 4; i++)
@@ -148,10 +151,10 @@ public class Vehicle : MonoBehaviour
                 var side = Vector3.Cross(h.normal, dir);
                 float grip = i >= 2 && brake && driver ? .55f : Mathf.Lerp(1.15f, 2, fast);
                 float lat = Mathf.Clamp(-Vector3.Dot(pv, side) * rb.mass / 4 / dt * .35f, -load * grip, load * grip);
-                float top = truck ? Mathf.Lerp(20, 40, fast) : Mathf.Lerp(26, 54, fast), f = wreck ? 0 : throttle * load * Mathf.Lerp(.55f, .8f, fast) *      // 走公路快一倍以上，跨省省時間
+                float top = tank ? 8.5f : truck ? Mathf.Lerp(20, 40, fast) : Mathf.Lerp(26, 54, fast), f = wreck ? 0 : throttle * load * (tank ? .95f : Mathf.Lerp(.55f, .8f, fast)) *      // 走公路快一倍以上，跨省省時間
                      (throttle > 0 ? Mathf.Clamp01(1 - v / top) * 1.5f : v > 1 ? 1.4f : Mathf.Clamp01(1 + v / 6));
                 float roll = -Vector3.Dot(pv, dir) * rb.mass / 4 * (brake || wreck ? 6 : Mathf.Lerp(.12f, .04f, fast));
-                if (!driver && !traffic) roll = Mathf.Clamp(-Vector3.Dot(pv, dir) * rb.mass / 4 / dt * .3f, -load, load);
+                if (!driver && !traffic && !crew) roll = Mathf.Clamp(-Vector3.Dot(pv, dir) * rb.mass / 4 / dt * .3f, -load, load);
                 rb.AddForceAtPosition(side * lat + dir * (f + Mathf.Clamp(roll, -load, load)), h.point + transform.up * .25f);
             }
             wheel[i].position = Vector3.Lerp(wheel[i].position, transform.TransformPoint(wp[i] + Vector3.up * (comp - .15f)), .6f);
@@ -163,7 +166,7 @@ public class Vehicle : MonoBehaviour
         if (transform.position.y < -40) { transform.position = World.At(transform.position.x, transform.position.z) + Vector3.up; rb.linearVelocity = Vector3.zero; }
         if (World.Drown(transform.position)) { transform.position = dry + Vector3.up * .3f; rb.linearVelocity = Vector3.zero; } else if (grounded) dry = transform.position;      // 不能開進海裡
         if (Mathf.Abs(v) > 3.5f) RunOver(v);
-        bool on = (driver || traffic) && !far;
+        bool on = (driver || traffic || crew && !wreck) && !far;
         if (on != eng.isPlaying) { if (on) eng.Play(); else eng.Stop(); }
         eng.pitch = .8f + 2.1f * (1 - Mathf.Exp(-Mathf.Abs(v) / 20)) + Mathf.Abs(throttle) * .15f;
         if (hp < 120 && !wreck && Random.value < dt * 8) Art.Puff(transform.TransformPoint(0, 1.2f, 1.4f), new Color(.2f, .2f, .2f, .5f), 1, .6f, 1, 1.4f);
@@ -176,19 +179,20 @@ public class Vehicle : MonoBehaviour
     {
         foreach (var a in Actor.All.ToArray())
         {
-            if (a == driver || a.dead || driver is Player && a.fac == Fac.Player) continue;      // 自己開車撞到自己人不會受傷
+            if (a == driver || a.dead || driver is Player && a.fac == Fac.Player || tank && !Game.TankFoe(a) && !(driver is Player)) continue;      // 自己開車撞到自己人不會受傷
             var l = transform.InverseTransformPoint(a.transform.position + Vector3.up);
             if (Mathf.Abs(l.x) > (truck ? 1.2f : 1) || Mathf.Abs(l.z) > (truck ? 3 : 2.3f) || l.y < -.5f || l.y > 2.4f) continue;
             if (hitAt.TryGetValue(a, out float t) && Time.time - t < 1) continue;
             hitAt[a] = Time.time;
             // 車是趕路用的，不是武器：頂多擦傷、撞不死人，自己反而減速又損車（但不會因此爆炸）
-            float d = Mathf.Min(Mathf.Abs(v), 12, (a.hp - 1) * .5f); if (d > 0) { bumping = true; try { a.Damage(d, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; } }
+            float d = Mathf.Min(Mathf.Abs(v), 12, (a.hp - 1) * .5f); if (tank) { a.Damage(45, driver, a.Chest, rb.linearVelocity.normalized); continue; } if (d > 0) { bumping = true; try { a.Damage(d, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; } }
             rb.linearVelocity *= .5f; hp = Mathf.Min(hp, Mathf.Max(60, hp - 20));
         }
     }
 
     void OnCollisionEnter(Collision c)
     {
+        if (tank) return;
         float i = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal));      // 只算正面撞擊，擦到地面或欄杆不算
         if (i < (c.GetContact(0).normal.y > .6f ? 13 : 6)) return;
         Sfx.Play("hit", transform.position, 1); lastHit = $"{c.collider.name}/{c.collider.transform.root.name} 力 {i:0} 法線 {c.GetContact(0).normal:0.0} 車速 {c.relativeVelocity.magnitude:0}";

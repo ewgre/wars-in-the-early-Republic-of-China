@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+/// <summary>防禦工事：領主花錢、花時間替自己的據點加固。地刺和地雷只有開戰時才會傷人。</summary>
+public partial class Game
+{
+    public const int Wall = 0, Spike = 1, Mine0 = 2, Barrack = 3, Gun = 4, WorkKinds = 5, WorkMax = 3;
+    public static readonly string[] WorkName = { "加固城牆", "城外地刺", "地雷陣", "兵營", "反坦克砲" };
+    static readonly string[] WorkNote = { "城門耐久與城牆守軍增加", "敵人踩上去會受傷、走不快", "開戰時敵人踩到才會爆炸，平常不會", "每個月自己招募並訓練守軍", "專門對付戰車，由兩名砲手操作" };
+    static readonly int[,] WorkCost = { { 800, 1800, 4000 }, { 600, 1400, 3000 }, { 900, 2000, 4500 }, { 1200, 2800, 6000 }, { 1500, 3000, 6000 } }, WorkTime = { { 2, 4, 6 }, { 1, 2, 4 }, { 2, 4, 6 }, { 3, 5, 8 }, { 2, 4, 6 } };
+    public static int CostOf(int k, int lv) => WorkCost[k, lv]; public static int TimeOf(int k, int lv) => WorkTime[k, lv];
+
+    /// <summary>這裡的工事等級。別人的城依大小本來就有一些，新手沒那麼容易打下來。</summary>
+    public static int Def(Site s, int k)
+    {
+        int b = Mine(s) || s.kind != SiteKind.Town ? 0 : k == Wall ? s.Size : k == Spike ? 1 + s.Size / 2 : k == Mine0 ? s.Size / 2 : 0; return Mathf.Max(b, s.def[k]);
+    }
+    static int DefSum(Site s) => Enumerable.Range(0, WorkKinds).Sum(k => Def(s, k));
+    /// <summary>不在場時最多屯多少守軍。</summary>
+    static int TroopCap(Site s) => 12 + (Mine(s) ? s.def[Barrack] * 10 : 0);
+    public int WorksPay => World.Sites.Where(Mine).Sum(s => s.def[Barrack] * 15 + s.def[Mine0] * 8 + s.def[Gun] * 8);
+
+    public void WorksMenu()
+    {
+        var o = new List<(string, Action)>(); string t = "工事很花錢，也要等好幾個月。一座據點一次只能蓋一樣，城丟了工事會被拆掉一級。\n";
+        foreach (var x in World.Sites.Where(k => k.Capturable && Mine(k)))
+        {
+            var s = x; t += $"\n{s.name}　{string.Join("　", Enumerable.Range(0, WorkKinds).Where(k => s.def[k] > 0).Select(k => $"{WorkName[k]} {s.def[k]}"))}{(s.building >= 0 ? $"　（正在蓋{WorkName[s.building]}，還要 {s.buildLeft} 個月）" : "")}";
+            o.Add(($"{s.name}的工事", () => WorksAt(s)));
+        }
+        if (o.Count == 0) t += "\n你還沒有領地。先打下一座據點。"; o.Add(("返回", LordMenu)); HUD.Menu("防禦工事", t, o.ToArray()); HUD.back = LordMenu;
+    }
+
+    public void WorksAt(Site s)
+    {
+        var o = new List<(string, Action)>(); string t = $"大洋 {money}　　守軍 {(s.live ? s.garrison.Count(n => n && !n.dead) : s.troops)}" + (s.building >= 0 ? $"\n正在蓋：{WorkName[s.building]}，還要 {s.buildLeft} 個月" : "\n目前沒有工程") + "\n";
+        for (int i = 0; i < WorkKinds; i++)
+        {
+            int k = i; t += $"\n{WorkName[k]}　{s.def[k]}/{WorkMax} 級　{WorkNote[k]}"; if (k == Wall && s.kind != SiteKind.Town || s.def[k] >= WorkMax) continue;
+            int c = WorkCost[k, s.def[k]], d = WorkTime[k, s.def[k]]; o.Add(($"{WorkName[k]} 升到 {s.def[k] + 1} 級　{c} 大洋　{d} 個月", () => { Construct(s, k); WorksAt(s); }));
+        }
+        o.Add(("返回", WorksMenu)); HUD.Menu(s.name + "的防禦工事", t, o.ToArray()); HUD.back = WorksMenu;
+    }
+
+    public bool Construct(Site s, int k)
+    {
+        if (!Mine(s) || s.def[k] >= WorkMax) return false; if (s.building >= 0) { HUD.Toast($"{s.name}正在蓋{WorkName[s.building]}，蓋好才能再動工"); return false; }
+        int c = WorkCost[k, s.def[k]]; if (money < c) { HUD.Toast($"大洋不夠，要 {c}"); return false; }
+        money -= c; s.building = k; s.buildLeft = WorkTime[k, s.def[k]]; Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"{s.name}開始蓋{WorkName[k]}，{s.buildLeft} 個月後完工"); return true;
+    }
+
+    /// <summary>每個月初：工程進度，兵營自己招兵練兵。</summary>
+    void WorksMonth()
+    {
+        foreach (var s in World.Sites)
+        {
+            if (!Mine(s)) { s.building = -1; continue; }
+            if (s.building >= 0 && --s.buildLeft <= 0) { s.def[s.building]++; HUD.Toast($"{s.name}的{WorkName[s.building]}完工了（{s.def[s.building]} 級）"); s.building = -1; }
+            int lv = s.def[Barrack]; if (lv == 0) continue; int have = s.live ? s.garrison.Count(n => n && !n.dead) : s.troops, add = Mathf.Min(1 + lv * 2, TroopCap(s) - have);
+            if (add <= 0) continue; if (s.live) for (int i = 0; i < add; i++) Soldier(s.owner, Near(s, 14), s); else s.troops += add;
+        }
+    }
+
+    /// <summary>換了主人：工事拆掉一級，工程停擺。</summary>
+    static void Wreck(Site s) { for (int k = 0; k < WorkKinds; k++) s.def[k] = Mathf.Max(0, s.def[k] - 1); s.building = -1; }
+
+    static int[] WorksState() => World.Sites.SelectMany(s => s.def.Concat(new[] { s.building, s.buildLeft })).ToArray();
+    static void LoadWorks(int[] d)
+    {
+        int n = WorkKinds + 2; for (int i = 0; i < World.Sites.Count; i++) { var s = World.Sites[i]; bool ok = d != null && d.Length >= (i + 1) * n; for (int k = 0; k < WorkKinds; k++) s.def[k] = ok ? Mathf.Clamp(d[i * n + k], 0, WorkMax) : 0; s.building = ok ? d[i * n + WorkKinds] : -1; s.buildLeft = ok ? d[i * n + WorkKinds + 1] : 0; }
+    }
+
+    // ============================================================ 現場：地刺、地雷、砲位
+    /// <summary>打仗時在城外擺出來；掛在街壘底下，打完一起撤掉。</summary>
+    void LayWorks(Site s)
+    {
+        int sp = Def(s, Spike), mn = Def(s, Mine0), gn = Def(s, Gun); if (sp + mn + gn == 0) return; bool town = s.kind == SiteKind.Town; float edge = town ? s.half : 30; var r = new System.Random((int)s.c.x * 3 + (int)s.c.y); float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
+        bool war = battle != null && battle.site == s; foreach (var d in !town && war ? new[] { battle.dir } : town ? new[] { Vector3.forward, Vector3.right, Vector3.left } : new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left })
+        {
+            var side = Vector3.Cross(Vector3.up, d); Vector3 At(float o, float q) { var p = s.Pos + d * (edge + o) + side * q; return World.At(p.x, p.z); } bool Dry(Vector3 p) => World.Shore(p.x, p.z) > 6 && World.RiverDist(p.x, p.z) > 14;
+            for (int row = 0; row < sp; row++) for (int k = -3; k <= 3; k++) { var p = At(20 + row * 6, k * 5.2f + (row % 2) * 2.6f); if (!Dry(p)) continue; var go = Art.Spawn("Spikes", p, Quaternion.LookRotation(d).eulerAngles.y, s.works, true); Trap.Lay(go, s, Trap.Stake, side); }
+            for (int k = 0; k < mn * 9; k++) { var p = At(F(23, 40), war && !town ? F(-14, 14) : F(-20, 20)); if (!Dry(p)) continue; Trap.Lay(Art.Spawn("MineMound", p, F(0, 360), s.works, true), s, Trap.Buried, side); }
+        }
+        for (int k = 0; k < gn; k++) { var d = battle != null && battle.site == s ? battle.dir : Vector3.forward; var side = Vector3.Cross(Vector3.up, d); var p = s.Pos + d * (edge + 7) + side * (k == 0 ? 9 : k == 1 ? -9 : 15); AtGun.Place(World.At(p.x, p.z), d, s.owner, battle != null && battle.site == s ? battle : null, s); }
+    }
+
+    /// <summary>自己的城遇襲（不是正式會戰）也會拉起防線；敵人走光一陣子後收起來。</summary>
+    void Alert(Site s, bool alarm)
+    {
+        if (!Mine(s)) return; if (alarm) { if (!s.works && DefSum(s) > 0) Fortify(s); s.alert = 40; } else if (s.alert > 0 && (s.alert -= 1) <= 0 && (battle == null || battle.site != s)) Unfortify(s);
+    }
+    /// <summary>現在是不是在打仗；平常踩到地雷不會爆炸。</summary>
+    public bool AtArms(Site s) => battle != null && battle.site == s && battle.live || s.fight > 0 || s.alert > 0;
+    /// <summary>對守城的一方來說，這個人是不是敵人。</summary>
+    public bool Raider(Actor a, Site s)
+    {
+        if (a.dead || a.fac >= Fac.Civil || a.fac == s.owner) return false; var g = battle != null && battle.site == s ? battle : null;
+        if (a.fac == Fac.Player) return !s.fief && (g != null && g.side >= 0 ? g.side == 0 : AtWar(Fac.Player, s.owner)); return a is Npc n && g != null && n.battle == g ? g.ua.Contains(n) : AtWar(a.fac, s.owner) && !(a is Npc k && k.ally);
+    }
+
+    // ============================================================ 自己帶兵攻城：城門一樣會關
+    /// <summary>沒有調集大軍、只帶自己的部隊去打：守軍關城門、上城牆，要打破城門才進得去。</summary>
+    public bool Assault(Site s)
+    {
+        if (s.kind != SiteKind.Town || Mine(s)) return false; if (battle != null) { if (battle.live || battle.side >= 0) return false; FinishBattle(battle, -1); }
+        var p = Player.I.transform.position - s.Pos; if (Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) < s.half + 2) return false;      // 人已經在城裡，來不及關門
+        var d = new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, p)).First();
+        var g = new Battle { a = Fac.Player, b = s.owner, site = s, own = true, side = 0, asked = true, muster = 3, pos = s.Pos, dir = d, name = s.name + "攻城戰", ra = 0, rb = s.Size == 2 ? 66 : s.Size == 1 ? 56 : 48, gateHp = SiegeGate.Full * GateMul(s) }; s.pool = PoolOf(s); battle = g; Harden(g);
+        int men = party.Count(n => n && !n.dead) + 1; HUD.Toast($"{s.name}關上城門！守軍約 {g.Nb} 人，你們只有 {men} 人" + (men < g.Nb ? "。最好多帶人，或先調集大軍（按 L）" : "")); Sfx.Play("gong", Player.I.transform.position, .7f); return true;
+    }
+    /// <summary>帶著部隊逼近敵城，守軍遠遠看到就會關門。</summary>
+    void AssaultTick()
+    {
+        if (AutoTest.Running && !testAssault || battle != null && (battle.live || battle.side >= 0) || Player.I.dead || Player.I.boat) return; var p = Player.I.transform.position; int near = party.Count(n => n && !n.dead && Flat(n.transform.position, p) < 60); if (near < 5) return;
+        foreach (var s in World.Sites) if (s.live && s.kind == SiteKind.Town && !Mine(s) && AtWar(Fac.Player, s.owner) && s.owner != Fac.Bandit) { float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (m < s.half + 55 && m > s.half + 4) { Assault(s); return; } }
+    }
+    public bool testAssault; public void JoinHeroTest(Hero h) => JoinHero(h);
+}
+
+/// <summary>地刺、守城地雷、自己埋的反坦克地雷。</summary>
+public class Trap : MonoBehaviour
+{
+    public const int Stake = 0, Buried = 1, AntiTank = 2; public static readonly List<Trap> All = new List<Trap>(); public static int Blown;
+    public Site site; public int kind; public Actor owner; Vector3 along; static float tick;
+    public static Trap Lay(GameObject go, Site s, int kind, Vector3 along, Actor owner = null) { var t = go.AddComponent<Trap>(); t.site = s; t.kind = kind; t.along = along; t.owner = owner; All.Add(t); return t; }
+    void OnDestroy() => All.Remove(this);
+
+    public static void Tick()
+    {
+        if (All.Count == 0 || Time.time < tick) return; tick = Time.time + .12f;
+        foreach (var t in All.ToArray())
+        {
+            if (!t) continue; var p = t.transform.position;
+            if (t.kind != Stake) foreach (var v in Vehicle.All) if (v.tank && !v.wreck && Flat(v.transform.position - p) < 1.9f && (t.kind == AntiTank ? Game.TankFoe(t.owner) || !v.mine : Game.I.AtArms(t.site) && t.site.owner != Fac.Japan)) { t.Blow(); break; }
+            if (!t || t.kind == AntiTank || t.gone || !Game.I.AtArms(t.site)) continue;
+            foreach (var a in Actor.All.ToArray())
+            {
+                var d = a.transform.position - p; if (d.sqrMagnitude > 9 || a is Npc n && (n.onWall || n.aboard) || a is Player pl && pl.car || !Game.I.Raider(a, t.site)) continue;
+                if (t.kind == Buried) { if (Flat(d) < .95f) { t.Blow(); break; } continue; }
+                if (Mathf.Abs(Vector3.Dot(d, t.along)) > 2.1f || Flat(d - t.along * Vector3.Dot(d, t.along)) > .8f) continue;
+                a.snag = Time.time + .4f; if (a.velocity.sqrMagnitude > .3f) a.Damage(2.2f, null, a.transform.position + Vector3.up * .3f, Vector3.up);      // 站著不動就不會再受傷
+            }
+        }
+    }
+    static float Flat(Vector3 d) { d.y = 0; return d.magnitude; }
+    bool gone;
+    void Blow() { if (gone) return; gone = true; Blown++; var s = site; Boom.Blast(transform.position + Vector3.up * .3f, 4.6f, 105, 480, null, a => s != null && !Game.I.Raider(a, s)); Destroy(gameObject); }
+}
