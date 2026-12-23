@@ -1,7 +1,7 @@
 Shader "Minguo/Stone"
 {
     // 高畫質石牆：視差凹凸、大片色差、牆腳泥汙、垛口往下的雨痕。_MainTex 的 alpha 是高度
-    Properties { _MainTex ("Albedo+Height", 2D) = "white" {} _BumpMap ("Normal", 2D) = "bump" {} _Tint ("Tint", Color) = (1,1,1,1) _Depth ("Depth", Float) = .03 _Top ("Top", Float) = 5.3 }
+    Properties { _MainTex ("Albedo+Height", 2D) = "white" {} _BumpMap ("Normal", 2D) = "bump" {} _Tint ("Tint", Color) = (1,1,1,1) _Depth ("Depth", Float) = .03 _Top ("Top", Float) = 5.3 _Rel ("Height in uv2", Float) = 0 }
     SubShader
     {
         Tags { "RenderType"="Opaque" }
@@ -9,9 +9,9 @@ Shader "Minguo/Stone"
         #pragma surface surf Standard fullforwardshadows vertex:vert
         #pragma target 3.5
         #pragma multi_compile_instancing
-        sampler2D _MainTex, _BumpMap; float _Depth, _Top; fixed4 _Tint;
+        sampler2D _MainTex, _BumpMap; float _Depth, _Top, _Rel; fixed4 _Tint;
         struct Input { float2 uv_MainTex; float3 viewDir; float3 worldPos; float3 lp; float up; };
-        void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.lp = v.vertex.xyz; o.up = UnityObjectToWorldNormal(v.normal).y; }
+        void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.lp = v.vertex.xyz; if (_Rel > .5) o.lp.y = v.texcoord1.y; o.up = UnityObjectToWorldNormal(v.normal).y; }
         float h3(float3 p) { p = frac(p * .3183 + .1); p *= 17; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float n3(float3 x)
         {

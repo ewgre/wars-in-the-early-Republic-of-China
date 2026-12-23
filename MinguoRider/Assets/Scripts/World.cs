@@ -55,7 +55,7 @@ public partial class World : MonoBehaviour
             var f = Quaternion.Euler(0, h.y, 0); void Near(string m, float x, float z) { var p = f * new Vector3(x, 0, z); Put(m, h.x + p.x, h.z + p.z, h.y); }
             Near("Hut", 0, 0); Near("Stall", -7, 4); Near("Lamp", 5, 5); Near("Hay", 9, 0);
         }
-        Lap("建築");        Nature(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
+        Lap("建築"); Battlefields(); Lap("戰場"); GreatWall(); Lap("長城"); Nature(); JungleTrees(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
         MakeSky();
     }
 
@@ -236,15 +236,13 @@ public partial class World : MonoBehaviour
             if (near) continue;
             float h = H(x, z), pine = cl.z > .5f ? .15f : z > 700 * Big ? .75f : .45f; if (h > 40 && pick < .7f) continue;      // 高山上只剩石頭
             string k = pick < .1f + cl.x * .6f || h > 40 ? "Rock" : Random.value < pine || h > 22 ? "Pine" : Random.value < .5f ? "Tree" : "TreeB";
-            var go = Put(k, x, z, Random.value * 360, .1f, k == "Rock", h, Random.Range(.8f, 1.45f));
-            if (k != "Rock") { var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2; }
-            made++;
+            float turn = Random.value * 360, big = Random.Range(.8f, 1.45f); made++; if (OnWall(x, z)) continue; int fi = FieldAt(new Vector3(x, 0, z), 58); if (fi >= 0 && Built(fi)) continue; Plant(Species(k, x, z, cl, made * 7919 % 100), x, z, turn, big);
         }
-        foreach (var f in Fields)      // 古戰場四周是密林，中間稍疏
+        for (int n = 0; n < Fields.Length; n++)      // 古戰場四周是密林，中間稍疏；有廢墟的只留外圍
             for (int i = 0; i < 80; i++)
             {
-                float a = Random.value * 6.28f, d = Mathf.Sqrt(Random.Range(.03f, 1f)) * 88, x = f.x + Mathf.Cos(a) * d, z = f.y + Mathf.Sin(a) * d; if (RoadDist(x, z) < 8) continue;
-                var go = Put(Random.value < .6f ? "Pine" : "TreeB", x, z, Random.value * 360, .1f, false, null, Random.Range(.9f, 1.6f)); var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2;
+                float a = Random.value * 6.28f, d = Mathf.Sqrt(Random.Range(.03f, 1f)) * 88, x = Fields[n].x + Mathf.Cos(a) * d, z = Fields[n].y + Mathf.Sin(a) * d; if (RoadDist(x, z) < 8) continue;
+                string k = Random.value < .6f ? "Pine" : "TreeB"; float turn = Random.value * 360, big = Random.Range(.9f, 1.6f); if (OnWall(x, z) || Built(n) && (d < 58 || Kinds[n] == FieldKind.MudTown && i % 3 > 0)) continue; Plant(Species(k, x, z, Climate(x, z), i * 37 % 100), x, z, turn, big);
             }
         foreach (var r in Rivers)
             for (int i = 0; i + 1 < r.Length; i++)

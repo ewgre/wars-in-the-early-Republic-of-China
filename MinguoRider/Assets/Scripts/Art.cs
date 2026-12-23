@@ -52,7 +52,7 @@ public static class Art
         var w = new GameObject(model);
         var inst = UnityEngine.Object.Instantiate(prefab, w.transform);
         inst.name = "Mesh";
-        foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.sharedMaterial = r.name == "Leaves" || model == "Crop" ? Style.Leaf : isStatic ? Static : Dynamic;
+        foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.sharedMaterial = r.name == "Fronds" ? Style.Jungle : r.name == "Leaves" || model == "Crop" ? Style.Leaf : isStatic ? Static : Dynamic;
         w.transform.SetParent(parent, false);
         w.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
         return w;

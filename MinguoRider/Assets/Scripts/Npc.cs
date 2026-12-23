@@ -224,7 +224,7 @@ public partial class Npc : Actor
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
         if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; }
-        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36;
+        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (!onWall && !legend) range *= Sight;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
         if (target) { errand = null; return; }
@@ -273,7 +273,7 @@ public partial class Npc : Actor
         bool hold = follower && (Ord == Game.Hold || Ord == Game.GoTo);
         if (w.ranged)
         {
-            if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }
+            bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
             float best = onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
             if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }

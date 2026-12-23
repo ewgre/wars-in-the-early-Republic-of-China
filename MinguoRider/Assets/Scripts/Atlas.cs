@@ -16,7 +16,7 @@ public partial class World
 
     struct Seg { public Vector2 a, d; public float k; }
     const float Cell = 50, Reach = 64; const int CellsX = 112, Cells = 84;      // 每格只記附近的東西，查地形才夠快
-    static List<Seg>[] roadAt, riverAt; static List<Site>[] siteAt; static List<Vector2>[] fieldAt;
+    static List<Seg>[] roadAt, riverAt; static List<Site>[] siteAt; static List<Vector3>[] fieldAt;      // z：0 起伏的林地 1 整平的廢墟 2 叢林
     const float ShoreStep = 12.5f; const int ShoreN = 337, ShoreX = 449; static float[] shore;
 
     public static float SS(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
@@ -113,12 +113,13 @@ public partial class World
     public static float H(float x, float z)
     {
         float road = RoadDist(x, z), rn = Mathf.PerlinNoise(x * .03f + 9, z * .03f + 9);
-        float h = Mathf.PerlinNoise(x * .008f + 50, z * .008f + 50) * 12 + .5f + rn * 2.4f + Upland(x, z) + Ridge(x, z) * (.05f + .95f * SS(7, 62, road));
-        h += SS(HalfZ - 70, HalfZ, Mathf.Max(Mathf.Abs(x - MidX) - (HalfX - HalfZ), Mathf.Abs(z))) * (30 + 25 * Mathf.PerlinNoise(x * .02f + 5, z * .02f + 5)); int c = CellOf(x, z);
+        int c = CellOf(x, z); float calm = 1; foreach (var f in fieldAt[c]) calm = Mathf.Min(calm, .15f + .85f * SS(55, 95, Mathf.Sqrt((x - f.x) * (x - f.x) + (z - f.y) * (z - f.y))));      // 戰場上的山脊壓低，兩軍才走得過去
+        float h = Mathf.PerlinNoise(x * .008f + 50, z * .008f + 50) * 12 + .5f + rn * 2.4f + Upland(x, z) + Ridge(x, z) * calm * (.05f + .95f * SS(7, 62, road)); float dune = Dunes(x, z, road);
+        h += SS(HalfZ - 70, HalfZ, Mathf.Max(Mathf.Abs(x - MidX) - (HalfX - HalfZ), Mathf.Abs(z))) * (30 + 25 * Mathf.PerlinNoise(x * .02f + 5, z * .02f + 5)); foreach (var f in fieldAt[c]) if (f.z == 1) dune *= SS(50, 95, Mathf.Sqrt((x - f.x) * (x - f.x) + (z - f.y) * (z - f.y))); h += dune;
         foreach (var f in fieldAt[c])
         {
             float fx = x - f.x, fz = z - f.y; if (fx > 95 || fx < -95 || fz > 95 || fz < -95) continue;
-            h += (1 - SS(45, 95, Mathf.Sqrt(fx * fx + fz * fz))) * (Mathf.PerlinNoise(x * .032f + 20, z * .032f + 70) * 13 - 2);
+            h += (1 - SS(45, 95, Mathf.Sqrt(fx * fx + fz * fz))) * (Mathf.PerlinNoise(x * .032f + 20, z * .032f + 70) * 13 - 2) * (f.z == 1 ? .22f : 1);
         }
         foreach (var s in siteAt[c])
         {
@@ -144,8 +145,8 @@ public partial class World
         }
         foreach (var s in Sites) if (s.kind == SiteKind.Village) { Site best = null; foreach (var t in Sites) if (t.kind == SiteKind.Town && t.home == s.home && (best == null || (t.c - s.c).sqrMagnitude < (best.c - s.c).sqrMagnitude)) best = t; s.parent = best; }
 
-        roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector2>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
-        foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, Mathf.Max(s.r * 1.6f, s.r + 55)); foreach (var f in Fields) Spread(fieldAt, f, f.x, f.y, f.x, f.y, 95);
+        roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector3>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
+        foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, Mathf.Max(s.r * 1.6f, s.r + 55)); for (int i = 0; i < Fields.Length; i++) { var f = Fields[i]; Spread(fieldAt, new Vector3(f.x, f.y, Built(i) ? 1 : Kinds[i] == FieldKind.Jungle ? 2 : 0), f.x, f.y, f.x, f.y, 95); }
         shore = new float[ShoreX * ShoreN];
         Parallel.For(0, ShoreX, i => { for (int j = 0; j < ShoreN; j++) { float x = i * ShoreStep + MidX - HalfX - 100, z = j * ShoreStep - HalfZ - 100, d = Signed(coast, x, z); foreach (var l in islands) d = Mathf.Max(d, Signed(l, x, z)); shore[i * ShoreN + j] = d; } });
         foreach (var s in Sites)      // 漁村的碼頭：朝最近的海伸出去
@@ -172,10 +173,11 @@ public partial class World
     static Color Col(float x, float z, float h, float slope, out Vector4 soil)
     {
         float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7); var cl = Climate(x, z); var m = Vector4.zero; void Dirt(float q) { m *= 1 - q; m.x += q; }
-        var c = Color.Lerp(Color.Lerp(grassA, grassB, pn), Color.Lerp(lushA, lushB, pn), cl.z);
+        var c = Color.Lerp(Color.Lerp(grassA, grassB, pn), Color.Lerp(lushA, lushB, pn), cl.z); if (z < -600) c = Color.Lerp(c, new Color(.17f, .27f, .11f), Jungle(x, z) * (.55f + pn * .4f));
         float k = cl.x * (.75f + pn * .4f); k = Mathf.Clamp01(k); c = Color.Lerp(c, sand, k); Dirt(k * .85f);
         k = SS(.35f, .7f, slope); c = Color.Lerp(c, rock, k); m *= 1 - k; m.y += k;
-        k = Mathf.Clamp01(cl.y * (.6f + pn * .7f) + SS(36, 50, h + pn * 8)) * (1 - .6f * SS(.45f, .8f, slope)); c = Color.Lerp(c, snow, k * .9f);
+        k = Mathf.Clamp01(cl.y * (.6f + pn * .7f) + SS(44, 60, h + pn * 8) * (1 - .95f * Mathf.Max(cl.x, cl.z))) * (1 - .6f * SS(.45f, .8f, slope)); c = Color.Lerp(c, snow, k * .9f);
+        foreach (var f in fieldAt[CellOf(x, z)]) if (f.z == 1) { k = (1 - SS(30, 56, Mathf.Sqrt((x - f.x) * (x - f.x) + (z - f.y) * (z - f.y)) + pn * 12)) * .8f; c = Color.Lerp(c, dirt, k * (1 - cl.x)); Dirt(k); }      // 打爛的村子是泥土地
         var near = siteAt[CellOf(x, z)]; foreach (var s in near) { float d = Vector2.Distance(V(x, z), s.c); if (d < s.r) { k = (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f; c = Color.Lerp(c, dirt, k); Dirt(k); } }
         k = 1 - SS(9, 15, RiverDist(x, z)); c = Color.Lerp(c, mud, k); Dirt(k);
         k = 1 - SS(16, 34, Shore(x, z) + pn * 8); c = Color.Lerp(c, sand, k); Dirt(k);

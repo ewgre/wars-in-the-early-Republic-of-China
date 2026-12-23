@@ -1,7 +1,7 @@
 Shader "Minguo/Leaf"
 {
     // 樹葉與草叢：貼圖鏤空、雙面、隨風擺動。_Fade > 0 時是草，超過這個距離就淡出
-    Properties { _Fade ("Fade distance", Float) = 0 }
+    Properties { [NoScaleOffset] _Leaves ("Leaves", 2D) = "white" {} _Fade ("Fade distance", Float) = 0 }
     SubShader
     {
         Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" }

@@ -261,7 +261,7 @@ public partial class HUD : MonoBehaviour
             GUI.DrawTextureWithTexCoords(area, World.MapTex, new Rect(u, v, 1 / zoom, 1 / zoom)); GUI.BeginGroup(area);
             DrawRoute(g, 4 * e / S, 6, q => { var w = P(q); return w.x < 0 || w.y < 0 || w.x > T || w.y > S ? (Vector2?)null : w; });
             center.fontSize = zoom < 1.5f ? 15 : 18;
-            for (int i = 0; i < World.Fields.Length; i++) { var q = P(new Vector3(World.Fields[i].x, 0, World.Fields[i].y)); Label(q.x - 80, q.y - 12, 160, 24, World.FieldName[i], center, new Color(.75f, .9f, .65f, .8f)); }
+            for (int i = 0; i < World.Fields.Length; i++) { var q = P(new Vector3(World.Fields[i].x, 0, World.Fields[i].y)); Label(q.x - 80, q.y - 12, 160, 24, $"{World.FieldName[i]}・{World.KindName[(int)World.Kinds[i]]}", center, new Color(.75f, .9f, .65f, .8f)); }
             center.fontSize = zoom < 1.5f ? 26 : zoom < 4 ? 40 : 56; for (int i = 0; i < World.ProvPos.Length; i++) { var q = P(new Vector3(World.ProvPos[i].x, 0, World.ProvPos[i].y)); Label(q.x - 199, q.y - 39, 400, 80, ChinaData.Prov[i], center, new Color(0, 0, 0, .45f)); Label(q.x - 200, q.y - 40, 400, 80, ChinaData.Prov[i], center, new Color(1, .95f, .8f, .5f)); }
             center.fontSize = zoom < 1.5f ? 13 : 18;      // 據點多，縮到最小時只寫城名
             foreach (var s in World.Sites)

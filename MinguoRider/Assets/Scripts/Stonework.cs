@@ -18,6 +18,11 @@ public static class Stonework
         m.SetTexture("_MainTex", Resources.Load<Texture>("HD/Stone_A")); m.SetTexture("_BumpMap", Resources.Load<Texture>("HD/Stone_N"));
         m.SetColor("_Tint", jp ? new Color(.62f, .68f, .74f) : north ? new Color(.86f, .90f, .94f) : new Color(1.12f, 1.02f, .88f)); m.SetFloat("_Top", top); return mats[k] = m;
     }
+    /// <summary>長城用的牆面：東段灰磚，西段夯土。高度存在第二組 UV。</summary>
+    public static Material Rampart(bool mud)
+    {
+        string k = "wall" + mud; if (mats.TryGetValue(k, out var m) && m) return m; m = new Material(Mat(true, false, 6.4f)) { enableInstancing = false }; m.SetFloat("_Rel", 1); m.SetColor("_Tint", mud ? new Color(1.34f, 1.05f, .70f) : new Color(.98f, .96f, .92f)); return mats[k] = m;
+    }
     public static void Dress(GameObject go, string model, bool north, bool jp)
     {
         if (model != "Wall" && model != "Tower" && model != "Gate" && model != "GateFort" && model != "Stair") return;

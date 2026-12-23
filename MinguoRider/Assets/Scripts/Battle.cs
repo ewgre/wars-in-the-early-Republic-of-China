@@ -135,7 +135,7 @@ public partial class Game
             g.dir = ca - cb; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.right; g.dir.Normalize();
         }
         battle = g; if (a == Fac.Player) g.side = 0; else if (b == Fac.Player) g.side = 1; g.asked = g.side >= 0;
-        HUD.Toast($"號外：{g.name}！{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(g.site != null ? "調集兵馬" : $"擺開陣勢，{g.ra} 人對 {g.rb} 人")}，約兩分鐘後開戰（按 M 看位置）");
+        HUD.Toast($"號外：{g.name}！{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(g.site != null ? "調集兵馬" : $"擺開陣勢，{g.ra} 人對 {g.rb} 人，地形是{GroundOf(g)}")}，約兩分鐘後開戰（按 M 看位置）");
         if (site != null) { g.gateHp = SiegeGate.Full * GateMul(site); site.pool = PoolOf(site); } Harden(g); if (g.side >= 0) { SetWaypoint(g.pos); Sfx.Play("gong", Player.I.transform.position); }
         else if (allegiance != Fac.Player && (a == allegiance || b == allegiance)) { HUD.Toast($"軍令：{Factions.Name[(int)allegiance]}全軍集結{(site != null ? site.name : g.name)}，速往參戰！"); Sfx.Play("gong", Player.I.transform.position, .6f); if (quest == Quest.None && !waypoint.HasValue) SetWaypoint(g.pos); }
     }
@@ -152,9 +152,12 @@ public partial class Game
     void AskSide(Battle g)
     {
         g.asked = true; string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
-        HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{g.Nb} 人）。\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
+        HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{g.Nb} 人）。{(g.site == null ? $"戰場是{GroundOf(g)}。" : "")}\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
             ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null));
     }
+
+    /// <summary>野戰場地的地形，例如巷戰、遺跡、叢林。</summary>
+    static string GroundOf(Battle g) { int i = World.FieldAt(g.pos, 5); return i < 0 ? "空地" : World.KindName[(int)World.Kinds[i]]; }
 
     string Quit(Fac foe) => allegiance != Fac.Player && allegiance == foe ? "（等於離開自己的部隊）" : "";
 

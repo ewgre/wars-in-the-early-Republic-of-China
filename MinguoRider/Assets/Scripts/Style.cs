@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 /// <summary>寫實畫風：載入材質貼圖、全畫面調色。</summary>
 public static class Style
 {
-    public static Material Ground, Leaf, Grass;
+    public static Material Ground, Leaf, Grass, Jungle, Fern;
 
     public static void Init()
     {
@@ -18,7 +18,9 @@ public static class Style
         var leaf = new Texture2D(1024, 1024, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
         leaf.SetPixelData(data, 0); leaf.Apply(true, true); Shader.SetGlobalTexture("_Leaves", leaf); Shader.SetGlobalVector("_Leaves_TexelSize", new Vector4(1f / 1024, 1f / 1024, 1024, 1024));
         Ground = new Material(Resources.Load<Shader>("Shaders/Ground"));
-        var ls = Resources.Load<Shader>("Shaders/Leaf"); Leaf = new Material(ls) { enableInstancing = true }; Grass = new Material(ls); Grass.SetFloat("_Fade", GrassField.R);
+        var ls = Resources.Load<Shader>("Shaders/Leaf"); Leaf = new Material(ls) { enableInstancing = true }; Grass = new Material(ls); Grass.SetFloat("_Fade", GrassField.R); Leaf.SetTexture("_Leaves", leaf); Grass.SetTexture("_Leaves", leaf);
+        raw = Resources.Load<TextAsset>("Textures/jungle"); data = raw.bytes; Resources.UnloadAsset(raw); var wild = new Texture2D(1024, 1024, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
+        wild.SetPixelData(data, 0); wild.Apply(true, true); Jungle = new Material(ls) { enableInstancing = true }; Jungle.SetTexture("_Leaves", wild); Fern = new Material(ls); Fern.SetTexture("_Leaves", wild); Fern.SetFloat("_Fade", GrassField.R);
     }
 }
 
@@ -34,7 +36,7 @@ public class GrassField : MonoBehaviour
 {
     public const float R = 48; const float Cell = 8; const int Per = 70;
     readonly Dictionary<Vector2Int, GameObject> live = new Dictionary<Vector2Int, GameObject>(); readonly Stack<GameObject> pool = new Stack<GameObject>(); readonly List<Vector2Int> drop = new List<Vector2Int>(), order = new List<Vector2Int>();
-    readonly List<Vector3> v = new List<Vector3>(), nn = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<Color> col = new List<Color>(); readonly List<int> tri = new List<int>();
+    readonly List<Vector3> v = new List<Vector3>(), nn = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<Color> col = new List<Color>(); readonly List<int> tri = new List<int>(), wild = new List<int>();
 
     void Awake()
     {
@@ -55,7 +57,7 @@ public class GrassField : MonoBehaviour
     GameObject Make(Vector2Int k)
     {
         var r = new System.Random(k.x * 7919 + k.y * 104729); float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
-        v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); var cl = World.Climate(mid.x, mid.y); float bare = Mathf.Clamp01(cl.x * 1.05f); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
+        v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); wild.Clear(); var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); var cl = World.Climate(mid.x, mid.y); float bare = Mathf.Clamp01(cl.x * 1.05f), jun = mid.y < -600 ? World.Jungle(mid.x, mid.y) : 0; int fd = World.FieldAt(new Vector3(mid.x, 0, mid.y), 48); if (fd >= 0 && World.BuiltAt(fd)) bare = Mathf.Max(bare, .72f); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
         for (int i = 0; i < Per; i++)
         {
             float x = (k.x + F(0, 1)) * Cell, z = (k.y + F(0, 1)) * Cell, keep = F(0, 1);
@@ -68,18 +70,20 @@ public class GrassField : MonoBehaviour
             if (World.RoadDist(x, z) < 3.4f + keep * 1.4f) continue;
             float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7), h = F(.26f, .52f) * (.7f + Mathf.PerlinNoise(x * .13f, z * .13f) * .8f), w = F(.38f, .62f), a = F(0, 3.14f);
             var p = World.At(x, z) + Vector3.down * .03f; var tint = Color.Lerp(Color.Lerp(Color.Lerp(new Color(.36f, .43f, .28f), new Color(.47f, .47f, .31f), pn), Color.Lerp(new Color(.27f, .41f, .2f), new Color(.38f, .47f, .25f), pn), cl.z), new Color(.68f, .68f, .6f), cl.y * .7f) * F(.85f, 1.12f); tint.a = 1;
+            bool dry = cl.x > .4f && F(0, 1) < cl.x * 1.6f - .3f, fern = !dry && jun > .25f && i % 4 == 0 && F(0, 1) < jun; float u0 = fern ? .003f : .503f; var into = dry || fern ? wild : tri;      // 沙漠長乾草，叢林長半人高的蕨叢
+            if (fern) { h = F(.75f, 1.45f); w = F(.7f, 1.15f); tint = Color.Lerp(new Color(.34f, .47f, .24f), new Color(.47f, .60f, .30f), pn) * F(.8f, 1.12f); tint.a = 1; } else if (dry) { if (i % 3 > 0) continue; h *= 1.15f; tint = Color.Lerp(new Color(.66f, .58f, .40f), new Color(.78f, .68f, .46f), pn); }
             for (int q = 0; q < 2; q++)
             {
                 float b = a + q * 1.57f; var side = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * w; int o = v.Count;
                 v.Add(p - side); v.Add(p + side); v.Add(p + side + Vector3.up * h); v.Add(p - side + Vector3.up * h);
-                uv.Add(new Vector2(.503f, .503f)); uv.Add(new Vector2(.997f, .503f)); uv.Add(new Vector2(.997f, .997f)); uv.Add(new Vector2(.503f, .997f));
+                uv.Add(new Vector2(u0, .503f)); uv.Add(new Vector2(u0 + .494f, .503f)); uv.Add(new Vector2(u0 + .494f, .997f)); uv.Add(new Vector2(u0, .997f));
                 for (int e = 0; e < 4; e++) { nn.Add(Vector3.up); col.Add(tint); }
-                tri.Add(o); tri.Add(o + 2); tri.Add(o + 1); tri.Add(o); tri.Add(o + 3); tri.Add(o + 2);
+                into.Add(o); into.Add(o + 2); into.Add(o + 1); into.Add(o); into.Add(o + 3); into.Add(o + 2);
             }
         }
         if (v.Count == 0) return null;
         GameObject g; if (pool.Count > 0) { g = pool.Pop(); g.SetActive(true); }
-        else { g = new GameObject("GrassCell"); g.AddComponent<MeshFilter>().sharedMesh = new Mesh(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = Style.Grass; mr.shadowCastingMode = ShadowCastingMode.Off; }
-        var m = g.GetComponent<MeshFilter>().sharedMesh; m.Clear(); m.SetVertices(v); m.SetNormals(nn); m.SetUVs(0, uv); m.SetColors(col); m.SetTriangles(tri, 0); return g;
+        else { g = new GameObject("GrassCell"); g.AddComponent<MeshFilter>().sharedMesh = new Mesh(); var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterials = new[] { Style.Grass, Style.Fern }; mr.shadowCastingMode = ShadowCastingMode.Off; }
+        var m = g.GetComponent<MeshFilter>().sharedMesh; m.Clear(); m.SetVertices(v); m.SetNormals(nn); m.SetUVs(0, uv); m.SetColors(col); m.subMeshCount = 2; m.SetTriangles(tri, 0); m.SetTriangles(wild, 1); return g;
     }
 }
