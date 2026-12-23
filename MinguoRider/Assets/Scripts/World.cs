@@ -17,7 +17,7 @@ public class Site
     public Vector3 Pos => World.At(c.x, c.y);
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
     public bool filling, vault, fief; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
-    public bool live; public int troops = 10; public float fight, wave, seize; public int pool; public bool seized; public Transform works; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
+    public bool live; public int troops = 10; public float fight, wave, seize; public int pool; public bool seized, pal; public Transform works; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
     public bool Capturable => kind != SiteKind.Village;
 }
 

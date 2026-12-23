@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
 public class Army
 {
-    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait; public readonly List<Npc> units = new List<Npc>();
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
 }
 
 public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
@@ -70,7 +70,7 @@ public partial class Game
 
     public void Unload(Site s)
     {
-        s.live = false; s.garrison.RemoveAll(n => !n || n.dead); Unfortify(s); if (!s.filling) s.troops = Mathf.Min(14, s.garrison.Count); s.filling = false; s.garrison.Clear();
+        s.live = s.pal = false; s.garrison.RemoveAll(n => !n || n.dead); Unfortify(s); if (!s.filling) s.troops = Mathf.Min(14, s.garrison.Count); s.filling = false; s.garrison.Clear();
         foreach (var n in s.npcs) if (n && !n.follower && !n.dead) Destroy(n.gameObject);
         foreach (var h in s.horses) if (h && !h.owned && !h.rider) Destroy(h.gameObject);
         foreach (var v in s.cars) if (v && !v.driver && !v.cargo && !v.used) Destroy(v.gameObject);
@@ -147,11 +147,14 @@ public partial class Game
                 a.n = Mathf.RoundToInt(8 * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
             }
             if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
-            var foe = armies.FirstOrDefault(b => b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac) && Flat(a.pos, b.pos) < 25);
-            if (foe != null)
+            Army foe = null; float near = 170; foreach (var b in armies) if (b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac)) { float q = Flat(a.pos, b.pos); if (q < near) { near = q; foe = b; } }
+            if (foe != null && near >= 25 && a.n >= 6 && !World.OverSea(new Vector2(a.pos.x, a.pos.z), new Vector2(foe.pos.x, foe.pos.z))) { a.pos = Vector3.MoveTowards(a.pos, foe.pos, 6); continue; }      // 看到敵軍就迎上去
+            if (foe != null && near < 25)
             {
+                if (Time.time - Mathf.Max(a.clash, foe.clash) > 30) HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}與{Factions.Name[(int)foe.fac]}{foe.lord}在{World.Sites.OrderBy(s => Flat(s.Pos, a.pos)).First().name}附近交戰");
+                a.clash = foe.clash = Time.time; if (Random.value > .25f) continue;      // 慢慢打，讓人趕得到
                 float q = Chronicle.Era(a.fac) / Chronicle.Era(foe.fac); a.n -= Loss(3, 1 / q); foe.n -= Loss(3, q);
-                foreach (var d in new[] { a, foe }) if (d.n <= 0) { d.n = 0; d.wait = 240; HUD.News($"{Factions.Name[(int)d.fac]}{d.lord}的部隊被{(d == a ? foe : a).lord}擊潰"); }
+                foreach (var d in new[] { a, foe }) if (d.n <= 0) { d.n = 0; d.wait = 100; HUD.News($"{Factions.Name[(int)d.fac]}{d.lord}的部隊被{(d == a ? foe : a).lord}擊潰"); }
                 continue;
             }
             if (Flat(a.pos, a.target.Pos) > 24) { a.pos = Vector3.MoveTowards(a.pos, new Vector3(a.target.c.x, a.pos.y, a.target.c.y), 6); continue; }
@@ -167,7 +170,7 @@ public partial class Game
                 else if (a.n <= 3) { a.wait = 0; PickTarget(a, true); }
                 continue;
             }
-            if ((a.wait -= 1) > 0) { float era = Chronicle.Era(a.fac); if (Random.value < .06f * era * era && a.n < ArmyCap * era) a.n++; continue; }
+            if ((a.wait -= 1) > 0) { float era = Chronicle.Era(a.fac); if (Random.value < .1f * era * era && a.n < ArmyCap * era) a.n++; continue; }
             PickTarget(a, false);
         }
     }
@@ -177,10 +180,10 @@ public partial class Game
         var own = World.Sites.Where(s => s.owner == a.fac).ToList(); if (own.Count == 0) return;
         var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
         bool order = foe != null && Chronicle.Front(a.fac, foe.owner);      // 戰事期間優先打對手
-        if (!retreat && a.n >= 9 && foe != null && (order || Random.value < .6f))
+        if (!retreat && a.n >= 8 && foe != null && (order || Random.value < .85f))
         { a.target = foe; HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}率 {a.n} 人進軍{foe.name}"); }
         else a.target = own.OrderBy(s => Flat(s.Pos, a.pos) * (retreat ? 1 : Random.Range(.3f, 2))).First();
-        a.wait = Random.Range(50, 110);
+        a.wait = Random.Range(25, 60);
     }
 
     public void Materialize(Army a)
@@ -199,7 +202,7 @@ public partial class Game
     void LiveArmy(Army a, Vector3 pl)
     {
         a.units.RemoveAll(u => !u || u.dead); a.n = a.units.Count;
-        if (a.n == 0) { a.live = false; a.wait = 240; return; }
+        if (a.n == 0) { a.live = false; a.wait = 100; return; }
         a.pos = a.units[0].transform.position;
         if (Flat(a.pos, pl) > 270) { foreach (var u in a.units) Destroy(u.gameObject); a.units.Clear(); a.live = false; return; }
         if (Flat(a.pos, a.target.Pos) > 28 || (AtWar(a.fac, a.target.owner) && a.target.Capturable) || (a.wait -= 1) > 0) return;

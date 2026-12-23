@@ -54,7 +54,7 @@ public partial class Game
     // ============================================================ 發起會戰
     void BattleTick()
     {
-        if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 60; PickBattle(); } return; }
+        if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 25; PickBattle(); } return; }
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
         if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
@@ -75,8 +75,24 @@ public partial class Game
         if (g.Nb <= 0 || g.tail > 90 && g.Nb <= 3) FinishBattle(g, 0); else if (g.Na <= 0 || g.tail > 90 && g.Na <= 3) FinishBattle(g, 1); else if (g.t > (g.hard ? 1800 : 1400 + g.size * 500)) FinishBattle(g, g.Na > g.Nb ? 0 : 1);
     }
 
+    /// <summary>測試用：不等時間，馬上安排下一場。</summary>
+    public Battle SimBattle() { battle = null; PickBattle(); return battle; }
+
+    /// <summary>從軍時所屬的部隊總要有仗打：附近沒有敵對的軍閥，就向最近的一派開戰。</summary>
+    void FindEnemy()
+    {
+        var me = allegiance; if (me == Fac.Player || defeated[(int)me]) return; Fac pick = me; float best = 1e9f;
+        for (var f = Fac.Zhi; f <= Fac.Japan; f++)
+        {
+            if (f == me || defeated[(int)f] || !Closest(me, f, out var x, out var y)) continue; float d = Flat(x, y); if (AtWar(me, f) && d < 650) return;
+            if (f == Fac.Japan || AtWar(me, f) || me >= Fac.Nra && f >= Fac.Nra || Chronicle.Fixed(me, f, day)) continue; if (d < best) { best = d; pick = f; }
+        }
+        if (pick == me) return; SetWar(me, pick, true); rel[(int)pick] = Mathf.Min(rel[(int)pick], -30); HUD.Toast($"號外：{Factions.Name[(int)me]}向{Factions.Name[(int)pick]}開戰！");
+    }
+
     void PickBattle()
     {
+        FindEnemy(); bool duty = allegiance != Fac.Player && Random.value < .88f;      // 從軍時大多打自己部隊的仗
         var p = Player.I.transform.position; float best = 1e9f; Battle pick = null;
         for (var a = Fac.Player; a <= Fac.Japan; a++)
         {
@@ -91,7 +107,7 @@ public partial class Game
                     s = World.Sites.Where(k => k.Capturable && k.owner == b).OrderBy(k => (MayTake(k, a, false) ? 0 : 1000) + Flat(k.Pos, ca) * (k.home == a ? .5f : 1)).FirstOrDefault(); if (s == null) continue; at = s.Pos;
                 }
                 else at = FieldFor(ca, cb);
-                float score = Flat(at, p) * Random.Range(.6f, 1.6f) * (Chronicle.Front(a, b) ? .5f : 1); if (score < best) { best = score; pick = new Battle { a = a, b = b, site = s, pos = at }; }
+                float score = Flat(at, p) * Random.Range(.6f, 1.6f) * (Chronicle.Front(a, b) ? .5f : 1) * (duty && (a == allegiance || b == allegiance) ? .005f : 1); if (score < best) { best = score; pick = new Battle { a = a, b = b, site = s, pos = at }; }
             }
         }
         if (pick != null) StartBattle(pick.a, pick.b, pick.site);
@@ -121,6 +137,7 @@ public partial class Game
         battle = g; if (a == Fac.Player) g.side = 0; else if (b == Fac.Player) g.side = 1; g.asked = g.side >= 0;
         HUD.Toast($"號外：{g.name}！{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(g.site != null ? "調集兵馬" : $"擺開陣勢，{g.ra} 人對 {g.rb} 人")}，約兩分鐘後開戰（按 M 看位置）");
         if (site != null) { g.gateHp = SiegeGate.Full * GateMul(site); site.pool = PoolOf(site); } Harden(g); if (g.side >= 0) { SetWaypoint(g.pos); Sfx.Play("gong", Player.I.transform.position); }
+        else if (allegiance != Fac.Player && (a == allegiance || b == allegiance)) { HUD.Toast($"軍令：{Factions.Name[(int)allegiance]}全軍集結{(site != null ? site.name : g.name)}，速往參戰！"); Sfx.Play("gong", Player.I.transform.position, .6f); if (quest == Quest.None && !waypoint.HasValue) SetWaypoint(g.pos); }
     }
 
     /// <summary>領主花錢調集大軍攻城；沒指定就打最近的敵方據點。</summary>
@@ -201,7 +218,7 @@ public partial class Game
     void FinishBattle(Battle g, int win)
     {
         foreach (var n in g.ub) if (n && !n.dead && (n.onWall || n.posting)) n.Unpost(g.dir, Random.value);
-        OpenGates(); battle = null; battleCd = Random.Range(170, 280); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
+        OpenGates(); battle = null; battleCd = allegiance != Fac.Player ? Random.Range(45, 85) : Random.Range(90, 150); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
         if (win >= 0)
         {
             string w = Factions.Name[(int)(win == 0 ? g.a : g.b)], l = Factions.Name[(int)(win == 0 ? g.b : g.a)];
@@ -213,8 +230,6 @@ public partial class Game
                 else { g.site.troops = Mathf.Max(3, g.site.troops); HUD.News($"{w}攻破{g.site.name}外圍，劫掠後撤兵"); }
             }
         }
-        foreach (var n in g.ua.Concat(g.ub)) if (n) { n.battle = null; n.angry = false; n.ally = g.side >= 0 && g.side == win && n.fac != Fac.Player && (win == 0 ? g.ua : g.ub).Contains(n); }      // 並肩打贏的人不會馬上翻臉
-        Aftermath(g, win);
-        if (g.site != null) foreach (var n in g.site.garrison) if (n) n.ally = n.angry = false;
+        Comrades(g); Aftermath(g, win);
     }
 }

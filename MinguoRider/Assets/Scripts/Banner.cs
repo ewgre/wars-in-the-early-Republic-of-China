@@ -64,6 +64,13 @@ public static class Banner
         t.SetPixels(px); t.Apply();
     }
 
+    /// <summary>步兵、槍兵、騎兵的隊旗：隊伍顏色、深色邊、中間一個字。</summary>
+    public static Texture2D SquadTex(Color c, char ch)
+    {
+        var t = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; var m = Glyph(ch, W / 2f, H / 2f, 96); var px = new Color[W * H]; var bg = Color.Lerp(c, new Color(.12f, .08f, .05f), .42f); bg.a = 1;
+        for (int i = 0; i < px.Length; i++) { int x = i % W, y = i / W; px[i] = Color.Lerp(Mathf.Min(Mathf.Min(x, W - 1 - x), Mathf.Min(y, H - 1 - y)) < 7 ? new Color(.2f, .12f, .07f) : bg, new Color(1, .96f, .87f), m[i].r); } t.SetPixels(px); t.Apply(); return t;
+    }
+
     public static int[] Data(int f) => Of[f];
     public static Texture Tex(int f) => Mat(f).mainTexture;
     public static Material Mat(int f)

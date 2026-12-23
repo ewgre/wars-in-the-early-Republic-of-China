@@ -13,7 +13,7 @@ public partial class Game : MonoBehaviour
     public readonly float[] rel = new float[Factions.N];
     public readonly bool[] defeated = new bool[Factions.N];
     public Fac allegiance = Fac.Player;
-    public int money = 120, kills, day = 1, order;
+    public int money = 120, kills, day = 1;
     public bool truce, over;
     public readonly List<Npc> party = new List<Npc>();
     public int Owned => World.Sites.Count(s => s.Capturable && s.owner == Fac.Player);
@@ -50,6 +50,7 @@ public partial class Game : MonoBehaviour
         pristine = JsonUtility.ToJson(Snapshot()); if (!AutoTest.Running) Title();
     }
 
+    public static bool[,] WarTable => war;
     static void SetWar(Fac a, Fac b, bool v) => war[(int)a, (int)b] = war[(int)b, (int)a] = v;
     public static void SetWarPublic(Fac a, Fac b) => SetWar(a, b, true);
     public static Site SiteOf(string n) => World.Sites.First(s => s.name == n);
@@ -236,7 +237,7 @@ public partial class Game : MonoBehaviour
             if (d < 48 && AtWar(a.fac, s.owner)) alarm = true;
             if (d < 26) count[(int)a.fac]++;
         }
-        Defend(s, atk, def, dt); Fac top = s.owner; int best = 0;
+        Greet(s); Defend(s, atk, def, dt); Fac top = s.owner; int best = 0;
         for (var f = Fac.Player; f <= Fac.Bandit; f++) if (AtWar(f, s.owner) && count[(int)f] > best) { best = count[(int)f]; top = f; }
         if (best > 0 && count[(int)s.owner] == 0)
         {
@@ -266,7 +267,7 @@ public partial class Game : MonoBehaviour
             if (n.role == Role.Officer && n.site == s) { Destroy(n.gameObject); continue; }
             if (n.fac == f && n.squad && n.army == null && !n.follower && Vector3.Distance(n.transform.position, s.Pos) < 45) { n.site = s; n.squad = false; n.home = s.Pos; n.wander = 18; n.march = null; s.garrison.Add(n); s.npcs.Add(n); }
         }
-        Say($"{Factions.Name[(int)f]}佔領了{s.name}！");
+        s.pal = battle != null && battle.site == s && Backed(battle) == f; Say($"{Factions.Name[(int)f]}佔領了{s.name}！");
         string before = Rank;
         if (!s.live) s.troops = 5; else if (f != Fac.Player) for (int i = 0; i < 3; i++) Soldier(f, s.Pos + new Vector3(Random.Range(-6f, 6f), 0, Random.Range(-6f, 6f)), s);
         if (f == Fac.Player)
@@ -453,11 +454,11 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 主迴圈
     void Update()
     {
-        NavTick(Time.deltaTime);
+        NavTick(Time.deltaTime); FlagTick();
         if (downT > 0) DownTick(Time.deltaTime);
         if (!HUD.Modal && !over && !Player.I.dead)
         {
-            for (int i = 0; i < 3; i++) if (Input.GetKeyDown(KeyCode.F1 + i)) { order = i; HUD.Toast("部隊：" + new[] { "跟隨我！", "原地固守！", "全軍衝鋒！" }[i]); Sfx.Play("whistle", Player.I.transform.position, .4f); }
+            if (Input.GetKeyDown(KeyCode.B)) PlantFlag(); if (Input.GetKeyDown(KeyCode.F2)) Command(7, Hold); if (Input.GetKeyDown(KeyCode.F3)) Command(7, Charge); if (Input.GetKeyDown(KeyCode.F4)) Command(7, Follow);
             if (Input.GetKeyDown(KeyCode.F5)) Save();
             if (Input.GetKeyDown(KeyCode.F9)) Load();
             if (Input.GetKeyDown(KeyCode.L)) LordMenu();

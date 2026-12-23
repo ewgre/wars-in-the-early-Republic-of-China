@@ -97,7 +97,7 @@ public partial class Game
     /// <summary>城門關著時的部署：攻方打門、壓制城牆；守方補滿城牆。</summary>
     void SiegeOrders(Battle g)
     {
-        int gun = 0, blade = 0; foreach (var n in g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && order == 2 && Flat(u.transform.position, MainGate.transform.position) < 140)) : g.ua) { n.gate = MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
+        int gun = 0, blade = 0; foreach (var n in g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && mode[u.squadId] == Charge && Flat(u.transform.position, MainGate.transform.position) < 140)) : g.ua) { n.gate = MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
         ManWall(g);
     }
 

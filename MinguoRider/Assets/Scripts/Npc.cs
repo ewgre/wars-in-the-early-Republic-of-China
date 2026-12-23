@@ -15,7 +15,7 @@ public partial class Npc : Actor
     public override bool Mounted => horse != null; protected override bool Reloading => reload > 0;
 
     bool shaded = true; static int made; readonly int slotId = made++;
-    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall, posting; readonly List<Vector3> climb = new List<Vector3>(); float climbWait; Vector3 postAt, postDir; List<GameObject> band; public Army army; public Component errand; public float errandUntil, leaveAt; public Vector3 leaveTo; public bool routed; public Horse led; public readonly List<int> haul = new List<int>();
+    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall, posting; readonly List<Vector3> climb = new List<Vector3>(); float climbWait; Vector3 postAt, postDir; List<GameObject> band; public Army army; public Component errand; public float errandUntil, leaveAt, palUntil; public Vector3 leaveTo; public bool routed; public Horse led; public readonly List<int> haul = new List<int>();
     public int[] unit; public Site post; public float reloadMul = 1;      // 士兵的經驗紀錄（見 Party.cs）、駐守的村莊
     readonly List<GameObject> kit = new List<GameObject>(); Mesh ownHead;
 
@@ -136,7 +136,7 @@ public partial class Npc : Actor
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
-        if (dead || (ally && from is Player)) return;      // 會戰中不會誤傷友軍
+        if (dead || ally && from is Player && !Game.I.Betray(this)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
         if (duel && from is Player dp) { if (dp.w != null && dp.w.ranged) { Game.I.DuelOver(false, "比武不能開槍"); return; } if (d >= hp - maxHp * .2f) { Game.I.DuelOver(true, ""); return; } }
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
@@ -223,7 +223,8 @@ public partial class Npc : Actor
             }
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
-        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : 26) : squad ? 42 : 36;
+        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; }
+        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
         if (target) { errand = null; return; }
@@ -238,7 +239,8 @@ public partial class Npc : Actor
         if (follower)
         {
             if (Captain()) return;
-            if (Game.I.order == 0 || Game.I.Carried || Ord == 2 && hero != null)
+            int om = Ord; var post = Game.I.Post(this, om); if (post.HasValue) ToPost(post.Value);
+            else if (om == 0)
             {
                 int k = Game.I.party.IndexOf(this);
                 var t = pl.transform; int wide = Game.Wide(Game.I.party.Count); var slot = pl.transform.position - t.forward * (3 + k / wide * 2.2f) + t.right * ((k % wide - (wide - 1) / 2f) * 2);
@@ -268,7 +270,7 @@ public partial class Npc : Actor
         Face(to, dt);
         aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
         shot -= dt;
-        bool hold = follower && Ord == 1;
+        bool hold = follower && (Ord == Game.Hold || Ord == Game.GoTo);
         if (w.ranged)
         {
             if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }

@@ -112,14 +112,14 @@ public partial class Npc
 {
     /// <summary>lead：帶這名士兵的夥伴；ward：正在鎮守的地方。</summary>
     public Hero lead; public Site ward;
-    int Ord => (hero ?? lead) != null && (hero ?? lead).free ? 2 : Game.I.Carried ? 0 : Game.I.order;
+    int Ord => (hero ?? lead) != null && (hero ?? lead).free ? 2 : Game.I.Carried || Gap(Player.I.transform.position) > 240 ? 0 : Game.I.mode[squadId];
 
     /// <summary>夥伴自己找敵人，他的兵跟著他；沒事做時回傳 false，照一般隊形走。</summary>
     bool Captain()
     {
         if (lead != null && lead.npc && !lead.npc.dead)
         {
-            if (!lead.free && Game.I.order == 1) return false; int k = 0; foreach (var m in Game.I.party) { if (m == this) break; if (m && m.lead == lead) k++; } var t = lead.npc.transform; var at = t.position - t.forward * (2.4f + k / 5 * 2) + t.right * ((k % 5 - 2) * 1.8f); float d = Flat2(at - transform.position);
+            if (!lead.free && Ord != 0) return false; int k = 0; foreach (var m in Game.I.party) { if (m == this) break; if (m && m.lead == lead) k++; } var t = lead.npc.transform; var at = t.position - t.forward * (2.4f + k / 5 * 2) + t.right * ((k % 5 - 2) * 1.8f); float d = Flat2(at - transform.position);
             if (d > 85) JumpTo(at); else if (d > 1.6f && World.OnNav(at, 4, out var s)) Go(s, d > 12 ? (Mounted ? 12 : 7.5f) : d > 4 ? 5 : 2.6f); else Halt(); return true;
         }
         if (hero == null || !hero.free) return false; Actor best = null; float bd = 110; foreach (var a in All) { if (a.dead || !(a is Npc n) || n.fac == Fac.Civil || n.onWall || !Game.Hostile(this, a)) continue; float d = Flat2(a.transform.position - transform.position); if (d < bd) { bd = d; best = a; } }
