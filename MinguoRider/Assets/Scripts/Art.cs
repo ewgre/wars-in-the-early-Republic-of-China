@@ -20,7 +20,7 @@ public static class Art
         Static = new Material(vs) { enableInstancing = true };
         Static.SetFloat("_Noise", .24f); Style.Init();
         Dynamic = new Material(vs) { enableInstancing = true };
-        Water = new Material(fx); Water.SetFloat("_Water", 1);
+        Water = new Material(Resources.Load<Shader>("Shaders/Water"));
         Line = new Material(fx);
         tints.Clear();
 

@@ -32,7 +32,7 @@ public class Grade : MonoBehaviour
 /// <summary>鏡頭附近的草叢：一格一格產生，走遠就回收。</summary>
 public class GrassField : MonoBehaviour
 {
-    public const float R = 52; const float Cell = 8; const int Per = 84;
+    public const float R = 68; const float Cell = 8; const int Per = 150;
     readonly Dictionary<Vector2Int, GameObject> live = new Dictionary<Vector2Int, GameObject>(); readonly Stack<GameObject> pool = new Stack<GameObject>(); readonly List<Vector2Int> drop = new List<Vector2Int>(), order = new List<Vector2Int>();
     readonly List<Vector3> v = new List<Vector3>(), nn = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<Color> col = new List<Color>(); readonly List<int> tri = new List<int>();
 
@@ -48,7 +48,7 @@ public class GrassField : MonoBehaviour
         var c = transform.position; var at = new Vector2Int(Mathf.FloorToInt(c.x / Cell), Mathf.FloorToInt(c.z / Cell));
         drop.Clear(); foreach (var k in live) if ((k.Key - at).magnitude * Cell > R + 14) drop.Add(k.Key);
         foreach (var k in drop) { var g = live[k]; live.Remove(k); if (g) { g.SetActive(false); pool.Push(g); } }
-        int left = live.Count < order.Count / 2 ? 10 : 2;      // 剛傳送過來時快一點鋪滿
+        int left = live.Count < order.Count / 2 ? 12 : 3;      // 剛傳送過來時快一點鋪滿
         foreach (var o in order) { var k = at + o; if (live.ContainsKey(k)) continue; live[k] = Make(k); if (--left <= 0) break; }
     }
 

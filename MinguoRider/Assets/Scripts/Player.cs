@@ -27,7 +27,7 @@ public partial class Player : Actor
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
-        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Grade>(); c.AddComponent<GrassField>(); p.Reshape();
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Cine>(); c.AddComponent<GrassField>(); p.Reshape();
         c.AddComponent<AudioListener>();
         c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
         return p;

@@ -34,8 +34,8 @@ public partial class Game : MonoBehaviour
     void Awake()
     {
         I = this;
-        QualitySettings.shadowDistance = 110; QualitySettings.shadowCascades = 4; QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
-        QualitySettings.antiAliasing = 4; QualitySettings.vSyncCount = 1; QualitySettings.pixelLightCount = 4;
+        
+        QualitySettings.vSyncCount = 1; QualitySettings.pixelLightCount = 4;
         war = new bool[Factions.N, Factions.N];
         rel[(int)Fac.Japan] = -60; rel[(int)Fac.Bandit] = -50;
         UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = 700;      // 地圖大，額度太少時幾十個人會排隊等路線、站著不動
