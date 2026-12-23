@@ -7,15 +7,17 @@ public enum SiteKind { Town, Village, Fort }
 
 public class Site
 {
-    public string name; public Vector2 c; public float r, h; public Fac owner; public SiteKind kind;
+    public string name; public int prov; public string Prov => ChinaData.Prov[prov]; public Vector2 c; public float r, h, half;      // half：城牆半寬，只有城鎮有
+    /// <summary>0 小城 1 普通城 2 超大城；營寨與村莊是 -1。</summary>
+    public int Size => kind != SiteKind.Town ? -1 : half < 50 ? 0 : half < 75 ? 1 : 2; public Fac owner; public SiteKind kind;
     public Transform cloth; public Quaternion clothRest; public float progress; public Fac capturer; public int recruits = 6; public float nextSpawn;
-    public readonly List<int[]> stash = new List<int[]>(); public readonly List<int> store = new List<int>(); public int cash;      // 玩家留下的守軍、這裡的物品庫與存款
+    public readonly List<int[]> stash = new List<int[]>(); public readonly List<int> store = new List<int>(), lost = new List<int>(); public int cash;      // 玩家留下的守軍、這裡的物品庫與存款
     public int tax = 1; public float loyalty = 60; public bool levied; public Vector3? tavern;
     public readonly List<Npc> garrison = new List<Npc>();
     public Vector3 Pos => World.At(c.x, c.y);
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
-    public bool filling, vault; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
-    public bool live; public int troops = 10; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
+    public bool filling, vault, fief; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
+    public bool live; public int troops = 10; public float fight, wave, seize; public int pool; public bool seized; public Transform works; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
     public bool Capturable => kind != SiteKind.Village;
 }
 
@@ -97,45 +99,62 @@ public partial class World : MonoBehaviour
         float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) => Put(m, ox + x, oz + z, yaw, sink, col);
         void LampL(float x, float z) => LampAt(ox + x, oz + z);
+        float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
         foreach (int s in new[] { -1, 1 })
         {
-            if (s > 0) PutL(gate, 0, 60, 0); else { PutL("Wall", -2.6f, -60, 180); PutL("Wall", 2.6f, -60, 180); }   // 南面是公署，不開城門
-            PutL(gate, s * 60, 0, s > 0 ? 90 : -90);
-            for (int i = 0; i < 5; i++)
+            if (s > 0) PutL(gate, 0, B, 0); else { PutL("Wall", -2.6f, -B, 180); PutL("Wall", 2.6f, -B, 180); }   // 南面是公署，不開城門
+            PutL(gate, s * B, 0, s > 0 ? 90 : -90);
+            for (int i = 0; i < seg; i++)
                 foreach (int q in new[] { -1, 1 })
                 {
                     float o = q * (12.3f + i * 10);
-                    PutL("Wall", o, s * 60, s > 0 ? 0 : 180);
-                    PutL("Wall", s * 60, o, s > 0 ? 90 : -90);
+                    PutL("Wall", o, s * B, s > 0 ? 0 : 180);
+                    PutL("Wall", s * B, o, s > 0 ? 90 : -90);
                 }
-            foreach (int q in new[] { -1, 1 }) PutL("Tower", s * 60, q * 60, 0);
+            foreach (int q in new[] { -1, 1 }) PutL("Tower", s * B, q * B, 0);
         }
-        // 十字大街兩側店鋪
+        foreach (float o in Game.StairAt) { PutL("Stair", o, B, 0); PutL("Stair", B, -o, 90); PutL("Stair", -B, o, -90); }      // 上城牆的石階
+        // 十字大街兩側店鋪，城越大街越長
         foreach (int sx in new[] { -1, 1 })
             foreach (int sz in new[] { -1, 1 })
             {
                 PutL("Yanglou", sx * 15, sz * 12.6f, sz > 0 ? 180 : 0);
                 string[] q = north ? new[] { "ShopA", "QilouC", "ShopB" } : new[] { "QilouA", "QilouB", "QilouC" }; int o = sx + sz * 2 + 6;
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < shops; i++)
                     PutL(sx > 0 && sz < 0 && i == 0 ? "ShopA" : q[(i + o) % 3], sx * (25 + i * 8.6f), sz * 12, sz > 0 ? 180 : 0);
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < shops; i++)
                     PutL(q[(i + o + 1) % 3], sx * 12, sz * (24.5f + i * 8.6f), sx > 0 ? -90 : 90);
                 LampL(sx * 7.2f, sz * 7.2f);
-                PutL("Lamp", sx * 34, sz * 6.6f, 0); PutL("Lamp", sx * 6.6f, sz * 34, 0);
+                for (float k = 34; k < B - 8; k += 24) { PutL("Lamp", sx * k, sz * 6.6f, 0); PutL("Lamp", sx * 6.6f, sz * k, 0); }
             }
         site.tavern = At(ox + 25, oz - 5.8f);
-        PutL("Yamen", 0, -51.3f, 0); PutL("Stage", 0, -38, 0); PutL(jp ? "Tenshu" : "Mansion", -37, 36, 180); if (jp) PutL("Torii", 0, 48, 0); PutL("Diaolou", -46, 52, 180);
-        PutL("Temple", 36, 36, 180);
-        foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x, p.y, Random.value * 360, .05f, false);
-        // 市集
-        for (int i = 0; i < 4; i++) { PutL("Stall", 24 + i * 7, -26, 180); PutL("Stall", 24 + i * 7, -36, 0); }
-        PutL(home, 36, -48, 0); PutL(home, 25, -48, 0);
-        PutL(home, -28, 52, 180);
-        foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL(home, p.x, p.y, 0);
-        PutL("Barracks", -44, -42, 90);
-        for (int i = 0; i < 26; i++)
+        if (!small)
         {
-            float x = Random.Range(20f, 53f) * (Random.value < .5f ? -1 : 1), z = Random.Range(20f, 53f) * (Random.value < .5f ? -1 : 1);
+            PutL("Yamen", 0, -B + 8.7f, 0); PutL("Stage", 0, -B + 22, 0); PutL(jp ? "Tenshu" : "Mansion", -37, 36, 180); if (jp) PutL("Torii", 0, B - 12, 0); PutL("Diaolou", -46, 52, 180);
+            PutL("Temple", 36, 36, 180);
+            foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x, p.y, Random.value * 360, .05f, false);
+        }
+        else { if (jp) PutL("Torii", 0, B - 10, 0); PutL("Barracks", 0, -B + 8, 0); PutL("Temple", 30, 30, 180); PutL("Diaolou", -31, 32, 180); }
+        // 市集
+        for (int i = 0; i < (small ? 2 : 4); i++) { PutL("Stall", 24 + i * 7, -26, 180); if (!small) PutL("Stall", 24 + i * 7, -36, 0); }
+        if (!small)
+        {
+            PutL(home, 36, -48, 0); PutL(home, 25, -48, 0);
+            PutL(home, -28, 52, 180);
+            foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL(home, p.x, p.y, 0);
+            PutL("Barracks", -44, -42, 90);
+        }
+        else PutL(home, -30, -31, 90);
+        if (huge)      // 大城多一圈坊巷：一排排民宅、第二座廟、營房與碉樓
+        {
+            PutL("Temple", -72, 66, 180); PutL("Mansion", 70, -62, 0); PutL("Barracks", 74, 60, -90); PutL("Barracks", -74, -64, 90); PutL("Diaolou", 78, -34, 0); PutL("Diaolou", -78, 34, 180);
+            foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
+                for (float x = 24; x < B - 9; x += 12.5f) for (float z = 24; z < B - 9; z += 13.5f)
+                    if ((x > 56 || z > 58) && Free(sx * x, sz * z, 5.2f)) { PutL(home, sx * x, sz * z, sz > 0 ? 180 : 0); Physics.SyncTransforms(); }
+        }
+        for (int i = 0; i < 26 + (huge ? 34 : 0) - (small ? 12 : 0); i++)
+        {
+            float x = Random.Range(20f, B - 7) * (Random.value < .5f ? -1 : 1), z = Random.Range(20f, B - 7) * (Random.value < .5f ? -1 : 1);
             if (Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * 1.2f, 1.0f, Art.StaticMask)) continue;
             PutL(Random.value < .5f ? "Crate" : "Jar", x, z, Random.value * 90);
         }
@@ -207,7 +226,7 @@ public partial class World : MonoBehaviour
     void Nature()
     {
         int made = 0;
-        for (int i = 0; i < 35000 && made < 4900; i++)
+        for (int i = 0; i < 54000 && made < 7400; i++)
         {
             float x = Random.Range(MidX - HalfX + 20, MidX + HalfX - 20), z = Random.Range(20 - HalfZ, HalfZ - 20), pick = Random.value; var cl = Climate(x, z);
             if (Mathf.PerlinNoise(x * .015f + 30, z * .015f + 80) < .42f && Random.value < .85f || Random.value < cl.x * .9f) continue;
@@ -215,7 +234,7 @@ public partial class World : MonoBehaviour
             bool near = false;
             foreach (var s in siteAt[CellOf(x, z)]) if (Vector2.Distance(s.c, V(x, z)) < s.r * 1.25f) near = true;
             if (near) continue;
-            float h = H(x, z), pine = cl.z > .5f ? .15f : z > 700 ? .75f : .45f; if (h > 40 && pick < .7f) continue;      // 高山上只剩石頭
+            float h = H(x, z), pine = cl.z > .5f ? .15f : z > 700 * Big ? .75f : .45f; if (h > 40 && pick < .7f) continue;      // 高山上只剩石頭
             string k = pick < .1f + cl.x * .6f || h > 40 ? "Rock" : Random.value < pine || h > 22 ? "Pine" : Random.value < .5f ? "Tree" : "TreeB";
             var go = Put(k, x, z, Random.value * 360, .1f, k == "Rock", h, Random.Range(.8f, 1.45f));
             if (k != "Rock") { var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2; }

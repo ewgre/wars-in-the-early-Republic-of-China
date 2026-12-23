@@ -7,8 +7,10 @@ using Random = UnityEngine.Random;
 /// <summary>酒館裡可以說服入隊的有名有姓的夥伴。</summary>
 public class Hero
 {
+    /// <summary>角色特色：cap 是四種技能各自的上限（生命、攻擊、槍法、統帥），start 是出場時的穿戴，lead 是一開始能帶多少兵。</summary>
+    public string role, forte; public float hp0 = 260, melee = 1, aim = 1, speed = 1, tough = 1, reload = 1; public int lead = 8; public int[] cap, start;
     public string name, model, intro, hint; public Weapon w; public bool mounted, joined; public int cost, likes;   // likes：0 義氣 1 志向 2 銀錢
-    public float dmg = 1.5f; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[3], worn = { -1, -1, -1, -1, -1 }; public Weapon arm; public Weapon Held => arm ?? w;
+    public float dmg = 1.5f; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public Weapon arm; public Weapon Held => arm ?? w;
 }
 
 public class Power { public string name; public int str; public int state; }   // 0 對立 1 同盟 2 臣服
@@ -57,15 +59,25 @@ public partial class Game
 
     bool Enemy(Fac f) => declared[(int)f] || AtWar(Fac.Player, f);
 
+    /// <summary>倒下那一刻所有和你敵對、通緝你的勢力；之後就算恩怨取消，也不會在他們的地盤醒來。</summary>
+    readonly HashSet<int> shun = new HashSet<int>();
+    void Shun() { shun.Clear(); for (int f = 1; f < (int)Fac.Civil; f++) if (Enemy((Fac)f) || heat[f] > 0) shun.Add(f); if (downSide > 0) shun.Add(downSide); if (battle != null && battle.side >= 0) shun.Add((int)(battle.side == 0 ? battle.b : battle.a)); shun.Add((int)Fac.Bandit); shun.Remove((int)Fac.Player); shun.Remove((int)allegiance); }
+    /// <summary>能不能在這裡醒來：主人不敵對，旁邊也沒有敵方的城。</summary>
+    bool Shelter(Site s) => !Enemy(s.owner) && !shun.Contains((int)s.owner);
+    float Peril(Site s) => World.Sites.Any(k => k != s && k.Capturable && !Shelter(k) && Flat(k.Pos, s.Pos) < k.r + s.r + 50) ? 1500 : 0;
+
+    /// <summary>這附近有沒有活著的敵人；有就不能在這裡醒來，不然會一復活就被打死。</summary>
+    public bool FoeNear(Vector3 p, float r = 150) => Actor.All.Any(a => a is Npc n && !n.dead && !n.follower && !n.ally && n.w != null && n.fac < Fac.Civil && n.fac != Fac.Player && (n.questTarget || Enemy(n.fac)) && Flat(n.transform.position, p) < r);
+
     /// <summary>醒來的地方：最近的安全村莊，絕不在宣戰國境內；到處都是敵國時，就在離敵人最遠的路邊茶棚。</summary>
     (Vector3 pos, string name) WakePlace(Npc cap)
     {
         var at = Player.I.transform.position;
-        var v = World.Sites.Where(s => s.kind == SiteKind.Village && !Enemy(s.owner)).OrderBy(s => Flat(s.Pos, at)
+        var v = World.Sites.Where(s => s.kind == SiteKind.Village && Shelter(s)).OrderBy(s => Flat(s.Pos, at) + Peril(s)
             + (cap != null && cap.legend && Flat(s.Pos, cap.transform.position) < 140 ? 5000 : 0)                                   // 不在仇家家門口或戰場醒來
-            + (battle != null && Flat(s.Pos, battle.pos) < 260 ? 1000 : 0) + (armies.Any(a => a.n > 0 && Enemy(a.fac) && Flat(a.pos, s.Pos) < 120) ? 800 : 0)).FirstOrDefault();
+            + (FoeNear(s.Pos) ? 4000 : 0) + (battle != null && Flat(s.Pos, battle.pos) < 260 ? 1000 : 0) + (armies.Any(a => a.n > 0 && Enemy(a.fac) && Flat(a.pos, s.Pos) < 120) ? 800 : 0)).FirstOrDefault();
         if (v != null) return (v.Pos + new Vector3(3, 0, -6), v.name);
-        var foes = World.Sites.Where(s => Enemy(s.owner)).ToList();
+        var foes = World.Sites.Where(s => !Shelter(s)).ToList();
         var hut = World.Huts.Select(h => World.At(h.x, h.z) + Quaternion.Euler(0, h.y, 0) * Vector3.forward * 7).OrderByDescending(p => foes.Min(s => Flat(s.Pos, p))).First();
         return (hut, "路邊茶棚");
     }
@@ -102,7 +114,7 @@ public partial class Game
     void LawTick()
     {
         var s = Local; var p = Player.I;
-        if (s != lastLocal) { if (lastLocal != null) LeaveArea(lastLocal); lastLocal = s; HUD.Toast($"進入{Factions.Name[(int)s.owner]}轄區（{s.name}）"); if (s.owner != Fac.Player) HUD.Toast("法令：" + LawText(s.owner)); }
+        if (s != lastLocal) { if (lastLocal != null) LeaveArea(lastLocal); lastLocal = s; HUD.Toast($"進入{Factions.Name[(int)s.owner]}轄區（{s.Prov}・{s.name}）"); if (s.owner != Fac.Player) HUD.Toast("法令：" + LawText(s.owner)); }
         if (Stars > 0 || p.dead || s.owner == Fac.Player || !InSettlement(p.transform.position)) { lawT = 0; return; }
         var l = Laws[(int)s.owner]; string bad = null;
         if ((l & Law.Curfew) != 0 && (World.Hour >= 22 || World.Hour < 5)) bad = "違反宵禁";
@@ -144,9 +156,9 @@ public partial class Game
     {
         var p = Player.I; downT = -1; var cap = captor as Npc; if (battle != null && battle.a != Fac.Player && battle.b != Fac.Player) battle.side = -1;
         string who = captor is Npc n ? (n.fac == Fac.Police ? "巡警" : n.legend ? n.title : Factions.Name[(int)n.fac]) : "敵人";
-        int lost = money, men = party.Count(x => x.hero == null); money = 0;
+        var pawn = LoseGear(p.transform.position, out int pieces); int lost = money, men = party.Count(x => x.hero == null); money = 0;
         foreach (var x in party.ToArray()) { if (x.hero != null) Scatter(x.hero); else if (x) Destroy(x.gameObject); }
-        party.Clear(); EndQuest(); shipments.Clear(); for (int i = 0; i < 3; i++) cargo[i] = 0;
+        party.Clear(); foreach (var r in raiders) if (r) Destroy(r.gameObject); EndQuest(); shipments.Clear(); for (int i = 0; i < 3; i++) cargo[i] = 0;
         for (int i = 0; i < 4; i++) { p.ammo[i] = p.reserve[i] = 0; p.slots[i] = null; }
         p.slots[0] = Weapon.Dadao; p.SetSlot(0); p.meds = 0; p.ClearGear(); for (int i = 0; i < heat.Length; i++) if (!declared[i]) heat[i] = 0;      // 死後通緝歸零，宣戰國除外
         CalmNations();
@@ -154,26 +166,26 @@ public partial class Game
         foreach (var h in Horse.All.ToArray()) if (h.owned) { h.owned = false; h.bag.Clear(); }
         var v = WakePlace(cap);
         p.Respawn(v.pos); Rest(); lastLocal = null; World.Hour = (World.Hour + 10) % 24; lastHour = World.Hour;
-        HUD.Menu("你被俘了", $"{who}把你關了一夜。\n\n・{lost} 塊大洋與所有裝備被沒收\n・{men} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n" + (World.Sites.Any(x => x.vault) ? $"・物品庫裡的 {World.Sites.Sum(x => x.cash)} 大洋與 {World.Sites.Sum(x => x.store.Count)} 件東西都還在，要到當地去領：{string.Join("、", World.Sites.Where(x => x.vault).Select(x => x.name))}\n" : "・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n") + (World.Sites.Any(x => x.stash.Count > 0) ? $"・留在村莊的 {World.Sites.Sum(x => x.stash.Count)} 名守軍還在等你\n" : "") + (Owned > 0 ? $"・你仍保有 {Owned} 座據點，明日稅收會助你東山再起" : "・你被丟在" + v.name + "外，只剩一把大刀"), ("從頭再來", null));
+        HUD.Menu("你被俘了", $"{who}把你關了一夜。\n\n・{lost} 塊大洋被沒收\n{(pawn != null ? $"・你的 {pieces} 件武器裝備流落到{pawn.name}的雜貨鋪，可以花錢贖回\n" : "")}・{men} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n" + (World.Sites.Any(x => x.vault) ? $"・物品庫裡的 {World.Sites.Sum(x => x.cash)} 大洋與 {World.Sites.Sum(x => x.store.Count)} 件東西都還在，要到當地去領：{string.Join("、", World.Sites.Where(x => x.vault).Select(x => x.name))}\n" : "・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n") + (World.Sites.Any(x => x.stash.Count > 0) ? $"・留在村莊的 {World.Sites.Sum(x => x.stash.Count)} 名守軍還在等你\n" : "") + (Owned > 0 ? $"・你仍保有 {Owned} 座據點，明日稅收會助你東山再起" : "・你被丟在" + v.name + "外，只剩一把大刀"), ("從頭再來", null));
     }
 
     // ============================================================ 夥伴與酒館
     public readonly Hero[] Heroes =
     {
-        new Hero { name = "沈鐵山", model = "Bandit", w = Weapon.All[4], cost = 90, likes = 0, intro = "前鎮遠鏢局鏢頭，鏢局被軍閥抄了。", hint = "他把兄弟情義看得比命重" },
-        new Hero { name = "陸青禾", model = "CivWoman", w = Weapon.All[6], cost = 130, likes = 1, intro = "獵戶之女，百步之外不失手。", hint = "她一心想看到太平日子" },
-        new Hero { name = "馬三刀", model = "Fengtian", w = Weapon.All[4], mounted = true, cost = 150, likes = 2, intro = "關外馬匪出身，馬背上長大。", hint = "這人只認現大洋" },
-        new Hero { name = "顧文彬", model = "CivGent", w = Weapon.All[7], cost = 120, likes = 1, intro = "留洋歸來的軍校生，懂戰術也懂帳本。", hint = "他滿腦子救國圖存" },
-        new Hero { name = "韋阿虎", model = "Guangxi", w = Weapon.All[5], cost = 100, likes = 0, intro = "桂軍老兵，全連只剩他一個。", hint = "他敬重不丟下弟兄的人" },
-        new Hero { name = "白老九", model = "CivMan", w = Weapon.All[7], cost = 140, likes = 2, intro = "江湖老千，消息靈通，槍法也快。", hint = "先看錢，再談別的" }
+        new Hero { name = "沈鐵山", role = "力士", forte = "力氣最大，一刀掃倒一片；槍打不準", hp0 = 320, dmg = 1.7f, melee = 1.35f, aim = 1.35f, speed = .95f, lead = 10, cap = new[] { 16, 20, 4, 10 }, start = new[] { -1, 4, 9, -1, -1 }, model = "Bandit", w = Weapon.All[23], cost = 90, likes = 0, intro = "前鎮遠鏢局鏢頭，鏢局被軍閥抄了。", hint = "他把兄弟情義看得比命重" },
+        new Hero { name = "陸青禾", role = "神射手", forte = "槍法最準、腳程快，但身子單薄", hp0 = 190, dmg = 1.65f, melee = .8f, aim = .5f, speed = 1.14f, lead = 6, cap = new[] { 8, 12, 20, 6 }, start = new[] { 0, -1, -1, 10, 14 }, model = "CivWoman", w = Weapon.All[6], cost = 130, likes = 1, intro = "獵戶之女，百步之外不失手。", hint = "她一心想看到太平日子" },
+        new Hero { name = "馬三刀", role = "騎將", forte = "馬上衝殺又快又狠，也帶得動一隊人", hp0 = 260, dmg = 1.5f, melee = 1.25f, aim = 1.1f, speed = 1.18f, lead = 12, cap = new[] { 12, 15, 6, 14 }, start = new[] { 1, 4, -1, 11, -1 }, model = "Fengtian", w = Weapon.All[20], mounted = true, cost = 150, likes = 2, intro = "關外馬匪出身，馬背上長大。", hint = "這人只認現大洋" },
+        new Hero { name = "顧文彬", role = "統帥", forte = "最會帶兵，練滿能帶七十多人；自己不太能打", hp0 = 200, dmg = 1.1f, melee = .85f, aim = .85f, lead = 20, cap = new[] { 8, 6, 8, 25 }, start = new[] { -1, -1, -1, 12, 15 }, model = "CivGent", w = Weapon.All[7], cost = 120, likes = 1, intro = "留洋歸來的軍校生，懂戰術也懂帳本。", hint = "他滿腦子救國圖存" },
+        new Hero { name = "韋阿虎", role = "鐵壁", forte = "最能扛，適合守城；走得慢、傷害普通", hp0 = 420, dmg = 1.25f, melee = 1.1f, aim = 1.15f, speed = .92f, tough = .8f, lead = 10, cap = new[] { 25, 8, 6, 12 }, start = new[] { 2, 5, -1, -1, -1 }, model = "Guangxi", w = Weapon.All[5], cost = 100, likes = 0, intro = "桂軍老兵，全連只剩他一個。", hint = "他敬重不丟下弟兄的人" },
+        new Hero { name = "白老九", role = "快槍手", forte = "出手快、裝彈快、傷害高，但不耐打也不會帶兵", hp0 = 210, dmg = 1.8f, melee = .9f, aim = .8f, speed = 1.1f, reload = .6f, lead = 4, cap = new[] { 8, 18, 14, 4 }, start = new[] { -1, 3, 8, -1, 14 }, model = "CivMan", w = Weapon.All[28], cost = 140, likes = 2, intro = "江湖老千，消息靈通，槍法也快。", hint = "先看錢，再談別的" }
     };
 
-    void InitHeroes() { for (int i = 0; i < Heroes.Length; i++) Scatter(Heroes[i], i); }
+    void InitHeroes() { for (int i = 0; i < Heroes.Length; i++) { Heroes[i].start.CopyTo(Heroes[i].worn, 0); Scatter(Heroes[i], i); } }
 
     /// <summary>把夥伴放到某間酒館等待招募。</summary>
     public void Scatter(Hero h, int at = -1)
     {
-        var t = World.Sites.Where(s => s.tavern != null && s.isle == 0).ToList();      // 夥伴不會流落到海外
+        Relieve(h); var t = World.Sites.Where(s => s.tavern != null && s.isle == 0).ToList();      // 夥伴不會流落到海外
         if (h.npc && !h.npc.dead) Destroy(h.npc.gameObject);
         h.joined = false; h.tavern = t[at >= 0 ? at % t.Count : Random.Range(0, t.Count)];
         h.npc = null; if (h.tavern.live) PlaceHero(h);
@@ -212,34 +224,35 @@ public partial class Game
 
     void HeroTalk(Npc n)
     {
-        var h = n.hero; string again = h.metBefore ? "「上回敗得太慘了……我還沒想好要不要再跟你。」" : "「聽說過你。找我有什麼事？」";
+        var h = n.hero; if (h.metBefore) { HUD.Menu(h.name, "「大人！總算又見到你了。上回一醒來就在這裡，弟兄都散了。」\n\n老夥伴歸隊不用花錢，裝備也都還在他身上。", ("歸隊吧", () => { JoinHero(h); HUD.Toast($"{h.name}歸隊了！"); }), ("再等等", null)); return; }
+        string again = "「聽說過你。找我有什麼事？」";
         void Try(int k)
         {
             if (party.Count >= PartyMax) { HUD.Toast("隊伍已滿"); return; }
             int c = k == h.likes ? h.cost / 2 : h.cost;
-            if (k == h.likes && !h.metBefore && k != 2) c = 0;             // 初次見面說中心事，免費入隊
+            if (k == h.likes && k != 2) c = 0;             // 初次見面說中心事，免費入隊
             HUD.Menu(h.name, (k == h.likes ? "「……這話說到我心坎裡了。」" : "「話是好聽，可我也得吃飯。」") + (c == 0 ? "\n\n他願意追隨你，不收分文。" : $"\n\n安家費：{c} 大洋（你有 {money}）"),
                 (c == 0 ? "歡迎入隊" : $"付 {c} 大洋", () => { if (money < c) { HUD.Toast("大洋不夠"); return; } money -= c; JoinHero(h); HUD.Toast($"{h.name}加入了隊伍！"); }), ("再考慮", null));
         }
-        HUD.Menu(h.name, h.intro + "\n" + again + "\n\n你打算怎麼說服他？", ("講義氣：「我絕不丟下任何一個弟兄。」", () => Try(0)), ("談志向：「跟我一起結束這亂世。」", () => Try(1)), ("談銀錢：「跟著我，大洋少不了你的。」", () => Try(2)), ("告辭", null));
+        HUD.Menu($"{h.name}（{h.role}）", h.intro + "\n特長：" + h.forte + "\n" + again + "\n\n你打算怎麼說服他？", ("講義氣：「我絕不丟下任何一個弟兄。」", () => Try(0)), ("談志向：「跟我一起結束這亂世。」", () => Try(1)), ("談銀錢：「跟著我，大洋少不了你的。」", () => Try(2)), ("告辭", null));
     }
 
     // ============================================================ 領主：地位、稅收
     public bool beatWarlord, unified, worldLeader; public float gear = 1;
     static readonly string[] TaxName = { "輕稅", "常稅", "重稅" }; static readonly float[] TaxMul = { .6f, 1, 1.6f };
-    public string Rank => worldLeader ? "世界領導者" : unified ? "一方霸主" : beatWarlord ? "新軍閥" : Owned > 0 ? "領主" : allegiance != Fac.Player ? Factions.Name[(int)allegiance] + "軍官" : party.Count >= 5 ? "義軍首領" : "江湖遊俠";
-    static int TaxOf(Site s) => Mathf.RoundToInt((s.kind == SiteKind.Town ? 130 : 75) * TaxMul[s.tax] * (.35f + s.loyalty / 100));
-    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2;      // 駐守的弟兄只領半餉
-    public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + deals.Count(d => d) * 45 + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
+    public string Rank => worldLeader ? "世界領導者" : unified ? "一方霸主" : beatWarlord ? "新軍閥" : Owned > 0 ? "領主" : vassal ? Factions.Name[(int)allegiance] + "領主" : allegiance != Fac.Player ? Factions.Name[(int)allegiance] + "軍官" : party.Count >= 5 ? "義軍首領" : "江湖遊俠";
+    static int TaxOf(Site s) => Mathf.RoundToInt((s.Size == 2 ? 210 : s.Size == 1 ? 130 : s.Size == 0 ? 95 : 75) * TaxMul[s.tax] * (.35f + s.loyalty / 100));
+    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2);      // 駐守的弟兄只領半餉
+    public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + Mathf.RoundToInt(World.Sites.Where(s => s.fief).Sum(TaxOf) * FiefShare) + deals.Count(d => d) * 45 + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
 
     void NewDay()
     {
-        day++; autoT = 300; WorldNews(); int inc = Income, pay = Upkeep; money += inc - pay;
-        HUD.Toast($"第 {day} 天　稅收與貿易 +{inc}　軍餉 -{pay}");
+        day++; autoT = 300; HistoryTick(); WorldNews(); int inc = Income, pay = Upkeep; money += inc - pay;
+        HUD.Toast($"{Chronicle.Date(day)}　稅收與貿易 +{inc}　軍餉 -{pay}");
         foreach (var s in World.Sites)
         {
             s.recruits = Mathf.Min(10, s.recruits + 3); s.levied = false;
-            if (s.owner != Fac.Player) continue;
+            if (!Mine(s)) continue;
             s.loyalty = Mathf.Clamp(s.loyalty + new[] { 8, 1, -9 }[s.tax], 0, 100);
             if (s.loyalty < 25 && Random.value < .5f)
             {
@@ -261,20 +274,20 @@ public partial class Game
     public void LordMenu()
     {
         var o = new List<(string, Action)>();
-        if (Owned > 0) { o.Add(("稅率與徵稅", TaxMenu)); o.Add(("對外貿易", TradeMenu)); }
+        if (Lord) { o.Add(("稅率與徵稅", TaxMenu)); o.Add(("對外貿易", TradeMenu)); }
         o.Add(("進攻與外交", () => DiplomacyMenu(2)));
-        if (Owned > 0 && battle == null) o.Add(("調集大軍攻城　300 大洋", () => RaiseArmy()));
-        if (Local.owner == Fac.Player && InSettlement(Player.I.transform.position)) o.Add(("回府睡覺 8 小時（生命、體力全滿）", Sleep));
+        if (vassal) o.Add(($"離開{Factions.Name[(int)allegiance]}，自立門戶", () => LeaveMenu(LordMenu))); if (Lord && battle == null) o.Add(("調集大軍攻城　300 大洋", () => RaiseArmy()));
+        if (Mine(Local) && InSettlement(Player.I.transform.position)) o.Add(("回府睡覺 8 小時（生命、體力全滿）", Sleep));
         if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
         o.Add(("關閉", null));
-        HUD.Menu("地位：" + Rank, $"據點 {Owned}　部隊 {party.Count}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
-            (Owned == 0 ? "\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。" : unified ? $"\n國軍實力 {army}" : ""), o.ToArray());
+        HUD.Menu("地位：" + Rank, $"據點 {Owned}{(vassal ? $"　封地 {Fiefs}（稅收六成歸你）" : "")}　部隊 {party.Count}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
+            (!Lord ? "\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。" : unified ? $"\n國軍實力 {army}" : ""), o.ToArray());
     }
 
     void TaxMenu()
     {
         var o = new List<(string, Action)>(); string t = "重稅收入高但失民心；民心低於 25 可能爆發民變。\n";
-        foreach (var x in World.Sites.Where(s => s.Capturable && s.owner == Fac.Player))
+        foreach (var x in World.Sites.Where(s => s.Capturable && Mine(s)))
         {
             var s = x; t += $"\n{s.name}　{TaxName[s.tax]}　每日 {TaxOf(s)}　民心 {s.loyalty:0}";
             o.Add(($"{s.name}：稅率改為{TaxName[(s.tax + 1) % 3]}", () => { s.tax = (s.tax + 1) % 3; TaxMenu(); }));
@@ -332,9 +345,9 @@ public partial class Game
     public void Codex()
     {
         var p = Player.I.transform.position; var o = new List<(string, Action)>(); var foes = Enumerable.Range((int)Fac.Zhi, (int)Fac.Japan - (int)Fac.Zhi + 1).Where(k => !defeated[k] && AtWar(Fac.Player, (Fac)k)).Select(k => Factions.Name[k]).ToList();
-        string t = "目標　" + StepText() + "\n任務　" + (quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{Factions.Name[(int)battle.a]}對{Factions.Name[(int)battle.b]}）" : "")
+        string t = "目標　" + StepText() + "\n任務　" + (quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{Factions.Name[(int)battle.a]}對{Factions.Name[(int)battle.b]}，{battle.Na} 人對 {battle.Nb} 人）" : "")
             + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {party.Count}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
-        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能：生命、攻擊、統帥{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊：升級、留守、夥伴技能與裝備", HUD.OpenParty)); o.Add(("容貌（捏臉）", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
+        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能：生命、防禦、攻擊、統帥{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊：升級、留守、夥伴技能與裝備", HUD.OpenParty)); o.Add(("容貌（捏臉）", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識：各國好感、關係圖、人物、兵種", () => HUD.OpenLore())); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }
 
@@ -352,24 +365,25 @@ public partial class Game
         HUD.Menu("進攻與外交", $"選一個勢力，再決定進攻、宣戰、和解還是投降。　　大洋 {money}" + (gone != "" ? "\n已覆滅：" + gone.Trim() : ""), o.ToArray()); HUD.back = exit;
     }
 
-    string State(Fac f) => AtWar(Fac.Player, f) ? "【交戰中】" : allegiance == f ? "【你的部隊】" : "【和平】";
+    string State(Fac f) => AtWar(Fac.Player, f) ? "【交戰中】" : allegiance == f ? vassal ? "【你的主公】" : "【你的部隊】" : "【和平】";
 
     void FactionMenu(Fac f, int from)
     {
         string n = Factions.Name[(int)f]; bool war = AtWar(Fac.Player, f); var o = new List<(string, Action)>(); Action list = () => DiplomacyMenu(from), again = () => FactionMenu(f, from);
         o.Add((war ? "進攻：選一座據點" : "進攻：宣戰並選一座據點", () => AttackMenu(f, from)));
         if (!war) o.Add(("宣戰", () => { DeclareWar(f); again(); }));
-        else { o.Add(($"付錢和解　{PeaceCost} 大洋", () => { MakePeace(f); again(); })); o.Add(("投降", () => AskSurrender(f, from))); }
+        else if (f == Fac.Japan) o.Add(("日軍不接受和解或投降，只能在戰場上幫他們換好感", again)); else { o.Add(($"付錢和解　{PeaceCost} 大洋", () => { MakePeace(f); again(); })); o.Add(("投降", () => AskSurrender(f, from))); }
+        if (!war) SwearOption(f, o, again); if (allegiance == f && !vassal) o.Add(("離開部隊，自立門戶", () => LeaveMenu(again)));
         o.Add(("返回", list));
         HUD.Menu(n, $"{State(f)}　關係 {rel[(int)f]:0}　據點 {World.Sites.Count(k => k.Capturable && k.owner == f)}\n{Trait.Of(f).note}\n你有 {money} 大洋、{party.Count} 名部下。" + (war ? "" : $"\n\n宣戰後，{n}的軍隊和巡警見到你就會開打" + (allegiance == f ? "，你也等於離開了部隊。" : "。")), o.ToArray()); HUD.back = list;
     }
 
     void AttackMenu(Fac f, int from)
     {
-        var p = Player.I.transform.position; bool lord = Owned > 0; var o = new List<(string, Action)>();
+        var p = Player.I.transform.position; bool lord = Lord; var o = new List<(string, Action)>();
         foreach (var x in World.Sites.Where(k => k.Capturable && k.owner == f).OrderBy(k => Flat(k.Pos, p)))
         {
-            var s = x; o.Add(($"{s.name}　{(s.kind == SiteKind.Town ? "縣城，有城門" : "營寨")}　距離 {Flat(s.Pos, p):0} 公尺", () =>
+            var s = x; o.Add(($"{s.name}　{(s.kind == SiteKind.Town ? (s.Size == 2 ? "大城，守軍極多" : s.Size == 1 ? "省城，有城門" : "小城，守軍少") : "營寨")}　距離 {Flat(s.Pos, p):0} 公尺", () =>
             {
                 if (lord && battle != null) { HUD.Toast("眼下已有一場大會戰，等它結束再出兵"); AttackMenu(f, from); return; }
                 if (lord && money < 300) { HUD.Toast("大洋不夠，調集大軍要 300 大洋"); AttackMenu(f, from); return; }
@@ -391,7 +405,7 @@ public partial class Game
 
     public void Surrender(Fac f)
     {
-        if (!AtWar(Fac.Player, f)) return; var s = Ceded(f); int m = money / 2; money -= m;
+        if (!AtWar(Fac.Player, f) || f == Fac.Japan) return; var s = Ceded(f); int m = money / 2; money -= m;
         if (battle != null && (battle.a == Fac.Player && battle.b == f || battle.b == Fac.Player && battle.a == f)) FinishBattle(battle, -1);
         if (s != null) Capture(s, f); Truce(f); HUD.Toast($"你向{Factions.Name[(int)f]}投降，交出 {m} 大洋" + (s != null ? $"，割讓{s.name}" : "")); Sfx.Play("gong", Player.I.transform.position, .6f);
     }
@@ -399,6 +413,7 @@ public partial class Game
     void Truce(Fac f) { rel[(int)f] = 0; declared[(int)f] = false; foreach (var a in Actor.All) if (a is Npc m && m.fac == f) { m.angry = false; if (m.target is Player || m.target && m.target.fac == Fac.Player) m.target = null; } }
     public void MakePeace(Fac f)
     {
+        if (f == Fac.Japan) { HUD.Toast("日軍不接受和解，只能在戰場上幫他們換好感"); return; }
         if (money < PeaceCost) { HUD.Toast($"大洋不夠，議和要 {PeaceCost} 大洋"); return; }
         money -= PeaceCost; if (battle != null && (battle.a == Fac.Player && battle.b == f || battle.b == Fac.Player && battle.a == f)) FinishBattle(battle, -1); Truce(f); HUD.Toast($"與{Factions.Name[(int)f]}停戰，付出 {PeaceCost} 大洋"); Sfx.Play("coin", Player.I.transform.position);
     }
@@ -446,6 +461,6 @@ public partial class Game
     {
         if (worldLeader || Powers.Any(p => p.state == 0)) return;
         worldLeader = true; Sfx.Play("gong", Player.I.transform.position);
-        HUD.Menu("世界的領導者", $"從一匹馬、一把刀開始，你走到了世界之巔。\n\n歷時 {day} 天　擊倒 {kills} 人\n結盟 {Powers.Count(p => p.state == 1)} 國　臣服 {Powers.Count(p => p.state == 2)} 國", ("繼續遊玩", null), ("離開遊戲", () => Application.Quit()));
+        HUD.Menu("世界的領導者", $"從一匹馬、一把刀開始，你走到了世界之巔。\n\n{Chronicle.Date(day)}　歷時 {day} 個月　擊倒 {kills} 人\n結盟 {Powers.Count(p => p.state == 1)} 國　臣服 {Powers.Count(p => p.state == 2)} 國", ("繼續遊玩", null), ("離開遊戲", () => Application.Quit()));
     }
 }

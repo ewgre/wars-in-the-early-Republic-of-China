@@ -20,6 +20,9 @@ public partial class Game
     /// <summary>一派的首府：名單上的第一座城。</summary>
     public static Site Seat(Fac f) => World.Sites.First(s => s.home == f && s.kind == SiteKind.Town);
 
+    /// <summary>奉系背後有日本支持，皖系向日本借款擴軍，開局都不和日軍打。</summary>
+    void JapanFriends() { SetWar(Fac.Feng, Fac.Japan, false); SetWar(Fac.Wan, Fac.Japan, false); }
+
     void InitNations()
     {
         for (var f = Fac.Zhi; f <= Fac.Japan; f++)
@@ -32,9 +35,9 @@ public partial class Game
         for (var a = Fac.Zhi; a <= Fac.Red; a++)
         {
             SetWar(a, Fac.Japan, true); SetWar(a, Fac.Bandit, true);
-            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Seat(a).c, Seat(b).c) < 620 && Random.value < .5f);
+            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Seat(a).c, Seat(b).c) < 775 && Random.value < .5f);
         }
-        SetWar(Fac.Nra, Fac.Red, true); SetWar(Fac.Zhi, Fac.Wan, true);
+        SetWar(Fac.Nra, Fac.Red, true); SetWar(Fac.Zhi, Fac.Wan, true); JapanFriends();
         SetWar(Fac.Bandit, Fac.Japan, true); SetWar(Fac.Bandit, Fac.Civil, true); SetWar(Fac.Japan, Fac.Civil, true);
     }
 
@@ -54,7 +57,7 @@ public partial class Game
     public void Load(Site s, bool now)
     {
         if (s.live) return;
-        s.live = s.filling = true; int g = ++s.gen; var e = Fill(s);
+        s.live = s.filling = true; s.fight = s.seize = 0; s.seized = false; if (s.Capturable && s.owner != Fac.Player && AtWar(Fac.Player, s.owner)) Fortify(s); int g = ++s.gen; var e = Fill(s);
         if (now) { while (e.MoveNext()) { } s.filling = false; } else StartCoroutine(Stream(s, e, g));
     }
 
@@ -65,9 +68,9 @@ public partial class Game
         if (s.gen == g) s.filling = false;
     }
 
-    void Unload(Site s)
+    public void Unload(Site s)
     {
-        s.live = false; s.garrison.RemoveAll(n => !n || n.dead); if (!s.filling) s.troops = s.garrison.Count; s.filling = false; s.garrison.Clear();
+        s.live = false; s.garrison.RemoveAll(n => !n || n.dead); Unfortify(s); if (!s.filling) s.troops = Mathf.Min(14, s.garrison.Count); s.filling = false; s.garrison.Clear();
         foreach (var n in s.npcs) if (n && !n.follower && !n.dead) Destroy(n.gameObject);
         foreach (var h in s.horses) if (h && !h.owned && !h.rider) Destroy(h.gameObject);
         foreach (var v in s.cars) if (v && !v.driver && !v.cargo && !v.used) Destroy(v.gameObject);
@@ -97,23 +100,23 @@ public partial class Game
             if (s.owner != Fac.Bandit) Cop(s, Near(s, 9), Weapon.Pistol);
             yield break;
         }
-        EnsureOfficer(s);
-        for (int i = 0; i < s.troops; i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; }
-        int cops = s.owner == Fac.Bandit ? 0 : s.kind == SiteKind.Town ? 6 : 2;
-        for (int i = 0; i < cops; i++) { if (!s.live) yield break; Cop(s, s.kind == SiteKind.Town ? (i % 2 == 0 ? Loc(s, Random.Range(-45, 45), 5) : Loc(s, 5, Random.Range(-30, 45))) : Near(s, 12), Weapon.Pistol); if (Step()) yield return null; }
+        EnsureOfficer(s); FillGuard(s);
+        for (int i = 0; i < s.troops + (s.Size == 2 ? 8 : 0); i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; }
+        float B = s.half; int cops = s.owner == Fac.Bandit ? 0 : s.kind == SiteKind.Town ? 4 + s.Size * 2 : 2;
+        for (int i = 0; i < cops; i++) { if (!s.live) yield break; Cop(s, s.kind == SiteKind.Town ? (i % 2 == 0 ? Loc(s, Random.Range(15 - B, B - 15), 5) : Loc(s, 5, Random.Range(30 - B, B - 15))) : Near(s, 12), Weapon.Pistol); if (Step()) yield return null; }
         if (s.kind != SiteKind.Town) { AddHorse(s, 9, -12); yield break; }
         Special("CivMan", Fac.Civil, s, Loc(s, 22, -21), Role.Merchant, "雜貨鋪掌櫃"); Special("Farmer", Fac.Civil, s, Loc(s, -21, -20), Role.Stable, "馬販子");
         if (s.owner != Fac.Bandit) Special("Police", Fac.Police, s, Loc(s, -21, 21), Role.Chief, "巡警局長");
         AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
         string[] civ = { "CivMan", "CivGent", "CivWoman", "Farmer" };
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 12 + s.Size * 8; i++)
         {
             if (!s.live) yield break;
-            bool x = Random.value < .5f; float a = Random.Range(-40f, 50f), b = Random.Range(-6f, 6f);
-            Civ(s, civ[i % 4], x ? Loc(s, a, b) : Loc(s, b, Mathf.Max(a, -30)), Random.value < .25f ? (Random.value < .5f ? Weapon.Dadao : Weapon.Pistol) : null, 26); if (Step()) yield return null;
+            bool x = Random.value < .5f; float a = Random.Range(20 - B, B - 10), b = Random.Range(-6f, 6f);
+            Civ(s, civ[i % 4], x ? Loc(s, a, b) : Loc(s, b, Mathf.Max(a, 30 - B)), Random.value < .25f ? (Random.value < .5f ? Weapon.Dadao : Weapon.Pistol) : null, 26); if (Step()) yield return null;
         }
-        if (Factions.Warlord(s.owner)) for (int i = 0; i < 4; i++) { if (!s.live) yield break; var g = GuardRider(s.owner, Loc(s, -6 + i * 4, 14)); g.site = s; g.wander = 24; s.garrison.Add(g); s.npcs.Add(g); yield return null; }
-        for (int i = 0; i < 2; i++) { var v = Vehicle.Make("Car", new Vector3(s.c.x + (i == 0 ? -33 : 36), 0, s.c.y + 5.2f), i == 0 ? 90 : -90, false); s.cars.Add(v); }
+        if (Factions.Warlord(s.owner)) for (int i = 0; i < 2 + s.Size * 2; i++) { if (!s.live) yield break; var g = GuardRider(s.owner, Loc(s, -6 + i * 4, 14)); g.site = s; g.wander = 24; s.garrison.Add(g); s.npcs.Add(g); yield return null; }
+        for (int i = 0; i < 2; i++) { var v = Vehicle.Make("Car", new Vector3(s.c.x + (i == 0 ? 27 - B : B - 24), 0, s.c.y + 5.2f), i == 0 ? 90 : -90, false); s.cars.Add(v); }
     }
 
     void AddHorse(Site s, float x, float z) { var h = Horse.Make(Loc(s, x, z), Random.value * 360, false); s.horses.Add(h); }
@@ -127,6 +130,8 @@ public partial class Game
 
     // ============================================================ 將領部隊
     public void SimTick() { ArmyTick(); foreach (var s in World.Sites) if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(12, s.troops + 1); } } public void SimNews() => WorldNews();
+    /// <summary>推演時的傷亡：k 是對方比自己強多少，強的一方多打掉一些。</summary>
+    static int Loss(int max, float k) { float v = Random.Range(0, max) * k; int i = (int)v; return Random.value < v - i ? i + 1 : i; }
     void ArmyTick()
     {
         BalanceTick(); var pl = Player.I.transform.position;
@@ -139,13 +144,13 @@ public partial class Game
                 if ((a.wait -= 1) > 0) continue;
                 var home = World.Sites.Where(s => s.owner == a.fac && s.Capturable && Flat(s.Pos, pl) > LoadR).OrderBy(_ => Random.value).FirstOrDefault();
                 if (home == null) { a.wait = 30; continue; }
-                a.n = 8; a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
+                a.n = Mathf.RoundToInt(8 * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
             }
             if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
             var foe = armies.FirstOrDefault(b => b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac) && Flat(a.pos, b.pos) < 25);
             if (foe != null)
             {
-                a.n -= Random.Range(0, 3); foe.n -= Random.Range(0, 3);
+                float q = Chronicle.Era(a.fac) / Chronicle.Era(foe.fac); a.n -= Loss(3, 1 / q); foe.n -= Loss(3, q);
                 foreach (var d in new[] { a, foe }) if (d.n <= 0) { d.n = 0; d.wait = 240; HUD.News($"{Factions.Name[(int)d.fac]}{d.lord}的部隊被{(d == a ? foe : a).lord}擊潰"); }
                 continue;
             }
@@ -155,13 +160,14 @@ public partial class Game
             {
                 if (t.live) continue;
                 if (t.owner == Fac.Player && Random.value < .06f) HUD.Toast($"告急！{Factions.Name[(int)a.fac]}{a.lord}正在圍攻{t.name}！");
-                if (Random.value < .3f) a.n -= Random.Range(0, 2); if (Random.value < .3f) t.troops -= Random.Range(0, 3);
+                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f) a.n -= Loss(2, 1 / q); if (Random.value < .3f) t.troops -= Loss(3, q);
+                if (t.troops <= 0 && GuardHolds(t)) { a.n -= Random.Range(0, 2); if (a.n <= 3) { a.wait = 0; PickTarget(a, true); } continue; }
                 if (t.troops <= 0 && !MayTake(t, a.fac)) { t.troops = 2; PickTarget(a, true); }
                 else if (t.troops <= 0) { Capture(t, a.fac); t.troops = Mathf.Max(3, a.n / 2); a.n -= a.n / 3; a.wait = 60; }
                 else if (a.n <= 3) { a.wait = 0; PickTarget(a, true); }
                 continue;
             }
-            if ((a.wait -= 1) > 0) { if (Random.value < .06f && a.n < ArmyCap) a.n++; continue; }
+            if ((a.wait -= 1) > 0) { float era = Chronicle.Era(a.fac); if (Random.value < .06f * era * era && a.n < ArmyCap * era) a.n++; continue; }
             PickTarget(a, false);
         }
     }
@@ -169,8 +175,9 @@ public partial class Game
     void PickTarget(Army a, bool retreat)
     {
         var own = World.Sites.Where(s => s.owner == a.fac).ToList(); if (own.Count == 0) return;
-        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f)).FirstOrDefault();
-        if (!retreat && a.n >= 9 && foe != null && Random.value < .6f)
+        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
+        bool order = foe != null && Chronicle.Front(a.fac, foe.owner);      // 戰事期間優先打對手
+        if (!retreat && a.n >= 9 && foe != null && (order || Random.value < .6f))
         { a.target = foe; HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}率 {a.n} 人進軍{foe.name}"); }
         else a.target = own.OrderBy(s => Flat(s.Pos, a.pos) * (retreat ? 1 : Random.Range(.3f, 2))).First();
         a.wait = Random.Range(50, 110);
@@ -212,7 +219,7 @@ public partial class Game
         for (int i = 0; i < 2; i++)
         {
             var a = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1); var b = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1);
-            if (a == b || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Random.value < .4f) continue;
+            if (a == b || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Chronicle.Fixed(a, b, day) || Random.value < .4f) continue;
             bool w = !war[(int)a, (int)b]; SetWar(a, b, w); HUD.Toast($"號外：{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(w ? "開戰" : "議和")}");
         }
     }

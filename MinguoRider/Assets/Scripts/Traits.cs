@@ -37,26 +37,48 @@ public class Trait
         T("新疆軍：大漠騎手，耐力好，火器稀少", 1.18f, .95f, 1, 1.06f, 1.1f, 1.15f, .5f, .8f, new[] { 21, 25 }, 0, .34f, 1, .2f, 25, .2f, 2, .26f),
         T("正規軍：樣樣都好，招募價高", 1.12f, 1.1f, .94f, 1, .82f, 1, .08f, 1.4f, new[] { 26, 27 }, 2, .72f, 27, .12f, 3, .16f),
         T("游擊戰士：腳程快、意志強，彈藥少", 1.2f, .95f, 1, 1.18f, 1.05f, 1.15f, .05f, .75f, new[] { 22, 25 }, 2, .48f, 1, .27f, 25, .12f, 0, .13f),
-        T("武器最強、槍法準，但防禦最低", .9f, 1.35f, 1.3f, 1, .7f, 1.15f, .08f, 1.5f, new[] { 20, 24, 29 }, 24, .66f, 20, .16f, 29, .1f, 27, .08f),
+        T("全國最強的軍隊：火力、體力、防禦、槍法樣樣頂尖，招募也最貴", 1.4f, 1.7f, .7f, 1.1f, .62f, 1.4f, .08f, 3.5f, new[] { 20, 24, 29 }, 24, .66f, 20, .16f, 29, .1f, 27, .08f),
         T("烏合之眾", .78f, .95f, 1.05f, 1, 1.25f, 1.05f, .1f, 1, None, 0, .33f, 21, .12f, 3, .22f, 2, .2f, 25, .13f)
     };
     public static Trait Of(Fac f) => (int)f < All.Length ? All[(int)f] : All[0];
 
     public Weapon Pick() { float r = Random.value * odds.Sum(); for (int i = 0; i < arms.Length; i++) if ((r -= odds[i]) <= 0) return Weapon.All[arms[i]]; return Weapon.All[arms[0]]; }
+    // ---- 練到最高的樣子：每一派的王牌稱號、專用武器、最高階級都不同
+    static readonly string[] AceName = { "鄉勇頭目", "大刀敢死隊", "關外鐵騎", "新軍教導隊", "狼兵死士", "高原飛軍", "重裝近衛", "破風刀客", "袍哥弟兄", "洋槍標兵", "響馬好漢", "模範射手", "湘勇親兵", "山地嚮導", "馬刀親兵", "大漠遊騎", "德械精銳", "赤色尖兵", "櫻花近衛", "山寨悍匪" };
+    static readonly int[] AceMelee = { 0, 21, 4, 5, 23, 4, 5, 23, 5, 4, 21, 4, 23, 5, 20, 21, 4, 5, 20, 21 }, AceGun = { 2, 6, 24, 24, 6, 6, 26, 6, 25, 26, 6, 24, 6, 6, 6, 6, 26, 6, 24, 2 };
+    /// <summary>雜牌軍底子差，最多練到精銳；正規的軍隊才出得了王牌。</summary>
+    static readonly int[] Top = { 2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 1 };
+    static int Ix(int f) => f < All.Length ? f : 0;
+    public static int TopRank(int f) => Top[Ix(f)]; public static string Ace(int f) => AceName[Ix(f)];
+    /// <summary>升到最高階換上這一派的看家武器；拿著特色武器的人不換。</summary>
+    public static int AceArm(int f, int id) => id > 7 || id % 4 == 3 ? id : id % 4 == 2 ? AceGun[Ix(f)] : AceMelee[Ix(f)];
+    /// <summary>升一階：各派往自己的長處長，所以最後練出來的兵都不一樣。</summary>
+    public void Grow(ref float h, ref float d, ref float a, ref float s, ref float m)
+    { h *= 1.18f + (hp - 1) * .3f; d *= 1.11f + (dmg - 1) * .3f; a *= .94f + (armor - 1) * .15f; s *= .9f + (aim - 1) * .15f; m *= 1 + (melee - 1) * .2f; }
+    /// <summary>兵種的底子：體力、傷害。0 步兵 1 騎兵 2 傘騎 3 精兵</summary>
+    public static (float, float) Base(int kind) => kind == 1 ? (105, 1.08f) : kind == 2 ? (170, 1.25f) : kind == 3 ? (175, 1.3f) : (90, 1);
+    /// <summary>給玩家看的戰力，普通新兵大約 100。</summary>
+    public static int Might(int key)
+    {
+        var t = All[Ix(key / 100)]; var (h, d) = Base(key / 10 % 10); h *= t.hp; d *= t.dmg; float a = t.armor, s = t.aim, m = t.melee; for (int i = 0; i < key % 10; i++) t.Grow(ref h, ref d, ref a, ref s, ref m);
+        return Mathf.RoundToInt(100 * Mathf.Sqrt(h / 90 / a * d * (.5f + .3f * m + .2f / s) * (.7f + .3f * t.speed)));
+    }
+
     /// <summary>騎兵不拿笨重的長槍械。</summary>
     public Weapon PickMounted() { for (int i = 0; i < 6; i++) { var w = Pick(); if (w.Id != 27 && w.Id != 22) return w; } return Weapon.Dadao; }
 
     /// <summary>base 體力與傷害倍率乘上派系特色。</summary>
     public void Apply(Npc n, float baseHp, float baseDmg = 1)
     {
-        n.maxHp = n.hp = Mathf.Round(baseHp * hp); n.dmgMul = baseDmg * dmg; n.armor = armor; n.speedMul = speed; n.aimMul = aim; n.meleeMul = melee;
+        // 歷史大勢會讓這一派變強或變弱
+        float e = Chronicle.Era((Fac)System.Array.IndexOf(All, this)); n.maxHp = n.hp = Mathf.Round(baseHp * hp * e); n.dmgMul = baseDmg * dmg * (1 + e) / 2; n.armor = armor; n.speedMul = speed; n.aimMul = aim; n.meleeMul = melee;
     }
 }
 
 /// <summary>人物頭上的派系徽章。</summary>
 public partial class HUD
 {
-    public static readonly string[] BadgeChar = { "義", "直", "奉", "皖", "桂", "滇", "晉", "西", "川", "粵", "魯", "東", "湘", "黔", "馬", "新", "國", "紅", "日", "匪" };
+    public static readonly string[] BadgeChar = { "義", "直", "奉", "皖", "桂", "滇", "晉", "西", "川", "粵", "魯", "東", "湘", "黔", "馬", "新", "國", "共", "日", "匪" };
     readonly Texture2D[] badge = new Texture2D[BadgeChar.Length]; readonly Dictionary<Npc, (float t, bool see)> seen = new Dictionary<Npc, (float, bool)>();
 
     static Texture2D MakeBadge(Color c)
@@ -84,7 +106,7 @@ public partial class HUD
         foreach (var a in Actor.All)
         {
             if (!(a is Npc n) || n.dead || (int)n.fac >= BadgeChar.Length || n.w == null) continue;
-            float d = Vector3.Distance(n.transform.position, eye); if (d > 60 || d < 1.5f) continue;
+            float d = Vector3.Distance(n.transform.position, eye); if (d > (n.follower && Game.I.party.Count > 30 ? 14 : 60) || d < 1.5f) continue;      // 帶大部隊時自己人只標近的，畫面不會全是徽章
             var top = n.transform.position + Vector3.up * (n.Mounted ? 2.95f : 2.12f); var v = cam.WorldToScreenPoint(top); if (v.z < 0) continue;
             if (!seen.TryGetValue(n, out var k) || Time.unscaledTime - k.t > .35f) seen[n] = k = (Time.unscaledTime + Random.value * .1f, !Physics.Linecast(eye, top, Art.StaticMask));
             if (!k.see) continue; float size = Mathf.Lerp(34, 18, d / 45); bool named = n.title != null && d < 22 || n.army != null && n.title != null;

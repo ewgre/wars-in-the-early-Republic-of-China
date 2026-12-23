@@ -136,6 +136,18 @@ def Stage():
 
 
 @model
+def Stair():
+    """城牆內側的石階"""
+    p = Part("Stair")
+    p.box((0, 2.2, 2.7), (2.4, 2.3, 6.4), BRICK)
+    p.box((0, 2.2, 5.87), (2.5, 2.4, .1), STONE)
+    p.box((0, .72, 5.55), (1.7, .42, .24), STONE)
+    for i in range(19):
+        z = 5.92 - (i + 1) * .296
+        p.box((1.2 + (i + .5) * .44, 2.2, z / 2 - .25), (.46, 2.2, z + .5), BRICK if i % 2 else BRICK_L)
+        p.box((1.2 + (i + .5) * .44, 2.2, z - .02), (.5, 2.3, .06), STONE)
+    return [p]
+@model
 def GateFort():
     """雙圓塔城門"""
     p = Part("GateFort")

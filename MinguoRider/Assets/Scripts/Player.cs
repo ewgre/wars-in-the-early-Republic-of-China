@@ -37,13 +37,13 @@ public partial class Player : Actor
     public void ClearGear() { bag.Clear(); for (int i = 0; i < worn.Length; i++) worn[i] = -1; RecalcGear(); }
     public void RecalcGear()
     {
-        armor = meleeMul = moveMul = aimMul = reloadMul = 1; maxHp = 150 + Game.I.SkillHp; dmgMul = Game.I.SkillDmg;
+        armor = meleeMul = moveMul = aimMul = reloadMul = 1; maxHp = 150 + Game.I.SkillHp; dmgMul = Game.I.SkillDmg; armor *= 1 - Game.I.SkillGuard;
         foreach (int k in worn)
         {
             if (k < 0) continue; var g = Gear.All[k];
             armor *= 1 - g.guard; maxHp += g.hp; meleeMul += g.melee; moveMul += g.speed; aimMul *= 1 - g.aim; reloadMul *= 1 - g.reload;
         }
-        hp = Mathf.Min(hp, maxHp); Dress();
+        armor = Mathf.Max(armor, .25f); hp = Mathf.Min(hp, maxHp); Dress();      // 減傷最多 75%
     }
 
     // ------------------------------------------------------------ 外觀：穿什麼就看得到什麼
@@ -64,8 +64,9 @@ public partial class Player : Actor
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
-        if (dead || Game.I.over) return;
+        if (dead || Game.I.over || from != null && d < 9000 && Safe) return;
         if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
+        if (from is Npc dn && dn.duel && d >= hp - 15) { hp = 15; Game.I.DuelOver(false, "你被打趴了"); return; }
         hurtAt = Time.time; HUD.hurt = 1;
         base.Damage(d * (Driving ? .4f : 1), from, point, dir);
     }
@@ -78,9 +79,14 @@ public partial class Player : Actor
         Game.I.PlayerDown(from);
     }
 
+    float safeUntil;
+    /// <summary>剛醒來的十秒內敵人不會找上你；選單開著不算時間，自己先動手就失效。</summary>
+    public bool Safe { get { if (Time.time >= safeUntil) return false; if (HUD.Modal) safeUntil = Time.time + 10; return true; } }
+    public void Unsafe() => safeUntil = 0;
+
     public void Respawn(Vector3 p)
     {
-        dead = false; watch = null; hp = maxHp; stamina = 100; hitbox.enabled = true; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero;
+        safeUntil = Time.time + 10; dead = false; watch = null; hp = maxHp; stamina = 100; hitbox.enabled = true; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero;
         Teleport(p);
     }
 
@@ -88,7 +94,7 @@ public partial class Player : Actor
     {
         if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
         if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q;      // 找不到落腳點也要放在地面上，不能掉到地底
-        cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
+        high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
 
     public void SetSlot(int s)
@@ -102,7 +108,7 @@ public partial class Player : Actor
     {
         if (!h.owned)
         {
-            h.owned = true;
+            h.owned = true; if (h.led) h.Freed();
         }
         horse = h; h.rider = this; cc.enabled = false; seated = true; blocking = false;
         yaw = h.transform.eulerAngles.y;
@@ -138,7 +144,7 @@ public partial class Player : Actor
     }
 
     /// <summary>直接放到某一點，不貼導航網格（上下城牆）。</summary>
-    public void Place(Vector3 p) { cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0; }
+    public void Place(Vector3 p) { high = false; cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0; }
 
     // ------------------------------------------------------------ 互動
     void FindUse()
@@ -163,7 +169,7 @@ public partial class Player : Actor
         foreach (var h in Horse.All)
         {
             float d = Vector3.Distance(me, h.transform.position);
-            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.loose ? "[F] 騎上無主的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
+            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.loose ? "[F] 騎上無主的馬" : h.led ? "[F] 搶走被牽著的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
         }
         foreach (var v in Vehicle.All)
         {
@@ -177,7 +183,6 @@ public partial class Player : Actor
         }
         if (use != null) return;
         foreach (var b in Boat.All) if (b.Gap(me) < (World.Shore(me.x, me.z) < 6 ? 14 : 26)) { int men = Game.I.party.FindAll(n => n && !n.dead).Count; prompt = men > 0 ? $"[F] 上船出海（全隊 {men} 人一起）" : "[F] 上船出海"; use = () => Game.I.Board(b); return; }
-        var wall = Game.I.WallUse(out var climb); if (wall != null) { prompt = wall; use = climb; return; }
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
             { prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
@@ -210,7 +215,7 @@ public partial class Player : Actor
         }
         if (car)
         {
-            car.Input(z, x, !ui && Input.GetKey(KeyCode.Space));
+            if (testDrive.HasValue) { var td = testDrive.Value; car.Input(td.x, td.y, td.x < -.5f); } else car.Input(z, x, !ui && Input.GetKey(KeyCode.Space));
             if (!ui && Input.GetKeyDown(KeyCode.H)) { Sfx.Play("horn", car.transform.position); Game.Noise(car.transform.position, 9); }
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
             return;
@@ -262,6 +267,14 @@ public partial class Player : Actor
         CameraTick();
     }
 
+    Vector3 ledge; bool high;
+    /// <summary>沒走石階、直接從城牆上掉下來就摔死；騎著馬也一樣。</summary>
+    public void FallCheck(Vector3 p, bool ground)
+    {
+        if (!ground) return; if (high && ledge.y - p.y > 3.2f && (ledge - p).magnitude < 25) { high = false; ledge = p; var h = horse; if (h) { Dismount(false); h.Damage(9999, null); } HUD.Toast("從城牆上摔了下來……"); hp = Mathf.Min(hp, 1); Damage(9999, null, Chest, Vector3.down); return; }
+        ledge = p; high = Game.OnRampart(p);
+    }
+
     void Walk(float x, float z, bool shift, bool jump, float dt)
     {
         var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(x, 0, z).normalized;
@@ -277,7 +290,7 @@ public partial class Player : Actor
         var want = dir * sp; float k = 1 - Mathf.Exp(-12 * dt);
         var flat = Vector3.Lerp(new Vector3(velocity.x, 0, velocity.z), want, k);
         if (cc.isGrounded) { vy = -3; if (jump) vy = 6; } else vy -= 17 * dt;
-        velocity = flat; cc.Move((flat + Vector3.up * vy) * dt);
+        velocity = flat; cc.Move((flat + Vector3.up * vy) * dt); FallCheck(transform.position, cc.isGrounded);
         if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
         if (World.Sea(transform.position.x, transform.position.z)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
         var face = aiming || Attacking || blocking ? CamForward : flat;
@@ -341,7 +354,7 @@ public partial class Player : Actor
 
     void CameraTick()
     {
-        if (FaceCam()) return;
+        if (dead) CarryPose(); if (FaceCam()) return;
         float dt = Time.deltaTime;
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
@@ -361,7 +374,7 @@ public partial class Player : Actor
     }
 
     // 自動測試用
-    public bool testRide, testWalk;
+    public bool testRide, testWalk; public Vector2? testDrive;
     public void JumpNear(Vector3 p) { if (Vector3.Distance(p, transform.position) > 12) Teleport(p + Vector3.right * 4); }
     public void TestLook(float y, float p) { yaw = y; pitch = p; }
     public void TestAttack(int dir) { StartWind(dir); }

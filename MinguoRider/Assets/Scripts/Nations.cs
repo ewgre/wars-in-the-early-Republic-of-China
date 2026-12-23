@@ -9,7 +9,7 @@ public static class Factions
 {
     public const int N = 22;
     /// <summary>第 0 個是玩家自己的派系，打下第一座城後可以改名。</summary>
-    public static readonly string[] Name = { "義軍", "直系", "奉系", "皖系", "桂系", "滇系", "晉系", "西北軍", "川軍", "粵系", "魯軍", "東南聯軍", "湘軍", "黔軍", "馬家軍", "新疆軍", "國民革命軍", "紅軍", "日軍", "土匪", "百姓", "巡警" };
+    public static readonly string[] Name = { "義軍", "直系", "奉系", "皖系", "桂系", "滇系", "晉系", "西北軍", "川軍", "粵系", "魯軍", "東南聯軍", "湘軍", "黔軍", "馬家軍", "新疆軍", "國民革命軍", "共軍", "日軍", "土匪", "百姓", "巡警" };
     public static readonly string[] Model = { "Farmer", "Warlord", "Fengtian", "Wan", "Guangxi", "Dian", "Jin", "Xibei", "Chuan", "Yue", "Lu", "Su", "Xiang", "Qian", "Majia", "Xinjiang", "Nra", "RedArmy", "Japan", "Bandit", "CivMan", "Police" };
     public static readonly Color[] Color =
     {

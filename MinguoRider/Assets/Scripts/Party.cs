@@ -12,21 +12,27 @@ public partial class Game
     static readonly int[] RankXp = { 50, 120, 260 }, RankCost = { 25, 60, 120 };
     static readonly string[] RankName = { "新兵", "老兵", "精銳", "王牌" }, KindName = { "步兵", "騎兵", "黑衣傘騎", "精兵" };
     public static int KeyOf(int[] u) => u[0] * 100 + u[1] * 10 + u[2];
-    public static string UnitName(int key) => Factions.Name[key / 100] + KindName[key / 10 % 10] + "・" + RankName[key % 10];
-    public static bool CanUp(int[] u) => u[2] < RankMax && u[3] >= RankXp[u[2]];
-    public static int UpCost(int key) => key % 10 < RankMax ? RankCost[key % 10] : 0;
+    public static string UnitName(int key) => Factions.Name[key / 100] + KindName[key / 10 % 10] + "・" + (key % 10 > 0 && key % 10 >= Trait.TopRank(key / 100) ? Trait.Ace(key / 100) : RankName[key % 10]);
+    public static bool CanUp(int[] u) => u[2] < Trait.TopRank(u[0]) && u[3] >= RankXp[u[2]];
+    public static int UpCost(int key) => key % 10 < Trait.TopRank(key / 100) ? RankCost[key % 10] : 0;
     public IEnumerable<Npc> Men(int key) => party.Where(n => n && n.unit != null && KeyOf(n.unit) == key);
 
-    public static int NextXp(int key) => key % 10 < RankMax ? RankXp[key % 10] : 0;
-    static void RankStats(Npc n) { n.maxHp = Mathf.Round(n.maxHp * 1.2f); n.hp = n.maxHp; n.dmgMul *= 1.12f; n.armor *= .94f; n.aimMul *= .9f; }
+    public static int NextXp(int key) => key % 10 < Trait.TopRank(key / 100) ? RankXp[key % 10] : 0;
+    static void RankStats(Npc n, int f) { Trait.Of((Fac)f).Grow(ref n.maxHp, ref n.dmgMul, ref n.armor, ref n.aimMul, ref n.meleeMul); n.maxHp = Mathf.Round(n.maxHp); n.hp = n.maxHp; }
 
     /// <summary>依紀錄把一名士兵重新做出來：兵種、階級、武器與馬都一樣。</summary>
     Npc Raise(int[] u, Vector3 p)
     {
         var f = (Fac)u[0]; Npc n;
-        if (u[1] == 2) { n = GuardRider(f, p); n.Arm(Weapon.All[u[4]]); } else { n = Npc.Make(Factions.Model[u[0]], f, p, Weapon.All[u[4]], u[5] == 1); Trait.Of(f).Apply(n, u[1] == 3 ? 175 : 90, u[1] == 3 ? 1.3f : 1); }
-        for (int i = 0; i < u[2]; i++) RankStats(n); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; return n;
+        if (u[1] == 2) { n = GuardRider(f, p); n.Arm(Weapon.All[u[4]]); } else { n = Npc.Make(Factions.Model[u[0]], f, p, Weapon.All[u[4]], u[5] == 1); var (bh, bd) = Trait.Base(u[1] == 0 && u[5] == 1 ? 1 : u[1]); Trait.Of(f).Apply(n, bh, bd); }
+        for (int i = 0; i < u[2]; i++) RankStats(n, u[0]); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; return n;
     }
+
+    /// <summary>人越多排得越寬：十幾人四人一排，兩百人二十人一排。</summary>
+    public static int Wide(int n) => Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(n * 2)), 4, 20);
+
+    /// <summary>帶得多時一次招十名。</summary>
+    void Ten(Action<string, int, Action> buy, string t, int c, Action a) { int k = Mathf.Min(10, PartyMax - party.Count); if (PartyMax >= 30 && k >= 5) buy($"{t} ×{k}", c * k, () => { for (int i = 0; i < k; i++) a(); }); }
 
     float hintAt = -99;
     void UnitXp(Npc n, int k)
@@ -40,17 +46,18 @@ public partial class Game
     {
         int k = 0; foreach (var n in Men(key).Where(x => CanUp(x.unit)).ToList())
         {
-            if (k >= max || !Pay(UpCost(key))) break; var u = n.unit; u[3] -= RankXp[u[2]]; u[2]++; RankStats(n); k++;
+            if (k >= max || !Pay(UpCost(key))) break; var u = n.unit; u[3] -= RankXp[u[2]]; u[2]++; RankStats(n, u[0]); k++;
             if (u[2] == 2 && u[4] < 4) { u[4] += 4; n.Arm(Weapon.All[u[4]]); }      // 精銳換上精良武器
+            if (u[2] == RankMax) { u[4] = Trait.AceArm(u[0], u[4]); if (n.w.Id != u[4]) n.Arm(Weapon.All[u[4]]); }
         }
-        if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}升為{RankName[key % 10 + 1]}"); else if (!Men(key).Any(x => CanUp(x.unit))) HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return k;
+        if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}升為{UnitName(key + 1)}，戰力 {Trait.Might(key)} → {Trait.Might(key + 1)}"); else if (!Men(key).Any(x => CanUp(x.unit))) HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return k;
     }
 
     // ============================================================ 留守村莊
     /// <summary>人在哪一座村莊裡；不在村莊就是 null。</summary>
     public Site Camp { get { var s = Local; return s.kind == SiteKind.Village && Flat(s.Pos, Player.I.transform.position) < 45 ? s : null; } }
 
-    void Settle(Npc n, Site s) { n.fac = Fac.Player; n.post = n.site = s; n.follower = false; n.target = null; n.home = s.Pos; n.wander = 14; s.npcs.Add(n); }
+    void Settle(Npc n, Site s) { n.lead = null; n.fac = Fac.Player; n.post = n.site = s; n.follower = false; n.target = null; n.home = s.Pos; n.wander = 14; s.npcs.Add(n); }
 
     /// <summary>把部下留在目前的村莊當守軍，只有友軍或中立的村莊可以。</summary>
     public int Leave(int key, int max = 1)
@@ -80,11 +87,11 @@ public partial class Game
     void FillStash(Site s) { foreach (var u in s.stash) if (!s.npcs.Any(x => x && x.unit == u)) { var n = Raise(u, Near(s, 10)); Settle(n, s); n.dmgMul *= gear; n.Band(); } }
 
     // ============================================================ 夥伴：技能與裝備
-    public static readonly string[] HeroSkill = { "生命", "攻擊", "槍法" }; static readonly string[] HeroText = { "生命上限 +20", "傷害 +7%", "準度 +6%" };
+    public static readonly string[] HeroSkill = { "生命", "攻擊", "槍法", "統帥" }; static readonly string[] HeroText = { "生命上限 +20", "傷害 +7%", "準度 +6%", "多帶 2 名士兵" };
 
     void HeroXp(Hero h, int k)
     {
-        if (h.level >= LevelMax) return; h.xp += k; bool up = false; while (h.level < LevelMax && h.xp >= Need(h.level)) { h.xp -= Need(h.level); h.level++; h.points++; up = true; }
+        h.xp += k; bool up = false; while (h.xp >= Need(h.level)) { h.xp -= Need(h.level); h.level++; h.points++; up = true; }
         if (up) HUD.Toast($"{h.name}升到 {h.level} 級！按 P 幫他分配技能點");
     }
 
@@ -92,19 +99,19 @@ public partial class Game
     public void Refit(Hero h)
     {
         var n = h.npc; if (!n || n.dead) return; float r = n.maxHp > 0 ? n.hp / n.maxHp : 1;
-        n.maxHp = 260 + h.extra + h.skill[0] * 20; n.armor = n.meleeMul = n.speedMul = n.reloadMul = 1; n.aimMul = 1 - h.skill[2] * .06f; n.dmgMul = h.dmg * gear * (1 + h.skill[1] * .07f);
+        n.maxHp = h.hp0 + h.extra + h.skill[0] * 20; n.armor = h.tough; n.meleeMul = h.melee; n.speedMul = h.speed; n.reloadMul = h.reload; n.aimMul = h.aim * Mathf.Pow(.94f, h.skill[2]); n.dmgMul = h.dmg * gear * (1 + h.skill[1] * .07f);
         foreach (int k in h.worn) { if (k < 0) continue; var g = Gear.All[k]; n.maxHp += g.hp; n.armor *= 1 - g.guard; n.meleeMul += g.melee; n.speedMul += g.speed; n.aimMul *= 1 - g.aim; n.reloadMul *= 1 - g.reload; }
         n.hp = n.maxHp * r; if (n.w != h.Held) n.Arm(h.Held); n.Dress(h.worn, h.model == "CivWoman");
     }
 
-    public bool HeroLearn(Hero h, int i) { if (h.points <= 0 || h.skill[i] >= SkillMax) return false; h.points--; h.skill[i]++; Refit(h); Sfx.Play("coin", Player.I.transform.position); return true; }
+    public bool HeroLearn(Hero h, int i) { if (h.points <= 0 || h.skill[i] >= h.cap[i]) return false; h.points--; h.skill[i]++; Refit(h); Sfx.Play("coin", Player.I.transform.position); return true; }
     public static string HeroSummary(Hero h) { var n = h.npc; return $"減傷 {(1 - n.armor) * 100:0}%　生命 {n.hp:0}/{n.maxHp:0}　傷害 ×{n.dmgMul:0.00}　近戰 +{(n.meleeMul - 1) * 100:0}%　腳程 +{(n.speedMul - 1) * 100:0}%　準度 +{(1 - n.aimMul) * 100:0}%"; }
 
     public void HeroMenu(Hero h)
     {
-        if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) };
-        for (int i = 0; i < 3; i++) { int k = i; o.Add(($"{HeroSkill[i]}　{h.skill[i]}/{SkillMax}　{(h.skill[i] >= SkillMax ? "已滿" : "加一點：" + HeroText[i])}", () => { if (!HeroLearn(h, k)) HUD.Toast(h.skill[k] >= SkillMax ? HeroSkill[k] + "已經練滿了" : $"{h.name}沒有技能點，讓他多殺敵"); HeroMenu(h); })); }
-        o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu(h.name, $"等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
+        if (h.guard != null) { GuardMenu(h); return; } if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) }; HeroOrders(h, o);
+        for (int i = 0; i < 4; i++) { int k = i; o.Add(($"{HeroSkill[i]}　{h.skill[i]}/{h.cap[i]}　{(h.skill[i] >= h.cap[i] ? "已滿" : "加一點：" + HeroText[i])}", () => { if (!HeroLearn(h, k)) HUD.Toast(h.skill[k] >= h.cap[k] ? HeroSkill[k] + "已經練滿了" : $"{h.name}沒有技能點，讓他多殺敵"); HeroMenu(h); })); }
+        o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu($"{h.name}（{h.role}）", $"{h.forte}\n等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
     }
 
     // ============================================================ 存檔
@@ -114,13 +121,14 @@ public partial class Game
     {
         d.units = Flat6(party.Where(n => n.unit != null).Select(n => n.unit)); d.stash = Flat6(World.Sites.SelectMany(s => s.stash)); d.stashAt = World.Sites.SelectMany((s, i) => s.stash.Select(_ => i)).ToArray();
         d.storeItem = World.Sites.SelectMany(s => s.store).ToArray(); d.storeAt = World.Sites.SelectMany((s, i) => s.store.Select(_ => i)).ToArray(); d.cash = World.Sites.Select(s => s.cash).ToArray();
-        d.heroLv = Heroes.SelectMany(h => new[] { h.xp, h.level, h.points, h.skill[0], h.skill[1], h.skill[2], h.Held.Id, h.extra }.Concat(h.worn)).ToArray(); d.face = Player.I.face; d.shape = Player.I.shape;
+        d.lostItem = World.Sites.SelectMany(s => s.lost).ToArray(); d.lostAt = World.Sites.SelectMany((s, i) => s.lost.Select(_ => i)).ToArray();
+        d.heroLv = Heroes.SelectMany(h => new[] { h.xp, h.level, h.points, h.skill[0], h.skill[1], h.skill[2], h.Held.Id, h.extra }.Concat(h.worn).Append(h.skill[3])).ToArray(); d.face = Player.I.face; d.shape = Player.I.shape; SaveGuards(d);
     }
 
     /// <summary>先還原各地的物品庫、守軍與夥伴的成長；沒有這些資料的舊存檔會自動換算。</summary>
     void LoadParty(SaveData d)
     {
-        foreach (var s in World.Sites) { s.stash.Clear(); s.store.Clear(); s.cash = 0; } vaultSite = null;
+        foreach (var s in World.Sites) { s.stash.Clear(); s.store.Clear(); s.lost.Clear(); s.cash = 0; } vaultSite = null; if (d.lostAt != null && d.lostItem != null) for (int i = 0; i < d.lostAt.Length; i++) World.Sites[d.lostAt[i]].lost.Add(d.lostItem[i]);
         if (d.stashAt != null && d.stash != null) for (int i = 0; i < d.stashAt.Length; i++) World.Sites[d.stashAt[i]].stash.Add(Cut(d.stash, i));
         if (d.cash != null && d.cash.Length == World.Sites.Count) { for (int i = 0; i < d.cash.Length; i++) World.Sites[i].cash = d.cash[i]; for (int i = 0; i < d.storeAt.Length; i++) World.Sites[d.storeAt[i]].store.Add(d.storeItem[i]); }
         else if (d.vaultMoney > 0 || d.vault != null && d.vault.Length > 0)      // 以前各地互通，全部放到離你最近的那一座
@@ -129,7 +137,7 @@ public partial class Game
         }
         for (int i = 0; i < Heroes.Length; i++)
         {
-            var h = Heroes[i]; const int L = 13; bool ok = d.heroLv != null && d.heroLv.Length == Heroes.Length * L; int[] a = ok ? d.heroLv.Skip(i * L).Take(L).ToArray() : new[] { 0, 1, 0, 0, 0, 0, h.w.Id, 0, -1, -1, -1, -1, -1 };
+            var h = Heroes[i]; int L = d.heroLv != null && d.heroLv.Length == Heroes.Length * 13 ? 13 : 14; bool ok = d.heroLv != null && d.heroLv.Length == Heroes.Length * L; int[] a = ok ? d.heroLv.Skip(i * L).Take(L).ToArray() : new[] { 0, 1, 0, 0, 0, 0, h.w.Id, 0 }.Concat(h.start).ToArray(); h.skill[3] = a.Length > 13 ? a[13] : 0;
             h.xp = a[0]; h.level = a[1]; h.points = a[2]; for (int k = 0; k < 3; k++) h.skill[k] = a[3 + k]; h.arm = Weapon.All[a[6]]; h.extra = a[7]; for (int k = 0; k < 5; k++) h.worn[k] = a[8 + k];
         }
         Player.I.SetFace(d.face, d.shape);
@@ -149,9 +157,10 @@ public partial class HUD
         bool Row(float ry, string a, string b, bool sel, Color c) { bool hit = GUI.Button(new Rect(0, ry, cw - 24, 46), a, btn); if (sel) Box(0, ry, 5, 46, Gold); Label(cw - 330, ry + 9, 292, 30, b, Right(small), c); small.alignment = TextAnchor.UpperLeft; return hit; }
         // 左：跟著你的人
         Label(x + 30, y + 100, cw, 34, "跟著你的人", txt, Gold); var heroes = g.party.Where(n => n && n.hero != null).ToList(); var mine = g.party.Where(n => n && n.unit != null).GroupBy(n => Game.KeyOf(n.unit)).OrderByDescending(k => k.Key % 10).ThenBy(k => k.Key).ToList();
-        scA = GUI.BeginScrollView(new Rect(x + 30, y + 140, cw, 600), scA, new Rect(0, 0, cw - 20, (heroes.Count + mine.Count) * 52)); float ly = 0;
-        foreach (var n in heroes) { var e = n.hero; if (Row(ly, $"{e.name}　等級 {e.level}", e.points > 0 ? $"{e.points} 點技能點可用" : "技能、裝備", false, e.points > 0 ? Gold : Paper)) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
-        foreach (var k in mine) { int up = k.Count(n => Game.CanUp(n.unit)); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}", up > 0 ? $"{up} 人可以升級" : k.Key % 10 == Game.RankMax ? "已是最高階" : $"平均經驗 {k.Average(n => n.unit[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
+        scA = GUI.BeginScrollView(new Rect(x + 30, y + 140, cw, 600), scA, new Rect(0, 0, cw - 20, (heroes.Count + mine.Count + g.Heroes.Count(k => k.guard != null)) * 52)); float ly = 0;
+        foreach (var n in heroes) { var e = n.hero; if (Row(ly, $"{e.name}・{e.role}　等級 {e.level}", e.points > 0 ? $"{e.points} 點技能點可用" : $"帶兵 {g.MenOf(e).Count()} 人", false, e.points > 0 ? Gold : Paper)) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
+        foreach (var e in g.Heroes) if (e.guard != null) { if (Row(ly, $"{e.name}　鎮守{e.guard.name}", $"手下 {e.squad.Count} 人", false, new Color(.7f, .85f, 1))) { g.GuardMenu(e); GUI.EndScrollView(); return; } ly += 52; }
+        foreach (var k in mine) { int up = k.Count(n => Game.CanUp(n.unit)); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}　戰力 {Trait.Might(k.Key)}", up > 0 ? $"{up} 人可升級" : Game.NextXp(k.Key) == 0 ? "已是最高階" : $"平均經驗 {k.Average(n => n.unit[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
         GUI.EndScrollView(); if (heroes.Count + mine.Count == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
         // 右：守軍
         float rx = x + 30 + cw + 25; Label(rx, y + 100, cw, 34, camp != null ? $"{camp.name}的守軍　{camp.stash.Count}/{Game.StashMax}" : "留守各地的部隊", txt, Gold);

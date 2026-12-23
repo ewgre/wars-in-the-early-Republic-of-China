@@ -5,7 +5,7 @@ using UnityEngine.AI;
 public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero }
 
 /// <summary>NPC：平民、駐軍、行軍隊伍、巡警、玩家部下共用一套行為。</summary>
-public class Npc : Actor
+public partial class Npc : Actor
 {
     public Role role; public Site site; public Vector3 home; public float wander = 8;
     public Vector3? march; public bool follower, squad, questTarget, angry, legend; public string title; public Site homeSite; public Hero hero;
@@ -14,7 +14,8 @@ public class Npc : Actor
     Renderer[] rends;
     public override bool Mounted => horse != null;
 
-    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall; float dropT = -1; Vector3 dropA, dropB; List<GameObject> band; public Army army;
+    bool shaded = true; static int made; readonly int slotId = made++;
+    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall, posting; readonly List<Vector3> climb = new List<Vector3>(); float climbWait; Vector3 postAt, postDir; List<GameObject> band; public Army army; public Component errand; public float errandUntil, leaveAt; public Vector3 leaveTo; public bool routed; public Horse led; public readonly List<int> haul = new List<int>();
     public int[] unit; public Site post; public float reloadMul = 1;      // 士兵的經驗紀錄（見 Party.cs）、駐守的村莊
     readonly List<GameObject> kit = new List<GameObject>(); Mesh ownHead;
 
@@ -54,24 +55,44 @@ public class Npc : Actor
         foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);
     }
 
-    public bool aboard;
+    public bool aboard, below;      // below：甲板站不下，待在船艙裡
     /// <summary>上船：站在甲板的位置上，跟著船走。</summary>
-    public void Aboard(Transform ship, Vector3 at) { aboard = true; target = null; march = null; aiming = blocking = false; wind = -1; ag.enabled = false; ag.baseOffset = 0; hitbox.enabled = false; velocity = Vector3.zero; transform.SetParent(ship); transform.localPosition = at; transform.localRotation = Quaternion.identity; }
-    public void Ashore(Vector3 at) { transform.SetParent(null); transform.SetPositionAndRotation(at, Quaternion.Euler(0, transform.eulerAngles.y, 0)); ag.enabled = true; ag.Warp(at); hitbox.enabled = !dead; aboard = false; }
+    public void Aboard(Transform ship, Vector3 at, bool hold = false) { aboard = true; below = hold; target = null; march = null; aiming = blocking = false; wind = -1; ag.enabled = false; ag.baseOffset = 0; hitbox.enabled = false; velocity = Vector3.zero; transform.SetParent(ship); transform.localPosition = at; transform.localRotation = Quaternion.identity; }
+    public void Ashore(Vector3 at) { transform.SetParent(null); transform.SetPositionAndRotation(at, Quaternion.Euler(0, transform.eulerAngles.y, 0)); ag.enabled = true; ag.Warp(at); hitbox.enabled = !dead; aboard = below = false; }
 
     /// <summary>站上城牆：牆頂沒有導航網格，守在原地射擊。</summary>
-    public void Post(Vector3 p, int k, Vector3 face)
+    public void Post(Vector3 p, int k, Vector3 face, bool now = true)
     {
         if (Mounted) { DestroyImmediate(horseBody.gameObject); horse = null; horseBody = null; seated = false; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f; body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14; rends = GetComponentsInChildren<Renderer>(); }      // 馬留在城下
         if (w == null || w.kind != 2) { Equip(Weapon.Rifle); ammo = w.mag; Art.SetLayer(weaponGo, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
-        ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; slot = k; march = null; target = null; home = p;
+        slot = k; march = null; target = null; postAt = p; postDir = face; if (!now) { posting = true; return; }
+        ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; home = p;
     }
 
-    /// <summary>城門破了，跳回城內巷戰。</summary>
+    float Lateral(Vector3 p) => Vector3.Dot(p - Game.I.battleSite.Pos, Vector3.Cross(Vector3.up, postDir));
+    /// <summary>城門破了，走石階下來巷戰。</summary>
     public void Unpost(Vector3 dir, float delay)
     {
-        onWall = false; target = null; dropA = transform.position; if (!World.OnNav(new Vector3(dropA.x, World.H(dropA.x, dropA.z), dropA.z) - dir * 5, 8, out dropB)) dropB = Game.I.battle.pos; dropT = 1 + delay * 2; home = dropB;
+        posting = false; target = null; if (!onWall) return; var way = Game.StairWay(Game.I.battleSite, postDir, Lateral(transform.position)); int from = climb.Count == 0 ? 0 : climb.Count > 3 ? 3 : climb.Count > 1 ? 1 : 0; climb.Clear(); for (int i = from; i < way.Length; i++) climb.Add(way[i]); climbWait = delay * 2; postAt = way[way.Length - 1]; home = postAt; down = true;
     }
+    bool down; public bool Climbing => climb.Count > 0;
+
+    void ClimbStep(float dt)
+    {
+        aiming = blocking = false; wind = -1; if ((climbWait -= dt) > 0) { Animate(0, dt); return; }
+        var d = climb[0] - transform.position; float m = 3.8f * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
+        if (climb.Count > 0) return; velocity = Vector3.zero;
+        if (down) { down = onWall = false; ag.enabled = true; if (World.OnNav(transform.position, 4, out var p)) ag.Warp(p); } else { home = postAt; transform.rotation = Quaternion.LookRotation(postDir); }
+    }
+
+    /// <summary>補上城牆：先跑到階底，再一級一級走上去。</summary>
+    void GoPost()
+    {
+        target = null; var s = Game.I.battleSite; if (s == null || !Game.I.Shut) { posting = false; return; } var way = Game.StairWay(s, postDir, Lateral(postAt)); var foot = way[way.Length - 1];
+        if (Flat2(foot - transform.position) > 2.2f) { Go(foot, 4.6f); return; }
+        posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); for (int i = way.Length - 1; i >= 0; i--) climb.Add(way[i]); climb.Add(postAt); climbWait = 0;
+    }
+    static float Flat2(Vector3 d) { d.y = 0; return d.magnitude; }
 
     /// <summary>城門關著時：走到位置上，用槍打門、用刀砍門。</summary>
     void GateWork(float dt)
@@ -116,6 +137,7 @@ public class Npc : Actor
     {
         if (dead || (ally && from is Player)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
+        if (duel && from is Player dp) { if (dp.w != null && dp.w.ranged) { Game.I.DuelOver(false, "比武不能開槍"); return; } if (d >= hp - maxHp * .2f) { Game.I.DuelOver(true, ""); return; } }
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
         if (from != null && from != this && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
         if (fac == Fac.Civil && !legend) Flee(from ? from.transform.position : point);
@@ -154,7 +176,7 @@ public class Npc : Actor
         Actor best = null; float bd = range;
         foreach (var a in All)
         {
-            if (a == this || a.dead || a is Npc s && s.aboard || a is Player u && u.boat || !Game.Hostile(this, a) || High(a) && (w == null || !w.ranged)) continue;
+            if (a == this || a.dead || a is Npc s && s.aboard || a is Player u && (u.boat || u.Safe) || !Game.Hostile(this, a) || leaveAt > 0 && a is Npc rt && rt.routed || High(a) && (w == null || !w.ranged)) continue;
             float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1);
             if (d < bd && (d < 9 && !Game.I.Shut && !onWall || See(a))) { bd = d; best = a; }
         }
@@ -171,9 +193,11 @@ public class Npc : Actor
 
     void Think()
     {
-        think = Random.Range(.3f, .5f);
+        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; }
         var pl = Player.I;
         if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > 110) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
+        if (captive > 0) { CaptiveThink(); return; }
+        if (Game.I.IsCarrier(this)) { CarryThink(); return; }
         if (fac == Fac.Civil && !(legend && angry))
         {
             if (Time.time < fleeUntil)
@@ -198,16 +222,25 @@ public class Npc : Actor
             }
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
-        float range = onWall ? 48 : legend ? 60 : follower ? (Game.I.order == 2 ? 70 : 26) : squad ? 42 : 36;
+        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : 26) : squad ? 42 : 36;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
-        if (target) return;
+        if (target) { errand = null; return; }
+        if (errand)      // 清理戰場
+        {
+            var at = errand.transform.position; if (errand is Horse eh && (eh.owned || eh.rider || eh.dead || eh.led)) { errand = null; return; }
+            if (new Vector2(at.x - transform.position.x, at.z - transform.position.z).magnitude < (errand is Horse ? 2.6f : 1.8f)) { Halt(); Game.I.Collect(this); return; }
+            if (Time.time > errandUntil || !World.OnNav(at, 4, out var ep)) { if (errand is Pickup ek) ek.calm = -60; else ((Horse)errand).calm = -60; errand = null; return; }
+            Go(ep, 3); return;
+        }
+        if (leaveAt > 0 && Time.time > leaveAt) { leaveAt = 0; march = leaveTo; }
         if (follower)
         {
-            if (Game.I.order == 0)
+            if (Captain()) return;
+            if (Game.I.order == 0 || Game.I.Carried || Ord == 2 && hero != null)
             {
                 int k = Game.I.party.IndexOf(this);
-                var t = pl.transform; var slot = pl.transform.position - t.forward * (3 + k / 4 * 2.2f) + t.right * ((k % 4 - 1.5f) * 2);
+                var t = pl.transform; int wide = Game.Wide(Game.I.party.Count); var slot = pl.transform.position - t.forward * (3 + k / wide * 2.2f) + t.right * ((k % wide - (wide - 1) / 2f) * 2);
                 float d = Vector3.Distance(slot, transform.position);
                 if (d > 85 && World.OnNav(pl.transform.position - pl.CamForward * 22, 10, out var tp)) { ag.Warp(tp); return; }
                 if (d > 1.6f && World.OnNav(slot, 4, out var s)) Go(s, d > 14 ? (Mounted ? 13 : 7.5f) : d > 5 ? 5 : 2.6f); else Halt();
@@ -234,7 +267,7 @@ public class Npc : Actor
         Face(to, dt);
         aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
         shot -= dt;
-        bool hold = follower && Game.I.order == 1;
+        bool hold = follower && Ord == 1;
         if (w.ranged)
         {
             if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }
@@ -269,14 +302,15 @@ public class Npc : Actor
     {
         float dt = Time.deltaTime;
         float cd = (Camera.main.transform.position - transform.position).sqrMagnitude;
-        bool vis = cd < 170 * 170;
+        bool vis = cd < 170 * 170 && !below;
         if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
+        bool shade = cd < (All.Count > 120 ? 38 * 38 : 110 * 110); if (shade != shaded) { shaded = shade; foreach (var r in rends) if (r) r.shadowCastingMode = shade ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; }      // 人多時遠處的人不算影子
         if (dead) { if (vis) Animate(0, dt); return; }
         if (aboard) { if (vis) Animate(0, dt); return; }
-        if (dropT > 0) { dropT -= dt * 2; float k = 1 - Mathf.Clamp01(dropT); transform.position = Vector3.Lerp(dropA, dropB, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 1.2f); if (dropT <= 0) { transform.position = dropB; ag.enabled = true; } Animate(0, dt); return; }
-        if ((think -= dt) <= 0) Think();
+        if (climb.Count > 0) { ClimbStep(dt); return; }
+        if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) target = null;
         velocity = ag.enabled ? ag.velocity : Vector3.zero;
-        if (target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
+        if (!posting && target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
         else if (gate && Game.I.Shut && w != null) GateWork(dt);
         else
         {
@@ -288,7 +322,7 @@ public class Npc : Actor
         if (w != null) TickMelee(dt, transform.forward);
         if (!vis) return;
         // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面
-        if (ag.enabled && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);
+        if (ag.enabled && (cd < 400 || (Time.frameCount + slotId) % 4 == 0) && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);
         float spd = velocity.magnitude;
         if (Mounted)
         {

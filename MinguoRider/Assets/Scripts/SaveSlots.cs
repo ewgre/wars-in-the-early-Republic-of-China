@@ -18,17 +18,28 @@ public partial class Game
         try
         {
             if (!File.Exists(SlotPath(k))) return null; var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(k)));
-            if (OldMap(d)) return Move(d); Grow(d);
+            if (OldMap(d)) return Move(d); Grow(d); Stretch(d);
             return d != null && d.owners != null && d.owners.Length == World.Sites.Count && d.rel != null && d.rel.Length == Factions.N && d.wars != null && d.wars.Length == war.Length ? d : null;
         }
         catch (Exception e) { Debug.LogWarning("存檔無法讀取 " + e.Message); return null; }
     }
 
-    /// <summary>後來才加的據點（漁村、台灣、日本）接在名單最後，舊進度補上它們的開局狀態。</summary>
+    /// <summary>後來才加的據點（漁村、台灣、日本，再來是各省省城）接在名單最後，舊進度補上它們的開局狀態。</summary>
     static void Grow(SaveData d)
     {
-        int n = World.Sites.Count; if (d == null || d.owners == null || d.owners.Length != 85 || n <= 85) return; var f = JsonUtility.FromJson<SaveData>(I.pristine); T[] Pad<T>(T[] a, T[] b) => a == null || a.Length != 85 ? b : a.Concat(b.Skip(85)).ToArray();
+        int n = World.Sites.Count; int had = d?.owners?.Length ?? 0; if (had != 85 && had != 108 || n <= had) return; var f = JsonUtility.FromJson<SaveData>(I.pristine); T[] Pad<T>(T[] a, T[] b) => a == null || a.Length != had ? b : a.Concat(b.Skip(had)).ToArray();
         d.owners = Pad(d.owners, f.owners); d.loyalty = Pad(d.loyalty, f.loyalty); d.tax = Pad(d.tax, f.tax); d.recruits = Pad(d.recruits, f.recruits); d.troops = Pad(d.troops, f.troops); if (d.vaultAt != null) d.vaultAt = Pad(d.vaultAt, f.vaultAt); if (d.cash != null) d.cash = Pad(d.cash, f.cash);
+    }
+
+    /// <summary>第 5 版把地圖放大了：人在據點附近就留在據點旁的同一個位置，其他地方照比例換算。</summary>
+    static void Stretch(SaveData d)
+    {
+        if (d == null || d.ver >= 5 || d.owners == null || d.owners.Length != World.Sites.Count) return; Vector3 Put(Vector3 p)
+        {
+            var s = World.Sites.OrderBy(k => (k.c / World.Big - new Vector2(p.x, p.z)).sqrMagnitude).First(); var off = new Vector2(p.x, p.z) - s.c / World.Big; if (off.magnitude < s.r + 20) return World.At(s.c.x + off.x, s.c.y + off.y); return World.At(p.x * World.Big, p.z * World.Big);
+        }
+        d.pos = Put(d.pos); if (d.armyPos != null) for (int i = 0; i < d.armyPos.Length; i++) d.armyPos[i] = Put(d.armyPos[i]); d.boats = null;
+        if (d.wars != null && d.wars.Length == Factions.N * Factions.N) foreach (var f in new[] { Fac.Feng, Fac.Wan }) d.wars[(int)f * Factions.N + (int)Fac.Japan] = d.wars[(int)Fac.Japan * Factions.N + (int)f] = false; d.ver = 5;
     }
 
     static bool OldMap(SaveData d) => d != null && d.rel != null && d.rel.Length == 16 && d.owners != null && d.owners.Length == 40 && d.wars != null && d.wars.Length == 256;
@@ -53,7 +64,7 @@ public partial class Game
         if (!File.Exists(SlotPath(k))) return SlotName(k) + "　（空的）";
         var d = ReadSlot(k); if (d == null) return SlotName(k) + "　（舊版或損壞，無法讀取）";
         int own = d.owners.Count(x => x == (int)Fac.Player); string rank = d.leader ? "世界領導者" : d.unified ? "一方霸主" : d.beat ? "新軍閥" : own > 0 ? "領主" : "江湖遊俠";
-        return $"{SlotName(k)}　第 {d.day} 天　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTime(SlotPath(k)):M/d HH:mm}";
+        return $"{SlotName(k)}　{Chronicle.Date(d.day)}　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTime(SlotPath(k)):M/d HH:mm}";
     }
 
     static int Latest() => Enumerable.Range(0, SlotCount + 1).Where(k => ReadSlot(k) != null).OrderByDescending(k => File.GetLastWriteTimeUtc(SlotPath(k))).DefaultIfEmpty(-1).First();

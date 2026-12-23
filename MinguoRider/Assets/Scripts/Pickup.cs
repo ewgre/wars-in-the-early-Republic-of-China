@@ -6,7 +6,7 @@ public class Pickup : MonoBehaviour
 {
     public static readonly List<Pickup> All = new List<Pickup>();
     public Weapon w; public int gear = -1; public bool spent;     // spent：玩家丟出來的槍，不再附贈子彈
-    float life = 180;
+    float life = 180; public bool spoils; public float calm;      // spoils：戰死者留下的，停火一陣子後會被勝方撿走（見 Spoils.cs）
     public string Name => gear >= 0 ? Gear.All[gear].name : w.name;
 
     /// <summary>戰死者留下的裝備包，越便宜的越常見。</summary>

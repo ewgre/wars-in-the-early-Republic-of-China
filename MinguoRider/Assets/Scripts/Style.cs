@@ -62,7 +62,7 @@ public class GrassField : MonoBehaviour
             if (Mathf.Abs(x - World.MidX) > World.HalfX - 5 || Mathf.Abs(z) > World.HalfZ - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;
             if (near != null)
             {
-                if (near.kind == SiteKind.Town && Mathf.Max(Mathf.Abs(x - near.c.x), Mathf.Abs(z - near.c.y)) < 64) continue;
+                if (near.kind == SiteKind.Town && Mathf.Max(Mathf.Abs(x - near.c.x), Mathf.Abs(z - near.c.y)) < near.half + 4) continue;
                 if (keep > Mathf.InverseLerp(near.r * .55f, near.r, Vector2.Distance(near.c, new Vector2(x, z))) + .08f) continue;
             }
             if (World.RoadDist(x, z) < 3.4f + keep * 1.4f) continue;

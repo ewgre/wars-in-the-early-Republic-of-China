@@ -34,16 +34,20 @@ public partial class Game
     }
 
     // ============================================================ 倒下：昏迷時弟兄們繼續打，打贏就被送到旅館，打輸才被俘
-    public int downFriends, downFoes; public readonly List<Npc> downList = new List<Npc>(); float downFor, downCheck; int verdict;
+    public int downFriends, downFoes; public readonly List<Npc> downList = new List<Npc>(); float downFor, downCheck; int verdict, downQuiet, downSide = -1; const float DownR = 170;      // downSide：打倒你的那一派
     public bool Down => downT > 0; public bool Waiting => downT > 0 && downFriends > 0;
 
-    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = 0; downFriends = downFoes = 0; downList.Clear(); HUD.Toast("你倒下了……"); }
+    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = downQuiet = 0; downSide = from is Npc c && !c.ally && c.fac != Fac.Player && (c.fac < Fac.Civil || c.fac == Fac.Police) ? (int)Side(c) : -1; downFriends = downFoes = 0; downList.Clear(); Shun(); CarryReset(); HUD.Toast("你倒下了……"); }
 
     void CountDown()
     {
         var at = Player.I.transform.position; var friends = downList; friends.Clear(); downFoes = 0;
         foreach (var a in Actor.All) if (a is Npc n && !n.dead && Flat(n.transform.position, at) < 120 && (n.fac == Fac.Player || n.ally || allegiance != Fac.Player && n.fac == allegiance)) friends.Add(n);
-        foreach (var a in Actor.All) if (a is Npc n && !n.dead && n.w != null && !friends.Contains(n) && Flat(n.transform.position, at) < 90 && friends.Any(f => Hostile(n, f))) downFoes++;
+        foreach (var a in Actor.All)       // 還沒動手的敵軍、站得遠的槍手都要算，不然人家大軍還在就說打贏了
+        {
+            if (!(a is Npc n) || n.dead || n.w == null || n.routed || n.neutral || friends.Contains(n)) continue; var q = n.transform.position; if (Flat(q, at) > DownR && !friends.Any(f => Flat(q, f.transform.position) < 70)) continue;
+            if ((n.fac < Fac.Civil || n.fac == Fac.Police) && (int)Side(n) == downSide || friends.Any(f => Hostile(n, f))) { downFoes++; hunters.Add(n); }
+        }
         downFriends = friends.Count;
     }
 
@@ -51,28 +55,34 @@ public partial class Game
     {
         downFor += dt; bool skip = Waiting && Input.GetKeyDown(KeyCode.Space);
         if (!skip && (downCheck -= dt) > 0) return;
-        downCheck = 1; CountDown();
-        if (verdict != 0) { if (verdict > 0) Rescue(); else Revive(); return; }
+        downCheck = 1; CountDown(); CarryTick(); downQuiet = downFoes == 0 ? downQuiet + 1 : 0;
+        if (verdict > 0) { Rescue(); return; } if (verdict < 0 && !carrier) { Revive(); return; }
         if (downFor < 3.5f && !skip) return;
+        if (Carried)      // 正被扛著逃：到了城裡，或甩掉所有追兵
+        {
+            var me = Player.I.transform.position; if (refuge != null && Flat(me, refuge.Pos) < refuge.r * .6f) Escape(); else if (downQuiet >= 4) { if (HuntersGone) Rescue(); else if (Flat(me, downAt) > 60) Escape(); }
+            else if (downFor > 240) Revive(); return;
+        }
         bool big = battle != null && battle.live && battle.side >= 0 && Flat(battle.pos, Player.I.transform.position) < 200;
         int us = big ? battle.side == 0 ? battle.Na : battle.Nb : downFriends, them = big ? battle.side == 0 ? battle.Nb : battle.Na : downFoes;
         if (!big && downFriends == 0) Revive();
-        else if (!big && downFoes == 0) Rescue();
-        else if (skip || downFor > (big ? 300 : 75)) { if (us >= them) Rescue(); else Revive(); }
+        else if (!big && downQuiet >= 4) Rescue();      // 連續幾秒都沒有敵人才算打贏
+        else if (skip || downFor > (big ? 300 : 75)) { if (us > them) Rescue(); else Revive(); }
     }
 
     /// <summary>自己人打贏了：在最近的安全旅館醒來，錢、裝備、部隊與馬都還在。</summary>
-    public void Rescue()
+    public void Rescue(Site to = null, string who = null)
     {
-        var p = Player.I; var at = p.transform.position; downT = -1;
+        var p = Player.I; var at = p.transform.position; downT = -1; bool war = verdict > 0;
         for (int i = 0; i < heat.Length; i++) if (!declared[i]) heat[i] = 0;
         CalmNations(); Forget(); foreach (var l in legends) if (l.npc && !l.npc.dead) { l.npc.angry = false; l.npc.target = null; l.npc.hp = l.npc.maxHp; }
-        var s = World.Sites.Where(x => x.tavern != null && !Enemy(x.owner)).OrderBy(x => Flat(x.Pos, at) + (battle != null && Flat(x.Pos, battle.pos) < 260 ? 1000 : 0)).FirstOrDefault();
-        var wake = s != null ? s.tavern.Value + new Vector3(2, 0, 2) : WakePlace(captor as Npc).pos; string name = s != null ? s.name + "的旅館" : "路邊茶棚";
+        var s = World.Sites.Where(x => x.tavern != null && Shelter(x)).OrderBy(x => Flat(x.Pos, at) + Peril(x) + (FoeNear(x.Pos) ? 4000 : 0) + (battle != null && Flat(x.Pos, battle.pos) < 260 ? 1000 : 0)).FirstOrDefault();
+        if (to != null) s = to; var wake = to != null ? to.Pos + (to.kind == SiteKind.Town ? new Vector3(4, 0, 14) : new Vector3(5, 0, -5)) : s != null ? s.tavern.Value + new Vector3(2, 0, 2) : WakePlace(captor as Npc).pos; string name = s != null ? s.name + "的旅館" : "路邊茶棚";
         var h = Horse.All.Where(x => x && x.owned && !x.dead && Flat(x.transform.position, at) < 150).OrderBy(x => Flat(x.transform.position, at)).FirstOrDefault();
         p.Respawn(wake); if (h) h.JumpTo(p.transform.position + new Vector3(4, 0, 3));
-        int k = 0; foreach (var n in party) if (n && !n.dead) { float a = k++ * .9f; n.target = null; n.JumpTo(p.transform.position + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (3 + k * .25f)); }
+        int k = 0; foreach (var n in party) if (n && !n.dead) { float a = k++ * 2.4f; n.target = null; n.JumpTo(p.transform.position + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (3 + Mathf.Sqrt(k) * 1.2f)); }
         Rest(); lastLocal = null; World.Hour += 6; if (World.Hour >= 24) World.Hour -= 24;
-        HUD.Menu("在旅館醒來", $"你昏迷後，弟兄們打贏了，把你抬到{name}養傷。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {party.Count} 名部下跟著你", ("繼續", null));
+        if (to != null) HUD.Menu("逃出來了", $"{who}扛著你一路殺出重圍，逃進了{to.name}。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {party.Count} 名部下跟著你", ("繼續", null));
+        else HUD.Menu("在旅館醒來", $"你昏迷後，{(war ? "我方大軍打贏了這場會戰" : downFoes == 0 ? "弟兄們打退了敵人" : "弟兄們占了上風，把你搶了出來")}，送你到{name}養傷。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {party.Count} 名部下跟著你", ("繼續", null));
     }
 }

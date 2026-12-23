@@ -37,9 +37,7 @@ public partial class Game
 
     void MerchantTalk(Npc n, List<(string, Action)> o, Action<string, int, Action> Buy)
     {
-        var p = Player.I;
-        o.Add(("買賣東西（武器、裝備）", () => HUD.OpenBag(n)));
-        Buy("步槍子彈 20 發", 15, () => p.reserve[2] += 20); Buy("駁殼槍子彈 40 發", 14, () => p.reserve[3] += 40); Buy("金創藥", 18, () => p.meds++);
+        o.Add((n.site != null && n.site.lost.Count > 0 ? $"買賣（有你的 {n.site.lost.Count} 件東西）" : "買賣", () => HUD.OpenBag(n)));
         TradeOptions(n, o);
     }
 

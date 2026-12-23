@@ -10,7 +10,7 @@ public class Vehicle : MonoBehaviour
     float radius, throttle, steer, steerNow, spin, stuck, reverse, honk; bool brake, grounded; int way; AudioSource eng;
     public float Speed => Vector3.Dot(rb.linearVelocity, transform.forward);
 
-    Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark, dry; public float Still => still;
+    public string lastHit; bool onRoad; float roadT, fast; Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark, dry; public float Still => still;
     static readonly Dictionary<int, Vector2[]> routes = new Dictionary<int, Vector2[]>();
     static float Room(Vector2 p) { Site b = null; foreach (var s in World.Sites) if (b == null || (s.c - p).sqrMagnitude < (b.c - p).sqrMagnitude) b = s; return b.kind == SiteKind.Town ? 48 : b.r + 44; }
     /// <summary>第 k 條公路的環線：靠右行駛，兩端在城外迴轉，不進聚落。太短的路沒有車，回傳空的。</summary>
@@ -53,7 +53,7 @@ public class Vehicle : MonoBehaviour
         lo.center = v.truck ? new Vector3(0, 1.3f, -.15f) : new Vector3(0, 1.05f, 0);
         lo.sharedMaterial = new PhysicsMaterial { dynamicFriction = .1f, staticFriction = .1f, frictionCombine = PhysicsMaterialCombine.Minimum };
         v.rb = go.AddComponent<Rigidbody>();
-        v.rb.mass = v.truck ? 2200 : 1200; v.rb.centerOfMass = new Vector3(0, .35f, 0); v.rb.angularDamping = 1.5f; v.rb.interpolation = RigidbodyInterpolation.Interpolate;
+        v.rb.mass = v.truck ? 2200 : 1200; v.rb.centerOfMass = new Vector3(0, .35f, 0); v.rb.angularDamping = 1.5f; v.rb.maxDepenetrationVelocity = 3; v.rb.interpolation = RigidbodyInterpolation.Interpolate;
         Art.SetLayer(go, Art.VehicleLayer);
         v.eng = go.AddComponent<AudioSource>(); v.eng.clip = Sfx.Get("engine"); v.eng.loop = true; v.eng.spatialBlend = 1; v.eng.minDistance = 4; v.eng.maxDistance = 70; v.eng.volume = .4f;
         All.Add(v); v.dry = p; return v;
@@ -128,7 +128,9 @@ public class Vehicle : MonoBehaviour
         if (!driver && !traffic) { throttle = 0; steer = 0; brake = true; }
         else if (traffic) AI();
         float dt = Time.fixedDeltaTime, v = Speed;
-        steerNow = Mathf.MoveTowards(steerNow, steer * Mathf.Lerp(34, 11, Mathf.Abs(v) / 22), dt * 110);
+        if (driver && (roadT -= dt) <= 0) { roadT = .2f; onRoad = World.RoadDist(transform.position.x, transform.position.z) < 6; }
+        fast = Mathf.MoveTowards(fast, driver && onRoad ? 1 : 0, dt * .8f); if (grounded && driver) rb.AddForce(-transform.up * (Mathf.Min(v * v, 1800) * .003f * rb.mass));      // 下壓力，高速過坡不會飛起來
+        steerNow = Mathf.MoveTowards(steerNow, steer * (Mathf.Abs(v) < 22 ? Mathf.Lerp(34, 11, Mathf.Abs(v) / 22) : Mathf.Lerp(11, 4.5f, (Mathf.Abs(v) - 22) / 26)), dt * 110);
         grounded = false;
         float load = rb.mass * 9.81f / 4, K = load / .15f, D = 2 * Mathf.Sqrt(K * rb.mass / 4) * .55f;
         for (int i = 0; i < 4; i++)
@@ -144,10 +146,11 @@ public class Vehicle : MonoBehaviour
                 var dir = i < 2 ? Quaternion.AngleAxis(steerNow, transform.up) * transform.forward : transform.forward;
                 dir = Vector3.ProjectOnPlane(dir, h.normal).normalized;
                 var side = Vector3.Cross(h.normal, dir);
-                float grip = i >= 2 && brake && driver ? .55f : 1.15f;
+                float grip = i >= 2 && brake && driver ? .55f : Mathf.Lerp(1.15f, 2, fast);
                 float lat = Mathf.Clamp(-Vector3.Dot(pv, side) * rb.mass / 4 / dt * .35f, -load * grip, load * grip);
-                float top = truck ? 17 : 23, f = wreck ? 0 : throttle * load * .55f * (throttle > 0 ? Mathf.Clamp01(1 - v / top) * 1.5f : v > 1 ? 1.4f : Mathf.Clamp01(1 + v / 6));
-                float roll = -Vector3.Dot(pv, dir) * rb.mass / 4 * (brake || wreck ? 6 : .12f);
+                float top = truck ? Mathf.Lerp(20, 40, fast) : Mathf.Lerp(26, 54, fast), f = wreck ? 0 : throttle * load * Mathf.Lerp(.55f, .8f, fast) *      // 走公路快一倍以上，跨省省時間
+                     (throttle > 0 ? Mathf.Clamp01(1 - v / top) * 1.5f : v > 1 ? 1.4f : Mathf.Clamp01(1 + v / 6));
+                float roll = -Vector3.Dot(pv, dir) * rb.mass / 4 * (brake || wreck ? 6 : Mathf.Lerp(.12f, .04f, fast));
                 if (!driver && !traffic) roll = Mathf.Clamp(-Vector3.Dot(pv, dir) * rb.mass / 4 / dt * .3f, -load, load);
                 rb.AddForceAtPosition(side * lat + dir * (f + Mathf.Clamp(roll, -load, load)), h.point + transform.up * .25f);
             }
@@ -162,7 +165,7 @@ public class Vehicle : MonoBehaviour
         if (Mathf.Abs(v) > 3.5f) RunOver(v);
         bool on = (driver || traffic) && !far;
         if (on != eng.isPlaying) { if (on) eng.Play(); else eng.Stop(); }
-        eng.pitch = .8f + Mathf.Abs(v) / 13 + Mathf.Abs(throttle) * .15f;
+        eng.pitch = .8f + 2.1f * (1 - Mathf.Exp(-Mathf.Abs(v) / 20)) + Mathf.Abs(throttle) * .15f;
         if (hp < 120 && !wreck && Random.value < dt * 8) Art.Puff(transform.TransformPoint(0, 1.2f, 1.4f), new Color(.2f, .2f, .2f, .5f), 1, .6f, 1, 1.4f);
     }
 
@@ -185,9 +188,9 @@ public class Vehicle : MonoBehaviour
 
     void OnCollisionEnter(Collision c)
     {
-        float i = c.relativeVelocity.magnitude;
-        if (i < 6) return;
-        Sfx.Play("hit", transform.position, 1);
+        float i = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal));      // 只算正面撞擊，擦到地面或欄杆不算
+        if (i < (c.GetContact(0).normal.y > .6f ? 13 : 6)) return;
+        Sfx.Play("hit", transform.position, 1); lastHit = $"{c.collider.name}/{c.collider.transform.root.name} 力 {i:0} 法線 {c.GetContact(0).normal:0.0} 車速 {c.relativeVelocity.magnitude:0}";
         Damage((i - 5) * 5, null);
     }
 }

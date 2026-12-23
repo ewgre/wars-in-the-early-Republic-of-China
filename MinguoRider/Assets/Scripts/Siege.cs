@@ -58,7 +58,7 @@ public class SiegeGate : MonoBehaviour
 
 public partial class Game
 {
-    public readonly List<SiegeGate> gates = new List<SiegeGate>(); const int WallMen = 8;
+    public readonly List<SiegeGate> gates = new List<SiegeGate>(); const int WallMen = 12;
     /// <summary>城門全部完好，城內城外不通。</summary>
     public bool Shut => gates.Count > 0 && gates.All(g => g && !g.Broken);
     public SiegeGate MainGate => gates.Count > 0 ? gates[0] : null;
@@ -70,7 +70,7 @@ public partial class Game
     {
         OpenGates(); if (!Walled(g)) return;
         foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)))
-            gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * 60, g.pos.z + d.z * 60), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full));
+            gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * g.site.half, g.pos.z + d.z * g.site.half), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full * GateMul(g.site)));
         if (Shut) ManWall(g);
     }
 
@@ -79,18 +79,18 @@ public partial class Game
     /// <summary>城牆頂上的位置；o 是離城門的橫向距離。</summary>
     public static bool WallTop(Site s, Vector3 dir, float o, out Vector3 p)
     {
-        p = s.Pos + dir * 59.9f + Vector3.Cross(Vector3.up, dir) * o; bool ok = Physics.Raycast(new Vector3(p.x, s.Pos.y + 16, p.z), Vector3.down, out var h, 20, Art.StaticMask) && h.point.y > s.Pos.y + 3.5f; if (ok) p = h.point; return ok;
+        p = s.Pos + dir * (s.half - .1f) + Vector3.Cross(Vector3.up, dir) * o; bool ok = Physics.Raycast(new Vector3(p.x, s.Pos.y + 16, p.z), Vector3.down, out var h, 20, Art.StaticMask) && h.point.y > s.Pos.y + 3.5f; if (ok) p = h.point; return ok;
     }
 
     /// <summary>守軍優先挑步兵上城牆，不夠時騎兵下馬；倒下的由城內的人補上。</summary>
     void ManWall(Battle g)
     {
-        var up = g.ub.Where(n => n && !n.dead && n.onWall).ToList(); var free = g.ub.Where(n => n && !n.dead && !n.onWall).OrderBy(n => (n.Mounted ? 2 : 0) + (n.w.kind == 2 ? 0 : 1)).ToList();
+        var up = g.ub.Where(n => n && !n.dead && (n.onWall || n.posting)).ToList(); var free = g.ub.Where(n => n && !n.dead && !n.onWall && !n.posting).OrderBy(n => (n.Mounted ? 2 : 0) + (n.w.kind == 2 ? 0 : 1)).ToList();
         for (int i = 0; i < WallMen && free.Count > 0; i++)
         {
             if (up.Any(n => n.slot == i)) continue;
             if (!WallTop(g.site, g.dir, (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f), out var p)) continue;
-            free[0].Post(p, i, g.dir); free.RemoveAt(0);
+            free[0].Post(p, i, g.dir, g.muster > 0); free.RemoveAt(0);
         }
     }
 
@@ -104,17 +104,92 @@ public partial class Game
     public void Breached()
     {
         if (battle == null) return; if (MainGate) battle.gateHp = MainGate.hp; int i = 0;
-        foreach (var n in battle.ub) if (n && !n.dead && n.onWall) n.Unpost(battle.dir, i++ * .25f);
+        foreach (var n in battle.ub) if (n && !n.dead && (n.onWall || n.posting)) n.Unpost(battle.dir, i++ * .25f);
         battle.wave = 0;
     }
 
-    /// <summary>攻城戰時玩家在城牆邊可以上下城牆。</summary>
-    public string WallUse(out System.Action use)
+    // ============================================================ 城牆的石階：每座城門左右各一道
+    /// <summary>石階平台的橫向位置；樓梯從那裡往同一個方向下去。</summary>
+    public static readonly float[] StairAt = { 23, -12 }; const float StairRun = 10.4f;
+    /// <summary>從牆頂走到地面的路線：牆頂、平台、階底。</summary>
+    public static Vector3[] StairWay(Site s, Vector3 dir, float o)
     {
-        use = null; if (!Walled(battle) || !battle.live) return null; var pl = Player.I; var s = battle.site; var q = pl.transform.position - s.Pos;
-        bool x = Mathf.Abs(q.x) > Mathf.Abs(q.z); var d = x ? Vector3.right * Mathf.Sign(q.x) : Vector3.forward * Mathf.Sign(q.z); float depth = Vector3.Dot(q, d), o = Vector3.Dot(q, Vector3.Cross(Vector3.up, d));
-        if (q.y > 4 && depth > 58 && depth < 62) { if (!World.OnNav(s.Pos + d * 55 + Vector3.Cross(Vector3.up, d) * o, 6, out var down)) return null; use = () => pl.Place(down); return "[F] 下城牆"; }
-        if (q.y > 3 || depth < 51 || depth > 59.5f) return null;
-        o = Mathf.Sign(o) * Mathf.Clamp(Mathf.Abs(o), 9, 55); if (!WallTop(s, d, o, out var up)) return null; use = () => pl.Place(up); return "[F] 上城牆";
+        float at = Mathf.Abs(o - StairAt[0]) < Mathf.Abs(o - StairAt[1]) ? StairAt[0] : StairAt[1]; var side = Vector3.Cross(Vector3.up, dir) * StairSide; Vector3 P(float depth, float x, float y) { var p = s.Pos + dir * (s.half - depth) + Vector3.Cross(Vector3.up, dir) * at + side * x; p.y = s.Pos.y + y; return p; }
+        var foot = P(2.2f, StairRun, 0); foot.y = World.H(foot.x, foot.z); return new[] { P(.1f, 0, 5.4f), P(2.2f, 0, 5.87f), P(2.2f, 1.2f, 5.87f), foot };
+    }
+    /// <summary>城牆模型的 +x 在城內看是往左還是往右。</summary>
+    public const int StairSide = -1;
+
+    /// <summary>站在城牆頂上（含垛口邊緣）。</summary>
+    public static bool OnRampart(Vector3 p) { foreach (var s in World.Sites) { if (s.kind != SiteKind.Town) continue; float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (Mathf.Abs(m - s.half) < 4.5f && p.y > s.Pos.y + 3.2f) return true; } return false; }
+
+    // ============================================================ 死守：沒拿下城中心，守軍就一直補上來
+    const float CoreR = 20, SeizeTime = 8; const int HardMax = 36;
+
+    void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += z == 2 ? 36 : z == 1 ? 4 : 0; g.ra += z == 2 ? 14 : 20; }
+    static float GateMul(Site s) => s.Size == 2 ? 1.7f : s.Size == 1 ? 1 : .7f;
+    /// <summary>還能調多少援兵：超大城源源不絕，普通城兩三批，小城和營寨一批就沒了。</summary>
+    static int PoolOf(Site s) => s.Size == 2 ? 100000 : s.Size == 1 ? 16 : 8;
+
+    /// <summary>玩家這邊殺了守軍，整座城動員起來。</summary>
+    void Rouse(Npc n)
+    {
+        var s = n.site; if (s == null || !s.Capturable || n.fac != s.owner || s.owner == Fac.Player || battle != null && battle.site == s) return;
+        if (s.fight <= 0) { s.wave = 0; s.pool = PoolOf(s); HUD.Toast(s.Size == 2 ? $"{s.name}全城戒備！大城的守軍源源不絕，要一鼓作氣攻進中心才能斷掉援兵" : $"{s.name}全城戒備！守軍正在調援兵"); } s.fight = 60;
+    }
+
+    /// <summary>每秒檢查：我方在城中心的人不比守軍少，撐幾秒就算拿下；全部被趕出去，守軍又會開始調兵。</summary>
+    void Defend(Site s, int atk, int def, float dt)
+    {
+        bool siege = battle != null && battle.site == s && battle.hard && battle.live; s.fight -= dt; if (!siege && s.fight <= 0) { s.seize = 0; s.seized = false; return; }
+        if (atk > 0 && atk >= def) s.seize = Mathf.Min(SeizeTime, s.seize + dt); else if (atk == 0 || !s.seized) s.seize = Mathf.Max(0, s.seize - dt * .5f);
+        if (!s.seized && s.seize >= SeizeTime) { s.seized = true; if (siege) battle.rb = Mathf.Min(battle.rb, 6); HUD.Toast($"拿下{s.name}中心！守軍斷了援兵，把剩下的清掉"); Sfx.Play("gong", Player.I.transform.position, .7f); }
+        else if (s.seized && s.seize <= 0) { s.seized = false; HUD.Toast($"守軍奪回{s.name}中心，又開始調兵了"); }
+        if (siege || s.seized || (s.wave -= dt) > 0) return;
+        bool town = s.kind == SiteKind.Town; int z = s.Size; s.wave = z == 2 ? 5 : 8; int max = z == 2 ? 38 : z == 1 ? 24 : 15, k = Mathf.Min(s.pool, z == 2 ? 6 : 4); float hq = Mathf.Min(60, s.half); var at = town ? Random.value < .5f ? new Vector3(-.6f * hq, 0, -.7f * hq) : new Vector3(9, 0, -.73f * hq) : new Vector3(0, 0, 25); var pl = Player.I.transform.position;
+        for (int i = 0; i < k && s.garrison.Count < max; i++)
+        {
+            s.pool--;
+            World.OnNav(World.At(s.c.x + at.x + i * 1.5f, s.c.y + at.z), 8, out var p); var n = Soldier(s.owner, p, s); n.home = s.Pos; n.march = i % 2 == 0 || Flat(pl, s.Pos) > 80 ? s.Pos : pl;
+        }
+    }
+
+    // ============================================================ 街壘與掩體：打仗時才擺出來，平時街道暢通
+    void Unfortify(Site s) { if (s.works) Destroy(s.works.gameObject); s.works = null; }
+
+    void Fortify(Site s)
+    {
+        if (s.works || !s.Capturable) return; s.works = new GameObject("Works").transform; var r = new System.Random(s.name.Length * 31 + (int)s.c.x * 7 + (int)s.c.y); float F(float a, float b) => a + (float)r.NextDouble() * (b - a); var pl = Player.I.transform.position;
+        void Block(string m, float x, float z, float yaw, bool test)
+        {
+            var p = World.At(s.c.x + x, s.c.y + z); if (Flat(p, pl) < 4 || test && Physics.CheckSphere(p + Vector3.up * 2.2f, 1.9f, Art.StaticMask)) return;
+            var go = Art.Spawn(m, p - Vector3.up * .05f, yaw, s.works, true); Art.SetLayer(go, Art.StaticLayer); var inv = go.transform.worldToLocalMatrix; var b = new Bounds(); bool any = false;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; var mb = mf.sharedMesh.bounds; var mt = inv * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++) { var q = mt.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))); if (any) b.Encapsulate(q); else b = new Bounds(q, Vector3.zero); any = true; }
+            }
+            var ob = go.AddComponent<NavMeshObstacle>(); ob.shape = NavMeshObstacleShape.Box; ob.center = b.center; ob.size = b.size; ob.carving = true; ob.carveOnlyStationary = false;
+        }
+        float Wide(string m) { var go = Art.Spawn(m, Vector3.down * 500, 0, s.works, true); var b = new Bounds(go.transform.position, Vector3.zero); foreach (var k in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(k.bounds); go.SetActive(false); Destroy(go); return Mathf.Max(1, b.size.x); }
+        if (s.kind == SiteKind.Town)
+        {
+            // 每條大街四道街壘，缺口左右交錯，得繞著打進去
+            float bw = Wide("Sandbag"), fw = Wide("Fence");
+            foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left, Vector3.back })
+            {
+                var side = Vector3.Cross(Vector3.up, d); float yaw = Quaternion.LookRotation(d).eulerAngles.y;
+                for (int row = 0; 14 + row * 10.5f < s.half - (d == Vector3.back ? 32 : 13); row++)
+                {
+                    float at = 14 + row * 10.5f, w = row % 2 == 0 ? bw : fw, sg = (row + (d.x != 0 ? 1 : 0)) % 2 == 0 ? 1 : -1; string m = row % 2 == 0 ? "Sandbag" : "Fence";
+                    for (float o = 8 - w / 2; o + w / 2 > -2; o -= w) { var q = d * at + side * (o * sg); Block(m, q.x, q.z, yaw, false); }
+                    var c = d * (at + 4.5f) - side * (sg * 5.6f); Block(row % 2 == 0 ? "Crate" : "Hay", c.x, c.z, F(0, 90), false);
+                }
+            }
+            // 街區裡的掩體；避開掌櫃、馬販子、警局與酒館門口
+            var keep = new[] { new Vector2(22, -21), new Vector2(-21, -20), new Vector2(-21, 21), new Vector2(25, -6), new Vector2(-36, -42), new Vector2(9, -44) }; string[] kit = { "Sandbag", "Crate", "Fence", "Hay", "Sandbag", "Jar" };
+            for (int i = 0; i < s.half * 1.2f; i++) { float x = F(18, s.half - 6) * (i % 2 * 2 - 1), z = F(18, s.half - 6) * (i / 2 % 2 * 2 - 1); if (keep.All(k => (k - new Vector2(x, z)).magnitude > 6)) Block(kit[i % 6], x, z, r.Next(4) * 45, true); }
+        }
+        else for (int i = 0; i < 26; i++) { float a = F(0, 6.28f), d = F(8, 27), x = Mathf.Cos(a) * d, z = Mathf.Sin(a) * d; Block(i % 3 == 2 ? "Crate" : i % 3 == 1 ? "Fence" : "Sandbag", x, z, 90 - a * Mathf.Rad2Deg, true); }
     }
 }

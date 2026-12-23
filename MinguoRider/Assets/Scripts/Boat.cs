@@ -72,7 +72,7 @@ public class Boat : MonoBehaviour
     public void Board(Player p, IEnumerable<Npc> men)
     {
         if (p.horse) p.Dismount(false); shore = p.transform.position; used = true; helm = p; look = 0; crew.Clear(); stock.Clear(); int i = 0;
-        foreach (var n in men) { if (!n || n.dead) continue; n.Aboard(transform, Slot(i++)); crew.Add(n); }
+        foreach (var n in men) { if (!n || n.dead) continue; n.Aboard(transform, Slot(i % 24), i >= 24); i++; crew.Add(n); }
         foreach (var h in Horse.All.Where(h => h && h.owned && !h.dead && !h.rider && Vector3.Distance(h.transform.position, p.transform.position) < 70).Take(2).ToList()) { h.Stow(transform, new Vector3(stock.Count * 2 - 1, DeckY, 6.4f)); stock.Add(h); }
         p.TakeHelm(this);
     }
@@ -80,10 +80,10 @@ public class Boat : MonoBehaviour
     /// <summary>全員下船。at 是登陸點，隊伍在後方列隊。</summary>
     public void Leave(Vector3 at)
     {
-        var p = helm; helm = null; speed = 0; var d = at - transform.position; d.y = 0; d.Normalize(); var side = new Vector3(d.z, 0, -d.x); p.LeaveHelm(at); int i = 0;
+        var p = helm; helm = null; speed = 0; var d = at - transform.position; d.y = 0; d.Normalize(); var side = new Vector3(d.z, 0, -d.x); p.LeaveHelm(at); int i = 0, wide = Mathf.Min(12, Game.Wide(crew.Count));
         foreach (var n in crew)
         {
-            if (!n) continue; var q = at + d * (1.5f + i / 4 * 1.8f) + side * ((i % 4 - 1.5f) * 1.6f); q.y = World.Ground(q + Vector3.up * 2); i++;
+            if (!n) continue; var q = at + d * (1.5f + i / wide * 1.8f) + side * ((i % wide - (wide - 1) / 2f) * 1.6f); q.y = World.Ground(q + Vector3.up * 2); i++;
             if (!World.OnNav(q, 5, out var o) || World.Shore(o.x, o.z) < 8 && Vector3.Distance(o, at) > 12) o = at; n.Ashore(o);
         }
         foreach (var h in stock) if (h) h.Unstow(at + d * 4 + side * 4); crew.Clear(); stock.Clear();
@@ -139,7 +139,7 @@ public partial class Game
     static Vector3 LandDir(Site s, Vector3 want)
     {
         var all = s.kind == SiteKind.Town ? new[] { Vector3.forward, Vector3.right, Vector3.left } : Enumerable.Range(0, 24).Select(i => Quaternion.Euler(0, i * 15, 0) * want).ToArray();      // 縣城要對準城門
-        float Dry(Vector3 d) { float m = 99; foreach (float r in new[] { 60f, 80, 104, 114 }) foreach (float q in new[] { -11f, 0, 11 }) { var p = s.Pos + d * r + new Vector3(d.z, 0, -d.x) * q; m = Mathf.Min(m, World.Shore(p.x, p.z)); } return m; }
+        float Dry(Vector3 d) { float m = 99; float b = s.kind == SiteKind.Town ? s.half : 60; foreach (float r in new[] { b, b + 20, b + 44, b + 54 }) foreach (float q in new[] { -11f, 0, 11 }) { var p = s.Pos + d * r + new Vector3(d.z, 0, -d.x) * q; m = Mathf.Min(m, World.Shore(p.x, p.z)); } var e = s.Pos + d * (s.kind == SiteKind.Town ? s.half + 48 : 108); if (!World.OnNav(World.At(e.x, e.z), 6, out _)) m = Mathf.Min(m, 0) - 40; return m; }      // 陡坡上也站不住
         return all.OrderByDescending(d => Mathf.Min(0, Dry(d) - 20) * 10 + Vector3.Dot(d, want)).First();
     }
 }

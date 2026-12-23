@@ -1,18 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-/// <summary>經驗、等級與技能點。殺敵得經驗，每升一級得一點。</summary>
+/// <summary>經驗、等級與技能點。殺敵得經驗，每升一級得一點；等級沒有上限，越後面越難升，技能也越後面越貴。</summary>
 public partial class Game
 {
-    public const int SkillMax = 10, LevelMax = 31; public int xp, level = 1, points; public readonly int[] skill = new int[3];      // 0 生命 1 攻擊 2 統帥
-    public static readonly string[] SkillName = { "生命", "攻擊", "統帥" };
-    static readonly string[] SkillText = { "生命上限 +15", "所有武器傷害 +6%", "多帶 3 名部下" };
+    public int xp, level = 1, points; public readonly int[] skill = new int[4];      // 0 生命 1 攻擊 2 統帥 3 防禦
+    public static readonly string[] SkillName = { "生命", "攻擊", "統帥", "防禦" }; public static readonly int[] SkillCap = { 20, 15, 30, 15 };
+    /// <summary>從第 n 點升到下一點要幾點技能點：一開始 1 點，後面漲到 4 點。</summary>
+    public static int SkillCost(int i, int n) => Mathf.Min(4, 1 + n / (i == 2 ? 8 : 5));
+    string SkillText(int i) => i == 0 ? "生命上限 +15" : i == 1 ? "所有武器傷害 +6%" : i == 2 ? $"多帶 {(skill[2] < 10 ? 5 : 7)} 名部下" : "減傷 +2%";
     /// <summary>從這一級升到下一級要多少經驗。</summary>
-    public static int Need(int lv) => 60 + (lv - 1) * 45;
-    public int SkillHp => skill[0] * 15; public float SkillDmg => 1 + skill[1] * .06f;
-    /// <summary>部隊規模只看統帥技能。</summary>
-    public int PartyMax => 10 + skill[2] * 3;
+    public static int Need(int lv) => 60 + (lv - 1) * 45 + (lv - 1) * (lv - 1);
+    public int SkillHp => skill[0] * 15; public float SkillDmg => 1 + skill[1] * .06f; public float SkillGuard => skill[3] * .02f;
+    /// <summary>部隊規模只看統帥技能：10 人起，練滿可帶 200 人。</summary>
+    public int PartyMax => Mathf.Min(260, BaseMax + party.Count(n => n && n.lead != null)); public int BaseMax => 10 + Mathf.Min(skill[2], 10) * 5 + Mathf.Max(0, skill[2] - 10) * 7;
 
     /// <summary>越強的敵人經驗越多；平民幾乎沒有。</summary>
     static int XpOf(Npc n) => n.legend ? 300 : n.fac == Fac.Civil ? 2 : Mathf.RoundToInt(n.maxHp / 5 * (n.army != null && n.title == n.army.lord ? 2 : 1));
@@ -27,28 +30,28 @@ public partial class Game
 
     public void GainXp(int k)
     {
-        if (level >= LevelMax) return; xp += k; bool up = false;
-        while (level < LevelMax && xp >= Need(level)) { xp -= Need(level); level++; points++; up = true; }
-        if (level >= LevelMax) xp = 0; if (up) { HUD.Toast($"升到 {level} 級！有 {points} 點技能點（按 I 分配）"); Sfx.Play("gong", Player.I.transform.position, .5f); }
+        xp += k; bool up = false;
+        while (xp >= Need(level)) { xp -= Need(level); level++; points++; up = true; }
+        if (up) { HUD.Toast($"升到 {level} 級！有 {points} 點技能點（按 I 分配）"); Sfx.Play("gong", Player.I.transform.position, .5f); }
     }
 
     public bool Learn(int i)
     {
-        if (points <= 0 || skill[i] >= SkillMax) return false; points--; skill[i]++; var p = Player.I; float before = p.maxHp; p.RecalcGear(); p.hp += p.maxHp - before; Sfx.Play("coin", p.transform.position); return true;
+        if (skill[i] >= SkillCap[i] || points < SkillCost(i, skill[i])) return false; points -= SkillCost(i, skill[i]); skill[i]++; var p = Player.I; float before = p.maxHp; p.RecalcGear(); p.hp += p.maxHp - before; Sfx.Play("coin", p.transform.position); return true;
     }
 
     public void SkillMenu()
     {
-        var o = new List<(string, Action)>(); string[] now = { $"生命上限 {Player.I.maxHp:0}", $"傷害 +{(SkillDmg - 1) * 100:0}%", $"可帶 {PartyMax} 人" };
-        for (int i = 0; i < 3; i++) { int k = i; o.Add(($"{SkillName[i]}　{skill[i]}/{SkillMax}　目前{now[i]}　{(skill[i] >= SkillMax ? "已滿" : "加一點：" + SkillText[i])}", () => { if (!Learn(k)) HUD.Toast(skill[k] >= SkillMax ? SkillName[k] + "已經練滿了" : "沒有技能點，多殺敵升級"); SkillMenu(); })); }
-        o.Add(("返回", () => Codex())); HUD.Menu("技能", $"等級 {level}　　{(level >= LevelMax ? "已滿級" : $"經驗 {xp}/{Need(level)}")}　　可用技能點 {points}\n親手殺敵得全額經驗，部下殺敵你分四分之一。", o.ToArray()); HUD.back = () => Codex();
+        var o = new List<(string, Action)>(); string[] now = { $"生命上限 {Player.I.maxHp:0}", $"傷害 +{(SkillDmg - 1) * 100:0}%", $"可帶 {BaseMax} 人", $"減傷 {(1 - Player.I.armor) * 100:0}%" };
+        foreach (int i in new[] { 0, 3, 1, 2 }) { int k = i, c = SkillCost(i, skill[i]); bool full = skill[i] >= SkillCap[i]; o.Add(($"{SkillName[i]}　{skill[i]}/{SkillCap[i]}　目前{now[i]}　{(full ? "已練滿" : $"升一級要 {c} 點：{SkillText(i)}")}", () => { if (!Learn(k)) HUD.Toast(full ? SkillName[k] + "已經練滿了" : $"技能點不夠，要 {c} 點，多殺敵升級"); SkillMenu(); })); }
+        o.Add(("返回", () => Codex())); HUD.Menu("技能", $"等級 {level}（沒有上限）　　經驗 {xp}/{Need(level)}　　可用技能點 {points}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。", o.ToArray()); HUD.back = () => Codex();
     }
 
-    int[] SkillState() => new[] { xp, level, points, skill[0], skill[1], skill[2] };
+    int[] SkillState() => new[] { xp, level, points, skill[0], skill[1], skill[2], skill[3] };
     /// <summary>舊存檔沒有技能，用擊殺數補發經驗。</summary>
     void LoadSkills(int[] d)
     {
-        xp = points = 0; level = 1; share = 0; Array.Clear(skill, 0, 3);
-        if (d != null && d.Length == 6) { xp = d[0]; level = Mathf.Max(1, d[1]); points = d[2]; for (int i = 0; i < 3; i++) skill[i] = d[3 + i]; } else GainXp(kills * 18);
+        xp = points = 0; level = 1; share = 0; Array.Clear(skill, 0, 4);
+        if (d != null && d.Length >= 6) { xp = d[0]; level = Mathf.Max(1, d[1]); points = d[2]; for (int i = 0; i < d.Length - 3 && i < 4; i++) skill[i] = d[3 + i]; } else GainXp(kills * 18);
     }
 }

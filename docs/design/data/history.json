@@ -1,0 +1,278 @@
+[
+ {
+  "year": 11,
+  "month": 4,
+  "name": "直奉戰爭",
+  "kind": "開戰",
+  "a": [
+   "Zhi"
+  ],
+  "b": [
+   "Feng"
+  ]
+ },
+ {
+  "year": 13,
+  "month": 9,
+  "name": "江浙戰爭",
+  "kind": "開戰",
+  "a": [
+   "Su"
+  ],
+  "b": [
+   "Wan"
+  ]
+ },
+ {
+  "year": 13,
+  "month": 10,
+  "name": "第二次直奉戰爭",
+  "kind": "開戰",
+  "a": [
+   "Feng",
+   "Xibei"
+  ],
+  "b": [
+   "Zhi"
+  ]
+ },
+ {
+  "year": 14,
+  "month": 10,
+  "name": "浙奉戰爭",
+  "kind": "開戰",
+  "a": [
+   "Su"
+  ],
+  "b": [
+   "Feng",
+   "Lu"
+  ]
+ },
+ {
+  "year": 15,
+  "month": 7,
+  "name": "北伐",
+  "kind": "開戰",
+  "a": [
+   "Nra",
+   "Gui"
+  ],
+  "b": [
+   "Zhi",
+   "Su"
+  ]
+ },
+ {
+  "year": 16,
+  "month": 8,
+  "name": "國共戰爭",
+  "kind": "開戰",
+  "a": [
+   "Nra"
+  ],
+  "b": [
+   "Red"
+  ]
+ },
+ {
+  "year": 17,
+  "month": 4,
+  "name": "二次北伐",
+  "kind": "開戰",
+  "a": [
+   "Nra",
+   "Xibei",
+   "Jin",
+   "Gui"
+  ],
+  "b": [
+   "Feng",
+   "Lu"
+  ]
+ },
+ {
+  "year": 17,
+  "month": 5,
+  "name": "濟南戰事",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Nra"
+  ]
+ },
+ {
+  "year": 18,
+  "month": 3,
+  "name": "蔣桂戰爭",
+  "kind": "開戰",
+  "a": [
+   "Nra"
+  ],
+  "b": [
+   "Gui"
+  ]
+ },
+ {
+  "year": 18,
+  "month": 5,
+  "name": "滇黔戰爭",
+  "kind": "開戰",
+  "a": [
+   "Dian"
+  ],
+  "b": [
+   "Qian"
+  ]
+ },
+ {
+  "year": 19,
+  "month": 5,
+  "name": "中原大戰",
+  "kind": "開戰",
+  "a": [
+   "Jin",
+   "Xibei",
+   "Gui"
+  ],
+  "b": [
+   "Nra"
+  ]
+ },
+ {
+  "year": 20,
+  "month": 9,
+  "name": "東北戰事",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Feng"
+  ]
+ },
+ {
+  "year": 21,
+  "month": 1,
+  "name": "上海戰事",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Nra"
+  ]
+ },
+ {
+  "year": 22,
+  "month": 10,
+  "name": "江西戰事",
+  "kind": "開戰",
+  "a": [
+   "Nra"
+  ],
+  "b": [
+   "Red"
+  ]
+ },
+ {
+  "year": 25,
+  "month": 6,
+  "name": "兩廣戰事",
+  "kind": "開戰",
+  "a": [
+   "Yue",
+   "Gui"
+  ],
+  "b": [
+   "Nra"
+  ]
+ },
+ {
+  "year": 25,
+  "month": 12,
+  "name": "停止內戰",
+  "kind": "停戰",
+  "a": [
+   "Nra"
+  ],
+  "b": [
+   "Red",
+   "Yue",
+   "Gui"
+  ]
+ },
+ {
+  "year": 26,
+  "month": 7,
+  "name": "全面抗戰",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Nra",
+   "Red",
+   "Jin",
+   "Xibei",
+   "Gui",
+   "Chuan",
+   "Feng"
+  ]
+ },
+ {
+  "year": 27,
+  "month": 4,
+  "name": "徐州會戰",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Nra",
+   "Gui",
+   "Chuan",
+   "Dian"
+  ]
+ },
+ {
+  "year": 29,
+  "month": 8,
+  "name": "華北戰事",
+  "kind": "開戰",
+  "a": [
+   "Red"
+  ],
+  "b": [
+   "Japan"
+  ]
+ },
+ {
+  "year": 33,
+  "month": 4,
+  "name": "豫湘桂會戰",
+  "kind": "開戰",
+  "a": [
+   "Japan"
+  ],
+  "b": [
+   "Nra",
+   "Gui"
+  ]
+ },
+ {
+  "year": 34,
+  "month": 4,
+  "name": "全面反攻",
+  "kind": "開戰",
+  "a": [
+   "Nra",
+   "Red"
+  ],
+  "b": [
+   "Japan"
+  ]
+ }
+]

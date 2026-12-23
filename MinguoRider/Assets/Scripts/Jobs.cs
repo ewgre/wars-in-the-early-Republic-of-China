@@ -19,14 +19,14 @@ public partial class Game
     void Bounty(Npc n)
     {
         if (allegiance == Fac.Player || n.fac >= Fac.Civil || !war[(int)allegiance, (int)n.fac]) return;
-        int g = GradeIdx, b = 8 + g * 3; money += b; service++; AddRel(allegiance, .5f);
+        int g = GradeIdx, b = 8 + g * 3; money += b; service++; Aid(allegiance, .5f);
         HUD.Toast(GradeIdx > g ? $"戰功卓著，升任{GradeName}！" : $"軍功賞金 {b} 大洋");
     }
 
     void SoldierOptions(Npc n, List<(string, Action)> o)
     {
         var f = n.fac;
-        if (allegiance != f) { o.Add(($"入伍當兵（日餉 30，殺敵有賞）", () => { service = 0; Join(f); })); return; }
+        if (allegiance != f) { if (Owned == 0 && f != Fac.Japan) o.Add(($"入伍當兵（日餉 30，殺敵有賞）", () => { service = 0; Join(f); })); return; }
         if (quest == Quest.None) o.Add(("隨軍出征（150 大洋）", () => Campaign(n.site)));
     }
 
@@ -40,7 +40,7 @@ public partial class Game
     }
 
     // ============================================================ 跑商
-    static readonly string[] Ware = { "茶葉", "絲綢", "桐油" }; static readonly int[] WareBase = { 8, 24, 14 };
+    public static readonly string[] Ware = { "茶葉", "絲綢", "桐油" }; static readonly int[] WareBase = { 8, 24, 14 };
     public readonly int[] cargo = new int[3]; public const int CargoMax = 20; public int CargoCount => cargo.Sum();
     readonly Dictionary<Site, float[]> local = new Dictionary<Site, float[]>();
 
@@ -58,37 +58,17 @@ public partial class Game
 
     public int WarePrice(Site s, int g) => Mathf.Max(1, Mathf.RoundToInt(WareBase[g] * local[s][g]));
 
-    public void MarketMenu(Site s)
-    {
-        var o = new List<(string, Action)>(); string t = $"大洋 {money}　貨物 {CargoCount}/{CargoMax}\n\n各地行情（每天變動）";
-        foreach (var x in local.Keys.OrderBy(k => Flat(k.Pos, s.Pos)).Take(6)) t += $"\n{x.name}：" + string.Join("　", Enumerable.Range(0, 3).Select(g => $"{Ware[g]} {WarePrice(x, g)}"));
-        for (int i = 0; i < 3; i++)
-        {
-            int g = i, c = WarePrice(s, g);
-            o.Add(($"買 5 份{Ware[g]}　{c * 5} 大洋（持有 {cargo[g]}）", () => { BuyWare(s, g, 5); MarketMenu(s); }));
-            if (cargo[g] > 0) o.Add(($"賣出全部{Ware[g]}　收 {SellPrice(s, g) * cargo[g]} 大洋", () => { SellWare(s, g); MarketMenu(s); }));
-        }
-        o.Add(("離開", null)); HUD.Menu(s.name + "市集", t, o.ToArray());
-    }
+    /// <summary>附近幾座城的行情，看哪裡賣得貴。</summary>
+    public string Quotes(int g) { var p = Player.I.transform.position; return "行情　" + string.Join("　", local.Keys.Where(k => k != shop).OrderBy(k => Flat(k.Pos, p)).Take(6).Select(k => $"{k.name} {WarePrice(k, g)}")); }
 
-    int SellPrice(Site s, int g) => Mathf.Max(1, Mathf.RoundToInt(WarePrice(s, g) * .95f));
-
-    public bool BuyWare(Site s, int g, int n)
-    {
-        int c = WarePrice(s, g) * n;
-        if (CargoCount + n > CargoMax) { HUD.Toast("背不動了"); return false; }
-        if (money < c) { HUD.Toast("大洋不夠"); return false; }
-        money -= c; cargo[g] += n; return true;
-    }
-
-    public void SellWare(Site s, int g) { int v = SellPrice(s, g) * cargo[g]; money += v; cargo[g] = 0; HUD.Toast($"賣得 {v} 大洋"); Sfx.Play("coin", Player.I.transform.position); }
+    public int SellPrice(Site s, int g) => Mathf.Max(1, Mathf.Min(WarePrice(s, g) - 1, Mathf.RoundToInt(WarePrice(s, g) * .95f)));
 
     // ============================================================ 商隊
     readonly List<Npc> caravan = new List<Npc>(); bool ambushed; Vector3 caravanFrom;
 
     void TradeOptions(Npc n, List<(string, Action)> o)
     {
-        o.Add(("買賣貨物（各地價差）", () => MarketMenu(n.site)));
+        if (n.role == Role.Keeper) o.Add((n.site != null && n.site.lost.Count > 0 ? $"買賣（有你的 {n.site.lost.Count} 件東西）" : "買賣", () => HUD.OpenBag(n)));
         if (quest == Quest.None) o.Add(("加入商隊當護衛（100 大洋）", () => StartCaravan(n.site)));
     }
 

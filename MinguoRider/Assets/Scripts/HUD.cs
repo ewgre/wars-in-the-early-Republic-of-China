@@ -10,9 +10,9 @@ public partial class HUD : MonoBehaviour
     static HUD I;
     string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
-    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn);
+    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = false; I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = false; I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
     GUIStyle txt, big, btn, center, small; Texture2D dot; float W, H;
@@ -28,7 +28,7 @@ public partial class HUD : MonoBehaviour
     }
     static readonly List<string> news = new List<string>();
     /// <summary>遠方戰報：只記在大地圖旁，不打擾畫面。</summary>
-    public static void News(string s) { news.Insert(0, $"第 {Game.I.day} 天　" + s); if (news.Count > 14) news.RemoveAt(14); }
+    public static void News(string s) { news.Insert(0, Chronicle.Date(Game.I.day) + "　" + s); if (news.Count > 14) news.RemoveAt(14); }
     public static readonly List<string> Log = new List<string>();
 
     /// <summary>按 Esc 時要回去的上一層；沒有就直接關閉。</summary>
@@ -51,12 +51,12 @@ public partial class HUD : MonoBehaviour
         if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (faceOn) FaceDone(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
+            if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
         }
         if (Input.GetKeyDown(KeyCode.E)) { if (inv) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenBag(); }
         if (Input.GetKeyDown(KeyCode.P)) { if (troops) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenParty(); }
-        if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle) Close(); else if (opts == null && !faceOn && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
-        if (Input.GetKeyDown(KeyCode.M) && opts == null && !faceOn) { if (map) map = false; else OpenMap(); }
+        if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle || loreOn) Close(); else if (opts == null && !faceOn && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
+        if (Input.GetKeyDown(KeyCode.M) && opts == null && !faceOn && !loreOn) { if (map) map = false; else OpenMap(); }
         if (opts != null) for (int i = 0; i < Mathf.Min(9, opts.Length); i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { Choose(i); break; }
         if (!AutoTest.Running) Time.timeScale = Modal ? 0 : Game.I.Waiting && Input.GetKey(KeyCode.LeftShift) ? 3 : 1;      // 昏迷等勝負時，按住 Shift 加快
         Cursor.lockState = Modal ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = Modal;
@@ -122,9 +122,9 @@ public partial class HUD : MonoBehaviour
         var p = Player.I; var g = Game.I; if (!p || !g) return;
         if (Event.current.type == EventType.Repaint) { if (hurt > 0) Box(0, 0, W, H, new Color(.5f, .03f, .02f, hurt * .28f)); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
-        if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel();
+        if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g);
         if (opts != null) Dialog();
-        if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn) return;
+        if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn) return;
         bool low = inv || troops; float y = low ? 996 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
         {
@@ -152,7 +152,7 @@ public partial class HUD : MonoBehaviour
         big.alignment = TextAnchor.MiddleLeft; txt.alignment = TextAnchor.UpperLeft;
         // 右上：時間、轄區、通緝
         int hr = (int)World.Hour, mi = (int)((World.Hour - hr) * 60);
-        Label(W - 540, 30, 500, 34, $"第 {g.day} 天　{hr:00}:{mi:00}", Right(txt), Paper); Label(W - 540, 62, 500, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Gold); txt.alignment = small.alignment = TextAnchor.UpperLeft;
+        Label(W - 540, 30, 500, 34, $"{Chronicle.Date(g.day)}　{hr:00}:{mi:00}", Right(txt), Paper); Label(W - 540, 62, 500, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Gold); txt.alignment = small.alignment = TextAnchor.UpperLeft;
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
@@ -179,9 +179,9 @@ public partial class HUD : MonoBehaviour
         if (p.dead && g.Waiting)
         {
             string who = p.watch ? "正在看　" + (p.watch.title ?? (p.watch.elite ? "精兵" : "弟兄")) + "　" + (p.watch.w != null ? p.watch.w.name : "") : "";
-            Box(W / 2 - 430, H - 236, 860, 176, new Color(0, 0, 0, .6f)); Label(W / 2 - 420, H - 232, 840, 56, "昏迷中", Center(big), new Color(1, .42f, .34f));
-            Label(W / 2 - 420, H - 174, 840, 36, $"自己人 {g.downFriends}　敵人 {g.downFoes}　　{who}", center, Paper); if (p.watch) Bar(W / 2 - 160, H - 136, 320, 8, p.watch.hp / p.watch.maxHp, Red);
-            Label(W / 2 - 420, H - 122, 840, 34, "[左鍵／右鍵] 換人看　[滑鼠] 轉視角　[Shift] 加快　[空白鍵] 不等了", center, Gold);
+            Box(W / 2 - 430, H - 236, 860, 176, new Color(0, 0, 0, .6f)); Label(W / 2 - 420, H - 232, 840, 56, g.Carried ? "弟兄扛著你撤退" : g.carrier ? "弟兄正趕來救你" : "昏迷中", Center(big), new Color(1, .42f, .34f));
+            Label(W / 2 - 420, H - 174, 840, 36, $"自己人 {g.downFriends}　追兵 {g.downFoes}　　{(g.Carried && g.refuge != null ? $"前往{g.refuge.name}　還有 {Vector3.Distance(p.transform.position, g.refuge.Pos):0} 公尺" : who)}", center, Paper); if (p.watch) Bar(W / 2 - 160, H - 136, 320, 8, p.watch.hp / p.watch.maxHp, Red);
+            Label(W / 2 - 420, H - 122, 840, 34, "[左鍵／右鍵] 換人看　[滑鼠] 轉視角　[Shift] 加快" + (g.Carried ? "" : "　[空白鍵] 不等了"), center, Gold);
         }
         else if (p.dead) Label(0, H / 2 - 60, W, 120, "敗", Center(big), Red); big.alignment = TextAnchor.MiddleLeft;
         Badges(p); MiniMap(p, g); Names(p);
@@ -259,15 +259,17 @@ public partial class HUD : MonoBehaviour
             DrawRoute(g, 4 * e / S, 6, q => { var w = P(q); return w.x < 0 || w.y < 0 || w.x > T || w.y > S ? (Vector2?)null : w; });
             center.fontSize = zoom < 1.5f ? 15 : 18;
             for (int i = 0; i < World.Fields.Length; i++) { var q = P(new Vector3(World.Fields[i].x, 0, World.Fields[i].y)); Label(q.x - 80, q.y - 12, 160, 24, World.FieldName[i], center, new Color(.75f, .9f, .65f, .8f)); }
+            center.fontSize = zoom < 1.5f ? 26 : zoom < 4 ? 40 : 56; for (int i = 0; i < World.ProvPos.Length; i++) { var q = P(new Vector3(World.ProvPos[i].x, 0, World.ProvPos[i].y)); Label(q.x - 199, q.y - 39, 400, 80, ChinaData.Prov[i], center, new Color(0, 0, 0, .45f)); Label(q.x - 200, q.y - 40, 400, 80, ChinaData.Prov[i], center, new Color(1, .95f, .8f, .5f)); }
+            center.fontSize = zoom < 1.5f ? 13 : 18;      // 據點多，縮到最小時只寫城名
             foreach (var s in World.Sites)
             {
-                var q = P(s.Pos); float z = s.kind == SiteKind.Town ? 9 : 5; Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
-                Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
+                var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
+                if (zoom < 1.5f && s.kind != SiteKind.Town && !s.dock.HasValue) continue; Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town && zoom >= 1.5f ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
             }
             foreach (var b in Boat.All) if (b.used && !b.helm) { var q = P(b.transform.position); Label(q.x - 40, q.y - 13, 80, 26, "船", center, new Color(.62f, .86f, 1)); }
             foreach (var a in g.armies) if (a.n > 0) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, $"{a.lord} {a.n}", center, k); }
             center.fontSize = 20;
-            if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, g.battle.name, center, Color.white); }
+            if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, $"{g.battle.name} {g.battle.Na}:{g.battle.Nb}", center, Color.white); }
             if (g.quest != Game.Quest.None) { var q = P(g.questPos); Box(q.x - 8, q.y - 8, 16, 16, Ink); Box(q.x - 6, q.y - 6, 12, 12, new Color(1, .85f, .1f)); }
             if (g.waypoint.HasValue) { var q = P(g.waypoint.Value); Box(q.x - 9, q.y - 9, 18, 18, Color.white); Box(q.x - 6, q.y - 6, 12, 12, g.RouteColor); }
             center.fontSize = 22; GUI.EndGroup();

@@ -5,7 +5,7 @@ using UnityEngine;
 public class Horse : MonoBehaviour
 {
     public static readonly List<Horse> All = new List<Horse>();
-    public Player rider; public float hp = 160, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
+    public Npc led; public float calm; bool tow; public Player rider; public float hp = 160, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
     public readonly List<int> bag = new List<int>();     // 馬鞍袋
     CharacterController cc; Rig rig; Transform body; float vy, deadT, bob;
     public Vector3 Velocity => transform.forward * speed;
@@ -30,6 +30,13 @@ public class Horse : MonoBehaviour
     }
 
     void OnDestroy() => All.Remove(this);
+    /// <summary>牽馬的人死了或不見了：重新無主。</summary>
+    public void Freed() { if (led) led.led = null; led = null; tow = false; loose = !owned; calm = 0; }
+    void Follow(float dt)
+    {
+        tow = true; var to = led.transform.position - transform.position; to.y = 0; float d = to.magnitude; if (d > 30) { JumpTo(led.transform.position - led.transform.forward * 3); return; }
+        speed = Mathf.MoveTowards(speed, d > 2.6f ? Mathf.Min(12, (d - 2.2f) * 2.5f) : 0, dt * 12); if (d > .5f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), dt * 160);
+    }
     bool stowed;
     public void Stow(Transform ship, Vector3 at) { stowed = true; speed = vy = 0; cc.enabled = false; transform.SetParent(ship); transform.localPosition = at; transform.localRotation = Quaternion.identity; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero; }
     public void Unstow(Vector3 at) { stowed = false; transform.SetParent(null); transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0); JumpTo(at); }
@@ -96,12 +103,12 @@ public class Horse : MonoBehaviour
         float cam = Camera.main ? (Camera.main.transform.position - transform.position).sqrMagnitude : 0;
         if (!rider)
         {
-            speed = Mathf.MoveTowards(speed, 0, dt * 6);
+            if (led) Follow(dt); else { if (tow) { if (cam > 60 * 60) { Destroy(gameObject); return; } Freed(); } speed = Mathf.MoveTowards(speed, 0, dt * 6); }      // 牽走牠的部隊離開了，馬也跟著離開
             if (cam > 150 * 150) return;
         }
         vy -= 18 * dt;
         var before = transform.position;
-        if (rider || speed > .1f || !cc.isGrounded) cc.Move((Velocity + Vector3.up * vy) * dt);
+        if (rider || speed > .1f || !cc.isGrounded) cc.Move((Velocity + Vector3.up * vy) * dt); if (rider is Player rp) rp.FallCheck(transform.position, cc.isGrounded);
         if (cc.isGrounded && vy < 0) vy = -3;
         if (rider && Mathf.Abs(speed) > 1 && dt > 0)     // 撞牆會停下
         {

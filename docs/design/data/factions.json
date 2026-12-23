@@ -1,0 +1,1027 @@
+[
+ {
+  "id": 0,
+  "code": "Player",
+  "name": "義軍",
+  "model": "Farmer",
+  "color": [
+   0.95,
+   0.65,
+   0.15
+  ],
+  "traits": {
+   "note": "什麼人都有，不好不壞",
+   "hp": 1,
+   "damage": 1,
+   "damageTaken": 1,
+   "speed": 1,
+   "spread": 1,
+   "melee": 1,
+   "cavalry": 0.1,
+   "cost": 1,
+   "shopWeapons": [
+    25,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.5
+    },
+    {
+     "id": 0,
+     "share": 0.25
+    },
+    {
+     "id": 1,
+     "share": 0.25
+    }
+   ]
+  },
+  "topRank": 2,
+  "aceName": "鄉勇頭目"
+ },
+ {
+  "id": 1,
+  "code": "Zhi",
+  "name": "直系",
+  "model": "Warlord",
+  "color": [
+   0.45,
+   0.35,
+   0.62
+  ],
+  "ruler": "大帥吳佩孚",
+  "generals": [
+   "靳雲鶚",
+   "田維勤"
+  ],
+  "legend": "莫問",
+  "motto": "「我直系的大刀隊，天下誰人不知？」",
+  "traits": {
+   "note": "大刀隊：近戰傷害高，槍少",
+   "hp": 1.08,
+   "damage": 1,
+   "damageTaken": 1,
+   "speed": 1.02,
+   "spread": 1.1,
+   "melee": 1.35,
+   "cavalry": 0.1,
+   "cost": 1,
+   "shopWeapons": [
+    21,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.42
+    },
+    {
+     "id": 21,
+     "share": 0.13
+    },
+    {
+     "id": 2,
+     "share": 0.37
+    },
+    {
+     "id": 3,
+     "share": 0.08
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "大刀敢死隊"
+ },
+ {
+  "id": 2,
+  "code": "Feng",
+  "name": "奉系",
+  "model": "Fengtian",
+  "color": [
+   0.15,
+   0.5,
+   0.36
+  ],
+  "ruler": "大帥張作霖",
+  "generals": [
+   "郭松齡",
+   "楊宇霆"
+  ],
+  "legend": "關山月",
+  "motto": "「關外的鐵騎，價錢公道。」",
+  "traits": {
+   "note": "關外鐵騎：騎兵多，配有機槍",
+   "hp": 1,
+   "damage": 1.08,
+   "damageTaken": 0.95,
+   "speed": 1,
+   "spread": 1,
+   "melee": 1.05,
+   "cavalry": 0.45,
+   "cost": 1.15,
+   "shopWeapons": [
+    24,
+    27
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.72
+    },
+    {
+     "id": 27,
+     "share": 0.1
+    },
+    {
+     "id": 0,
+     "share": 0.18
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "關外鐵騎"
+ },
+ {
+  "id": 3,
+  "code": "Wan",
+  "name": "皖系",
+  "model": "Wan",
+  "color": [
+   0.15,
+   0.3,
+   0.62
+  ],
+  "ruler": "督軍段祺瑞",
+  "generals": [
+   "徐樹錚",
+   "倪嗣沖"
+  ],
+  "legend": "燕七娘",
+  "motto": "「武力統一，才是正途。」",
+  "traits": {
+   "note": "新式陸軍：槍法最準，身子單薄",
+   "hp": 0.92,
+   "damage": 1,
+   "damageTaken": 1.05,
+   "speed": 1,
+   "spread": 0.6,
+   "melee": 0.9,
+   "cavalry": 0.1,
+   "cost": 1.1,
+   "shopWeapons": [
+    25,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.82
+    },
+    {
+     "id": 28,
+     "share": 0.18
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "新軍教導隊"
+ },
+ {
+  "id": 4,
+  "code": "Gui",
+  "name": "桂系",
+  "model": "Guangxi",
+  "color": [
+   0.72,
+   0.42,
+   0.18
+  ],
+  "ruler": "督軍李宗仁",
+  "generals": [
+   "白崇禧",
+   "黃紹竑"
+  ],
+  "legend": "趙無極",
+  "motto": "「桂軍能打山地仗，吃得了苦。」",
+  "traits": {
+   "note": "山地狼兵：最能扛，長兵器多",
+   "hp": 1.45,
+   "damage": 0.92,
+   "damageTaken": 1,
+   "speed": 1.05,
+   "spread": 1.15,
+   "melee": 1.1,
+   "cavalry": 0.05,
+   "cost": 1.1,
+   "shopWeapons": [
+    22,
+    23
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.45
+    },
+    {
+     "id": 1,
+     "share": 0.22
+    },
+    {
+     "id": 23,
+     "share": 0.18
+    },
+    {
+     "id": 0,
+     "share": 0.15
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "狼兵死士"
+ },
+ {
+  "id": 5,
+  "code": "Dian",
+  "name": "滇系",
+  "model": "Dian",
+  "color": [
+   0.62,
+   0.55,
+   0.2
+  ],
+  "ruler": "督軍唐繼堯",
+  "generals": [
+   "龍雲",
+   "胡若愚"
+  ],
+  "legend": "花想容",
+  "motto": "「天高皇帝遠，滇軍自有規矩。」",
+  "traits": {
+   "note": "高原快腿：跑得快，打了就走",
+   "hp": 1.02,
+   "damage": 1,
+   "damageTaken": 1,
+   "speed": 1.22,
+   "spread": 0.85,
+   "melee": 1,
+   "cavalry": 0.1,
+   "cost": 1,
+   "shopWeapons": [
+    25,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.7
+    },
+    {
+     "id": 25,
+     "share": 0.15
+    },
+    {
+     "id": 28,
+     "share": 0.15
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "高原飛軍"
+ },
+ {
+  "id": 6,
+  "code": "Jin",
+  "name": "晉系",
+  "model": "Jin",
+  "color": [
+   0.55,
+   0.55,
+   0.52
+  ],
+  "ruler": "督軍閻錫山",
+  "generals": [
+   "商震",
+   "傅作義"
+  ],
+  "legend": "老鐵頭",
+  "motto": "「保境安民，把帳算清楚最要緊。」",
+  "traits": {
+   "note": "重裝守軍：防禦最硬，走得慢，配花機關",
+   "hp": 1.05,
+   "damage": 0.95,
+   "damageTaken": 0.66,
+   "speed": 0.86,
+   "spread": 1,
+   "melee": 1,
+   "cavalry": 0.05,
+   "cost": 1.2,
+   "shopWeapons": [
+    22,
+    26
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.7
+    },
+    {
+     "id": 26,
+     "share": 0.14
+    },
+    {
+     "id": 0,
+     "share": 0.16
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "重裝近衛"
+ },
+ {
+  "id": 7,
+  "code": "Xibei",
+  "name": "西北軍",
+  "model": "Xibei",
+  "color": [
+   0.42,
+   0.27,
+   0.16
+  ],
+  "ruler": "總司令馮玉祥",
+  "generals": [
+   "張之江",
+   "鹿鍾麟"
+  ],
+  "legend": "仇九",
+  "motto": "「風沙裡長大的漢子，不怕死。」",
+  "traits": {
+   "note": "西北刀客：近戰傷害最高，騎兵多，槍法差",
+   "hp": 1.1,
+   "damage": 1,
+   "damageTaken": 1.08,
+   "speed": 1.08,
+   "spread": 1.4,
+   "melee": 1.6,
+   "cavalry": 0.35,
+   "cost": 1.05,
+   "shopWeapons": [
+    21,
+    23
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.5
+    },
+    {
+     "id": 21,
+     "share": 0.2
+    },
+    {
+     "id": 2,
+     "share": 0.3
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "破風刀客"
+ },
+ {
+  "id": 8,
+  "code": "Chuan",
+  "name": "川軍",
+  "model": "Chuan",
+  "color": [
+   0.25,
+   0.6,
+   0.65
+  ],
+  "ruler": "督軍劉湘",
+  "generals": [
+   "楊森",
+   "劉文輝"
+  ],
+  "legend": "柳無聲",
+  "motto": "「出川容易入川難，來了就喝茶。」",
+  "traits": {
+   "note": "裝備破舊、體格瘦弱，但招募最便宜",
+   "hp": 0.85,
+   "damage": 0.85,
+   "damageTaken": 1.08,
+   "speed": 1.05,
+   "spread": 1.25,
+   "melee": 1,
+   "cavalry": 0.05,
+   "cost": 0.55,
+   "shopWeapons": [
+    22,
+    25
+   ],
+   "weapons": [
+    {
+     "id": 22,
+     "share": 0.25
+    },
+    {
+     "id": 1,
+     "share": 0.2
+    },
+    {
+     "id": 2,
+     "share": 0.4
+    },
+    {
+     "id": 25,
+     "share": 0.15
+    }
+   ]
+  },
+  "topRank": 2,
+  "aceName": "袍哥弟兄"
+ },
+ {
+  "id": 9,
+  "code": "Yue",
+  "name": "粵系",
+  "model": "Yue",
+  "color": [
+   0.85,
+   0.5,
+   0.6
+  ],
+  "ruler": "督軍陳濟棠",
+  "generals": [
+   "余漢謀",
+   "李揚敬"
+  ],
+  "legend": "沈驚鴻",
+  "motto": "「粵軍背靠大海，有的是洋槍。」",
+  "traits": {
+   "note": "洋槍隊：火力猛、連發槍多，但不耐打",
+   "hp": 0.82,
+   "damage": 1.12,
+   "damageTaken": 1.12,
+   "speed": 1,
+   "spread": 0.95,
+   "melee": 0.85,
+   "cavalry": 0.05,
+   "cost": 1.3,
+   "shopWeapons": [
+    26,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.55
+    },
+    {
+     "id": 26,
+     "share": 0.25
+    },
+    {
+     "id": 28,
+     "share": 0.2
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "洋槍標兵"
+ },
+ {
+  "id": 10,
+  "code": "Lu",
+  "name": "魯軍",
+  "model": "Lu",
+  "color": [
+   0.5,
+   0.2,
+   0.3
+  ],
+  "ruler": "督軍張宗昌",
+  "generals": [
+   "褚玉璞",
+   "畢庶澄"
+  ],
+  "legend": "魯大錘",
+  "motto": "「俺山東的弟兄，一個頂仨！」",
+  "traits": {
+   "note": "魯軍：人高馬大，大刀隊凶狠，軍紀鬆散",
+   "hp": 1.2,
+   "damage": 1.02,
+   "damageTaken": 1.06,
+   "speed": 0.96,
+   "spread": 1.2,
+   "melee": 1.25,
+   "cavalry": 0.12,
+   "cost": 0.85,
+   "shopWeapons": [
+    21,
+    24
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.38
+    },
+    {
+     "id": 21,
+     "share": 0.12
+    },
+    {
+     "id": 2,
+     "share": 0.42
+    },
+    {
+     "id": 3,
+     "share": 0.08
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "響馬好漢"
+ },
+ {
+  "id": 11,
+  "code": "Su",
+  "name": "東南聯軍",
+  "model": "Su",
+  "color": [
+   0.45,
+   0.65,
+   0.8
+  ],
+  "ruler": "聯帥孫傳芳",
+  "generals": [
+   "盧香亭",
+   "周蔭人"
+  ],
+  "legend": "顧斜陽",
+  "motto": "「東南富庶之地，豈容他人染指。」",
+  "traits": {
+   "note": "五省聯軍：新式裝備，槍法好，不擅肉搏",
+   "hp": 0.95,
+   "damage": 1.05,
+   "damageTaken": 1,
+   "speed": 1,
+   "spread": 0.75,
+   "melee": 0.8,
+   "cavalry": 0.06,
+   "cost": 1.2,
+   "shopWeapons": [
+    26,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.74
+    },
+    {
+     "id": 26,
+     "share": 0.12
+    },
+    {
+     "id": 28,
+     "share": 0.14
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "模範射手"
+ },
+ {
+  "id": 12,
+  "code": "Xiang",
+  "name": "湘軍",
+  "model": "Xiang",
+  "color": [
+   0.75,
+   0.35,
+   0.5
+  ],
+  "ruler": "省長趙恆惕",
+  "generals": [
+   "唐生智",
+   "葉開鑫"
+  ],
+  "legend": "楚狂生",
+  "motto": "「無湘不成軍，這話不是白說的。」",
+  "traits": {
+   "note": "湘軍：吃苦耐勞，肉搏勇猛，價錢公道",
+   "hp": 1.15,
+   "damage": 1,
+   "damageTaken": 0.98,
+   "speed": 1.04,
+   "spread": 1.05,
+   "melee": 1.25,
+   "cavalry": 0.05,
+   "cost": 0.9,
+   "shopWeapons": [
+    23,
+    25
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.55
+    },
+    {
+     "id": 1,
+     "share": 0.2
+    },
+    {
+     "id": 0,
+     "share": 0.25
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "湘勇親兵"
+ },
+ {
+  "id": 13,
+  "code": "Qian",
+  "name": "黔軍",
+  "model": "Qian",
+  "color": [
+   0.3,
+   0.35,
+   0.3
+  ],
+  "ruler": "省長周西成",
+  "generals": [
+   "王家烈",
+   "毛光翔"
+  ],
+  "legend": "藍蝶衣",
+  "motto": "「天無三日晴，路也難走，坐下歇歇。」",
+  "traits": {
+   "note": "黔軍：翻山越嶺如履平地，槍械老舊",
+   "hp": 0.95,
+   "damage": 0.92,
+   "damageTaken": 1.04,
+   "speed": 1.2,
+   "spread": 1.1,
+   "melee": 1.05,
+   "cavalry": 0.03,
+   "cost": 0.6,
+   "shopWeapons": [
+    22,
+    25
+   ],
+   "weapons": [
+    {
+     "id": 25,
+     "share": 0.3
+    },
+    {
+     "id": 2,
+     "share": 0.35
+    },
+    {
+     "id": 1,
+     "share": 0.2
+    },
+    {
+     "id": 0,
+     "share": 0.15
+    }
+   ]
+  },
+  "topRank": 2,
+  "aceName": "山地嚮導"
+ },
+ {
+  "id": 14,
+  "code": "Ma",
+  "name": "馬家軍",
+  "model": "Majia",
+  "color": [
+   0.1,
+   0.4,
+   0.2
+  ],
+  "ruler": "鎮守使馬麒",
+  "generals": [
+   "馬步芳",
+   "馬鴻賓"
+  ],
+  "legend": "沙中客",
+  "motto": "「好馬好刀，在咱們這兒才值錢。」",
+  "traits": {
+   "note": "馬家軍：騎兵最多，馬刀衝鋒最凶",
+   "hp": 1.12,
+   "damage": 1.05,
+   "damageTaken": 1,
+   "speed": 1.05,
+   "spread": 1.2,
+   "melee": 1.45,
+   "cavalry": 0.65,
+   "cost": 1.15,
+   "shopWeapons": [
+    20,
+    21
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.45
+    },
+    {
+     "id": 20,
+     "share": 0.1
+    },
+    {
+     "id": 2,
+     "share": 0.45
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "馬刀親兵"
+ },
+ {
+  "id": 15,
+  "code": "Xin",
+  "name": "新疆軍",
+  "model": "Xinjiang",
+  "color": [
+   0.8,
+   0.7,
+   0.4
+  ],
+  "ruler": "督軍楊增新",
+  "generals": [
+   "金樹仁",
+   "樊耀南"
+  ],
+  "legend": "白駝叟",
+  "motto": "「關內打得再凶，也別把火燒到天山來。」",
+  "traits": {
+   "note": "新疆軍：大漠騎手，耐力好，火器稀少",
+   "hp": 1.18,
+   "damage": 0.95,
+   "damageTaken": 1,
+   "speed": 1.06,
+   "spread": 1.1,
+   "melee": 1.15,
+   "cavalry": 0.5,
+   "cost": 0.8,
+   "shopWeapons": [
+    21,
+    25
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.34
+    },
+    {
+     "id": 1,
+     "share": 0.2
+    },
+    {
+     "id": 25,
+     "share": 0.2
+    },
+    {
+     "id": 2,
+     "share": 0.26
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "大漠遊騎"
+ },
+ {
+  "id": 16,
+  "code": "Nra",
+  "name": "國民革命軍",
+  "model": "Nra",
+  "color": [
+   0.2,
+   0.45,
+   0.9
+  ],
+  "ruler": "總司令蔣中正",
+  "generals": [
+   "何應欽",
+   "薛岳"
+  ],
+  "legend": "司徒烈",
+  "motto": "「統一未竟，正需要人才。」",
+  "traits": {
+   "note": "正規軍：樣樣都好，招募價高",
+   "hp": 1.12,
+   "damage": 1.1,
+   "damageTaken": 0.94,
+   "speed": 1,
+   "spread": 0.82,
+   "melee": 1,
+   "cavalry": 0.08,
+   "cost": 1.4,
+   "shopWeapons": [
+    26,
+    27
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.72
+    },
+    {
+     "id": 27,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.16
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "德械精銳"
+ },
+ {
+  "id": 17,
+  "code": "Red",
+  "name": "共軍",
+  "model": "RedArmy",
+  "color": [
+   0.8,
+   0.15,
+   0.12
+  ],
+  "ruler": "總司令朱德",
+  "generals": [
+   "彭德懷",
+   "賀龍"
+  ],
+  "legend": "陸離",
+  "motto": "「打土豪、分田地，窮人的隊伍歡迎你。」",
+  "traits": {
+   "note": "游擊戰士：腳程快、意志強，彈藥少",
+   "hp": 1.2,
+   "damage": 0.95,
+   "damageTaken": 1,
+   "speed": 1.18,
+   "spread": 1.05,
+   "melee": 1.15,
+   "cavalry": 0.05,
+   "cost": 0.75,
+   "shopWeapons": [
+    22,
+    25
+   ],
+   "weapons": [
+    {
+     "id": 2,
+     "share": 0.48
+    },
+    {
+     "id": 1,
+     "share": 0.27
+    },
+    {
+     "id": 25,
+     "share": 0.12
+    },
+    {
+     "id": 0,
+     "share": 0.13
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "赤色尖兵"
+ },
+ {
+  "id": 18,
+  "code": "Japan",
+  "name": "日軍",
+  "model": "Japan",
+  "color": [
+   0.92,
+   0.9,
+   0.82
+  ],
+  "ruler": "司令官黑川",
+  "generals": [
+   "藤原",
+   "西村"
+  ],
+  "legend": "無明",
+  "motto": "",
+  "traits": {
+   "note": "全國最強的軍隊：火力、體力、防禦、槍法樣樣頂尖，招募也最貴",
+   "hp": 1.4,
+   "damage": 1.7,
+   "damageTaken": 0.7,
+   "speed": 1.1,
+   "spread": 0.62,
+   "melee": 1.4,
+   "cavalry": 0.08,
+   "cost": 3.5,
+   "shopWeapons": [
+    20,
+    24,
+    29
+   ],
+   "weapons": [
+    {
+     "id": 24,
+     "share": 0.66
+    },
+    {
+     "id": 20,
+     "share": 0.16
+    },
+    {
+     "id": 29,
+     "share": 0.1
+    },
+    {
+     "id": 27,
+     "share": 0.08
+    }
+   ]
+  },
+  "topRank": 3,
+  "aceName": "櫻花近衛"
+ },
+ {
+  "id": 19,
+  "code": "Bandit",
+  "name": "土匪",
+  "model": "Bandit",
+  "color": [
+   0.2,
+   0.16,
+   0.13
+  ],
+  "traits": {
+   "note": "烏合之眾",
+   "hp": 0.78,
+   "damage": 0.95,
+   "damageTaken": 1.05,
+   "speed": 1,
+   "spread": 1.25,
+   "melee": 1.05,
+   "cavalry": 0.1,
+   "cost": 1,
+   "shopWeapons": [
+    25,
+    28
+   ],
+   "weapons": [
+    {
+     "id": 0,
+     "share": 0.33
+    },
+    {
+     "id": 21,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.22
+    },
+    {
+     "id": 2,
+     "share": 0.2
+    },
+    {
+     "id": 25,
+     "share": 0.13
+    }
+   ]
+  },
+  "topRank": 1,
+  "aceName": "山寨悍匪"
+ },
+ {
+  "id": 20,
+  "code": "Civil",
+  "name": "百姓",
+  "model": "CivMan",
+  "color": [
+   0.6,
+   0.75,
+   0.5
+  ]
+ },
+ {
+  "id": 21,
+  "code": "Police",
+  "name": "巡警",
+  "model": "Police",
+  "color": [
+   0.15,
+   0.2,
+   0.35
+  ]
+ }
+]

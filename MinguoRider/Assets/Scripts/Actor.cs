@@ -28,11 +28,11 @@ public class Weapon
         new Weapon { kind = 2, tier = 1, price = 950, name = "三八式步槍", model = "Type38", sound = "rifle", ranged = true, dmg = 72, rate = 1.1f, spread = .18f, mag = 5, reload = 2.1f, range = 230 },
         new Weapon { kind = 2, price = 380, name = "雙管獵槍", model = "Shotgun", sound = "rifle", ranged = true, dmg = 17, pellets = 8, rate = .45f, spread = 4, mag = 2, reload = 2.2f, range = 48 },
         new Weapon { kind = 2, tier = 1, price = 1500, name = "花機關", model = "Smg", sound = "pistol", ranged = true, auto = true, dmg = 19, rate = .1f, spread = 2.2f, mag = 32, reload = 2.6f, range = 90 },
-        new Weapon { kind = 2, tier = 1, price = 2400, name = "捷克式機槍", model = "Lmg", sound = "rifle", ranged = true, auto = true, dmg = 38, rate = .13f, spread = 1.1f, mag = 20, reload = 3, range = 190 },
+        new Weapon { kind = 2, tier = 1, price = 6500, name = "捷克式機槍", model = "Lmg", sound = "rifle", ranged = true, auto = true, dmg = 38, rate = .13f, spread = 1.1f, mag = 20, reload = 3, range = 190 },
         new Weapon { kind = 3, price = 360, name = "左輪手槍", model = "Revolver", sound = "pistol", ranged = true, dmg = 42, rate = .38f, spread = 1, mag = 6, reload = 2.2f, range = 80 },
         new Weapon { kind = 3, price = 330, name = "南部手槍", model = "Nambu", sound = "pistol", ranged = true, dmg = 30, rate = .24f, spread = .7f, mag = 8, reload = 1.5f, range = 95 }
     };
-    public int Id => System.Array.IndexOf(All, this);
+    public int Id => System.Array.IndexOf(All, this); public const int Mg = 27;      // 捷克式機槍
 }
 /// <summary>玩家與 NPC 共用：血量、武器、近戰方向、動作。</summary>
 public abstract class Actor : MonoBehaviour

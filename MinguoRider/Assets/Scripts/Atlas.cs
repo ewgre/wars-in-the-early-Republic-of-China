@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>中國大地圖的地形：海岸、河流、山脈、氣候。資料在 ChinaData.cs，由 blender/china_map.py 產生。</summary>
 public partial class World
 {
-    public const float HalfX = 2150, HalfZ = 1600, MidX = 550, PierY = .15f, Water = -1.05f, Wade = -2.9f;      // Wade：比這更低就是深海，走不進去
+    public const float HalfX = 2700, HalfZ = 2000, MidX = 700, Big = 1.25f, PierY = .15f, Water = -1.05f, Wade = -2.9f;      // Wade：比這更低就是深海，走不進去
     public static readonly List<Site> Sites = new List<Site>();
     public static readonly List<Vector2[]> Roads = new List<Vector2[]>(), Rivers = new List<Vector2[]>();
     /// <summary>x、z 是橋的位置，y 是橋的方向（度）。</summary>
@@ -14,9 +15,9 @@ public partial class World
     static Vector2[] coast, border; static readonly List<Vector2[]> islands = new List<Vector2[]>();
 
     struct Seg { public Vector2 a, d; public float k; }
-    const float Cell = 50, Reach = 64; const int CellsX = 90, Cells = 66;      // 每格只記附近的東西，查地形才夠快
+    const float Cell = 50, Reach = 64; const int CellsX = 112, Cells = 84;      // 每格只記附近的東西，查地形才夠快
     static List<Seg>[] roadAt, riverAt; static List<Site>[] siteAt; static List<Vector2>[] fieldAt;
-    const float ShoreStep = 12.5f; const int ShoreN = 273, ShoreX = 361; static float[] shore;
+    const float ShoreStep = 12.5f; const int ShoreN = 337, ShoreX = 449; static float[] shore;
 
     public static float SS(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
     static Vector2 V(float x, float z) => new Vector2(x, z);
@@ -73,7 +74,9 @@ public partial class World
 
     // ------------------------------------------------------------ 高原、山脈、氣候
     static float Blob(float x, float z, float cx, float cz, float r) { float dx = x - cx, dz = z - cz; return 1 - SS(r * .35f, r, Mathf.Sqrt(dx * dx + dz * dz)); }
-    static float Upland(float x, float z) =>
+    // 高原、山脊、氣候的座標都是原始尺寸，先除以 Big 再查
+    static float Upland(float x, float z) => Upland0(x / Big, z / Big);
+    static float Upland0(float x, float z) =>
         18 * SS(-780, -1150, x) * SS(620, 400, z) * SS(-1000, -700, z) + 9 * Blob(x, z, -650, -850, 460) + 6 * Blob(x, z, -60, 520, 400) + 7 * SS(760, 1050, z) * SS(520, 200, x) * SS(-900, -600, x);
 
     // 山脊：兩端座標、寬度、高度
@@ -87,7 +90,7 @@ public partial class World
     };
     static float Ridge(float x, float z)
     {
-        float h = 0;
+        x /= Big; z /= Big; float h = 0;
         foreach (var r in Ridges)
         {
             float w = r[4] * 1.5f; if (x < Mathf.Min(r[0], r[2]) - w || x > Mathf.Max(r[0], r[2]) + w || z < Mathf.Min(r[1], r[3]) - w || z > Mathf.Max(r[1], r[3]) + w) continue;
@@ -100,7 +103,7 @@ public partial class World
     /// <summary>氣候：x 沙漠、y 積雪、z 南方濕潤，都是 0 到 1。</summary>
     public static Vector3 Climate(float x, float z)
     {
-        float n = (Mathf.PerlinNoise(x * .006f + 70, z * .006f + 15) - .5f) * 160; x += n; z += n;
+        x /= Big; z /= Big; float n = (Mathf.PerlinNoise(x * .006f + 70, z * .006f + 15) - .5f) * 160; x += n; z += n;
         float dry = Mathf.Max(Blob(x, z, -1180, 640, 620), Blob(x, z, -420, 960, 520) * .9f); dry = Mathf.Max(dry, .45f * Blob(x, z, -120, 480, 360));
         return new Vector3(dry * SS(180, 420, z), Mathf.Max(SS(1200, 1420, z) * SS(700, 950, x), .5f * SS(-1050, -1350, x) * SS(300, -100, z) * SS(-700, -400, z)), SS(-100, -620, z) * SS(-1150, -850, x));
     }
@@ -118,7 +121,7 @@ public partial class World
         foreach (var s in siteAt[c])
         {
             float d = Mathf.Sqrt((x - s.c.x) * (x - s.c.x) + (z - s.c.y) * (z - s.c.y));
-            if (d < s.r * 1.6f) h = Mathf.Lerp(h, s.h, 1 - SS(s.r * .95f, s.r * 1.6f, d));
+            float far = s.kind == SiteKind.Town ? s.r + 55 : s.r * 1.6f; if (d < far) h = Mathf.Lerp(h, s.h, 1 - SS(s.r * .95f, far, d));
         }
         float dr = RiverDist(x, z), sea = Shore(x, z); if (dr < 60) h *= SS(13, 48, dr);
         if (sea < 30) h = Mathf.Lerp(-9, h, SS(-14, 26, sea));
@@ -135,12 +138,12 @@ public partial class World
         foreach (var p in ChinaData.Places)
         {
             float up = Upland(p.x, p.z) * .8f; bool hill = p.fac == Fac.Red || p.fac == Fac.Gui || p.fac == Fac.Dian || p.fac == Fac.Bandit;
-            Sites.Add(new Site { name = p.name, c = V(p.x, p.z), kind = p.kind, owner = p.fac, home = p.fac, r = p.kind == SiteKind.Town ? 92 : p.kind == SiteKind.Fort ? 42 : 36, h = p.kind == SiteKind.Town ? .6f + up : p.kind == SiteKind.Fort ? (hill ? 7 : 3) + up : 1.5f + up });
+            Sites.Add(new Site { name = p.name, prov = p.prov, c = V(p.x, p.z), kind = p.kind, owner = p.fac, home = p.fac, half = p.half, r = p.kind == SiteKind.Town ? p.half + 32 : p.kind == SiteKind.Fort ? 42 : 36, h = p.kind == SiteKind.Town ? .6f + up : p.kind == SiteKind.Fort ? (hill ? 7 : 3) + up : 1.5f + up });
         }
         foreach (var s in Sites) if (s.kind == SiteKind.Village) { Site best = null; foreach (var t in Sites) if (t.kind == SiteKind.Town && t.home == s.home && (best == null || (t.c - s.c).sqrMagnitude < (best.c - s.c).sqrMagnitude)) best = t; s.parent = best; }
 
         roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector2>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
-        foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, s.r * 1.6f); foreach (var f in Fields) Spread(fieldAt, f, f.x, f.y, f.x, f.y, 95);
+        foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, Mathf.Max(s.r * 1.6f, s.r + 55)); foreach (var f in Fields) Spread(fieldAt, f, f.x, f.y, f.x, f.y, 95);
         shore = new float[ShoreX * ShoreN];
         Parallel.For(0, ShoreX, i => { for (int j = 0; j < ShoreN; j++) { float x = i * ShoreStep + MidX - HalfX - 100, z = j * ShoreStep - HalfZ - 100, d = Signed(coast, x, z); foreach (var l in islands) d = Mathf.Max(d, Signed(l, x, z)); shore[i * ShoreN + j] = d; } });
         foreach (var s in Sites)      // 漁村的碼頭：朝最近的海伸出去
@@ -176,7 +179,7 @@ public partial class World
         k = 1 - SS(16, 34, Shore(x, z) + pn * 8); c = Color.Lerp(c, sand, k); Dirt(k);
         k = SS(-12, -60, Shore(x, z)); c = Color.Lerp(c, abyss, k); m = Vector4.Lerp(m, new Vector4(1, 0, 0, 0), k);
         k = 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f); c = Color.Lerp(c, road, k); Dirt(k);
-        foreach (var s in near) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < 60 && az < 60 && (ax < 7 || az < 7)) { c = stone; m = new Vector4(0, 0, 1, 0); } }
+        foreach (var s in near) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < s.half && az < s.half && (ax < 7 || az < 7)) { c = stone; m = new Vector4(0, 0, 1, 0); } }
         soil = m; return c;
     }
 
@@ -205,10 +208,25 @@ public partial class World
         Chart(hs, EX, E, step); WaterPlane();
     }
 
+    /// <summary>這個位置屬於哪一省：看最近的據點，邊界加一點彎曲。國界外回傳 -1。</summary>
+    static int ProvAt(float x, float z, int isle)
+    {
+        float a = x + (Mathf.PerlinNoise(x * .012f + 31, z * .012f + 12) - .5f) * 90, b = z + (Mathf.PerlinNoise(x * .012f + 62, z * .012f + 47) - .5f) * 90, best = 1e12f; int k = -1;
+        foreach (var s in Sites) { if (s.isle != isle) continue; float dx = s.c.x - a, dz = s.c.y - b, d = dx * dx + dz * dz; if (d < best) { best = d; k = s.prov; } } return k;
+    }
+    /// <summary>各省名稱在地圖上的位置。</summary>
+    public static Vector2[] ProvPos;
+
     /// <summary>大地圖與小地圖用的底圖：國界外的土地顏色較淡。</summary>
     void Chart(float[] hs, int EX, int E, float step)
     {
-        const int n = 1280, w = 1720; var px = new Color32[w * n];
+        const int n = 1440, w = 1944; var px = new Color32[w * n];
+        var pv = new sbyte[w * n]; var korea = Sites.First(s => s.name == "京城").c; Parallel.For(0, n, j =>
+        {
+            float z = ((j + .5f) / n * 2 - 1) * HalfZ; for (int i = 0; i < w; i++) { float x = MidX + ((i + .5f) / w * 2 - 1) * HalfX; pv[j * w + i] = -1; if (Shore(x, z) < 2) continue; int isle = Isle(x, z); if (isle > 0 || Inside(border, x, z)) pv[j * w + i] = (sbyte)ProvAt(x, z, isle); else if (x > korea.x - 330 && z < korea.y + 330 + (Mathf.PerlinNoise(x * .02f, 7) - .5f) * 60 && z > korea.y - 420) { int k = ProvAt(x, z, 0); if (ChinaData.Prov[k] == "朝鮮") pv[j * w + i] = (sbyte)k; } }
+        });
+        var sum = new Vector3[ChinaData.Prov.Length]; for (int j = 0; j < n; j += 4) for (int i = 0; i < w; i += 4) { int k = pv[j * w + i]; if (k >= 0) sum[k] += new Vector3(MidX + ((i + .5f) / w * 2 - 1) * HalfX, ((j + .5f) / n * 2 - 1) * HalfZ, 1); }
+        ProvPos = new Vector2[sum.Length]; for (int k = 0; k < sum.Length; k++) if (sum[k].z > 0) ProvPos[k] = V(sum[k].x / sum[k].z, sum[k].y / sum[k].z);
         Parallel.For(0, n, j =>
         {
             float z = ((j + .5f) / n * 2 - 1) * HalfZ; float At(float x, float y) { int a = Mathf.Clamp((int)((x - MidX + HalfX) / step + 1.5f), 0, EX - 1), b = Mathf.Clamp((int)((y + HalfZ) / step + 1.5f), 0, E - 1); return hs[a * E + b]; }
@@ -219,8 +237,9 @@ public partial class World
                 else
                 {
                     c = Col(x, z, h, Mathf.Abs(At(x + step, z) - h) * .2f, out _) * Mathf.Clamp(.88f + (h - At(x - step, z + step)) * .09f, .55f, 1.35f);
-                    float b = Signed(border, x, z); bool sea = Mathf.Abs(b) > s + 4; if (b < 0 && Isle(x, z) == 0) c = Color.Lerp(c, new Color(.72f, .69f, .62f), .62f); if (Mathf.Abs(b) < 3.2f && !sea && s > 14) c = new Color(.6f, .16f, .12f);
+                    float b = Signed(border, x, z); bool sea = Mathf.Abs(b) > s + 4; if (b < 0 && pv[j * w + i] < 0 && Isle(x, z) == 0) c = Color.Lerp(c, new Color(.72f, .69f, .62f), .62f); if (Mathf.Abs(b) < 3.2f && !sea && s > 14) c = new Color(.6f, .16f, .12f);
                 }
+                int me = pv[j * w + i]; if (me >= 0) { bool edge = false; for (int q = 1; q <= 2; q++) { int r = i + q < w ? pv[j * w + i + q] : me, u = j + q < n ? pv[(j + q) * w + i] : me; edge |= r >= 0 && r != me || u >= 0 && u != me; } if (edge) c = Color.Lerp(c, new Color(.2f, .14f, .1f), .62f); if (s > 6 && j + 2 < n && pv[(j + 2) * w + i] < 0 && ChinaData.Prov[me] == "朝鮮") c = new Color(.6f, .16f, .12f); }      // 省界；朝鮮北邊是地圖盡頭
                 c.a = 1; px[j * w + i] = c;
             }
         });
@@ -230,7 +249,7 @@ public partial class World
     /// <summary>河和海共用一片水面，只有地面低於水面的地方看得到。</summary>
     void WaterPlane()
     {
-        const int nx = 54, n = 44; const float s = 100; var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+        const int nx = 66, n = 52; const float s = 100; var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
         for (int i = 0; i <= nx; i++) for (int j = 0; j <= n; j++) { float x = MidX + (i - nx / 2) * s, z = (j - n / 2) * s; v.Add(new Vector3(x, Water, z)); c.Add(Color.Lerp(new Color(.22f, .33f, .33f, .8f), new Color(.07f, .22f, .34f, 1), SS(40, -90, Shore(x, z)))); }
         for (int i = 0; i < nx; i++) for (int j = 0; j < n; j++) { int a = i * (n + 1) + j, b = a + n + 1; t.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 }); }
         MeshObject("Water", v.ToArray(), null, c.ToArray(), t.ToArray(), Art.Water, false).transform.SetParent(null);
