@@ -10,28 +10,26 @@ public class Vehicle : MonoBehaviour
     float radius, throttle, steer, steerNow, spin, stuck, reverse, honk; bool brake, grounded; int way; AudioSource eng;
     public float Speed => Vector3.Dot(rb.linearVelocity, transform.forward);
 
-    Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark; public float Still => still;
-    static readonly Dictionary<float, Vector2[]> routes = new Dictionary<float, Vector2[]>();
-    /// <summary>一條東西向公路的環線：靠右行駛，遇到縣城走城外的路，兩端有迴轉彎道。</summary>
-    public static Vector2[] Route(float z)
+    Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark, dry; public float Still => still;
+    static readonly Dictionary<int, Vector2[]> routes = new Dictionary<int, Vector2[]>();
+    static float Room(Vector2 p) { Site b = null; foreach (var s in World.Sites) if (b == null || (s.c - p).sqrMagnitude < (b.c - p).sqrMagnitude) b = s; return b.kind == SiteKind.Town ? 48 : b.r + 44; }
+    /// <summary>第 k 條公路的環線：靠右行駛，兩端在城外迴轉，不進聚落。太短的路沒有車，回傳空的。</summary>
+    public static Vector2[] Route(int k)
     {
-        if (routes.TryGetValue(z, out var done)) return done;
-        var c = new List<Vector2> { new Vector2(-490, z) }; var towns = World.Sites.FindAll(s => s.kind == SiteKind.Town && s.c.y == z && Mathf.Abs(s.c.x) < 480); towns.Sort((a, b) => a.c.x.CompareTo(b.c.x));
-        foreach (var s in towns) c.AddRange(World.Bypass(s.c)); c.Add(new Vector2(490, z));
-        var fine = new List<Vector2> { c[0] };      // 每段切成 30 公尺以內
-        for (int i = 0; i + 1 < c.Count; i++) { int k = Mathf.Max(1, Mathf.CeilToInt((c[i + 1] - c[i]).magnitude / 30)); for (int j = 1; j <= k; j++) fine.Add(Vector2.Lerp(c[i], c[i + 1], j / (float)k)); }
-        var right = new List<Vector2>(); var left = new List<Vector2>();
-        for (int i = 0; i < fine.Count; i++) { var d = (fine[Mathf.Min(i + 1, fine.Count - 1)] - fine[Mathf.Max(i - 1, 0)]).normalized; var n = new Vector2(d.y, -d.x) * 1.7f; right.Add(fine[i] + n); left.Add(fine[i] - n); }
-        var r = new List<Vector2>(right) { new Vector2(504, z - 9), new Vector2(518, z), new Vector2(504, z + 9) }; left.Reverse(); r.AddRange(left);
-        r.Add(new Vector2(-504, z + 9)); r.Add(new Vector2(-518, z)); r.Add(new Vector2(-504, z - 9));
-        return routes[z] = r.ToArray();
+        if (routes.TryGetValue(k, out var done)) return done;
+        var l = World.Roads[k]; float all = 0; for (int i = 0; i + 1 < l.Length; i++) all += (l[i + 1] - l[i]).magnitude; float a = Room(l[0]), b = all - Room(l[l.Length - 1]); if (b - a < 90) return routes[k] = new Vector2[0];
+        Vector2 On(float d) { for (int i = 0; i + 1 < l.Length; i++) { float m = (l[i + 1] - l[i]).magnitude; if (d <= m || i + 2 == l.Length) return Vector2.Lerp(l[i], l[i + 1], d / m); d -= m; } return l[l.Length - 1]; }
+        int n = Mathf.CeilToInt((b - a) / 14); var right = new List<Vector2>(); var left = new List<Vector2>();
+        for (int i = 0; i <= n; i++) { float d = Mathf.Lerp(a, b, i / (float)n); var c = On(d); var t = (On(d + 3) - On(d - 3)).normalized; var s = new Vector2(t.y, -t.x) * 1.7f; right.Add(c + s); left.Add(c - s); }
+        void Turn(List<Vector2> r, Vector2 p, Vector2 q) { var c = (p + q) / 2; var s = (p - q).normalized; var f = new Vector2(-s.y, s.x); r.Add(c + f * 11 + s * 9); r.Add(c + f * 24); r.Add(c + f * 11 - s * 9); }
+        var o = new List<Vector2>(right); Turn(o, right[n], left[n]); left.Reverse(); o.AddRange(left); Turn(o, left[n], right[0]); return routes[k] = o.ToArray();
     }
     public static void ClearRoutes() => routes.Clear();
 
-    /// <summary>從環線上的第 i 點出發。</summary>
-    public static Vehicle Traffic(string model, float z, int i)
+    /// <summary>從第 k 條公路環線上的第 i 點出發。</summary>
+    public static Vehicle Traffic(string model, int k, int i)
     {
-        var r = Route(z); int next = (i + 1) % r.Length; var d = r[next] - r[i];
+        var r = Route(k); int next = (i + 1) % r.Length; var d = r[next] - r[i];
         var v = Make(model, new Vector3(r[i].x, 0, r[i].y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, true); v.route = r; v.way = next; v.rb.linearVelocity = v.transform.forward * 6; v.mark = v.transform.position; return v;
     }
     public static Vehicle Make(string model, Vector3 p, float yaw, bool traffic, int startWay = 0)
@@ -58,8 +56,7 @@ public class Vehicle : MonoBehaviour
         v.rb.mass = v.truck ? 2200 : 1200; v.rb.centerOfMass = new Vector3(0, .35f, 0); v.rb.angularDamping = 1.5f; v.rb.interpolation = RigidbodyInterpolation.Interpolate;
         Art.SetLayer(go, Art.VehicleLayer);
         v.eng = go.AddComponent<AudioSource>(); v.eng.clip = Sfx.Get("engine"); v.eng.loop = true; v.eng.spatialBlend = 1; v.eng.minDistance = 4; v.eng.maxDistance = 70; v.eng.volume = .4f;
-        All.Add(v);
-        return v;
+        All.Add(v); v.dry = p; return v;
     }
 
     void OnDestroy() => All.Remove(this);
@@ -160,7 +157,8 @@ public class Vehicle : MonoBehaviour
         spin = Mathf.Repeat(spin + v * dt / radius * Mathf.Rad2Deg, 360);
         if (Vector3.Dot(transform.up, Vector3.up) < .3f && !wreck && rb.linearVelocity.sqrMagnitude < 4)   // 翻車自動扶正
             transform.SetPositionAndRotation(transform.position + Vector3.up, Quaternion.Euler(0, transform.eulerAngles.y, 0));
-        if (transform.position.y < -40) { transform.position = World.At(0, 20) + Vector3.up; rb.linearVelocity = Vector3.zero; }
+        if (transform.position.y < -40) { transform.position = World.At(transform.position.x, transform.position.z) + Vector3.up; rb.linearVelocity = Vector3.zero; }
+        if (World.Sea(transform.position.x, transform.position.z)) { transform.position = dry + Vector3.up * .3f; rb.linearVelocity = Vector3.zero; } else if (grounded) dry = transform.position;      // 不能開進海裡
         if (Mathf.Abs(v) > 3.5f) RunOver(v);
         bool on = (driver || traffic) && !far;
         if (on != eng.isPlaying) { if (on) eng.Play(); else eng.Stop(); }

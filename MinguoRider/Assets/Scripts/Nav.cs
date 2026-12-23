@@ -47,7 +47,26 @@ public partial class Game
         node = n.ToArray(); link = l.ToArray();
     }
 
-    static bool East(Vector2 p) => p.x > World.RiverX(p.y);
+    /// <summary>兩點之間的直線會不會跨過河。</summary>
+    static bool Wet(Vector2 a, Vector2 b)
+    {
+        float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y); var r = b - a;
+        foreach (var l in World.Rivers)
+            for (int i = 0; i + 1 < l.Length; i++)
+            {
+                Vector2 c = l[i], e = l[i + 1]; if (Mathf.Max(c.x, e.x) < x0 || Mathf.Min(c.x, e.x) > x1 || Mathf.Max(c.y, e.y) < y0 || Mathf.Min(c.y, e.y) > y1) continue;
+                var s = e - c; float q = r.x * s.y - r.y * s.x; if (Mathf.Abs(q) < 1e-6f) continue; var w = c - a; float t = (w.x * s.y - w.y * s.x) / q, u = (w.x * r.y - w.y * r.x) / q; if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true;
+            }
+        return false;
+    }
+    readonly List<(float d, int i)> heap = new List<(float, int)>();
+    void Push(float d, int i) { heap.Add((d, i)); int k = heap.Count - 1; while (k > 0 && heap[(k - 1) / 2].d > heap[k].d) { (heap[k], heap[(k - 1) / 2]) = (heap[(k - 1) / 2], heap[k]); k = (k - 1) / 2; } }
+    (float d, int i) Pop()
+    {
+        var top = heap[0]; heap[0] = heap[heap.Count - 1]; heap.RemoveAt(heap.Count - 1); int k = 0;
+        while (true) { int c = k * 2 + 1; if (c >= heap.Count) break; if (c + 1 < heap.Count && heap[c + 1].d < heap[c].d) c++; if (heap[k].d <= heap[c].d) break; (heap[k], heap[c]) = (heap[c], heap[k]); k = c; }
+        return top;
+    }
 
     public void PlanRoute()
     {
@@ -56,16 +75,13 @@ public partial class Game
         const float rough = 1.6f;                                                 // 離開道路的代價
         var s = new Vector2(Player.I.transform.position.x, Player.I.transform.position.z); var t = new Vector2(to.Value.x, to.Value.z);
         int n = node.Length; var dist = new float[n]; var from = new int[n]; var done = new bool[n];
-        for (int i = 0; i < n; i++) { dist[i] = East(node[i]) == East(s) ? (node[i] - s).magnitude * rough : 1e9f; from[i] = -1; }
-        float best = East(s) == East(t) ? (s - t).magnitude * rough : 1e9f; int last = -1;
-        while (true)
+        heap.Clear(); for (int i = 0; i < n; i++) { float d = (node[i] - s).magnitude; dist[i] = d < 500 && !Wet(node[i], s) ? d * rough : 1e9f; from[i] = -1; if (dist[i] < 1e9f) Push(dist[i], i); }
+        float best = Wet(s, t) ? 1e9f : (s - t).magnitude * rough; int last = -1;
+        while (heap.Count > 0)
         {
-            int u = -1; float d = best;
-            for (int i = 0; i < n; i++) if (!done[i] && dist[i] < d) { d = dist[i]; u = i; }
-            if (u < 0) break;
-            done[u] = true;
-            if (East(node[u]) == East(t)) { float e = d + (node[u] - t).magnitude * rough; if (e < best) { best = e; last = u; } }
-            foreach (int v in link[u]) { float e = d + (node[u] - node[v]).magnitude; if (e < dist[v]) { dist[v] = e; from[v] = u; } }
+            var (d, u) = Pop(); if (d >= best) break; if (done[u]) continue; done[u] = true;
+            float e0 = d + (node[u] - t).magnitude * rough; if (e0 < best && !Wet(node[u], t)) { best = e0; last = u; }
+            foreach (int v in link[u]) { float e = d + (node[u] - node[v]).magnitude; if (e < dist[v]) { dist[v] = e; from[v] = u; Push(e, v); } }
         }
         route.Add(to.Value);
         for (int k = last; k >= 0; k = from[k]) route.Add(new Vector3(node[k].x, 0, node[k].y));

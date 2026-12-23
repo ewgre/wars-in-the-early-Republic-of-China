@@ -18,8 +18,8 @@ public partial class Game
 {
     // ============================================================ 法規與通緝（各勢力分開計算）
     [Flags] public enum Law { None = 0, Curfew = 1, Gallop = 2, Arms = 4 }
-    // 依陣營順序：義軍 直 奉 皖 桂 滇 晉 西北 川 粵 國 紅 日
-    static readonly Law[] Laws = { Law.None, Law.Curfew, Law.Gallop, Law.Arms, Law.Arms, Law.Curfew | Law.Gallop, Law.Curfew | Law.Arms, Law.None, Law.Arms, Law.Gallop, Law.Curfew | Law.Arms, Law.Gallop, Law.Curfew | Law.Gallop | Law.Arms, Law.None, Law.None, Law.None };
+    // 依陣營順序：義軍 直 奉 皖 桂 滇 晉 西北 川 粵 魯 東南 湘 黔 馬 新 國 紅 日
+    static readonly Law[] Laws = { Law.None, Law.Curfew, Law.Gallop, Law.Arms, Law.Arms, Law.Curfew | Law.Gallop, Law.Curfew | Law.Arms, Law.None, Law.Arms, Law.Gallop, Law.Curfew, Law.Arms, Law.Gallop, Law.None, Law.Gallop, Law.Curfew | Law.Arms, Law.Curfew | Law.Arms, Law.Gallop, Law.Curfew | Law.Gallop | Law.Arms, Law.None, Law.None, Law.None };
     public readonly float[] heat = new float[Factions.N]; public float lastSeen = -99; public Vector3 lastSeenPos; public readonly bool[] declared = new bool[Factions.N]; float lawT; Site lastLocal;
     public Site Local { get { Site b = null; float d = 1e9f; foreach (var s in World.Sites) { float q = Flat(s.Pos, Player.I.transform.position); if (q < d) { d = q; b = s; } } return b; } }
     Fac juris; int jurisFrame = -1;
@@ -66,7 +66,7 @@ public partial class Game
             + (battle != null && Flat(s.Pos, battle.pos) < 260 ? 1000 : 0) + (armies.Any(a => a.n > 0 && Enemy(a.fac) && Flat(a.pos, s.Pos) < 120) ? 800 : 0)).FirstOrDefault();
         if (v != null) return (v.Pos + new Vector3(3, 0, -6), v.name);
         var foes = World.Sites.Where(s => Enemy(s.owner)).ToList();
-        var hut = World.BridgeZ.SelectMany(z => new[] { -400f, 85f, 400f }.Select(x => World.At(x, z + 4))).OrderByDescending(p => foes.Min(s => Flat(s.Pos, p))).First();
+        var hut = World.Huts.Select(h => World.At(h.x, h.z) + Quaternion.Euler(0, h.y, 0) * Vector3.forward * 7).OrderByDescending(p => foes.Min(s => Flat(s.Pos, p))).First();
         return (hut, "路邊茶棚");
     }
     public bool InSettlement(Vector3 p) => World.Sites.Any(s => Vector2.Distance(s.c, new Vector2(p.x, p.z)) < s.r);
@@ -207,7 +207,7 @@ public partial class Game
         Buy("打聽江湖傳奇", 10, () => { var l = legends.Where(a => !a.dead).OrderBy(a => Flat(a.site.Pos, Player.I.transform.position)).Take(3).ToList(); if (l.Count == 0) HUD.Toast("江湖上已無敵手"); foreach (var a in l) HUD.Toast($"聽說「{a.name}」隱居在{Factions.Name[(int)a.site.owner]}的{a.site.name}，身上有{Weapon.All[a.weapon].name}"); });
         Buy("睡覺 8 小時（生命、體力全滿）", 8, Sleep);
         TradeOptions(n, o);
-        if (party.Count < PartyMax) Buy("招募散兵（普通）", 24, () => Recruit((Fac)Random.Range(0, 12)));
+        if (party.Count < PartyMax) Buy("招募散兵（普通）", 24, () => Recruit((Fac)Random.Range(0, (int)Fac.Japan)));
     }
 
     void HeroTalk(Npc n)
@@ -333,8 +333,8 @@ public partial class Game
     {
         var p = Player.I.transform.position; var o = new List<(string, Action)>(); var foes = Enumerable.Range((int)Fac.Zhi, (int)Fac.Japan - (int)Fac.Zhi + 1).Where(k => !defeated[k] && AtWar(Fac.Player, (Fac)k)).Select(k => Factions.Name[k]).ToList();
         string t = "目標　" + StepText() + "\n任務　" + (quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{Factions.Name[(int)battle.a]}對{Factions.Name[(int)battle.b]}）" : "")
-            + $"\n\n身分　{Rank}　　等級 {level}　　大洋 {money}　　部隊 {party.Count}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
-        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能：生命、攻擊、統帥{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊：升級、留守、夥伴技能與裝備", HUD.OpenParty)); o.Add(("容貌（捏臉）", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
+            + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {party.Count}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
+        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能：生命、攻擊、統帥{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊：升級、留守、夥伴技能與裝備", HUD.OpenParty)); o.Add(("容貌（捏臉）", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }
 

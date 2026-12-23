@@ -28,7 +28,7 @@ public partial class Game
     public bool MayTake(Site s, Fac f, bool cooldown = true)
     {
         if (f == Fac.Player || s.owner == Fac.Player) return true; if (LastStand(s)) return false; if (s.home == f) return true;
-        if (Holds(f) >= 4) return false;
+        if (Holds(f) >= Mathf.Max(4, World.Sites.Count(k => k.Capturable && k.home == f) + 2)) return false;
         return !cooldown || fallCd <= 0;
     }
 
@@ -50,6 +50,8 @@ public partial class Game
     {
         if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 60; PickBattle(); } return; }
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
+        if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
+        if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
         if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); Deploy(g, true, FieldMax); Deploy(g, false, g.site != null ? 14 : FieldMax); CloseGates(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }

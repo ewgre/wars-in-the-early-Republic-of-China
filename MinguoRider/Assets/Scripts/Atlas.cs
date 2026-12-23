@@ -1,0 +1,225 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+/// <summary>中國大地圖的地形：海岸、河流、山脈、氣候。資料在 ChinaData.cs，由 blender/china_map.py 產生。</summary>
+public partial class World
+{
+    public const float Half = 1600, Water = -1.05f, Wade = -2.9f;      // Wade：比這更低就是深海，走不進去
+    public static readonly List<Site> Sites = new List<Site>();
+    public static readonly List<Vector2[]> Roads = new List<Vector2[]>(), Rivers = new List<Vector2[]>();
+    /// <summary>x、z 是橋的位置，y 是橋的方向（度）。</summary>
+    public static readonly List<Vector3> Bridges = new List<Vector3>(), Huts = new List<Vector3>();
+    public static Vector2[] Fields = { }; public static string[] FieldName => ChinaData.FieldName;
+    static Vector2[] coast, border; static readonly List<Vector2[]> islands = new List<Vector2[]>();
+
+    struct Seg { public Vector2 a, d; public float k; }
+    const float Cell = 50, Reach = 64; const int Cells = 66;      // 每格只記附近的東西，查地形才夠快
+    static List<Seg>[] roadAt, riverAt; static List<Site>[] siteAt; static List<Vector2>[] fieldAt;
+    const float ShoreStep = 12.5f; const int ShoreN = 273; static float[] shore;
+
+    public static float SS(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+    static Vector2 V(float x, float z) => new Vector2(x, z);
+    static Vector2[] Line(float[] f) { var v = new Vector2[f.Length / 2]; for (int i = 0; i < v.Length; i++) v[i] = V(f[i * 2], f[i * 2 + 1]); return v; }
+    static int CellOf(float x, float z) => Mathf.Clamp((int)((x + Cells * Cell / 2) / Cell), 0, Cells - 1) * Cells + Mathf.Clamp((int)((z + Cells * Cell / 2) / Cell), 0, Cells - 1);
+    static List<T>[] Grid<T>() { var g = new List<T>[Cells * Cells]; for (int i = 0; i < g.Length; i++) g[i] = new List<T>(); return g; }
+    static float Near(Seg s, float x, float z) { float px = x - s.a.x, pz = z - s.a.y, t = Mathf.Clamp01((px * s.d.x + pz * s.d.y) * s.k); px -= s.d.x * t; pz -= s.d.y * t; return px * px + pz * pz; }
+
+    static void Lay(List<Seg>[] g, IEnumerable<Vector2[]> lines)
+    {
+        foreach (var l in lines)
+            for (int i = 0; i + 1 < l.Length; i++)
+            {
+                var s = new Seg { a = l[i], d = l[i + 1] - l[i] }; s.k = 1 / Mathf.Max(.001f, s.d.sqrMagnitude); var e = l[i + 1];
+                Spread(g, s, Mathf.Min(s.a.x, e.x), Mathf.Min(s.a.y, e.y), Mathf.Max(s.a.x, e.x), Mathf.Max(s.a.y, e.y), Reach);
+            }
+    }
+    static void Spread<T>(List<T>[] g, T v, float x0, float z0, float x1, float z1, float r)
+    {
+        int a = CellOf(x0 - r, z0 - r), b = CellOf(x1 + r, z1 + r);
+        for (int i = a / Cells; i <= b / Cells; i++) for (int j = a % Cells; j <= b % Cells; j++) g[i * Cells + j].Add(v);
+    }
+    static float Dist(List<Seg>[] g, float x, float z) { float b = 99 * 99; foreach (var s in g[CellOf(x, z)]) b = Mathf.Min(b, Near(s, x, z)); return Mathf.Sqrt(b); }
+
+    /// <summary>離最近道路的距離；超過 64 公尺一律當作 99。</summary>
+    public static float RoadDist(float x, float z) => Dist(roadAt, x, z);
+    /// <summary>離河道中線的距離；超過 64 公尺一律當作 99。</summary>
+    public static float RiverDist(float x, float z) => Dist(riverAt, x, z);
+
+    static bool Inside(Vector2[] p, float x, float z)
+    {
+        bool c = false; for (int i = 0, j = p.Length - 1; i < p.Length; j = i++) if ((p[i].y > z) != (p[j].y > z) && x < (p[j].x - p[i].x) * (z - p[i].y) / (p[j].y - p[i].y) + p[i].x) c = !c; return c;
+    }
+    static float Signed(Vector2[] p, float x, float z)
+    {
+        float b = 1e9f; for (int i = 0, j = p.Length - 1; i < p.Length; j = i++) { var s = new Seg { a = p[j], d = p[i] - p[j] }; s.k = 1 / Mathf.Max(.001f, s.d.sqrMagnitude); b = Mathf.Min(b, Near(s, x, z)); }
+        b = Mathf.Sqrt(b); return Inside(p, x, z) ? b : -b;
+    }
+
+    /// <summary>離海岸多遠；負的是海上。</summary>
+    public static float Shore(float x, float z)
+    {
+        float u = Mathf.Clamp((x + Half + 100) / ShoreStep, 0, ShoreN - 1.001f), v = Mathf.Clamp((z + Half + 100) / ShoreStep, 0, ShoreN - 1.001f); int i = (int)u, j = (int)v; u -= i; v -= j; int k = i * ShoreN + j;
+        return Mathf.Lerp(Mathf.Lerp(shore[k], shore[k + 1], v), Mathf.Lerp(shore[k + ShoreN], shore[k + ShoreN + 1], v), u);
+    }
+
+    /// <summary>深海：人、馬、車都進不去。</summary>
+    public static bool Sea(float x, float z) => Shore(x, z) < 30 && H(x, z) < Wade;
+
+    // ------------------------------------------------------------ 高原、山脈、氣候
+    static float Blob(float x, float z, float cx, float cz, float r) { float dx = x - cx, dz = z - cz; return 1 - SS(r * .35f, r, Mathf.Sqrt(dx * dx + dz * dz)); }
+    static float Upland(float x, float z) =>
+        18 * SS(-780, -1150, x) * SS(620, 400, z) * SS(-1000, -700, z) + 9 * Blob(x, z, -650, -850, 460) + 6 * Blob(x, z, -60, 520, 400) + 7 * SS(760, 1050, z) * SS(520, 200, x) * SS(-900, -600, x);
+
+    // 山脊：兩端座標、寬度、高度
+    static readonly float[][] Ridges =
+    {
+        new[] { 330f, 520, 350, 960, 80, 34 }, new[] { -420f, 130, 10, 130, 85, 42 }, new[] { -340f, -150, 130, -130, 80, 32 }, new[] { 60f, -760, 520, -790, 70, 28 }, new[] { 720f, -600, 740, -860, 85, 32 },
+        new[] { -1520f, 830, -1330, 820, 100, 46 }, new[] { -1330f, 820, -1090, 870, 70, 44 }, new[] { -1500f, 330, -900, 20, 150, 52 }, new[] { -1080f, 560, -700, 430, 80, 44 }, new[] { -1010f, -80, -1060, -620, 120, 46 },
+        new[] { 1380f, 1000, 1440, 1330, 90, 36 }, new[] { 830f, 1230, 960, 1520, 100, 32 }, new[] { 560f, 980, 900, 1010, 65, 30 }, new[] { -230f, 960, 80, 1060, 75, 28 }, new[] { -200f, -900, -20, -960, 60, 26 }, new[] { 870f, 330, 850, 440, 55, 26 },
+        new[] { -640f, -650, -330, -600, 90, 32 }, new[] { -1500f, -100, -1250, -420, 160, 56 }
+    };
+    static float Ridge(float x, float z)
+    {
+        float h = 0;
+        foreach (var r in Ridges)
+        {
+            float w = r[4] * 1.5f; if (x < Mathf.Min(r[0], r[2]) - w || x > Mathf.Max(r[0], r[2]) + w || z < Mathf.Min(r[1], r[3]) - w || z > Mathf.Max(r[1], r[3]) + w) continue;
+            var s = new Seg { a = V(r[0], r[1]), d = V(r[2] - r[0], r[3] - r[1]) }; s.k = 1 / s.d.sqrMagnitude; float wob = Mathf.PerlinNoise(x * .013f + 11, z * .013f + 23);
+            h = Mathf.Max(h, r[5] * (1 - SS(.1f, 1, Mathf.Sqrt(Near(s, x, z)) / (r[4] * (.85f + wob * .6f)))) * (.45f + .95f * Mathf.PerlinNoise(x * .022f + 40, z * .022f + 60)));
+        }
+        return h;
+    }
+
+    /// <summary>氣候：x 沙漠、y 積雪、z 南方濕潤，都是 0 到 1。</summary>
+    public static Vector3 Climate(float x, float z)
+    {
+        float n = (Mathf.PerlinNoise(x * .006f + 70, z * .006f + 15) - .5f) * 160; x += n; z += n;
+        float dry = Mathf.Max(Blob(x, z, -1180, 640, 620), Blob(x, z, -420, 960, 520) * .9f); dry = Mathf.Max(dry, .45f * Blob(x, z, -120, 480, 360));
+        return new Vector3(dry * SS(180, 420, z), Mathf.Max(SS(1200, 1420, z) * SS(700, 950, x), .5f * SS(-1050, -1350, x) * SS(300, -100, z) * SS(-700, -400, z)), SS(-100, -620, z) * SS(-1150, -850, x));
+    }
+
+    public static float H(float x, float z)
+    {
+        float road = RoadDist(x, z), rn = Mathf.PerlinNoise(x * .03f + 9, z * .03f + 9);
+        float h = Mathf.PerlinNoise(x * .008f + 50, z * .008f + 50) * 12 + .5f + rn * 2.4f + Upland(x, z) + Ridge(x, z) * (.05f + .95f * SS(7, 62, road));
+        h += SS(Half - 70, Half, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z))) * (30 + 25 * Mathf.PerlinNoise(x * .02f + 5, z * .02f + 5)); int c = CellOf(x, z);
+        foreach (var f in fieldAt[c])
+        {
+            float fx = x - f.x, fz = z - f.y; if (fx > 95 || fx < -95 || fz > 95 || fz < -95) continue;
+            h += (1 - SS(45, 95, Mathf.Sqrt(fx * fx + fz * fz))) * (Mathf.PerlinNoise(x * .032f + 20, z * .032f + 70) * 13 - 2);
+        }
+        foreach (var s in siteAt[c])
+        {
+            float d = Mathf.Sqrt((x - s.c.x) * (x - s.c.x) + (z - s.c.y) * (z - s.c.y));
+            if (d < s.r * 1.6f) h = Mathf.Lerp(h, s.h, 1 - SS(s.r * .95f, s.r * 1.6f, d));
+        }
+        float dr = RiverDist(x, z), sea = Shore(x, z); if (dr < 60) h *= SS(13, 48, dr);
+        if (sea < 30) h = Mathf.Lerp(-9, h, SS(-14, 26, sea));
+        return h - 2.4f * (1 - SS(6, 12, dr));
+    }
+
+    // ------------------------------------------------------------ 讀入資料
+    void Survey()
+    {
+        Sites.Clear(); Roads.Clear(); Rivers.Clear(); Bridges.Clear(); Huts.Clear(); islands.Clear();
+        coast = Line(ChinaData.Coast); border = Line(ChinaData.Border); Fields = Line(ChinaData.Fields); foreach (var i in ChinaData.Islands) islands.Add(Line(i));
+        foreach (var r in ChinaData.Roads) Roads.Add(Line(r)); foreach (var r in ChinaData.Rivers) Rivers.Add(Line(r));
+        for (int i = 0; i < ChinaData.Bridges.Length; i += 3) Bridges.Add(new Vector3(ChinaData.Bridges[i], ChinaData.Bridges[i + 2], ChinaData.Bridges[i + 1]));
+        foreach (var p in ChinaData.Places)
+        {
+            float up = Upland(p.x, p.z) * .8f; bool hill = p.fac == Fac.Red || p.fac == Fac.Gui || p.fac == Fac.Dian || p.fac == Fac.Bandit;
+            Sites.Add(new Site { name = p.name, c = V(p.x, p.z), kind = p.kind, owner = p.fac, home = p.fac, r = p.kind == SiteKind.Town ? 92 : p.kind == SiteKind.Fort ? 42 : 36, h = p.kind == SiteKind.Town ? .6f + up : p.kind == SiteKind.Fort ? (hill ? 7 : 3) + up : 1.5f + up });
+        }
+        foreach (var s in Sites) if (s.kind == SiteKind.Village) { Site best = null; foreach (var t in Sites) if (t.kind == SiteKind.Town && t.home == s.home && (best == null || (t.c - s.c).sqrMagnitude < (best.c - s.c).sqrMagnitude)) best = t; s.parent = best; }
+
+        roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector2>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
+        foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, s.r * 1.6f); foreach (var f in Fields) Spread(fieldAt, f, f.x, f.y, f.x, f.y, 95);
+        shore = new float[ShoreN * ShoreN];
+        Parallel.For(0, ShoreN, i => { for (int j = 0; j < ShoreN; j++) { float x = i * ShoreStep - Half - 100, z = j * ShoreStep - Half - 100, d = Signed(coast, x, z); foreach (var l in islands) d = Mathf.Max(d, Signed(l, x, z)); shore[i * ShoreN + j] = d; } });
+        for (int i = 0; i < Bridges.Count; i += 2)      // 每隔一座橋設一間路邊茶棚
+        {
+            var b = Bridges[i]; var d = V(Mathf.Sin(b.y * Mathf.Deg2Rad), Mathf.Cos(b.y * Mathf.Deg2Rad)); bool done = false;
+            foreach (int e in new[] { 1, -1 }) foreach (int q in new[] { 1, -1 })
+            {
+                if (done) continue; var side = V(d.y, -d.x) * q; var p = V(b.x, b.z) + d * e * 44 + side * 12; float rd = RoadDist(p.x, p.y); bool town = false; foreach (var s in Sites) if (Vector2.Distance(s.c, p) < s.r + 20) town = true;
+                if (town || rd < 9 || rd > 24 || RiverDist(p.x, p.y) < 30) continue; done = true; Huts.Add(new Vector3(p.x, Mathf.Atan2(-side.x, -side.y) * Mathf.Rad2Deg, p.y));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ 地面、海水、地圖
+    static readonly Color grassA = new Color(.35f, .41f, .24f), grassB = new Color(.45f, .45f, .28f), dirt = new Color(.55f, .45f, .32f), road = new Color(.6f, .52f, .4f), rock = new Color(.45f, .43f, .4f), mud = new Color(.4f, .35f, .26f), stone = new Color(.5f, .49f, .46f),
+        sand = new Color(.69f, .57f, .38f), snow = new Color(.86f, .88f, .92f), lushA = new Color(.24f, .38f, .17f), lushB = new Color(.36f, .45f, .22f);
+    /// <summary>地表顏色；soil 是泥土、岩石、石板的比例，給地面貼圖用。</summary>
+    static Color Col(float x, float z, float h, float slope, out Vector4 soil)
+    {
+        float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7); var cl = Climate(x, z); var m = Vector4.zero; void Dirt(float q) { m *= 1 - q; m.x += q; }
+        var c = Color.Lerp(Color.Lerp(grassA, grassB, pn), Color.Lerp(lushA, lushB, pn), cl.z);
+        float k = cl.x * (.75f + pn * .4f); k = Mathf.Clamp01(k); c = Color.Lerp(c, sand, k); Dirt(k * .85f);
+        k = SS(.35f, .7f, slope); c = Color.Lerp(c, rock, k); m *= 1 - k; m.y += k;
+        k = Mathf.Clamp01(cl.y * (.6f + pn * .7f) + SS(36, 50, h + pn * 8)) * (1 - .6f * SS(.45f, .8f, slope)); c = Color.Lerp(c, snow, k * .9f);
+        var near = siteAt[CellOf(x, z)]; foreach (var s in near) { float d = Vector2.Distance(V(x, z), s.c); if (d < s.r) { k = (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f; c = Color.Lerp(c, dirt, k); Dirt(k); } }
+        k = 1 - SS(9, 15, RiverDist(x, z)); c = Color.Lerp(c, mud, k); Dirt(k);
+        k = 1 - SS(16, 34, Shore(x, z) + pn * 8); c = Color.Lerp(c, sand, k); Dirt(k);
+        k = 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f); c = Color.Lerp(c, road, k); Dirt(k);
+        foreach (var s in near) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < 60 && az < 60 && (ax < 7 || az < 7)) { c = stone; m = new Vector4(0, 0, 1, 0); } }
+        soil = m; return c;
+    }
+
+    void Terrain()
+    {
+        const int n = 32, chunks = (int)(Half * 2 / 100), N = chunks * n, E = N + 3; const float step = 100f / n;
+        var hs = new float[E * E]; Parallel.For(0, E, i => { for (int j = 0; j < E; j++) hs[i * E + j] = H((i - 1) * step - Half, (j - 1) * step - Half); });
+        var tri = new int[n * n * 6]; for (int i = 0, t = 0; i < n; i++) for (int j = 0; j < n; j++, t += 6) { int a = i * (n + 1) + j, b = a + n + 1; tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = b; tri[t + 3] = b; tri[t + 4] = a + 1; tri[t + 5] = b + 1; }
+        int all = chunks * chunks; var vs = new Vector3[all][]; var ns = new Vector3[all][]; var cs = new Color[all][]; var ms = new Vector4[all][];
+        Parallel.For(0, all, q =>
+        {
+            int ci = q / chunks * n, cj = q % chunks * n; var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length]; var mix = new Vector4[v.Length];
+            for (int i = 0; i <= n; i++)
+                for (int j = 0; j <= n; j++)
+                {
+                    int gi = ci + i + 1, gj = cj + j + 1, k = i * (n + 1) + j; float x = (gi - 1) * step - Half, z = (gj - 1) * step - Half, h = hs[gi * E + gj];
+                    v[k] = new Vector3(x, h, z); nn[k] = new Vector3(hs[(gi - 1) * E + gj] - hs[(gi + 1) * E + gj], 2 * step, hs[gi * E + gj - 1] - hs[gi * E + gj + 1]).normalized;
+                    col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k]);
+                }
+            vs[q] = v; ns[q] = nn; cs[q] = col; ms[q] = mix;
+        });
+        var mesh = new Mesh[all]; var id = new int[all];
+        for (int q = 0; q < all; q++) { var m = new Mesh { name = "Ground" }; m.vertices = vs[q]; m.normals = ns[q]; m.colors = cs[q]; m.triangles = tri; m.SetUVs(0, ms[q]); m.RecalculateBounds(); mesh[q] = m; id[q] = m.GetInstanceID(); }
+        Parallel.For(0, all, q => Physics.BakeMesh(id[q], false));      // 碰撞先在多個執行緒算好
+        for (int q = 0; q < all; q++) { var go = new GameObject("Ground"); go.transform.SetParent(root); go.layer = Art.StaticLayer; go.AddComponent<MeshFilter>().sharedMesh = mesh[q]; go.AddComponent<MeshRenderer>().sharedMaterial = Style.Ground; go.AddComponent<MeshCollider>().sharedMesh = mesh[q]; }
+        Chart(hs, E, step); WaterPlane();
+    }
+
+    /// <summary>大地圖與小地圖用的底圖：國界外的土地顏色較淡。</summary>
+    void Chart(float[] hs, int E, float step)
+    {
+        const int n = 1280; var px = new Color32[n * n];
+        Parallel.For(0, n, j =>
+        {
+            float z = ((j + .5f) / n * 2 - 1) * Half; float At(float x, float y) { int a = Mathf.Clamp((int)((x + Half) / step + 1.5f), 0, E - 1), b = Mathf.Clamp((int)((y + Half) / step + 1.5f), 0, E - 1); return hs[a * E + b]; }
+            for (int i = 0; i < n; i++)
+            {
+                float x = ((i + .5f) / n * 2 - 1) * Half, h = At(x, z), s = Shore(x, z); Color c;
+                if (h < Water) c = s < 12 ? Color.Lerp(new Color(.42f, .57f, .62f), new Color(.27f, .41f, .52f), SS(-10, -260, s)) : new Color(.33f, .47f, .56f);
+                else
+                {
+                    c = Col(x, z, h, Mathf.Abs(At(x + step, z) - h) * .2f, out _) * Mathf.Clamp(.88f + (h - At(x - step, z + step)) * .09f, .55f, 1.35f);
+                    float b = Signed(border, x, z); bool sea = Mathf.Abs(b) > s + 4; if (b < 0 && !Inside(islands[1], x, z)) c = Color.Lerp(c, new Color(.72f, .69f, .62f), .62f); if (Mathf.Abs(b) < 3.2f && !sea && s > 14) c = new Color(.6f, .16f, .12f);
+                }
+                c.a = 1; px[j * n + i] = c;
+            }
+        });
+        MapTex = new Texture2D(n, n, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp }; MapTex.SetPixels32(px); MapTex.Apply();
+    }
+
+    /// <summary>河和海共用一片水面，只有地面低於水面的地方看得到。</summary>
+    void WaterPlane()
+    {
+        const int n = 44; const float s = 100; var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+        for (int i = 0; i <= n; i++) for (int j = 0; j <= n; j++) { float x = (i - n / 2) * s, z = (j - n / 2) * s; v.Add(new Vector3(x, Water, z)); c.Add(Color.Lerp(new Color(.22f, .33f, .33f, .8f), new Color(.1f, .24f, .34f, .95f), SS(40, -120, Shore(x, z)))); }
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) { int a = i * (n + 1) + j, b = a + n + 1; t.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 }); }
+        MeshObject("Water", v.ToArray(), null, c.ToArray(), t.ToArray(), Art.Water, false).transform.SetParent(null);
+    }
+}

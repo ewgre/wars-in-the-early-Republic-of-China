@@ -20,45 +20,15 @@ public class Site
 }
 
 /// <summary>地形、道路、河流、城鎮配置、導航網格、日夜。</summary>
-public class World : MonoBehaviour
+public partial class World : MonoBehaviour
 {
-    public const float Half = 800;
     public static World I;
-    public static readonly List<Site> Sites = new List<Site>();
-    public static readonly List<Vector2[]> Roads = new List<Vector2[]>();
-    public static readonly float[] BridgeZ = { 0, 500, -500 };
     public static float Hour = 8;
     public static Texture2D MapTex;
     public Light sun;
     Transform root;
     readonly List<Light> lamps = new List<Light>();
     Material sky;
-
-    public static float SS(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
-    /// <summary>山林古戰場：野戰的地點。</summary>
-    public static readonly Vector2[] Fields = { new Vector2(-400, 120), new Vector2(400, 120), new Vector2(-400, -120), new Vector2(400, -120), new Vector2(-400, 380), new Vector2(400, 380), new Vector2(-400, -380), new Vector2(400, -380) };
-    public static readonly string[] FieldName = { "青松嶺", "落鷹坡", "黑松林", "斷劍崗", "風嘯嶺", "白狼坡", "竹影山", "老虎林" };
-    public static float RiverX(float z) => 18 * Mathf.Sin(z / 70);
-
-    public static float H(float x, float z)
-    {
-        float edge = SS(732, 800, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)));
-        float h = Mathf.PerlinNoise(x * .008f + 50, z * .008f + 50) * 15 - 4 + Mathf.PerlinNoise(x * .03f + 9, z * .03f + 9) * 2.5f
-                  + edge * (30 + 25 * Mathf.PerlinNoise(x * .02f + 5, z * .02f + 5));
-        foreach (var f in Fields)
-        {
-            float fx = x - f.x, fz = z - f.y; if (fx > 95 || fx < -95 || fz > 95 || fz < -95) continue;
-            h += (1 - SS(45, 95, Mathf.Sqrt(fx * fx + fz * fz))) * (Mathf.PerlinNoise(x * .032f + 20, z * .032f + 70) * 13 - 2);
-        }
-        float dr = Mathf.Abs(x - RiverX(z));
-        h *= SS(18, 75, dr);
-        foreach (var s in Sites)
-        {
-            float d = Mathf.Sqrt((x - s.c.x) * (x - s.c.x) + (z - s.c.y) * (z - s.c.y));
-            if (d < s.r * 1.6f) h = Mathf.Lerp(h, s.h, 1 - SS(s.r * .95f, s.r * 1.6f, d));
-        }
-        return h - 2.4f * (1 - SS(6, 12, dr));
-    }
 
     public static Vector3 At(float x, float z) => new Vector3(x, H(x, z), z);
 
@@ -69,126 +39,22 @@ public class World : MonoBehaviour
         return H(p.x, p.z);
     }
 
-    public static float RoadDist(float x, float z)
-    {
-        float best = 1e9f; var p = new Vector2(x, z);
-        foreach (var r in Roads)
-            for (int i = 0; i + 1 < r.Length; i++)
-            {
-                Vector2 a = r[i], d = r[i + 1] - a;
-                float t = Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude);
-                best = Mathf.Min(best, (p - a - d * t).sqrMagnitude);
-            }
-        return Mathf.Sqrt(best);
-    }
-
-    static Vector2 V(float x, float z) => new Vector2(x, z);
-    /// <summary>從西到東、由城牆北側外面繞過縣城。</summary>
-    public static Vector2[] Bypass(Vector2 c) => new[] { V(c.x - 112, c.y), V(c.x - 84, c.y + 50), V(c.x - 58, c.y + 80), V(c.x + 58, c.y + 80), V(c.x + 84, c.y + 50), V(c.x + 112, c.y) };
-
     public void Build()
     {
         I = this;
         Random.InitState(1927);
         root = new GameObject("StaticWorld").transform;
-        Sites.Clear(); Roads.Clear();
-        void S(string n, float x, float z, float r, float h, Fac f, SiteKind k) => Sites.Add(new Site { name = n, c = V(x, z), r = r, h = h, owner = f, home = f, kind = k });
-        int ni = 0;
-        foreach (var n in Factions.Nations)
-        {
-            var f = (Fac)(++ni); float x = n.pos.x, z = n.pos.y, fx = (ni * 37 % 9 - 4) * 11, vx = (ni * 53 % 9 - 4) * 11;
-            S(n.cap, x, z, 92, .6f, f, SiteKind.Town); var cap = Sites[Sites.Count - 1];
-            S(n.fort, x + fx, z + 190, 42, f == Fac.Red || f == Fac.Gui || f == Fac.Dian ? 7 : 3, f, SiteKind.Fort);
-            S(n.village, x + vx, z - 190, 36, 1.5f, f, SiteKind.Village); Sites[Sites.Count - 1].parent = cap;
-            Roads.Add(new[] { V(x, z - 38), V(x, z + 62), V(x + fx, z + 190) });
-            Roads.Add(new[] { V(x - 85, z), V(x - 80, z - 95), V(x + vx, z - 190) });
-            int ui = System.Array.FindIndex(Factions.Nations, q => q.pos.x == x && q.pos.y == z + 500) + 1;
-            if (ui > 0) Roads.Add(new[] { V(x + fx, z + 190), V(x + (ui * 53 % 9 - 4) * 11, z + 310) });
-        }
-        foreach (float z in BridgeZ) Roads.Add(new[] { V(-600, z), V(600, z) });
-        foreach (float z in BridgeZ) foreach (var s in Sites) if (s.kind == SiteKind.Town && s.c.y == z && Mathf.Abs(s.c.x) < 480) Roads.Add(Bypass(s.c));      // 繞城的路，車流不進城
-        S("黑風寨", -400, 245, 36, 8, Fac.Bandit, SiteKind.Fort); S("野狼窩", 400, 245, 36, 8, Fac.Bandit, SiteKind.Fort);
-        S("斷魂谷", -400, -245, 36, 6, Fac.Bandit, SiteKind.Fort); S("亂石崗", 400, -245, 36, 7, Fac.Bandit, SiteKind.Fort);
-        Terrain();
+        var clock = System.Diagnostics.Stopwatch.StartNew(); void Lap(string n) { Debug.Log($"WORLD {n} {clock.ElapsedMilliseconds} ms"); clock.Restart(); }
+        Survey(); Lap("資料"); Terrain(); Lap("地形");
         foreach (var s in Sites) { if (s.kind == SiteKind.Village) Village(s); else if (s.kind == SiteKind.Fort) Fort(s); else Town(s); MakeFlag(s); }
-        foreach (float z in BridgeZ) Put("Bridge", RiverX(z), z, 90, .0f, true, 0f);
-        foreach (float z in BridgeZ) foreach (int q in new[] { -400, 85, 400 })       // 路邊茶棚
-        { Put("Hut", q, z + 11, 180); Put("Stall", q + 7, z + 7, 180); Put("Lamp", q - 5, z + 6, 0); Put("Hay", q - 9, z + 11, 0); }
-        Nature();
-        Physics.SyncTransforms();
-        BuildNav();
+        foreach (var b in Bridges) Put("Bridge", b.x, b.z, b.y, .0f, true, 0f);
+        foreach (var h in Huts)       // 路邊茶棚
+        {
+            var f = Quaternion.Euler(0, h.y, 0); void Near(string m, float x, float z) { var p = f * new Vector3(x, 0, z); Put(m, h.x + p.x, h.z + p.z, h.y); }
+            Near("Hut", 0, 0); Near("Stall", -7, 4); Near("Lamp", 5, 5); Near("Hay", 9, 0);
+        }
+        Lap("建築");        Nature(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
         MakeSky();
-    }
-
-    // ------------------------------------------------------------ 地形
-    void Terrain()
-    {
-        const int chunks = 16, n = 32; const float step = 100f / 32;
-        Color grassA = new Color(.35f, .41f, .24f), grassB = new Color(.45f, .45f, .28f), dirt = new Color(.55f, .45f, .32f),
-              road = new Color(.6f, .52f, .4f), rock = new Color(.45f, .43f, .4f), mud = new Color(.4f, .35f, .26f), stone = new Color(.5f, .49f, .46f);
-        MapTex = new Texture2D(512, 512, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
-
-        Vector4 soil = default;      // 泥土、岩石、石板的比例，給地面貼圖用
-        Color Col(float x, float z, float h, float slope)
-        {
-            float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7);
-            var c = Color.Lerp(grassA, grassB, pn);
-            float k = SS(.35f, .7f, slope); soil = new Vector4(0, k, 0, 0); void Dirt(float q) { soil *= 1 - q; soil.x += q; }
-            c = Color.Lerp(c, rock, k);
-            foreach (var s in Sites)
-            {
-                float d = Vector2.Distance(V(x, z), s.c);
-                if (d < s.r) { k = (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f; c = Color.Lerp(c, dirt, k); Dirt(k); }
-            }
-            float dr = Mathf.Abs(x - RiverX(z));
-            k = 1 - SS(9, 15, dr); c = Color.Lerp(c, mud, k); Dirt(k);
-            k = 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f); c = Color.Lerp(c, road, k); Dirt(k);
-            foreach (var s in Sites) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < 60 && az < 60 && (ax < 7 || az < 7)) { c = stone; soil = new Vector4(0, 0, 1, 0); } }
-            return c;
-        }
-
-        for (int cx = 0; cx < chunks; cx++)
-            for (int cz = 0; cz < chunks; cz++)
-            {
-                float ox = -Half + cx * n * step, oz = -Half + cz * n * step;
-                var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length]; var mix = new Vector4[v.Length];
-                var tri = new int[n * n * 6];
-                for (int i = 0; i <= n; i++)
-                    for (int j = 0; j <= n; j++)
-                    {
-                        float x = ox + i * step, z = oz + j * step, h = H(x, z);
-                        int k = i * (n + 1) + j;
-                        v[k] = new Vector3(x, h, z);
-                        nn[k] = new Vector3(H(x - 1, z) - H(x + 1, z), 2, H(x, z - 1) - H(x, z + 1)).normalized;
-                        col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0)); mix[k] = soil;
-                    }
-                for (int i = 0, t = 0; i < n; i++)
-                    for (int j = 0; j < n; j++, t += 6)
-                    {
-                        int a = i * (n + 1) + j, b = a + n + 1;
-                        tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = b; tri[t + 3] = b; tri[t + 4] = a + 1; tri[t + 5] = b + 1;
-                    }
-                MeshObject("Ground", v, nn, col, tri, Style.Ground, true).GetComponent<MeshFilter>().sharedMesh.SetUVs(0, mix);
-            }
-        for (int i = 0; i < 512; i++)
-            for (int j = 0; j < 512; j++)
-            {
-                float x = (i / 511f * 2 - 1) * Half, z = (j / 511f * 2 - 1) * Half, h = H(x, z);
-                var c = Mathf.Abs(x - RiverX(z)) < 8 ? new Color(.35f, .47f, .52f) : Col(x, z, h, Mathf.Abs(H(x + 2, z) - h) * .3f);
-                MapTex.SetPixel(i, j, c * Mathf.Clamp(.85f + (h - H(x - 3, z + 3)) * .12f, .6f, 1.3f));
-            }
-        MapTex.Apply();
-
-        // 河水：沿河道的帶狀面
-        var wv = new List<Vector3>(); var wc = new List<Color>(); var wt = new List<int>();
-        for (float z = -Half; z <= Half; z += 5)
-        {
-            foreach (float s in new[] { -12f, 12f }) { wv.Add(new Vector3(RiverX(z) + s, -1.05f, z)); wc.Add(new Color(.22f, .33f, .33f, .8f)); }
-            int k = wv.Count;
-            if (k >= 4) wt.AddRange(new[] { k - 4, k - 2, k - 3, k - 3, k - 2, k - 1 });
-        }
-        var w = MeshObject("River", wv.ToArray(), null, wc.ToArray(), wt.ToArray(), Art.Water, false);
-        w.transform.SetParent(null);
     }
 
     GameObject MeshObject(string n, Vector3[] v, Vector3[] nn, Color[] c, int[] t, Material mat, bool collide)
@@ -228,7 +94,7 @@ public class World : MonoBehaviour
 
     void Town(Site site)
     {
-        float ox = site.c.x, oz = site.c.y; bool north = site.owner == Fac.Jin || site.owner == Fac.Xibei || site.owner == Fac.Red || site.owner == Fac.Feng; string gate = north ? "Gate" : "GateFort";
+        float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) => Put(m, ox + x, oz + z, yaw, sink, col);
         void LampL(float x, float z) => LampAt(ox + x, oz + z);
         foreach (int s in new[] { -1, 1 })
@@ -291,7 +157,7 @@ public class World : MonoBehaviour
         for (int i = 0; i < 40; i++)
         {
             float a = Random.value * 6.28f, d = Random.Range(31f, 52f), x = s.c.x + Mathf.Cos(a) * d, z = s.c.y + Mathf.Sin(a) * d;
-            if (RoadDist(x, z) < 6 || Mathf.Abs(x - RiverX(z)) < 17) continue;
+            if (RoadDist(x, z) < 6 || RiverDist(x, z) < 17 || Shore(x, z) < 20) continue;
             Put("Crop", x, z, 0, .05f, false);
         }
         for (int i = 0; i < 4; i++)
@@ -324,27 +190,27 @@ public class World : MonoBehaviour
         if (!s.Capturable) return;
         var f = Art.Spawn("Flag", s.FlagPos, 0);
         Art.SetLayer(f, Art.StaticLayer);
-        s.cloth = Art.Find(f.transform, "Cloth"); s.clothRest = s.cloth.rotation;
+        s.cloth = Art.Find(f.transform, "Cloth"); s.clothRest = s.cloth.rotation; Banner.Dress(f.transform, s.cloth);
         var c = f.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 6; c.center = Vector3.up * 3;
         SetFlag(s);
     }
 
-    public static void SetFlag(Site s) { if (s.cloth) Art.Tint(s.cloth.gameObject, Factions.Color[(int)s.owner]); }
+    public static void SetFlag(Site s) { if (s.cloth) s.cloth.GetComponentInChildren<Renderer>().sharedMaterial = Banner.Mat((int)s.owner); }
 
     void Nature()
     {
-        string[] kinds = { "Pine", "Tree", "TreeB", "Pine", "Rock" };
         int made = 0;
-        for (int i = 0; i < 9000 && made < 1700; i++)
+        for (int i = 0; i < 26000 && made < 4300; i++)
         {
-            float x = Random.Range(-780f, 780f), z = Random.Range(-780f, 780f);
-            if (Mathf.PerlinNoise(x * .015f + 30, z * .015f + 80) < .42f && Random.value < .85f) continue;
-            if (RoadDist(x, z) < 8 || Mathf.Abs(x - RiverX(z)) < 18) continue;
+            float x = Random.Range(20 - Half, Half - 20), z = Random.Range(20 - Half, Half - 20), pick = Random.value; var cl = Climate(x, z);
+            if (Mathf.PerlinNoise(x * .015f + 30, z * .015f + 80) < .42f && Random.value < .85f || Random.value < cl.x * .9f) continue;
+            if (RoadDist(x, z) < 8 || RiverDist(x, z) < 18 || Shore(x, z) < 24) continue;
             bool near = false;
-            foreach (var s in Sites) if (Vector2.Distance(s.c, V(x, z)) < s.r * 1.25f) near = true;
+            foreach (var s in siteAt[CellOf(x, z)]) if (Vector2.Distance(s.c, V(x, z)) < s.r * 1.25f) near = true;
             if (near) continue;
-            string k = kinds[Random.Range(0, kinds.Length)];
-            var go = Put(k, x, z, Random.value * 360, .1f, k == "Rock", null, Random.Range(.8f, 1.45f));
+            float h = H(x, z), pine = cl.z > .5f ? .15f : z > 700 ? .75f : .45f; if (h > 40 && pick < .7f) continue;      // 高山上只剩石頭
+            string k = pick < .1f + cl.x * .6f || h > 40 ? "Rock" : Random.value < pine || h > 22 ? "Pine" : Random.value < .5f ? "Tree" : "TreeB";
+            var go = Put(k, x, z, Random.value * 360, .1f, k == "Rock", h, Random.Range(.8f, 1.45f));
             if (k != "Rock") { var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2; }
             made++;
         }
@@ -354,11 +220,12 @@ public class World : MonoBehaviour
                 float a = Random.value * 6.28f, d = Mathf.Sqrt(Random.Range(.03f, 1f)) * 88, x = f.x + Mathf.Cos(a) * d, z = f.y + Mathf.Sin(a) * d; if (RoadDist(x, z) < 8) continue;
                 var go = Put(Random.value < .6f ? "Pine" : "TreeB", x, z, Random.value * 360, .1f, false, null, Random.Range(.9f, 1.6f)); var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2;
             }
-        for (float z = -770; z < 770; z += 17)
-        {
-            float x = RiverX(z) + (Random.value < .5f ? -1 : 1) * Random.Range(15f, 19f);
-            if (RoadDist(x, z) > 9) Put("Willow", x, z, Random.value * 360, .1f, false);
-        }
+        foreach (var r in Rivers)
+            for (int i = 0; i + 1 < r.Length; i++)
+            {
+                var m = (r[i] + r[i + 1]) / 2; var d = (r[i + 1] - r[i]).normalized; var p = m + V(d.y, -d.x) * ((Random.value < .5f ? -1 : 1) * Random.Range(15f, 19f));
+                if (RoadDist(p.x, p.y) > 9 && RiverDist(p.x, p.y) > 14 && Shore(p.x, p.y) > 24 && Climate(p.x, p.y).x < .6f) Put("Willow", p.x, p.y, Random.value * 360, .1f, false);
+            }
     }
 
     void BuildNav()
@@ -372,6 +239,7 @@ public class World : MonoBehaviour
             var q = src[i]; if (!q.component) continue; var tr = q.component.transform;
             if (tr.name != "Ground" && !(tr.parent && tr.parent.name == "Bridge") && !(tr.parent && tr.parent.parent && tr.parent.parent.name == "Bridge")) { q.area = 1; src[i] = q; }
         }
+        src.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, size = new Vector3(Half * 2 + 50, 40, Half * 2 + 50), transform = Matrix4x4.Translate(Vector3.up * (Wade - 20)), area = 1 });      // 海底不能走
         var st = NavMesh.GetSettingsByID(0);
         st.agentRadius = .5f; st.agentHeight = 2; st.agentSlope = 42; st.agentClimb = .55f;
         st.overrideVoxelSize = true; st.voxelSize = .35f; st.minRegionArea = 8;

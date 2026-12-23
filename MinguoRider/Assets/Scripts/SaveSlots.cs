@@ -18,9 +18,27 @@ public partial class Game
         try
         {
             if (!File.Exists(SlotPath(k))) return null; var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(k)));
+            if (OldMap(d)) return Move(d);
             return d != null && d.owners != null && d.owners.Length == World.Sites.Count && d.rel != null && d.rel.Length == Factions.N && d.wars != null && d.wars.Length == war.Length ? d : null;
         }
         catch (Exception e) { Debug.LogWarning("存檔無法讀取 " + e.Message); return null; }
+    }
+
+    static bool OldMap(SaveData d) => d != null && d.rel != null && d.rel.Length == 16 && d.owners != null && d.owners.Length == 40 && d.wars != null && d.wars.Length == 256;
+
+    /// <summary>舊地圖的進度：人、錢、裝備、部隊、夥伴照搬；領土與各國局勢用新地圖的開局。舊地圖上的城折成現金。</summary>
+    static SaveData Move(SaveData o)
+    {
+        int F(int f) => f >= 10 ? f + 6 : f; int[] Units(int[] u) { var r = (int[])u.Clone(); for (int i = 0; i < r.Length; i += UnitLen) r[i] = F(r[i]); return r; }
+        var d = JsonUtility.FromJson<SaveData>(I.pristine); int home = World.Sites.FindIndex(s => s.name == "青石村"), own = o.owners.Count(x => x == 0);
+        d.money = o.money + own * 200; d.kills = o.kills; d.day = o.day; d.hour = o.hour; d.step = Mathf.Min(o.step, 4); d.meds = o.meds; d.all = F(o.all); d.service = o.service; d.beat = o.beat; d.hp = o.hp; d.armor = o.armor; d.gear = o.gear; d.ammo = o.ammo; d.reserve = o.reserve; d.weapons = o.weapons;
+        d.heroes = o.heroes; d.heroLv = o.heroLv; d.worn = o.worn; d.own = o.own; d.bag = o.bag; d.saddle = o.saddle; d.skills = o.skills; d.face = o.face; d.shape = o.shape; d.deals = o.deals; d.cargo = o.cargo; d.horse = false; d.ownHorse = o.horse || o.ownHorse; d.ver = o.ver; d.slot = o.slot;
+        for (int i = 0; i < o.rel.Length; i++) if (F(i) != (int)Fac.Japan && F(i) != (int)Fac.Bandit) d.rel[F(i)] = Mathf.Max(o.rel[i], -15);
+        if (o.legends != null) for (int i = 0; i < o.legends.Length; i++) d.legends[F(i + 1) - 1] = o.legends[i];
+        d.soldiers = o.soldiers; d.units = o.units == null ? null : Units(o.units); d.troopKind = o.troopKind; d.troopFac = o.troopFac?.Select(F).ToArray();
+        d.stash = o.stash == null ? new int[0] : Units(o.stash); d.stashAt = o.stashAt == null ? new int[0] : o.stashAt.Select(_ => home).ToArray();      // 各地的守軍與庫存都集中到青石村
+        d.storeItem = o.storeItem ?? o.vault ?? new int[0]; d.storeAt = d.storeItem.Select(_ => home).ToArray(); d.cash = new int[World.Sites.Count]; d.cash[home] = o.cash != null && o.cash.Length > 0 ? o.cash.Sum() : o.vaultMoney; d.vaultAt = new bool[World.Sites.Count]; d.vaultAt[home] = o.vaultAt != null && o.vaultAt.Any(x => x) || d.cash[home] > 0 || d.storeItem.Length > 0;
+        d.moved = true; return d;
     }
 
     static string Describe(int k)
@@ -28,7 +46,7 @@ public partial class Game
         if (!File.Exists(SlotPath(k))) return SlotName(k) + "　（空的）";
         var d = ReadSlot(k); if (d == null) return SlotName(k) + "　（舊版或損壞，無法讀取）";
         int own = d.owners.Count(x => x == (int)Fac.Player); string rank = d.leader ? "世界領導者" : d.unified ? "一方霸主" : d.beat ? "新軍閥" : own > 0 ? "領主" : "江湖遊俠";
-        return $"{SlotName(k)}　第 {d.day} 天　{rank}　大洋 {d.money}　據點 {own}　{File.GetLastWriteTime(SlotPath(k)):M/d HH:mm}";
+        return $"{SlotName(k)}　第 {d.day} 天　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTime(SlotPath(k)):M/d HH:mm}";
     }
 
     static int Latest() => Enumerable.Range(0, SlotCount + 1).Where(k => ReadSlot(k) != null).OrderByDescending(k => File.GetLastWriteTimeUtc(SlotPath(k))).DefaultIfEmpty(-1).First();
@@ -79,6 +97,7 @@ public partial class Game
     // ============================================================ 存與讀
     void Write(int k)
     {
+        string keep = SlotPath(k) + ".oldmap"; if (File.Exists(SlotPath(k)) && !File.Exists(keep)) { bool was = false; try { was = OldMap(JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(k)))); } catch (Exception) { } if (was) File.Copy(SlotPath(k), keep); }      // 舊地圖的進度先留底
         string tmp = SlotPath(k) + ".tmp"; File.WriteAllText(tmp, JsonUtility.ToJson(Snapshot())); File.Copy(tmp, SlotPath(k), true); File.Delete(tmp);   // 先寫暫存檔，寫到一半當機也不會毀掉舊進度
     }
 
@@ -93,7 +112,7 @@ public partial class Game
     public void Load(int k)
     {
         var d = ReadSlot(k); if (d == null) { HUD.Toast(File.Exists(SlotPath(k)) ? "存檔版本不符或損壞，無法讀取" : "沒有存檔"); if (title) Title(); return; }
-        slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k));
+        slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k)); if (d.moved) HUD.Menu("換到新地圖", "這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。", ("知道了", null));
     }
 
     /// <summary>每五分鐘與每天早上自動存一次；倒下或大會戰進行中先不存。</summary>

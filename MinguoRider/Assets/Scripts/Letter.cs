@@ -27,7 +27,7 @@ public partial class Game
         int f = World.Sites.IndexOf(from);
         if (offer.from == f && offer.day == day && offer.to != lastLetter && offer.to >= 0) return offer;
         offer = new Letter { from = f, day = day };
-        foreach (int k in Enumerable.Range(0, World.Sites.Count).Where(i => i != f && i != lastLetter).OrderBy(_ => Random.value))
+        foreach (int k in Enumerable.Range(0, World.Sites.Count).Where(i => i != f && i != lastLetter && Flat(World.Sites[i].Pos, from.Pos) < 1000).OrderBy(_ => Random.value))
         {
             float d = WalkDist(from, World.Sites[k]); if (d < LetterMin) continue;
             offer.to = k; offer.dist = Mathf.RoundToInt(d / 10) * 10; offer.pay = Mathf.RoundToInt(LetterBase(d) * Random.Range(.85f, 1.15f)); break;

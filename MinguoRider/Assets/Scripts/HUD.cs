@@ -10,9 +10,9 @@ public partial class HUD : MonoBehaviour
     static HUD I;
     string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
-    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn);
+    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { bool f = I.faceOn; back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = false; I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = false; I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
     GUIStyle txt, big, btn, center, small; Texture2D dot; float W, H;
@@ -38,7 +38,7 @@ public partial class HUD : MonoBehaviour
     public static void Choose(int i) { var a = I.opts[i].a; I.opts = null; a?.Invoke(); }
     public static int Find(string s) => I.opts == null ? -1 : Array.FindIndex(I.opts, o => o.t.Contains(s));
     public static void Close() => Shut();
-    public static void OpenMap(float z = 2.2f) { Shut(); I.map = true; I.drag = false; I.zoom = z; var p = Player.I.transform.position; I.mapC = new Vector2(p.x, p.z); }
+    public static void OpenMap(float z = 3.4f) { Shut(); I.map = true; I.drag = false; I.zoom = z; var p = Player.I.transform.position; I.mapC = new Vector2(p.x, p.z); }
     Vector2 mapC, dragAt; float zoom = 2.2f, dragged; bool drag; Material mapMat; Texture2D tri;
 
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
@@ -48,6 +48,7 @@ public partial class HUD : MonoBehaviour
 
     void Update()
     {
+        if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (faceOn) FaceDone(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
@@ -121,9 +122,9 @@ public partial class HUD : MonoBehaviour
         var p = Player.I; var g = Game.I; if (!p || !g) return;
         if (Event.current.type == EventType.Repaint) { if (hurt > 0) Box(0, 0, W, H, new Color(.5f, .03f, .02f, hurt * .28f)); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
-        if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p);
+        if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel();
         if (opts != null) Dialog();
-        if (Event.current.type != EventType.Repaint || g.title || faceOn) return;
+        if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn) return;
         bool low = inv || troops; float y = low ? 996 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
         {
@@ -138,7 +139,7 @@ public partial class HUD : MonoBehaviour
     {
         // 左下：體力
         Box(30, H - 178, 420, 148, new Color(0, 0, 0, .35f)); Box(W - 300, 24, 280, 72, new Color(0, 0, 0, .35f)); Box(40, 28, Mathf.Max(txt.CalcSize(new GUIContent(g.StepText())).x, txt.CalcSize(new GUIContent("任務　" + g.questText)).x) + 34, g.quest != Game.Quest.None ? 78 : 42, new Color(0, 0, 0, .35f));
-        Label(40, H - 172, 600, 34, $"{g.Rank}　大洋 {g.money}　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
+        Label(40, H - 172, 600, 34, $"{(g.Named ? g.heroName + "　" : "")}{g.Rank}　大洋 {g.money}　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
         Bar(42, H - 130, 320, 20, p.hp / p.maxHp, Red); Label(50, H - 134, 200, 28, $"{Mathf.Max(0, Mathf.CeilToInt(p.hp))}", small, Paper);
         if (p.horse) { Bar(42, H - 100, 320, 10, p.horse.hp / 220, new Color(.6f, .4f, .2f)); Bar(42, H - 80, 320, 8, p.horse.stamina / 100, Gold); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.horse.speed) * 3.6f:0} 公里／時", small, Paper); }
         else if (p.car) { Bar(42, H - 100, 320, 10, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.car.Speed) * 3.6f:0} 公里／時", small, Paper); }
@@ -244,7 +245,7 @@ public partial class HUD : MonoBehaviour
         Clamp();
         if (ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition))
         {
-            var at = World2(ev.mousePosition); zoom = Mathf.Clamp(zoom * (ev.delta.y < 0 ? 1.2f : 1 / 1.2f), 1, 8); e = World.Half / zoom; mapC += at - World2(ev.mousePosition); Clamp(); ev.Use();
+            var at = World2(ev.mousePosition); zoom = Mathf.Clamp(zoom * (ev.delta.y < 0 ? 1.2f : 1 / 1.2f), 1, 16); e = World.Half / zoom; mapC += at - World2(ev.mousePosition); Clamp(); ev.Use();
         }
         if (ev.type == EventType.MouseDown && area.Contains(ev.mousePosition)) { if (ev.button == 1) g.SetWaypoint(null); else if (ev.button == 0) { drag = true; dragged = 0; dragAt = ev.mousePosition; } }
         if (ev.type == EventType.MouseDrag && drag) { var d = ev.mousePosition - dragAt; dragAt = ev.mousePosition; dragged += d.magnitude; if (dragged > 8) { mapC += new Vector2(-d.x, d.y) * 2 * e / S; Clamp(); } }

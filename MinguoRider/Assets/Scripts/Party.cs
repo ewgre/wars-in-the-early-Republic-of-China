@@ -12,7 +12,7 @@ public partial class Game
     static readonly int[] RankXp = { 50, 120, 260 }, RankCost = { 25, 60, 120 };
     static readonly string[] RankName = { "新兵", "老兵", "精銳", "王牌" }, KindName = { "步兵", "騎兵", "黑衣傘騎", "精兵" };
     public static int KeyOf(int[] u) => u[0] * 100 + u[1] * 10 + u[2];
-    public static string UnitName(int key) => (key / 100 == 0 ? "義軍" : Factions.Name[key / 100]) + KindName[key / 10 % 10] + "・" + RankName[key % 10];
+    public static string UnitName(int key) => Factions.Name[key / 100] + KindName[key / 10 % 10] + "・" + RankName[key % 10];
     public static bool CanUp(int[] u) => u[2] < RankMax && u[3] >= RankXp[u[2]];
     public static int UpCost(int key) => key % 10 < RankMax ? RankCost[key % 10] : 0;
     public IEnumerable<Npc> Men(int key) => party.Where(n => n && n.unit != null && KeyOf(n.unit) == key);

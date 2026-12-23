@@ -17,19 +17,22 @@ public partial class Game
     const float LoadR = 230, DropR = 300; const int ArmyCap = 14;
     static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
 
+    /// <summary>一派的首府：名單上的第一座城。</summary>
+    public static Site Seat(Fac f) => World.Sites.First(s => s.home == f && s.kind == SiteKind.Town);
+
     void InitNations()
     {
         for (var f = Fac.Zhi; f <= Fac.Japan; f++)
         {
             var na = Factions.Of(f); var mine = World.Sites.Where(s => s.owner == f).ToList(); var cap = mine.First(s => s.kind == SiteKind.Town);
             for (int i = 0; i < 2; i++) { var from = mine[i]; armies.Add(new Army { fac = f, lord = na.lords[i], n = Random.Range(8, 13), pos = from.Pos + new Vector3(12, 0, -18), target = from, wait = Random.Range(20, 120) }); }
-            legends.Add(new LegendInfo { name = na.legend, model = na.legendModel, weapon = 8 + ((int)f - 1), site = (int)f % 2 == 0 ? cap : mine.First(s => s.kind == SiteKind.Village) });
+            legends.Add(new LegendInfo { name = na.legend, model = na.legendModel, weapon = 8 + ((int)f - 1) % 12, site = (int)f % 2 == 0 ? cap : mine.FirstOrDefault(s => s.kind == SiteKind.Village) ?? cap });
         }
         // 各國初始外交：日軍與所有人為敵、國共內戰，其餘鄰國互有戰和
         for (var a = Fac.Zhi; a <= Fac.Red; a++)
         {
             SetWar(a, Fac.Japan, true); SetWar(a, Fac.Bandit, true);
-            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Factions.Of(a).pos, Factions.Of(b).pos) < 650 && Random.value < .5f);
+            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Seat(a).c, Seat(b).c) < 620 && Random.value < .5f);
         }
         SetWar(Fac.Nra, Fac.Red, true); SetWar(Fac.Zhi, Fac.Wan, true);
         SetWar(Fac.Bandit, Fac.Japan, true); SetWar(Fac.Bandit, Fac.Civil, true); SetWar(Fac.Japan, Fac.Civil, true);
@@ -225,9 +228,15 @@ public partial class Game
             if (d > 280 || (v.Still > 20 || fight) && !seen) Destroy(v.gameObject);
         }
         if (fight || Vehicle.All.Count(v => v.traffic) >= 4) return;      // 附近在打仗，沒有車敢來
-        float z = Mathf.Round(p.z / 500) * 500; if (Mathf.Abs(p.z - z) > 160 || Mathf.Abs(z) > 501) return;
-        var r = Vehicle.Route(z); int i = Random.Range(0, r.Length); var at = new Vector3(r[i].x, 0, r[i].y); float q = Flat(at, p); if (q < 70 || q > 170) return;
+        int road = -1, at0 = 0, seenN = 0;      // 附近公路上每一點都有同樣機會出車
+        for (int k = 0; k < ChinaData.Highways; k++)
+        {
+            var l = World.Roads[k]; bool close = false; for (int i = 0; i + 1 < l.Length && !close; i++) { var e = l[i + 1] - l[i]; var q0 = new Vector2(p.x, p.z); close = (q0 - l[i] - e * Mathf.Clamp01(Vector2.Dot(q0 - l[i], e) / e.sqrMagnitude)).sqrMagnitude < 170 * 170; }
+            if (!close) continue; var r = Vehicle.Route(k);
+            for (int i = 0; i < r.Length; i++) { float q = Vector2.Distance(r[i], new Vector2(p.x, p.z)); if (q > 70 && q < 170 && Random.Range(0, ++seenN) == 0) { road = k; at0 = i; } }
+        }
+        if (road < 0) return; var pt = Vehicle.Route(road)[at0]; var at = new Vector3(pt.x, 0, pt.y);
         if (Vehicle.All.Any(v => Flat(v.transform.position, at) < 14) || Actor.All.Any(a => Flat(a.transform.position, at) < 4)) return;
-        Vehicle.Traffic(Random.value < .3f ? "Truck" : "Car", z, i);
+        Vehicle.Traffic(Random.value < .3f ? "Truck" : "Car", road, at0);
     }
 }

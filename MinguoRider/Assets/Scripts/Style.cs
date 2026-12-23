@@ -55,11 +55,11 @@ public class GrassField : MonoBehaviour
     GameObject Make(Vector2Int k)
     {
         var r = new System.Random(k.x * 7919 + k.y * 104729); float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
-        v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
+        v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); var cl = World.Climate(mid.x, mid.y); float bare = Mathf.Clamp01(cl.x * 1.05f); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
         for (int i = 0; i < Per; i++)
         {
             float x = (k.x + F(0, 1)) * Cell, z = (k.y + F(0, 1)) * Cell, keep = F(0, 1);
-            if (Mathf.Abs(x) > World.Half - 5 || Mathf.Abs(z) > World.Half - 5 || Mathf.Abs(x - World.RiverX(z)) < 12) continue;
+            if (Mathf.Abs(x) > World.Half - 5 || Mathf.Abs(z) > World.Half - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;
             if (near != null)
             {
                 if (near.kind == SiteKind.Town && Mathf.Max(Mathf.Abs(x - near.c.x), Mathf.Abs(z - near.c.y)) < 64) continue;
@@ -67,7 +67,7 @@ public class GrassField : MonoBehaviour
             }
             if (World.RoadDist(x, z) < 3.4f + keep * 1.4f) continue;
             float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7), h = F(.3f, .62f) * (.7f + Mathf.PerlinNoise(x * .13f, z * .13f) * .8f), w = F(.38f, .62f), a = F(0, 3.14f);
-            var p = World.At(x, z) + Vector3.down * .03f; var tint = Color.Lerp(new Color(.36f, .43f, .28f), new Color(.47f, .47f, .31f), pn) * F(.85f, 1.12f); tint.a = 1;
+            var p = World.At(x, z) + Vector3.down * .03f; var tint = Color.Lerp(Color.Lerp(Color.Lerp(new Color(.36f, .43f, .28f), new Color(.47f, .47f, .31f), pn), Color.Lerp(new Color(.27f, .41f, .2f), new Color(.38f, .47f, .25f), pn), cl.z), new Color(.68f, .68f, .6f), cl.y * .7f) * F(.85f, 1.12f); tint.a = 1;
             for (int q = 0; q < 2; q++)
             {
                 float b = a + q * 1.57f; var side = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * w; int o = v.Count;

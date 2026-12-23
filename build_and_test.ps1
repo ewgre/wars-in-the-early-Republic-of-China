@@ -1,5 +1,5 @@
 ﻿# 輸出 Windows 遊戲並執行自動測試。-SkipBuild 只測試；-SkipTest 只輸出。
-param([switch]$SkipBuild, [switch]$SkipTest, [string]$Dir = "$PSScriptRoot\Build", [string]$Out = "$Dir\test", [string]$Parts = "abcdefghijkmno", [int]$Max = 9)      # Max：同時最多幾個；你正在玩的時候用 3
+param([switch]$SkipBuild, [switch]$SkipTest, [string]$Dir = "$PSScriptRoot\Build", [string]$Out = "$Dir\test", [string]$Parts = "abcdefghijkmnopq", [int]$Max = 9)      # Max：同時最多幾個；你正在玩的時候用 3
 $unity = 'C:\Program Files\Unity\Hub\Editor\6000.0.44f1\Editor\Unity.exe'
 New-Item -ItemType Directory -Force $Out | Out-Null
 if (-not $SkipBuild) {

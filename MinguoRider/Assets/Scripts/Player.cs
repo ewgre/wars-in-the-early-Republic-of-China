@@ -10,7 +10,7 @@ public partial class Player : Actor
     public readonly Weapon[] slots = { Weapon.Dadao, null, null, Weapon.Pistol };
     public readonly int[] worn = { -1, -1, -1, -1, -1 }; public float moveMul = 1, reloadMul = 1;
     public int slot; public float reloadT; public string prompt;
-    CharacterController cc; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
+    CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
     System.Action use;
     public override bool Mounted => horse;
     public bool Driving => car;
@@ -87,8 +87,8 @@ public partial class Player : Actor
     public void Teleport(Vector3 p)
     {
         if (horse) Dismount(false); if (car) ExitVehicle();
-        World.OnNav(p, 12, out p);
-        cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
+        if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q;      // 找不到落腳點也要放在地面上，不能掉到地底
+        cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
 
     public void SetSlot(int s)
@@ -273,6 +273,7 @@ public partial class Player : Actor
         if (cc.isGrounded) { vy = -3; if (jump) vy = 6; } else vy -= 17 * dt;
         velocity = flat; cc.Move((flat + Vector3.up * vy) * dt);
         if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
+        if (World.Sea(transform.position.x, transform.position.z)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
         var face = aiming || Attacking || blocking ? CamForward : flat;
         if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), dt * 13);
     }
