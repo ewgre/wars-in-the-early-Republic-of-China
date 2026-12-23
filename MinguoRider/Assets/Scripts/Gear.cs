@@ -10,13 +10,32 @@ public class Gear
     public static readonly string[] Slot = { "頭部", "身體", "手部", "腳部", "配件" };
     static Gear G(int slot, string name, int price, float guard = 0, int hp = 0, float melee = 0, float speed = 0, float aim = 0, float reload = 0) =>
         new Gear { slot = slot, name = name, price = price, guard = guard, hp = hp, melee = melee, speed = speed, aim = aim, reload = reload };
+    /// <summary>hat：頭上戴哪一頂；look：身上借用哪一件的版型，tint 換顏色；from：哪幾派的地盤才有賣。</summary>
+    public int hat = -1, look = -1; public Color tint = Color.white; public Fac[] from;
+    static Gear Local(int hat, int look, Color tint, Gear g, params Fac[] from) { g.hat = hat; g.look = look; g.tint = tint; g.from = from; return g; }
+    public bool Sold(Site s) => from == null || s != null && (from.Contains(s.owner) || s.owner == Fac.Player && from.Contains(s.home));
+    /// <summary>借用哪個舊編號的模型（舊骨架與圖示用）。</summary>
+    public static int Shape(int k) => k < 0 || All[k].from == null ? k : All[k].look;
     public static readonly Gear[] All =
     {
         G(0, "斗笠", 15, .03f), G(0, "牛皮帽", 45, .06f), G(0, "德式鋼盔", 150, .12f),
         G(1, "棉襖", 30, .06f, 10), G(1, "牛皮甲", 90, .14f, 15), G(1, "護心鐵甲", 170, .25f, 20), G(1, "防彈絲甲", 320, .32f, 40),
         G(2, "布護腕", 20, 0, 0, .06f), G(2, "皮手套", 60, 0, 0, .1f, 0, .1f, .1f), G(2, "鐵護手", 140, .05f, 0, .22f),
         G(3, "草鞋", 12, 0, 0, 0, .04f), G(3, "馬靴", 55, .02f, 0, 0, .08f), G(3, "軍靴", 120, .04f, 0, 0, .13f),
-        G(4, "平安符", 40, 0, 20), G(4, "子彈帶", 90, 0, 0, 0, 0, 0, .3f), G(4, "望遠鏡", 130, 0, 0, 0, 0, .4f)
+        G(4, "平安符", 40, 0, 20), G(4, "子彈帶", 90, 0, 0, 0, 0, 0, .3f), G(4, "望遠鏡", 130, 0, 0, 0, 0, .4f),
+        // 16 起：各地才買得到的
+        Local(1, 3, new Color(.55f, .42f, .32f), G(0, "關外狗皮帽", 60, .07f, 10), Fac.Feng, Fac.Xin),
+        Local(10, 1, Color.white, G(0, "英式托尼盔", 140, .11f), Fac.Yue, Fac.Su),
+        Local(7, 1, Color.white, G(0, "白氈帽", 40, .04f, 0, .05f), Fac.Ma),
+        Local(9, 1, Color.white, G(0, "法式軍帽", 70, .05f, 0, 0, 0, .1f), Fac.Dian),
+        Local(4, 1, Color.white, G(0, "八角帽", 30, .04f, 15), Fac.Red),
+        Local(5, 1, Color.white, G(0, "日式戰鬥帽", 90, .06f, 0, 0, 0, .12f), Fac.Japan),
+        Local(0, 1, Color.white, G(0, "大盤軍帽", 65, .06f, 5), Fac.Zhi, Fac.Wan, Fac.Lu, Fac.Jin),
+        Local(8, 1, Color.white, G(0, "纏頭布", 18, .03f, 8), Fac.Chuan, Fac.Qian, Fac.Gui),
+        Local(-1, 3, new Color(1.05f, 1.25f, 1.6f), G(1, "羊皮襖", 75, .10f, 25), Fac.Ma, Fac.Xin, Fac.Xibei),
+        Local(-1, 3, new Color(.5f, .36f, .28f), G(1, "貂皮大襖", 160, .15f, 45), Fac.Feng),
+        Local(-1, 4, new Color(.95f, 1.2f, 1.1f), G(1, "藤甲", 80, .17f, 0, 0, .03f), Fac.Gui, Fac.Qian, Fac.Dian),
+        Local(-1, 5, new Color(.85f, .8f, .55f), G(1, "九二式胸甲", 260, .29f, 25), Fac.Japan)
     };
     public string Text
     {

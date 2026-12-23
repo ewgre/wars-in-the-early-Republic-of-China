@@ -39,7 +39,8 @@ public partial class Vehicle : MonoBehaviour
         var v = go.AddComponent<Vehicle>();
         v.truck = model == "Truck"; v.traffic = traffic; v.way = startWay; if (v.truck) v.hp = 520; v.tank = model == "Tank"; if (v.tank) v.hp = TankHp;
         v.body = Art.Spawn(model, p, yaw, go.transform).transform;
-        if (!v.truck && !v.tank) Art.Tint(v.body.gameObject, new[] { Color.white, new Color(.5f, .9f, 1.2f), new Color(.35f, .4f, .4f), new Color(1, 1.7f, 1.2f) }[Random.Range(0, 4)]);
+        if (!v.truck && !v.tank && Kit.Has("Car")) { int c = Random.Range(0, 5); Kit.Paint(v.body.gameObject, "Car", c, new[] { new Color(.045f, .047f, .05f), new Color(.24f, .035f, .032f), new Color(.035f, .06f, .13f), new Color(.045f, .10f, .065f), new Color(.40f, .33f, .22f) }[c]); }
+        else if (!v.truck && !v.tank) Art.Tint(v.body.gameObject, new[] { Color.white, new Color(.5f, .9f, 1.2f), new Color(.35f, .4f, .4f), new Color(1, 1.7f, 1.2f) }[Random.Range(0, 4)]);
         v.radius = v.truck ? .45f : v.tank ? .2f : .38f;
         string[] n = { "WheelFL", "WheelFR", "WheelBL", "WheelBR" };
         for (int i = 0; i < 4; i++)

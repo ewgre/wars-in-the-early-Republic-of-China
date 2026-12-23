@@ -20,7 +20,7 @@ public class Trooper : MonoBehaviour
     /// <summary>一次算好：帽子放進頭部座標、握把方向。用綁定姿勢算，不受預設動作影響。</summary>
     static void Prepare()
     {
-        prefab = Resources.Load<GameObject>("HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse;
+        prefab = Resources.Load<GameObject>("HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation;
         var hp = Instantiate(Resources.Load<GameObject>("HD/Hats")); var mf = hp.GetComponentsInChildren<MeshFilter>();
         Mesh Bake(string n)
         {
@@ -44,6 +44,8 @@ public class Trooper : MonoBehaviour
     }
     static readonly string[] Upper = { "Aim", "Shoot", "Bolt", "Stab", "Hit", "Hit1", "Slash", "SlashB", "Over", "Block", "PAim", "PShoot", "PReload" };
 
+    /// <summary>頭部骨頭擺正時的方向：帽子單獨拿出來看時用。</summary>
+    public static Quaternion HeadUp { get; private set; }
     public static Mesh HatMesh(int k) { if (!prefab) Prepare(); return hats[k]; }
     public Transform Head => head; bool bare;
     public Dictionary<string, Transform> Bones => skin.SelectMany(r => r.bones).Distinct().ToDictionary(b => b.name);

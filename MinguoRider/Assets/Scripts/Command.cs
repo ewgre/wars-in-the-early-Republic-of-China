@@ -91,7 +91,7 @@ public partial class HUD
         if (ev.type == EventType.Repaint)
         {
             mapMat.SetVector("_View", new Vector4(((cmdMid.x - World.MidX) / World.HalfX + 1) / 2, (cmdMid.z / World.HalfZ + 1) / 2, half / World.HalfZ / 2, cmdYaw * Mathf.Deg2Rad)); mapMat.SetFloat("_Asp", World.HalfZ / World.HalfX);
-            var keep = GUI.matrix; float k0 = Screen.height / 1080f; bool srgb = GL.sRGBWrite; GUI.matrix = Matrix4x4.identity; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; Graphics.DrawTexture(new Rect(x0 * k0, y0 * k0, CmdS * k0, CmdS * k0), World.MapTex, mapMat); GL.sRGBWrite = srgb; GUI.matrix = keep;
+            var keep = GUI.matrix; float k0 = Screen.height / 1080f; bool srgb = GL.sRGBWrite; GUI.matrix = Matrix4x4.identity; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear; Graphics.DrawTexture(OnScreen(keep, new Rect(x0, y0, CmdS, CmdS)), World.MapTex, mapMat); GL.sRGBWrite = srgb; GUI.matrix = keep;
         }
         int hx = Mathf.FloorToInt((ev.mousePosition.x - x0) / cs), hy = CmdN - 1 - Mathf.FloorToInt((ev.mousePosition.y - y0) / cs); bool over = area.Contains(ev.mousePosition);
         for (int i = 0; i < CmdN; i++) for (int j = 0; j < CmdN; j++) { bool hot = over && i == hx && j == hy; Box(x0 + i * cs + 1, y0 + (CmdN - 1 - j) * cs + 1, cs - 2, cs - 2, hot ? new Color(1, .85f, .3f, .5f) : (i + j) % 2 == 0 ? new Color(0, 0, 0, .28f) : new Color(1, 1, 1, .10f)); }

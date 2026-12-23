@@ -26,7 +26,7 @@ public partial class Npc : Actor
     public void Dress(int[] worn, bool woman)
     {
         if (suit) return; foreach (var g in kit) Destroy(g); kit.Clear(); var head = rig.bone[Rig.Head].GetComponent<MeshFilter>(); if (!ownHead) ownHead = head.sharedMesh;
-        foreach (int k in worn) if (k >= 0) kit.AddRange(Attach("Gear" + k));
+        foreach (int k in worn) if (k >= 0) kit.AddRange(Attach("Gear" + Gear.Shape(k)));
         bool hat = worn[0] >= 0; head.sharedMesh = hat ? global::Face.Source("HeadBald", "Head").sharedMesh : ownHead; if (hat) kit.AddRange(Attach(woman ? "Hair4" : "Hair1"));
         rends = GetComponentsInChildren<Renderer>();
     }
@@ -110,6 +110,7 @@ public partial class Npc : Actor
     }
 
     /// <summary>測試用：這個人現在在做什麼。</summary>
+    public float robbed = -9999; public const float Poor = 600; public bool Broke => Time.time - robbed < Poor;
     public string Doing => $"{(follower ? "部下" : "")}{w?.name} 血{hp:0} 位置{transform.position.x:0}/{transform.position.y:0.0}/{transform.position.z:0} 目標{(target ? $"{(target is Player ? "玩家" : target is Npc tn && tn.follower ? "部下" : "士兵")}高差{target.transform.position.y - transform.position.y:0.0} {Vector3.Distance(target.transform.position, transform.position):0}m 看得到{See(target)}" : "無")} 走{velocity.magnitude:0.0} 導航{(ag.enabled ? ag.isOnNavMesh + "/" + ag.pathStatus + "/剩" + (ag.isOnNavMesh ? ag.remainingDistance : -1).ToString("0") : "關")} 行軍{(march.HasValue ? Vector3.Distance(march.Value, transform.position).ToString("0") : "無")} 換彈{reload:0.0} 騎馬{Mounted}";
     bool High(Actor a) => a.transform.position.y - transform.position.y > 3 && (a is Npc n ? n.onWall : !NavMesh.SamplePosition(a.transform.position, out _, 2, NavMesh.AllAreas));      // 在城牆上，刀槍搆不著；山坡上的人走得到，不算
 

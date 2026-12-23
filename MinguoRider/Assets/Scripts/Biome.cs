@@ -115,7 +115,7 @@ public partial class World
         WallTop.Clear(); Ramps.Clear(); wallCells.Clear();
         Rampart(new[] { V(1000, 1119), V(930, 1112), V(870, 1108), V(800, 1160), V(735, 1192), V(650, 1238), V(560, 1262), V(462, 1275) }, false); Rampart(new[] { V(462, 1275), V(400, 1286), V(325, 1266), V(250, 1248), V(170, 1256), V(90, 1240), V(10, 1228) }, false);
         Rampart(new[] { V(-1162, 862), V(-1090, 880), V(-1010, 850), V(-930, 826), V(-850, 790), V(-780, 748), V(-710, 730) }, true);
-        if (MapTex) { foreach (var p in WallTop) { int u = (int)((p.x - MidX + HalfX) / (HalfX * 2) * MapTex.width), v = (int)((p.z + HalfZ) / (HalfZ * 2) * MapTex.height); for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) MapTex.SetPixel(u + a, v + b, new Color(.27f, .22f, .19f)); } MapTex.Apply(); }      // 大地圖上畫出長城
+        if (MapTex && !Web.On) { foreach (var p in WallTop) { int u = (int)((p.x - MidX + HalfX) / (HalfX * 2) * MapTex.width), v = (int)((p.z + HalfZ) / (HalfZ * 2) * MapTex.height); for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) MapTex.SetPixel(u + a, v + b, new Color(.27f, .22f, .19f)); } MapTex.Apply(); }      // 大地圖上畫出長城
     }
 
     void Rampart(Vector2[] path, bool mud)

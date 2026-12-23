@@ -104,9 +104,11 @@ public partial class Game
         if (Stars > b) { HUD.Toast($"{what}！{Factions.Name[(int)Juris]}轄區通緝等級 {Stars}"); Sfx.Play("whistle", p); }
     }
 
+    /// <summary>每個人搶過一次就沒錢了，要過十分鐘才會再有。</summary>
     public void Rob(Npc n)
     {
-        int m = Random.Range(3, 22); money += m; Sfx.Play("coin", n.transform.position); HUD.Toast($"搶得 {m} 塊大洋");
+        if (n.Broke) { HUD.Toast("這個人剛被搶過，身上一塊錢都沒有了"); return; }
+        n.robbed = Time.time; int m = Random.Range(3, 22); money += m; Sfx.Play("coin", n.transform.position); HUD.Toast($"搶得 {m} 塊大洋");
         if (n.legend) { n.angry = true; n.target = Player.I; HUD.Toast($"你搶錯人了！「{n.title}」出手了！"); } else n.Flee(Player.I.transform.position);
         Crime(55, "搶劫");
     }

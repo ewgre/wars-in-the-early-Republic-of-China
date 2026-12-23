@@ -38,7 +38,7 @@ public static class Banner
     /// <summary>把一個字畫成黑底白字的遮罩。</summary>
     public static Color[] Glyph(char ch, float cx, float cy, float size)
     {
-        if (!font) font = Font.CreateDynamicFontFromOSFont(new[] { "DFKai-SB", "KaiTi", "Microsoft JhengHei", "Noto Serif CJK TC", "Noto Sans CJK TC" }, 96);
+        if (!font) font = Web.Font(true, 96, "DFKai-SB", "KaiTi", "Microsoft JhengHei", "Noto Serif CJK TC", "Noto Sans CJK TC");
         font.RequestCharactersInTexture(ch.ToString(), 96); font.GetCharacterInfo(ch, out var c, 96);
         var rt = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); var old = RenderTexture.active; RenderTexture.active = rt;
         GL.PushMatrix(); GL.LoadPixelMatrix(0, W, 0, H); GL.Clear(true, true, Color.black); font.material.SetPass(0); GL.Begin(GL.QUADS); GL.Color(Color.white);
@@ -144,7 +144,7 @@ public partial class HUD
         const float w = 1180, h = 820; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(0, 0, W, H, new Color(0, 0, 0, .5f)); Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .97f)); Box(x, y, 6, h, Red);
         Label(x + 36, y + 20, 900, 60, brandFirst ? "自立旗號" : "名號與旗幟", big, Gold); Label(x + 36, y + 84, 1080, 34, brandFirst ? "你打下了第一座城。給自己、給這支隊伍取個響亮的名字，再立一面旗。" : "改好之後，所有城樓上的旗會一起更換。", txt, Paper);
         Label(x + 36, y + 150, 120, 40, "名字", txt, Gold); GUI.SetNextControlName("bn"); string a = GUI.TextField(new Rect(x + 150, y + 142, 330, 50), bName, 8, field);
-        Label(x + 36, y + 218, 120, 40, "系名", txt, Gold); GUI.SetNextControlName("bc"); string b = GUI.TextField(new Rect(x + 150, y + 210, 330, 50), bClan, 8, field); if (b != bClan) bDirty = true; bName = a; bClan = b;
+        Label(x + 36, y + 218, 120, 40, "系名", txt, Gold); GUI.SetNextControlName("bc"); string b = GUI.TextField(new Rect(x + 150, y + 210, 330, 50), bClan, 8, field); if (Web.On) { if (GUI.Button(new Rect(x + 494, y + 270, 110, 44), "打名字", btn)) { a = Web.Ask("你的名字（最多八個字）", a); b = Web.Ask("你的系名、軍名（最多八個字）", b); GUI.FocusControl(null); } } if (b != bClan) bDirty = true; bName = a; bClan = b;
         if (GUI.Button(new Rect(x + 494, y + 142, 110, 50), "換一個", btn)) { bName = Pick1(Sur) + Pick1(Giv); GUI.FocusControl(null); } if (GUI.Button(new Rect(x + 494, y + 210, 110, 50), "換一個", btn)) { bClan = Pick1(Clans); bDirty = true; GUI.FocusControl(null); }
         Box(x + 640, y + 142, 12, 440, new Color(.42f, .3f, .2f)); GUI.DrawTexture(new Rect(x + 652, y + 150, 470, 294), Banner.Tex(0)); Label(x + 652, y + 456, 470, 40, Game.Clean(bClan, Game.DefaultClan) + "　" + Game.Clean(bName, "無名氏"), Center(txt), Gold); txt.alignment = TextAnchor.UpperLeft;
         Label(x + 36, y + 290, 200, 34, "旗面樣式", txt, Gold);

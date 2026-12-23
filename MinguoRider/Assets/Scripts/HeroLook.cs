@@ -31,15 +31,18 @@ public class HeroLook : MonoBehaviour
 
     void Refresh()
     {
-        if (sex < 0) return; int hk = worn[0] >= 0 ? HatOf[worn[0]] : plainHat ? 11 : -1; int top = worn[1], hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" };
+        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; int top = Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" };
         if (face[2] > 0) want.Add((hk >= 0 ? "HairH" : "Hair") + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (top != 3) want.Add("Coat"); if (foot != 11) want.Add("Wraps"); if (foot < 0) want.Add("Shoes"); foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
         foreach (var r in on) if (!want.Contains(r.Key)) r.Value.gameObject.SetActive(false);
         foreach (var n in want) { var r = Part(n); r.gameObject.SetActive(true); Bend(r); }
+        if (top >= 0) on["G" + top].sharedMaterial = Dye(sex, Gear.All[worn[1]].tint);
         if (hk < 0) { if (hat) hat.gameObject.SetActive(false); return; }
         if (!hat) { var g = new GameObject("Hat"); g.layer = gameObject.layer; g.transform.SetParent(bone["head"], false); g.AddComponent<MeshFilter>(); hat = g.AddComponent<MeshRenderer>(); }
-        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player).hat;
+        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat;
     }
 
+    static readonly Dictionary<(int, Color), Material> dyed = new Dictionary<(int, Color), Material>();
+    static Material Dye(int s, Color c) { if (c == Color.white) return cloth[s]; if (!dyed.TryGetValue((s, c), out var m) || !m) { m = dyed[(s, c)] = new Material(cloth[s]); m.SetColor("_Rest", c); } return m; }
     SkinnedMeshRenderer Part(string n)
     {
         if (on.TryGetValue(n, out var r) && r) return r; var (m, b) = Load(sex).part[n]; var g = new GameObject(n); g.layer = gameObject.layer; g.transform.SetParent(transform, false); r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = m; r.bones = b.Select(x => bone[x]).ToArray(); r.rootBone = bone["pelvis"]; r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f); r.quality = SkinQuality.Bone4;

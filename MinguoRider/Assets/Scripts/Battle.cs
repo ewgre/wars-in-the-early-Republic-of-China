@@ -23,7 +23,7 @@ public class Battle
 
 public partial class Game
 {
-    public Battle battle; Site lastSiege; public Site battleSite => battle != null && battle.site != null ? lastSiege = battle.site : lastSiege; float battleCd = 100; const int SideTotal = 40, FieldMax = 24;
+    public Battle battle; Site lastSiege; public Site battleSite => battle != null && battle.site != null ? lastSiege = battle.site : lastSiege; float battleCd = 100; const int SideTotal = 40; static int FieldMax => Web.Pick(24, 16, 9);
 
     // ============================================================ 國力平衡：AI 之間會互有勝負，但不會滅國
     float fallCd = 120;
@@ -59,7 +59,7 @@ public partial class Game
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
         if (Chronicle.AtPeace(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
-        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, g.site != null ? 14 : FieldMax); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
+        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
         else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } }      // 大軍分批列陣，不會一下子卡住
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
@@ -119,7 +119,7 @@ public partial class Game
     static Vector3 FieldFor(Vector3 a, Vector3 b) { var f = World.Fields.OrderBy(x => Flat(new Vector3(x.x, 0, x.y), (a + b) / 2)).First(); return World.At(f.x, f.y); }
 
     /// <summary>野戰時一邊最多同時上場幾人；其餘是後備，隨倒隨補。玩家帶的兵越多，兩軍上場的就少一點，畫面才順。</summary>
-    int Cap(Battle g) => g.site != null || g.size < 2 ? FieldMax : Mathf.Min(g.size == 2 ? 60 : 110, Mathf.Max(FieldMax, (300 - party.Count) / 2));
+    int Cap(Battle g) => g.site != null || g.size < 2 ? FieldMax : Mathf.Min(Web.On ? Web.Phone ? 12 : 26 : g.size == 2 ? 60 : 110, Mathf.Max(FieldMax, (300 - party.Count) / 2));
 
     /// <summary>自己帶兵攻城時，還站著的有幾人。</summary>
     public int Raiders(Battle g) => (Player.I.dead ? 0 : 1) + party.Count(n => n && !n.dead && Flat(n.transform.position, g.pos) < 260);

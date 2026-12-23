@@ -10,7 +10,7 @@ ORIG = {}       # 部件名稱 → 軸心
 cur = ['Body']
 def part(n, o=(0, 0, 0)): cur[0] = n; ORIG[n] = Vector(o)
 # ── 材質 ──
-def mat(name, col, rough=.6, metal=0, wear=.5, dust=.5, kind='', sc=1., bump=.35, under=(.17, .155, .14), low=0, camo=None):
+def mat(name, col, rough=.6, metal=0, wear=.5, dust=.5, kind='', sc=1., bump=.35, under=(.17, .155, .14), low=0, camo=None, tint=False, pts=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; l = m.node_tree.links; b = n['Principled BSDF']; out = next(x for x in n if x.type == 'OUTPUT_MATERIAL')
     def N(t, **k):
         x = n.new('ShaderNode' + t)
@@ -41,6 +41,12 @@ def mat(name, col, rough=.6, metal=0, wear=.5, dust=.5, kind='', sc=1., bump=.35
         base = mix(mr(w, .515, .53), tuple(col), camo[0]); base = mix(mr(w2, .56, .575), base, camo[1])
         base = mix(M('MULTIPLY', mr(w, .497, .505), mr(w, .527, .519)), base, camo[2])
     if kind == 'wood': g = N('Mapping'); l.new(tc.outputs['Position'], g.inputs[0]); g.inputs['Scale'].default_value = (22 / sc, 1.6 / sc, 22 / sc); gr = nz(1.6, 9, .7, g, .4); base = mix(mr(gr, .3, .7), tuple(c * .45 for c in col), tuple(min(1, c * 1.5) for c in col))
+    if kind in ('fur', 'hair'):
+        g = N('Mapping'); l.new(tc.outputs['Position'], g.inputs[0]); g.inputs['Scale'].default_value = (150, 34, 60) if kind == 'fur' else (120, 90, 9); gr = nz(1.4, 6, .7, g, .6); c1 = N('RGB'); c1.outputs[0].default_value = (*col, 1); c1.name = 'c1'; base = c1.outputs[0]
+        if pts:
+            c2 = N('RGB'); c2.outputs[0].default_value = (*pts, 1); c2.name = 'c2'; s0 = N('SeparateXYZ'); l.new(tc.outputs['Position'], s0.inputs[0]); dv = N('VectorMath', operation='DISTANCE'); l.new(tc.outputs['Position'], dv.inputs[0]); dv.inputs[1].default_value = (0, -1.50, 1.60); w = nz(9, 4)
+            leg = mr(M('ADD', s0.outputs[2], M('MULTIPLY', M('SUBTRACT', w, .5), .22)), .80, .50); muz = mr(M('ADD', dv.outputs['Value'], M('MULTIPLY', M('SUBTRACT', w, .5), .06)), .19, .08); base = mix(M('MAXIMUM', leg, muz), base, c2.outputs[0])
+        st = N('CombineColor'); q = mr(gr, .25, .75, .78, 1.2) if kind == 'fur' else mr(gr, .3, .7, .45, 1.5); [l.new(q, st.inputs[i]) for i in range(3)]; base = mix(1., base, st.outputs[0], 'MULTIPLY')
     if kind == 'cloth': gr = nz(120, 3, .8)
     g8 = mr(big, .3, .7, .78, 1.2); cc = N('CombineColor'); [l.new(g8, cc.inputs[i]) for i in range(3)]; base = mix(1., base, cc.outputs[0], 'MULTIPLY')
     bv = N('Bevel', samples=8); bv.inputs['Radius'].default_value = .014 * sc; dt = N('VectorMath', operation='DOT_PRODUCT'); l.new(bv.outputs[0], dt.inputs[0]); l.new(tc.outputs['Normal'], dt.inputs[1])
@@ -52,10 +58,11 @@ def mat(name, col, rough=.6, metal=0, wear=.5, dust=.5, kind='', sc=1., bump=.35
     me = M('MULTIPLY', M('ADD', float(metal), M('MULTIPLY', chip, .75 if kind == 'paint' else 0.), clamp=True), M('SUBTRACT', 1., M('MAXIMUM', d, rust), clamp=True))
     ro = M('ADD', float(rough), M('MULTIPLY', M('SUBTRACT', fine, .5), .25)); ro = M('SUBTRACT', ro, M('MULTIPLY', chip, .2)); ro = M('ADD', ro, M('MULTIPLY', M('MAXIMUM', d, rust), .4), clamp=True)
     bp = N('Bump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .006 * sc; h = M('ADD', M('MULTIPLY', fine, .5), M('MULTIPLY', mid, .4)); h = M('SUBTRACT', h, M('MULTIPLY', chip, .5)); h = M('ADD', h, M('MULTIPLY', d, .4))
-    if kind in ('wood', 'cloth'): h = M('ADD', h, M('MULTIPLY', gr, .9))
+    if kind in ('wood', 'cloth', 'fur', 'hair'): h = M('ADD', h, M('MULTIPLY', gr, .9))
     l.new(h, bp.inputs['Height']); l.new(bv.outputs[0], bp.inputs['Normal']); l.new(bp.outputs[0], b.inputs['Normal'])
     e = N('Emission'); cmb = N('CombineColor'); l.new(me, cmb.inputs[0]); l.new(ro, cmb.inputs[2]); m['e'] = e.name
-    MATS[name] = (m, e, out, colr, cmb.outputs[0], b); return m
+    c3 = N('CombineColor'); l.new(M('MULTIPLY', 1. if tint else 0., M('SUBTRACT', 1., M('MAXIMUM', M('MULTIPLY', d, .85), M('MAXIMUM', chip, rust)), clamp=True)), c3.inputs[0])
+    MATS[name] = (m, e, out, colr, cmb.outputs[0], c3.outputs[0], tint); return m
 MATS = {}
 # ── 幾何 ──
 def obj(v, f, m, fine=False, ang=35, dens=1.):
@@ -84,8 +91,9 @@ def lathe(prof, o, axis, m, seg=24, **k):
         for i in range(seg): a = 2 * math.pi * i / seg; v.append(o + d * t + x * math.cos(a) * r + y * math.sin(a) * r)
     for j in range(n - 1):
         for i in range(seg): k2 = (i + 1) % seg; q = (j * seg + i, j * seg + k2, (j + 1) * seg + k2, (j + 1) * seg + i); f.append(q)
-    if prof[0][1] > 1e-6: f.append(tuple(range(seg))[::-1])
-    if prof[-1][1] > 1e-6: f.append(tuple((n - 1) * seg + i for i in range(seg)))
+    ring = abs(prof[0][0] - prof[-1][0]) + abs(prof[0][1] - prof[-1][1]) < 1e-6
+    if prof[0][1] > 1e-6 and not ring: f.append(tuple(range(seg))[::-1])
+    if prof[-1][1] > 1e-6 and not ring: f.append(tuple((n - 1) * seg + i for i in range(seg)))
     f2 = []
     for q in f:      # 收成一點的地方去掉重複頂點
         s = []
@@ -116,6 +124,31 @@ def tube(pts, r, m, seg=8, sub=4, closed=False, **k):
     for i in range(len(q) - 1):
         for j in range(seg): f.append((i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j))
     f += [tuple(range(seg))[::-1], tuple((len(q) - 1) * seg + j for j in range(seg))]; return obj(v, f, m, ang=50, **k)
+def loft(secs, m, caps=True, closed=True, **k):
+    """secs：一圈圈的點，每圈點數相同"""
+    n = len(secs[0]); v = [Vector(p) for s in secs for p in s]; f = []
+    for j in range(len(secs) - 1):
+        for i in range(n if closed else n - 1): f.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+    if caps: f += [tuple(range(n)), tuple(range((len(secs) - 1) * n, len(secs) * n))[::-1]]
+    return obj(v, f, m, **k)
+def rr(w, z0, z1, r, y, x=0, n=5, r2=None):
+    """圓角矩形的一圈（在 xz 平面）；r 上角、r2 下角"""
+    r2 = r if r2 is None else r2; o = []
+    for cx, cz, a0, q in ((w / 2 - r2, z0 + r2, -90, r2), (w / 2 - r, z1 - r, 0, r), (-w / 2 + r, z1 - r, 90, r), (-w / 2 + r2, z0 + r2, 180, r2)):
+        for i in range(n + 1): a = math.radians(a0 + 90 * i / n); o.append((x + cx + q * math.cos(a), y, cz + q * math.sin(a)))
+    return o
+def smooth(pts, sub=5):
+    pts = [Vector(p) for p in pts]; q = []
+    for i in range(len(pts) - 1):
+        a, b, c, d = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]
+        for j in range(sub): t = j / sub; q.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return q + [pts[-1]]
+def sweep(yz, x, prof, m, th=.012, **k):
+    """擋泥板：剖面 prof（橫向, 法向）沿 (y,z) 路線掃過去"""
+    pts = smooth([(0, p[0], p[1]) for p in yz]); secs = []; full = list(prof) + [(a, b - th) for a, b in reversed(prof)]
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); nr = Vector((0, -d.z, d.y)); secs.append([Vector((x + a, p.y, p.z)) + nr * b for a, b in full])
+    return loft(secs, m, ang=50, **k)
 _rv = {}
 def rivet(p, nrm, m, r=.017):
     """圓頭鉚釘；同一種只烘一次"""
@@ -129,7 +162,7 @@ def only(os_):
     bpy.ops.object.select_all(action='DESELECT')
     for o in os_: o.select_set(True)
     bpy.context.view_layer.objects.active = os_[0]
-def bake(name, out, Z=2048, margin=.0016):
+def bake(name, out, Z=2048, margin=.0016, variants=()):
     bpy.context.view_layer.update(); un = [o for o in P if not o.get('inst')]; print('PIECES', len(P), 'UNIQUE', len(un))
     for o in un:
         while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
@@ -156,12 +189,17 @@ def bake(name, out, Z=2048, margin=.0016):
     def px(i): a = np.empty(Z * Z * 4, 'f'); i.pixels.foreach_get(a); return a.reshape(-1, 4)
     im = go('NORMAL', 'Non-Color', 24); im.filepath_raw = out + f'\\{name}_N.png'; im.file_format = 'PNG'; im.save(); O = px(go('AO', 'Non-Color', 64))
     def emit(i):
-        for m, e, o, a, b, _ in MATS.values(): m.node_tree.links.new((a, b)[i], e.inputs[0]); m.node_tree.links.new(e.outputs[0], o.inputs['Surface'])
+        for m, e, o, a, b, c, _ in MATS.values(): m.node_tree.links.new((a, b, c)[i], e.inputs[0]); m.node_tree.links.new(e.outputs[0], o.inputs['Surface'])
         return px(go('EMIT', 'Non-Color', 24))
     A, Q = emit(0), emit(1)
+    if any(t[-1] for t in MATS.values()): C = emit(2); C[:, 3] = 1; i = bpy.data.images.new('C', Z, Z); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(np.clip(C, 0, 1).astype('f').ravel()); i.filepath_raw = out + f'\\{name}_C.png'; i.file_format = 'PNG'; i.save()
     lin = np.clip(A[:, :3] * (.5 + .5 * np.clip(O[:, :1], 0, 1)), 0, 1); A[:, :3] = np.where(lin <= .0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - .055); A[:, 3] = 1; Mx = np.zeros_like(A); Mx[:, 0] = Q[:, 0]; Mx[:, 1] = O[:, 0]; Mx[:, 3] = 1 - Q[:, 2]
     for t, a in (('A', A), ('M', Mx)):
         i = bpy.data.images.new(t, Z, Z, alpha=True); i.colorspace_settings.name = 'Non-Color'; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(np.clip(a, 0, 1).astype('f').ravel()); i.filepath_raw = out + f'\\{name}_{t}.png'; i.file_format = 'PNG'; i.save()
+    def color(E, fn):
+        lin = np.clip(E[:, :3] * (.5 + .5 * np.clip(O[:, :1], 0, 1)), 0, 1); E[:, :3] = np.where(lin <= .0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - .055); E[:, 3] = 1
+        i = bpy.data.images.new(fn, Z, Z); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(np.clip(E, 0, 1).astype('f').ravel()); i.filepath_raw = out + f'\\{fn}.png'; i.file_format = 'PNG'; i.save()
+    for tag, fn in variants: fn(); color(emit(0), name + tag + '_A')
     bpy.data.objects.remove(al)
     print('BAKED', name, 'mean', A[:, :3].mean(0))
 def join(parts, name, o, ratio=1):

@@ -20,11 +20,11 @@ public partial class Game
             foreach (int i in shop.lost) stock.Add(new Goods { item = i, price = Item.Price(i), lost = true });      // 你的東西放最前面
             if (local.ContainsKey(shop)) for (int g = 0; g < 3; g++) stock.Add(new Goods { item = Item.WareBase + g, price = WarePrice(shop, g) });
             if (n.role == Role.Keeper) { Mark(); return; }      // 酒館只收售貨物
-            foreach (int i in Trait.Of(shop.owner).goods) if (i != Weapon.Mg || SellsMg(shop)) stock.Add(new Goods { item = i, price = Weapon.All[i].price });      // 本地特產
+            foreach (int i in Trait.Of(shop.owner).goods) if (!Weapon.All[i].Heavy || SellsMg(shop)) stock.Add(new Goods { item = i, price = Weapon.All[i].price });      // 本地特產
         }
         for (int i = 0; i < WeaponPrice.Length; i++) stock.Add(new Goods { item = i, price = WeaponPrice[i] });
         if (shop != null && shop.kind == SiteKind.Town) stock.Add(new Goods { item = Weapon.Flamer, price = Weapon.All[Weapon.Flamer].price });
-        for (int i = 0; i < Gear.All.Length; i++) stock.Add(new Goods { item = Item.GearBase + i, price = Gear.All[i].price });
+        for (int i = 0; i < Gear.All.Length; i++) if (Gear.All[i].Sold(shop)) stock.Add(new Goods { item = Item.GearBase + i, price = Gear.All[i].price });
         Mark();
     }
 

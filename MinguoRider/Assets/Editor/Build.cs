@@ -10,7 +10,7 @@ public class ModelImport : AssetPostprocessor
     void OnPreprocessTexture()
     {
         if (!assetPath.Contains("/Resources/HD/")) return;
-        var t = (TextureImporter)assetImporter; t.maxTextureSize = 2048; t.anisoLevel = 8; t.mipmapEnabled = true;
+        var t = (TextureImporter)assetImporter; bool web = context.selectedBuildTarget == BuildTarget.WebGL; t.maxTextureSize = web ? assetPath.Contains("/Kit/") ? 512 : 1024 : 2048; t.anisoLevel = web ? 2 : 8; t.mipmapEnabled = true;
         if (assetPath.EndsWith("_N.png")) t.textureType = TextureImporterType.NormalMap;
         if (assetPath.EndsWith("_M.png") || assetPath.EndsWith("_C.png")) t.sRGBTexture = false;
         if (assetPath.EndsWith("Brow.png")) { t.alphaIsTransparency = true; t.mipMapsPreserveCoverage = true; }
@@ -29,6 +29,7 @@ public class ModelImport : AssetPostprocessor
     }
     void OnPreprocessModel()
     {
+        if (context.selectedBuildTarget == BuildTarget.WebGL) ((ModelImporter)assetImporter).meshCompression = ModelImporterMeshCompression.Low;
         if (assetPath.Contains("/Resources/HD/"))
         {
             if (assetPath.Contains("/Kit/") || assetPath.EndsWith("Walls.fbx") || assetPath.EndsWith("Hats.fbx")) { var s = (ModelImporter)assetImporter; s.animationType = ModelImporterAnimationType.None; s.importAnimation = false; s.materialImportMode = ModelImporterMaterialImportMode.None; s.preserveHierarchy = true; s.isReadable = assetPath.EndsWith("Hats.fbx") || assetPath.Contains("/Kit/Horse"); s.importCameras = s.importLights = false; s.importTangents = ModelImporterTangents.CalculateMikk; return; }

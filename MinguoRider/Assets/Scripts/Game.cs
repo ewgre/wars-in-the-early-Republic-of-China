@@ -35,10 +35,10 @@ public partial class Game : MonoBehaviour
     {
         I = this;
         
-        QualitySettings.vSyncCount = 1; QualitySettings.pixelLightCount = 4;
+        QualitySettings.vSyncCount = 1; QualitySettings.pixelLightCount = 4; if (Web.On) gameObject.AddComponent<Pad>();
         war = new bool[Factions.N, Factions.N];
         rel[(int)Fac.Japan] = -60; rel[(int)Fac.Bandit] = -50;
-        UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = 700;      // 地圖大，額度太少時幾十個人會排隊等路線、站著不動
+        UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = Web.Pick(700, 300, 160);      // 地圖大，額度太少時幾十個人會排隊等路線、站著不動
         Art.Init(); Sfx.Init();
         gameObject.AddComponent<World>().Build();
         gameObject.AddComponent<HUD>();
@@ -46,8 +46,8 @@ public partial class Game : MonoBehaviour
         RollPrices(); InitNations(); InitHeroes(); Load(home, true); StreamTick();
         Horse.Make(home.Pos + new Vector3(11, 0, -10), -40, true).hp = 220;
         lastHour = World.Hour;
-        if (Environment.GetCommandLineArgs().Contains("-autotest")) gameObject.AddComponent<AutoTest>();
-        pristine = JsonUtility.ToJson(Snapshot()); if (!AutoTest.Running) Title();
+        if (Web.Args.Contains("-autotest")) gameObject.AddComponent<AutoTest>();
+        pristine = JsonUtility.ToJson(Snapshot()); if (!AutoTest.Running) Title(); Web.Ready();
     }
 
     public static bool[,] WarTable => war;
@@ -109,7 +109,7 @@ public partial class Game : MonoBehaviour
     }
 
     /// <summary>死者掉的武器：偶爾是精良貨；捷克式機槍多半打壞了，很少撿得到完好的。</summary>
-    public static Weapon LootOf(Npc n) => n.legend ? n.w : n.w.flame ? Weapon.All[24] : n.w.Id == Weapon.Mg ? Random.value < .06f ? n.w : Weapon.Rifle : Random.value < .1f && n.w.Id < 4 ? Weapon.All[n.w.kind + 4] : n.w;
+    public static Weapon LootOf(Npc n) => n.legend ? n.w : n.w.flame ? Weapon.All[24] : n.w.Heavy ? Random.value < .06f ? n.w : n.w.Id == Weapon.Mg ? Weapon.Rifle : Weapon.All[24] : Random.value < .1f && n.w.Id < 4 ? Weapon.All[n.w.kind + 4] : n.w;
     /// <summary>捷克式機槍只有超大城或首府有貨，而且只賣給自己人或交情夠深的人。</summary>
     public bool SellsMg(Site s) => (s.Size == 2 || Seat(s.home) == s) && (s.owner == Fac.Player || allegiance == s.owner || rel[(int)s.owner] >= 40);
 
@@ -122,7 +122,7 @@ public partial class Game : MonoBehaviour
         var lg = legends.Find(l => l.npc == n); if (lg != null) lg.dead = true;
         if (from == null || from.fac != Fac.Player)      // 別人打仗留下的東西，玩家也可以撿
         {
-            if (n.w != null && !n.legend && n.fac < Fac.Civil && n.fac != Fac.Player) { if (Random.value < .4f) Spoil(Pickup.Drop(LootOf(n), n.transform.position)); if (Random.value < .12f) Spoil(Pickup.DropGear(n.transform.position + Vector3.right * .8f)); }
+            if (n.w != null && !n.legend && n.fac < Fac.Civil && n.fac != Fac.Player) { if (Random.value < .4f) Spoil(Pickup.Drop(LootOf(n), n.transform.position)); if (Random.value < .12f) Spoil(Pickup.DropGear(n.transform.position + Vector3.right * .8f, n.fac)); }
             return;
         }
         // 掉落：持械者必掉；路人有機率掉東西
@@ -130,7 +130,7 @@ public partial class Game : MonoBehaviour
         {
             bool sp = n.fac < Fac.Civil; void Fell(Pickup k) { if (sp) Spoil(k); }
             if (n.w != null && n.hero == null) Fell(Pickup.Drop(LootOf(n), n.transform.position));
-            if (n.w != null && Random.value < .2f) Fell(Pickup.DropGear(n.transform.position + Vector3.right * .8f));
+            if (n.w != null && Random.value < .2f) Fell(Pickup.DropGear(n.transform.position + Vector3.right * .8f, n.fac));
             if (n.w == null && Random.value < .3f) Pickup.Drop(Weapon.All[Random.value < .12f ? Random.Range(4, 8) : Random.Range(0, 4)], n.transform.position);
         }
         if (n.legend) HUD.Toast($"你擊敗了傳奇高手「{n.title}」！");
@@ -155,7 +155,7 @@ public partial class Game : MonoBehaviour
     /// <summary>日軍的機槍只留在自己的領地；登陸掃蕩、在外行軍的部隊改拿三八式步槍。</summary>
     public static Weapon ArmsFor(Fac f, Vector3 p, bool cav)
     {
-        var k = Trait.Of(f); var w = cav ? k.PickMounted() : k.Pick(); if (f != Fac.Japan || w.Id != Weapon.Mg) return w;
+        var k = Trait.Of(f); var w = cav ? k.PickMounted() : k.Pick(); if (f != Fac.Japan || !w.Heavy) return w;
         var at = World.Sites.Where(s => s.Capturable).OrderBy(s => Flat(s.Pos, p)).First(); return at.owner == Fac.Japan && Flat(at.Pos, p) < at.r + 60 ? w : Weapon.All[24];
     }
 
@@ -201,7 +201,7 @@ public partial class Game : MonoBehaviour
 
     Npc Cop(Site s, Vector3 p, Weapon w, bool cav = false)
     {
-        var n = Npc.Make("Police", Fac.Police, p, w, cav); n.homeSite = s; n.wander = s.kind == SiteKind.Town ? 28 : 18; s.npcs.Add(n); return n;
+        if (w == Weapon.Pistol) w = s.owner == Fac.Japan ? Weapon.All[29] : Random.value < .4f ? Weapon.All[39] : w; var n = Npc.Make("Police", Fac.Police, p, w, cav); n.homeSite = s; n.wander = s.kind == SiteKind.Town ? 28 : 18; s.npcs.Add(n); return n;
     }
 
     Npc GuardRider(Fac f, Vector3 p)

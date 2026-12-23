@@ -27,6 +27,40 @@ public static class Kit
         var lod = g.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.16f, all.Except(far).Cast<Renderer>().ToArray()), new LOD(.006f, far) }); lod.RecalculateBounds(); return g;
     }
 
+    static Mesh[] horse; static readonly string[] HorseBone = { "Body", "Neck", "HeadH", "Tail", "LegFL", "CannonFL", "LegFR", "CannonFR", "LegHL", "CannonHL", "LegHR", "CannonHR" };
+    /// <summary>高級的馬：骨架沿用原本的關節，外皮是一整張會跟著彎的網格；比重存在第二、三組 UV。</summary>
+    public static GameObject Horse(string coat, Vector3 pos, float yaw, Transform parent)
+    {
+        var w = new GameObject(coat); var old = Object.Instantiate(Resources.Load<GameObject>("Models/" + coat), w.transform); old.name = "Mesh"; var bones = HorseBone.Select(n => Art.Find(old.transform, n)).ToArray(); foreach (var r in old.GetComponentsInChildren<MeshRenderer>()) { Object.DestroyImmediate(r.GetComponent<MeshFilter>()); Object.DestroyImmediate(r); }
+        if (horse == null)
+        {
+            var src = Object.Instantiate(Prefab("Horse"), w.transform); horse = Enumerable.Range(0, 3).Select(i =>
+            {
+                var f = src.GetComponentsInChildren<MeshFilter>().First(x => x.name == "Skin" + i); var m = Object.Instantiate(f.sharedMesh); m.name = "Horse" + i; var a = new List<Vector2>(); var b = new List<Vector2>(); m.GetUVs(1, a); m.GetUVs(2, b);
+                m.boneWeights = a.Select((q, k) => new BoneWeight { boneIndex0 = Mathf.RoundToInt(q.x), weight0 = q.y, boneIndex1 = Mathf.RoundToInt(b[k].x), weight1 = b[k].y }).ToArray(); m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); m.SetUVs(1, (List<Vector2>)null); m.SetUVs(2, (List<Vector2>)null); m.UploadMeshData(true); return m;
+            }).ToArray(); Object.DestroyImmediate(src);
+        }
+        var mat = coat == "Horse" ? Mat("Horse") : Mat("Horse", coat.Substring(5), "HD/Kit/" + coat + "_A"); var lods = new LOD[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var g = new GameObject("Skin" + i); g.transform.SetParent(w.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = horse[i]; r.bones = bones; r.rootBone = bones[0]; r.sharedMaterial = mat; r.quality = i == 2 ? SkinQuality.Bone1 : SkinQuality.Bone2; r.updateWhenOffscreen = false;
+            var inv = bones[0].worldToLocalMatrix; var bd = new Bounds(inv.MultiplyPoint3x4(new Vector3(0, 1.1f, .2f)), Vector3.zero); for (int k = 0; k < 8; k++) bd.Encapsulate(inv.MultiplyPoint3x4(new Vector3((k & 1) == 0 ? -.7f : .7f, (k & 2) == 0 ? -.1f : 2.6f, (k & 4) == 0 ? -1.5f : 2.1f))); r.localBounds = bd; lods[i] = new LOD(new[] { .28f, .09f, .006f }[i], new Renderer[] { r });
+        }
+        var lg = w.AddComponent<LODGroup>(); lg.SetLODs(lods); lg.localReferencePoint = new Vector3(0, 1.1f, .2f); lg.size = 2.6f; w.transform.SetParent(parent, false); w.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return w;
+    }
+
+    static readonly Dictionary<(Material, Color), Material> shades = new Dictionary<(Material, Color), Material>();
+    /// <summary>整個模型疊一層顏色（精良、傳奇、燒毀）。</summary>
+    public static Material Shade(Material m, Color c)
+    {
+        if (m.name.EndsWith("*")) return m; if (!shades.TryGetValue((m, c), out var s) || !s) { s = shades[(m, c)] = new Material(m) { name = m.name + "*" }; s.SetColor("_Rest", m.GetColor("_Rest") * c); s.SetColor("_Cloth", m.GetColor("_Cloth") * c); } return s;
+    }
+    static Kit()
+    {
+        Share("ArmsRifles", "Rifle", "Type38", "Mosin", "Liao13", "Zhongzheng", "Berthier", "Smle"); Share("ArmsAutos", "Smg", "Thompson", "Lmg", "Type11", "Shotgun", "Jingal", "Launcher", "Flamer");
+        Share("ArmsSmall", "Pistol", "Revolver", "Nambu", "Browning", "Grenade", "AtGrenade", "Satchel", "FuelTank"); Share("ArmsBlades", "Dadao", "Miaodao", "Katana", "Sabre", "Spear", "Guandao", "Staff", "Axe"); Share("Works", "AtGun", "Spikes", "AtMine", "MineMound");
+    }
+
     public static void Paint(GameObject go, string tex, int k, Color c) { var m = Mat(tex, "#" + k); m.SetColor("_Cloth", c); foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = m; }
 }
 

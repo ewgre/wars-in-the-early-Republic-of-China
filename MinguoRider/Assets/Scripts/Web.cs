@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Rendering;
+using E = UnityEngine.Input;
+
+/// <summary>網頁版：瀏覽器與手機跑不動高畫質版，所以換成輕量的光影、較短的視野、較少的士兵。
+/// 在電腦上用 -web 或 -web -phone 啟動 Windows 版也能看到同樣的畫面，方便測試。</summary>
+public static class Web
+{
+    public static readonly bool On, Phone;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")] static extern int MinguoPhone();
+    [DllImport("__Internal")] static extern int MinguoLocked();
+    [DllImport("__Internal")] static extern void MinguoReady();
+    [DllImport("__Internal")] static extern string MinguoAsk(string title, string now);
+    public static bool Locked => MinguoLocked() != 0; public static void Ready() => MinguoReady();
+    public static string Ask(string title, string now) => MinguoAsk(title, now);
+    public static string[] Args => new string[0];
+#else
+    public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
+    public static string[] Args => Environment.GetCommandLineArgs();
+#endif
+    static Web()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        On = true; Phone = MinguoPhone() != 0;
+#else
+        On = Args.Contains("-web"); Phone = On && Args.Contains("-phone");
+#endif
+    }
+
+    /// <summary>看得多遠。</summary>
+    public static float Far => Phone ? 230 : 400;
+    public static int Pick(int pc, int web, int phone) => Phone ? phone : On ? web : pc;
+    /// <summary>手機上字太小，選單與狀態列放大。</summary>
+    public static float Big => Phone ? 1.4f : 1;
+
+    /// <summary>有網頁專用的就用網頁專用的。</summary>
+    public static Shader Shader(string n) { var s = On ? Resources.Load<Shader>("Shaders/Web/" + n) : null; return s ? s : Resources.Load<Shader>("Shaders/" + n); }
+
+    public static void View(Camera cam)
+    {
+        cam.renderingPath = RenderingPath.Forward; cam.farClipPlane = Far + 20; cam.allowMSAA = !Phone; cam.allowHDR = true; cam.gameObject.AddComponent<Grade>();
+        QualitySettings.pixelLightCount = 0; QualitySettings.shadowDistance = Phone ? 26 : 65; QualitySettings.shadowCascades = Phone ? 0 : 2; QualitySettings.shadowProjection = ShadowProjection.StableFit; QualitySettings.shadowResolution = Phone ? ShadowResolution.Low : ShadowResolution.Medium; QualitySettings.shadows = Phone ? ShadowQuality.HardOnly : ShadowQuality.All;
+        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+    }
+
+    static Font sans, serif;
+    /// <summary>瀏覽器裡沒有系統中文字型，用自己帶的 Noto（tools/make_font.ps1 抽出來的）。</summary>
+    public static Font Font(bool title, int size, params string[] os)
+    {
+        if (On) return title ? serif ? serif : serif = Resources.Load<Font>("Web/Serif") : sans ? sans : sans = Resources.Load<Font>("Web/Sans");
+        return UnityEngine.Font.CreateDynamicFontFromOSFont(os, size);
+    }
+}
+
+/// <summary>網頁沒有多執行緒，改成一個一個做；電腦版照舊。</summary>
+public static class Parallel
+{
+    public static void For(int a, int b, Action<int> f)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        for (int i = a; i < b; i++) f(i);
+#else
+        System.Threading.Tasks.Parallel.For(a, b, f);
+#endif
+    }
+}
+
+/// <summary>擋在 UnityEngine.Input 前面：把手機上的虛擬按鈕混進來，其他程式完全不用改。</summary>
+public static class Input
+{
+    static readonly HashSet<KeyCode> hold = new HashSet<KeyCode>(), down = new HashSet<KeyCode>(), next = new HashSet<KeyCode>();
+    public static Vector2 Move, Look;
+    public static void Tap(KeyCode k) => next.Add(k);
+    public static void Hold(KeyCode k, bool on) { if (on) { if (hold.Add(k)) next.Add(k); } else hold.Remove(k); }
+    public static void Step() { down.Clear(); foreach (var k in next) down.Add(k); next.Clear(); Look = Vector2.zero; }
+    public static void Release() { hold.Clear(); Move = Vector2.zero; }
+
+    public static bool GetKey(KeyCode k) => hold.Contains(k) || E.GetKey(k);
+    public static bool GetKeyDown(KeyCode k) => down.Contains(k) || E.GetKeyDown(k);
+    static KeyCode Mb(int i) => KeyCode.Mouse0 + i;
+    public static bool GetMouseButton(int i) => hold.Contains(Mb(i)) || !Web.Phone && E.GetMouseButton(i);      // 手機上碰螢幕也會被當成滑鼠左鍵，不能算
+    public static bool GetMouseButtonDown(int i) => down.Contains(Mb(i)) || !Web.Phone && E.GetMouseButtonDown(i);
+    public static float GetAxisRaw(string n)
+    {
+        if (n == "Mouse X") return Web.Phone ? Look.x : E.GetAxisRaw(n); if (n == "Mouse Y") return Web.Phone ? Look.y : E.GetAxisRaw(n);
+        float v = E.GetAxisRaw(n), t = n == "Horizontal" ? Move.x : n == "Vertical" ? Move.y : 0; return t != 0 ? t : v;
+    }
+    public static Vector2 mouseScrollDelta => E.mouseScrollDelta;
+    public static string compositionString => E.compositionString;
+    public static IMECompositionMode imeCompositionMode { get => E.imeCompositionMode; set => E.imeCompositionMode = value; }
+}
+
+/// <summary>手機的觸控操作：左邊搖桿，右邊滑動轉視角，加上按鈕。畫面高度當作 600。</summary>
+[DefaultExecutionOrder(-500)]
+public class Pad : MonoBehaviour
+{
+    public static Pad I; const float VH = 600, Stick = 62;
+    class Btn { public float x, y, r; public string s; public KeyCode key; public bool hold, on, draw = true, wide; public Color c = new Color(.1f, .085f, .07f, .62f); }
+    readonly List<Btn> now = new List<Btn>(); class Finger { public int id; public Btn b; public bool stick, look; public Vector2 from, last; }
+    readonly List<Finger> fingers = new List<Finger>(); bool scope; float u, vw, x0, x1; GUIStyle st; Texture2D disc, ring; float pinch, wasLocked, dragY; int dragId = -1; bool modalWas;
+    static readonly bool Mouse = Web.Phone && !E.touchSupported;      // 在電腦上測試手機版時用滑鼠當手指
+
+    void Awake() => I = this;
+
+    struct T { public int id; public Vector2 p; public TouchPhase ph; }
+    List<T> Touches()
+    {
+        var l = new List<T>(); for (int i = 0; i < E.touchCount; i++) { var t = E.GetTouch(i); l.Add(new T { id = t.fingerId, p = t.position, ph = t.phase }); }
+        if (l.Count == 0 && Mouse && (E.GetMouseButton(0) || E.GetMouseButtonUp(0))) l.Add(new T { id = 99, p = E.mousePosition, ph = E.GetMouseButtonDown(0) ? TouchPhase.Began : E.GetMouseButtonUp(0) ? TouchPhase.Ended : TouchPhase.Moved }); return l;
+    }
+    Vector2 V(Vector2 px) => new Vector2(px.x / u, (Screen.height - px.y) / u);
+
+    void Update()
+    {
+        Input.Step(); var p = Player.I; var g = Game.I; if (!p || !g) return;
+        if (!Web.Phone)      // 電腦瀏覽器：按 Esc 會先放開滑鼠，遊戲收不到那個按鍵，所以改成看到滑鼠被放開就打開選單
+        {
+            bool lk = Web.Locked; if (lk) wasLocked = Time.unscaledTime; else if (wasLocked > 0 && !HUD.Modal && !HUD.Live && !g.title && !g.over && !p.dead && Application.isFocused) { wasLocked = 0; g.PauseMenu(); } else if (HUD.Modal) wasLocked = 0; return;
+        }
+        u = Screen.height / VH; vw = Screen.width / u; var sa = Screen.safeArea; x0 = sa.xMin / u; x1 = vw - (Screen.width - sa.xMax) / u; bool modal = HUD.Modal;
+        if (modal != modalWas) { modalWas = modal; foreach (var f in fingers) if (f.b != null && f.b.hold) Input.Hold(f.b.key, false); fingers.Clear(); Input.Release(); scope = false; dragId = -1; }
+        Layout(p, g, modal); var ts = Touches();
+        if (modal) { Panels(ts); }
+        foreach (var t in ts)
+        {
+            var q = V(t.p); var f = fingers.Find(k => k.id == t.id);
+            if (t.ph == TouchPhase.Began)
+            {
+                if (f != null) fingers.Remove(f); Btn hit = null; float best = 1e9f; foreach (var b in now) { float d = b.wide ? Mathf.Abs(q.y - b.y) < 26 && Mathf.Abs(q.x - b.x) < b.r ? 1 : 1e9f : (new Vector2(b.x, b.y) - q).magnitude - b.r; if (d < (b.wide ? 2 : 9) && d < best) { best = d; hit = b; } }
+                f = new Finger { id = t.id, b = hit, from = q, last = q }; if (hit != null) Press(hit); else if (!modal) { if (q.x < vw * .42f && q.y > VH * .36f && !p.dead) f.stick = true; else f.look = true; } fingers.Add(f);
+            }
+            else if (f != null)
+            {
+                var d = q - f.last; f.last = q; if (!modal && (f.look || f.b != null && f.b.key == KeyCode.Mouse0)) Input.Look += new Vector2(d.x, -d.y) / VH * (p.Aiming ? 60 : 80);
+                if (f.stick) { var o = q - f.from; if (o.magnitude > Stick * 1.5f) f.from = q - o.normalized * Stick * 1.5f; o = Vector2.ClampMagnitude(o / Stick, 1.5f); Input.Move = o.magnitude < .22f ? Vector2.zero : new Vector2(Mathf.Clamp(o.x, -1, 1), -Mathf.Clamp(o.y, -1, 1)); Input.Hold(KeyCode.LeftShift, o.magnitude > 1.15f && o.y < .5f); }
+                if (t.ph == TouchPhase.Ended || t.ph == TouchPhase.Canceled) { Up(f); fingers.Remove(f); }
+            }
+        }
+        for (int i = fingers.Count - 1; i >= 0; i--) if (!ts.Any(t => t.id == fingers[i].id)) { Up(fingers[i]); fingers.RemoveAt(i); }
+        if (!modal) { bool gun = p.w != null && p.w.ranged && !p.Driving; if (!gun) { if (scope) { scope = false; Input.Hold(KeyCode.Mouse1, false); } } else Input.Hold(KeyCode.Mouse1, scope); }
+    }
+
+    void Press(Btn b)
+    {
+        if (b.s == "瞄") { scope = !scope; return; }
+        if (b.hold) Input.Hold(b.key, true); else Input.Tap(b.key);
+    }
+    void Up(Finger f) { if (f.b != null && f.b.hold) Input.Hold(f.b.key, false); if (f.stick) { Input.Move = Vector2.zero; Input.Hold(KeyCode.LeftShift, false); } }
+
+    /// <summary>面板開著時：單指在清單上拖曳捲動，兩指縮放。</summary>
+    void Panels(List<T> ts)
+    {
+        if (ts.Count >= 2) { float d = (ts[0].p - ts[1].p).magnitude; if (pinch > 0 && d > 0) HUD.Pinch(d / pinch, V((ts[0].p + ts[1].p) / 2)); pinch = d; dragId = -1; GUIUtility.hotControl = 0; return; } pinch = 0; if (ts.Count == 0) { dragId = -1; return; }
+        var t = ts[0]; if (dragId != t.id) { dragId = t.id; dragY = t.p.y; return; } float dy = (t.p.y - dragY) / Screen.height; if (Mathf.Abs(dy) > .012f || HUD.Dragging) { dragY = t.p.y; HUD.DragList(dy); }
+    }
+
+    void Add(float x, float y, float r, string s, KeyCode k, bool hold = false, bool on = false, bool draw = true) => now.Add(new Btn { x = x, y = y, r = r, s = s, key = k, hold = hold, on = on, draw = draw });
+
+    void Layout(Player p, Game g, bool modal)
+    {
+        now.Clear(); float R = x1; if (g.over) return;
+        if (modal) { if (!g.title || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "✕", KeyCode.Escape); return; }
+        if (g.title) return;
+        if (p.dead)
+        {
+            if (g.Waiting) { Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); Add(R - 200, VH - 70, 40, "加快", KeyCode.LeftShift, true); if (!g.Carried) Add(R - 300, VH - 70, 40, "不等", KeyCode.Space); } return;
+        }
+        // 右上：選單列
+        var m = new[] { ("選單", KeyCode.Escape), ("地圖", KeyCode.M), ("庫存", KeyCode.E), ("部隊", KeyCode.P), ("資料", KeyCode.I), ("指揮", KeyCode.F1), ("領地", KeyCode.L) };
+        if (!HUD.Live) for (int i = 0; i < m.Length; i++) if (i < 6 || g.Lord) Add(R - 38 - i * 58, 152, 25, m[i].Item1, m[i].Item2);
+        if (HUD.Live)
+        {
+            float k = VH / 1080, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * 142 * k * HUD.RingBig, cy - Mathf.Cos(a) * 142 * k * HUD.RingBig, 26, "", KeyCode.F1 + i, false, false, false); }
+            for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "✕", KeyCode.Escape); return;
+        }
+        if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Clean(p.prompt).Length * 11 + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
+        if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
+        if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
+        bool gun = p.w != null && p.w.ranged;
+        Add(R - 92, VH - 104, 56, gun ? "開火" : "攻擊", KeyCode.Mouse0, true); if (gun) { Add(R - 208, VH - 66, 40, "瞄", KeyCode.Mouse1, false, scope); Add(R - 196, VH - 162, 33, "換彈", KeyCode.R); } else Add(R - 208, VH - 72, 42, "格擋", KeyCode.Mouse1, true);
+        Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
+        if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true);
+        for (int i = 0; i < 4; i++) if (p.slots[i] != null) Add(R - 38 - (3 - i) * 58, 212, 25, new[] { "刀", "槍", "步槍", "短槍" }[i], KeyCode.Alpha1 + i, false, p.slot == i);
+        if (g.autoLoot) Add(R - 38 - 4 * 58, 212, 25, "拾取", KeyCode.N, false, g.autoOn);
+    }
+    public static string Clean(string s) => s.Replace("[F] ", "").Replace("[G] ", "").Replace("[F]", "").Replace("[G]", "");
+
+    static Texture2D Round(bool ring) { const int n = 128; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var q = new Color[n * n]; for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { float d = n / 2f - new Vector2(i - n / 2f + .5f, j - n / 2f + .5f).magnitude; q[j * n + i] = new Color(1, 1, 1, ring ? Mathf.Clamp01(d) * Mathf.Clamp01(5 - d) : Mathf.Clamp01(d)); } t.SetPixels(q); t.Apply(); return t; }
+
+    void OnGUI()
+    {
+        if (Event.current.type != EventType.Repaint) return; var g = Game.I; if (!g || !Player.I) return; GUI.depth = -10;
+        if (st == null) { st = new GUIStyle(GUI.skin.label) { font = Web.Font(false, 18), alignment = TextAnchor.MiddleCenter, wordWrap = false }; disc = Round(false); ring = Round(true); }
+        if (!Web.Phone)
+        {
+            if (!Web.Locked && !HUD.Modal && !g.title && !g.over) { float s = Screen.height / 600f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1)); st.fontSize = 20; float w = Screen.width / s; GUI.color = new Color(.1f, .08f, .06f, .8f); GUI.DrawTexture(new Rect(w / 2 - 150, 330, 300, 44), Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(new Rect(w / 2 - 150, 330, 300, 44), "點一下畫面開始操作", st); } return;
+        }
+        if (u <= 0) return; GUI.matrix = Matrix4x4.Scale(new Vector3(u, u, 1));
+        foreach (var f in fingers) if (f.stick) { Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .16f), disc); Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .5f), ring); Round(f.from + Vector2.ClampMagnitude(f.last - f.from, Stick * 1.2f), 26, new Color(1, .96f, .87f, .7f), disc); }
+        if (now.Any(b => b.key == KeyCode.Space && !Player.I.dead) && !fingers.Any(f => f.stick) && !HUD.Modal && !HUD.Live) { var o = new Vector2(x0 + 130, VH - 130); Round(o, Stick * 1.1f, new Color(1, 1, 1, .10f), disc); Round(o, Stick * 1.1f, new Color(1, 1, 1, .35f), ring); st.fontSize = 14; st.normal.textColor = new Color(1, 1, 1, .5f); GUI.Label(new Rect(o.x - 60, o.y - 12, 120, 24), "移動", st); }
+        foreach (var b in now)
+        {
+            if (!b.draw) continue; bool hot = b.on || fingers.Any(f => f.b != null && f.b.key == b.key); st.normal.textColor = new Color(1, .96f, .87f, .95f);
+            if (b.wide) { GUI.color = b.c; GUI.DrawTexture(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), Texture2D.whiteTexture); GUI.color = Color.white; st.fontSize = 20; GUI.Label(new Rect(b.x - b.r, b.y - 24, b.r * 2, 48), b.s, st); continue; }
+            Round(new Vector2(b.x, b.y), b.r, hot ? new Color(.62f, .3f, .12f, .8f) : b.c, disc); Round(new Vector2(b.x, b.y), b.r, new Color(1, .9f, .7f, .55f), ring); st.fontSize = b.s.Length > 1 ? Mathf.RoundToInt(Mathf.Clamp(b.r * .5f, 14, 22)) : Mathf.RoundToInt(Mathf.Clamp(b.r * .72f, 17, 26)); GUI.Label(new Rect(b.x - 60, b.y - 20, 120, 40), b.s, st);
+        }
+    }
+    void Round(Vector2 c, float r, Color k, Texture t) { GUI.color = k; GUI.DrawTexture(new Rect(c.x - r, c.y - r, r * 2, r * 2), t); GUI.color = Color.white; }
+}
+
+public partial class HUD
+{
+    /// <summary>手機指揮盤放大一點才按得到。</summary>
+    public const float RingBig = 1.35f; static float listDrag; public static bool Dragging => Mathf.Abs(listDrag) > .02f; float panZoom = 1; Vector2 panAt;
+
+    public static void DragList(float dy)
+    {
+        if (!I) return; if (I.opts != null) { listDrag += dy; I.scroll.y = Mathf.Max(0, I.scroll.y + dy * 1080 / Web.Big); GUIUtility.hotControl = 0; }
+        else if (I.troops) { listDrag += dy; if (Dragging) { I.scA.y = Mathf.Max(0, I.scA.y + dy * 1080); I.scB.y = Mathf.Max(0, I.scB.y + dy * 1080); GUIUtility.hotControl = 0; } }
+    }
+    /// <summary>兩指縮放：地圖改比例，其他面板整個放大，手指中間的地方不動。</summary>
+    public static void Pinch(float k, Vector2 mid)
+    {
+        if (!I) return; I.drag = false; if (I.map) { I.zoom = Mathf.Clamp(I.zoom * k, 1, 16); return; } if (I.opts != null) return;
+        float s = Screen.height / 600f, z = Mathf.Clamp(I.panZoom * k, 1, 2.4f); var px = mid * s; I.panAt = px - (px - I.panAt) * (z / I.panZoom); I.panZoom = z; float mx = Screen.width * (1 - z), my = Screen.height * (1 - z); I.panAt = new Vector2(Mathf.Clamp(I.panAt.x, mx, 0), Mathf.Clamp(I.panAt.y, my, 0));
+    }
+    void TouchTick() { if (E.touchCount == 0) listDrag = 0; if (!(inv || troops || loreOn || cmd || faceOn || brandOn)) { panZoom = 1; panAt = Vector2.zero; } }
+    Matrix4x4 PanelMatrix(float s) => Matrix4x4.TRS(panAt, Quaternion.identity, new Vector3(s * panZoom, s * panZoom, 1));
+    /// <summary>把介面座標的方框換算成螢幕像素；直接畫貼圖（小地圖、指揮盤）時用。</summary>
+    static Rect OnScreen(Matrix4x4 m, Rect r) { Vector2 a = m.MultiplyPoint3x4(new Vector3(r.x, r.y)), b = m.MultiplyPoint3x4(new Vector3(r.xMax, r.yMax)); return new Rect(a, b - a); }
+    /// <summary>手機上把一塊狀態列放大並搬到別的地方：原本的 (x, y) 搬到 (tx, ty)。</summary>
+    static Matrix4x4 Move(float x, float y, float tx, float ty) { var keep = GUI.matrix; if (Web.Phone) GUI.matrix = keep * Matrix4x4.TRS(new Vector3(tx, ty), Quaternion.identity, new Vector3(Web.Big, Web.Big, 1)) * Matrix4x4.Translate(new Vector3(-x, -y)); return keep; }
+
+    public static readonly string TouchHelp = "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。";
+}
+
+public partial class World
+{
+    // ------------------------------------------------------------ 網頁版的地面：走到哪裡做到哪裡
+    readonly Dictionary<int, GameObject> land = new Dictionary<int, GameObject>(); System.Collections.IEnumerator job; static int[] landTri; const int LandX = (int)(HalfX * 2 / 100), LandZ = (int)(HalfZ * 2 / 100);
+    public static UnityEngine.AI.NavMeshData NavData; public static float[] ShoreData => shore;
+
+    static T[] Blob<T>(string n) where T : struct { var b = Resources.Load<TextAsset>("Web/" + n); var raw = b.bytes; var o = new T[raw.Length / Marshal.SizeOf<T>()]; Buffer.BlockCopy(raw, 0, o, 0, raw.Length); Resources.UnloadAsset(b); return o; }
+    /// <summary>地圖底圖與各省位置是先算好的。</summary>
+    static void LoadChart() { MapTex = Resources.Load<Texture2D>("Web/map"); var p = Blob<float>("prov"); ProvPos = new Vector2[p.Length / 2]; for (int i = 0; i < ProvPos.Length; i++) ProvPos[i] = V(p[i * 2], p[i * 2 + 1]); }
+    static int LandId(float x, float z) { int i = Mathf.FloorToInt((x - MidX + HalfX) / 100), j = Mathf.FloorToInt((z + HalfZ) / 100); return i < 0 || j < 0 || i >= LandX || j >= LandZ ? -1 : i * LandZ + j; }
+    static Vector2 LandMid(int q) => V(q / LandZ * 100 + 50 + MidX - HalfX, q % LandZ * 100 + 50 - HalfZ);
+
+    System.Collections.IEnumerator MakeLand(int q)
+    {
+        int n = Web.Phone ? 16 : 32, w = n + 1; float step = 100f / n, ox = q / LandZ * 100 + MidX - HalfX, oz = q % LandZ * 100 - HalfZ; var mid = LandMid(q); if (Shore(mid.x, mid.y) < -140) { land[q] = null; yield break; }
+        var hs = new float[(n + 3) * (n + 3)]; for (int i = 0; i < n + 3; i++) { for (int j = 0; j < n + 3; j++) hs[i * (n + 3) + j] = H((i - 1) * step + ox, (j - 1) * step + oz); yield return null; }
+        var v = new Vector3[w * w]; var nn = new Vector3[w * w]; var c = new Color32[w * w]; var mix = new Vector4[w * w];
+        for (int i = 0; i <= n; i++)
+        {
+            for (int j = 0; j <= n; j++)
+            {
+                int k = i * w + j, a = (i + 1) * (n + 3) + j + 1; float x = i * step + ox, z = j * step + oz, h = hs[a]; v[k] = new Vector3(x, h, z); nn[k] = new Vector3(hs[a - n - 3] - hs[a + n + 3], 2 * step, hs[a - 1] - hs[a + 1]).normalized; c[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k]);
+            }
+            yield return null;
+        }
+        if (landTri == null || landTri.Length != n * n * 6) { landTri = new int[n * n * 6]; for (int i = 0, t = 0; i < n; i++) for (int j = 0; j < n; j++, t += 6) { int a = i * w + j, b = a + w; landTri[t] = a; landTri[t + 1] = a + 1; landTri[t + 2] = b; landTri[t + 3] = b; landTri[t + 4] = a + 1; landTri[t + 5] = b + 1; } }
+        var m = new Mesh { name = "Ground" }; m.vertices = v; m.normals = nn; m.colors32 = c; m.SetUVs(0, mix); m.triangles = landTri; m.RecalculateBounds(); var go = new GameObject("Ground"); go.transform.SetParent(root); go.layer = Art.StaticLayer; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = Style.Ground; go.AddComponent<MeshCollider>().sharedMesh = m;
+        if (land.TryGetValue(q, out var old) && old) Drop(old); land[q] = go;
+    }
+    static void Drop(GameObject g) { Destroy(g.GetComponent<MeshFilter>().sharedMesh); Destroy(g); }
+
+    /// <summary>立刻把這附近的地面做好；傳送、讀檔時用，人才不會掉下去。</summary>
+    public static void LandNow(Vector3 p, float r = 70)
+    {
+        if (!Web.On || !I) return; for (float x = -r; x <= r; x += r) for (float z = -r; z <= r; z += r) { int q = LandId(p.x + x, p.z + z); if (q < 0 || I.land.ContainsKey(q)) continue; var e = I.MakeLand(q); while (e.MoveNext()) { } } Physics.SyncTransforms();
+    }
+
+    readonly System.Diagnostics.Stopwatch landT = new System.Diagnostics.Stopwatch(); readonly List<int> landOld = new List<int>();
+    void LandTick()
+    {
+        var cam = Camera.main; if (!cam) return; var p = cam.transform.position; float R = Web.Far + 60; landT.Restart(); double budget = land.Count < 20 ? 12 : Web.Phone ? 2.5 : 3;
+        while (landT.Elapsed.TotalMilliseconds < budget)
+        {
+            if (job != null) { if (job.MoveNext()) continue; job = null; }
+            int best = -1; float bd = R; for (float x = -R; x <= R; x += 100) for (float z = -R; z <= R; z += 100) { int q = LandId(p.x + x, p.z + z); if (q < 0 || land.ContainsKey(q)) continue; var o = LandMid(q) - V(p.x, p.z); float d = o.magnitude; if (d < bd) { bd = d; best = q; } }
+            if (best < 0) break; job = MakeLand(best);
+        }
+        if (Time.frameCount % 90 != 0) return; landOld.Clear(); foreach (var k in land) if ((LandMid(k.Key) - V(p.x, p.z)).magnitude > R + 160) landOld.Add(k.Key); foreach (int q in landOld) { if (land[q]) Drop(land[q]); land.Remove(q); }
+    }
+}

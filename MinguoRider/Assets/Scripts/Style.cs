@@ -9,17 +9,17 @@ public static class Style
 
     public static void Init()
     {
-        const int n = 512, layers = 16;
-        var raw = Resources.Load<TextAsset>("Textures/surface"); var data = raw.bytes; Resources.UnloadAsset(raw);
+        const int layers = 16;
+        var raw = Resources.Load<TextAsset>("Textures/surface"); var data = raw.bytes; Resources.UnloadAsset(raw); int n = Mathf.RoundToInt(Mathf.Sqrt(data.Length / 4 / layers)), L; int Side() => Mathf.RoundToInt(Mathf.Sqrt(data.Length / 4));      // 網頁版的貼圖比較小
         var arr = new Texture2DArray(n, n, layers, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 6 };
         for (int i = 0; i < layers; i++) arr.SetPixelData(data, 0, i, i * n * n * 4);
         arr.Apply(true, true); Shader.SetGlobalTexture("_Surf", arr);
         raw = Resources.Load<TextAsset>("Textures/leaves"); data = raw.bytes; Resources.UnloadAsset(raw);
-        var leaf = new Texture2D(1024, 1024, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
-        leaf.SetPixelData(data, 0); leaf.Apply(true, true); Shader.SetGlobalTexture("_Leaves", leaf); Shader.SetGlobalVector("_Leaves_TexelSize", new Vector4(1f / 1024, 1f / 1024, 1024, 1024));
-        Ground = new Material(Resources.Load<Shader>("Shaders/Ground"));
-        var ls = Resources.Load<Shader>("Shaders/Leaf"); Leaf = new Material(ls) { enableInstancing = true }; Grass = new Material(ls); Grass.SetFloat("_Fade", GrassField.R); Leaf.SetTexture("_Leaves", leaf); Grass.SetTexture("_Leaves", leaf);
-        raw = Resources.Load<TextAsset>("Textures/jungle"); data = raw.bytes; Resources.UnloadAsset(raw); var wild = new Texture2D(1024, 1024, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
+        L = Side(); var leaf = new Texture2D(L, L, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
+        leaf.SetPixelData(data, 0); leaf.Apply(true, true); Shader.SetGlobalTexture("_Leaves", leaf); Shader.SetGlobalVector("_Leaves_TexelSize", new Vector4(1f / L, 1f / L, L, L));
+        Ground = new Material(Web.Shader("Ground"));
+        var ls = Web.Shader("Leaf"); Leaf = new Material(ls) { enableInstancing = true }; Grass = new Material(ls); Grass.SetFloat("_Fade", GrassField.R); Leaf.SetTexture("_Leaves", leaf); Grass.SetTexture("_Leaves", leaf);
+        raw = Resources.Load<TextAsset>("Textures/jungle"); data = raw.bytes; Resources.UnloadAsset(raw); L = Side(); var wild = new Texture2D(L, L, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
         wild.SetPixelData(data, 0); wild.Apply(true, true); Jungle = new Material(ls) { enableInstancing = true }; Jungle.SetTexture("_Leaves", wild); Fern = new Material(ls); Fern.SetTexture("_Leaves", wild); Fern.SetFloat("_Fade", GrassField.R);
     }
 }
@@ -58,7 +58,7 @@ public class GrassField : MonoBehaviour
     {
         var r = new System.Random(k.x * 7919 + k.y * 104729); float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
         v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); wild.Clear(); var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); var cl = World.Climate(mid.x, mid.y); float bare = Mathf.Clamp01(cl.x * 1.05f), jun = mid.y < -600 ? World.Jungle(mid.x, mid.y) : 0; int fd = World.FieldAt(new Vector3(mid.x, 0, mid.y), 48); if (fd >= 0 && World.BuiltAt(fd)) bare = Mathf.Max(bare, .72f); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
-        for (int i = 0; i < Per; i++)
+        for (int i = 0, per = Web.Pick(Per, 34, 14); i < per; i++)
         {
             float x = (k.x + F(0, 1)) * Cell, z = (k.y + F(0, 1)) * Cell, keep = F(0, 1);
             if (Mathf.Abs(x - World.MidX) > World.HalfX - 5 || Mathf.Abs(z) > World.HalfZ - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;

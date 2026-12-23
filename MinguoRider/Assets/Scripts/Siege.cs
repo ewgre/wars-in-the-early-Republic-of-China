@@ -124,7 +124,7 @@ public partial class Game
     public static bool OnRampart(Vector3 p) { foreach (var s in World.Sites) { if (s.kind != SiteKind.Town) continue; float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (Mathf.Abs(m - s.half) < 4.5f && p.y > s.Pos.y + 3.2f) return true; } return false; }
 
     // ============================================================ 死守：沒拿下城中心，守軍就一直補上來
-    const float CoreR = 20, SeizeTime = 8; const int HardMax = 36;
+    const float CoreR = 20, SeizeTime = 8; static int HardMax => Web.Pick(36, 22, 12);
 
     void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += z == 2 ? 60 : z == 1 ? 24 : 12; if (!g.own) g.ra += z == 2 ? 40 : z == 1 ? 40 : 32; }
     static float GateMul(Site s) => (s.Size == 2 ? 1.7f : s.Size == 1 ? 1 : .7f) * (1 + .35f * (Mine(s) ? s.def[Wall] : 0));

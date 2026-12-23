@@ -14,7 +14,7 @@ public static class Stonework
     {
         string k = (jp ? "j" : north ? "n" : "s") + top;
         if (mats.TryGetValue(k, out var m) && m) return m;
-        m = new Material(Resources.Load<Shader>("Shaders/Stone")) { enableInstancing = true };
+        m = new Material(Web.Shader("Stone")) { enableInstancing = true };
         m.SetTexture("_MainTex", Resources.Load<Texture>("HD/Stone_A")); m.SetTexture("_BumpMap", Resources.Load<Texture>("HD/Stone_N"));
         m.SetColor("_Tint", jp ? new Color(.62f, .68f, .74f) : north ? new Color(.86f, .90f, .94f) : new Color(1.12f, 1.02f, .88f)); m.SetFloat("_Top", top); return mats[k] = m;
     }

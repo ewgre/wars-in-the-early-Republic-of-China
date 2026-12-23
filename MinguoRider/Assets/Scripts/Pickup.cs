@@ -10,10 +10,11 @@ public class Pickup : MonoBehaviour
     public string Name => gear >= 0 ? Gear.All[gear].name : w.name;
 
     /// <summary>戰死者留下的裝備包，越便宜的越常見。</summary>
-    public static Pickup DropGear(Vector3 p)
+    public static Pickup DropGear(Vector3 p, Fac? side = null)
     {
-        float sum = 0; foreach (var g in Gear.All) sum += 1f / g.price; float r = Random.value * sum; int i = 0;
-        while (i < Gear.All.Length - 1 && (r -= 1f / Gear.All[i].price) > 0) i++;
+        if (side != null && Random.value < .4f) { var l = new List<int>(); for (int k = 0; k < Gear.All.Length; k++) if (Gear.All[k].from != null && System.Array.IndexOf(Gear.All[k].from, side.Value) >= 0) l.Add(k); if (l.Count > 0) return MakeGear(l[Random.Range(0, l.Count)], p); }
+        float sum = 0; const int plain = 16; for (int k = 0; k < plain; k++) sum += 1f / Gear.All[k].price; float r = Random.value * sum; int i = 0;
+        while (i < plain - 1 && (r -= 1f / Gear.All[i].price) > 0) i++;
         return MakeGear(i, p);
     }
 

@@ -9,7 +9,7 @@ public static class Item
     public const int GearBase = 100, WareBase = 200;      // 200 起是跑商的貨物
     static readonly int[] Plain = { 8, 14, 60, 45 }, Fine = { 45, 55, 220, 160 };
     public static bool IsGear(int i) => i >= GearBase && i < WareBase; public static bool IsWare(int i) => i >= WareBase;
-    public static string Model(int i) => IsWare(i) ? new[] { "Jar", "Crate", "Hay" }[i - WareBase] : IsGear(i) ? "Gear" + (i - GearBase) : W(i).model;
+    public static string Model(int i) => IsWare(i) ? new[] { "Jar", "Crate", "Hay" }[i - WareBase] : IsGear(i) ? G(i).hat >= 0 ? "Hat" + G(i).hat + "_" + (int)G(i).from[0] : "Gear" + Gear.Shape(i - GearBase) : W(i).model;
     public static Weapon W(int i) => Weapon.All[i];
     public static Gear G(int i) => Gear.All[i - GearBase];
     public static string Name(int i) => IsWare(i) ? Game.Ware[i - WareBase] : IsGear(i) ? G(i).name : W(i).name;
@@ -138,7 +138,7 @@ public partial class HUD
     Npc host; const int Page = 20;
     /// <summary>有東西談到一半：先成交或還原，才能穿脫、丟東西。</summary>
     public static bool Haggling { get { if (!I || !I.inv || !I.buyer || !Game.I.Dealing) return false; Toast("先成交或還原，再換裝備"); return true; } }
-    static RenderTexture IconOf(int it) => Icon(Item.Model(it), Item.IsGear(it));
+    static RenderTexture IconOf(int it) => Icon(Item.Model(it), Item.IsGear(it), Item.IsGear(it) ? Item.G(it).tint : Color.white);
 
     float PanelW => Wide ? 1560 : 1320;
     Vector2 InvOrigin => new Vector2(W / 2 - PanelW / 2, 90);
@@ -220,11 +220,11 @@ public partial class HUD
     }
 
     /// <summary>用一台臨時相機把武器模型拍成圖示，每種只拍一次。</summary>
-    static RenderTexture Icon(string model, bool wear = false)
+    static RenderTexture Icon(string model, bool wear, Color tint)
     {
-        if (icons.TryGetValue(model, out var t) && t && t.IsCreated()) return t;
+        string key = model + (tint == Color.white ? "" : tint.ToString()); if (icons.TryGetValue(key, out var t) && t && t.IsCreated()) return t;
         t = new RenderTexture(168, 168, 16, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-        const int layer = 31; var at = new Vector3(0, 900, 0); var go = Art.Spawn(model, at); Art.SetLayer(go, layer);
+        const int layer = 31; var at = new Vector3(0, 900, 0); var go = Art.Spawn(model, at); if (tint != Color.white && !model.StartsWith("Hat")) Art.Tint(go, tint); Art.SetLayer(go, layer); foreach (var lg in go.GetComponentsInChildren<LODGroup>()) lg.ForceLOD(0);
         var rs = go.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); var e = b.extents;
         // 沿最薄的方向看過去，讓最長的方向斜放在格子裡
         int thin = e.x <= e.y && e.x <= e.z ? 0 : e.y <= e.z ? 1 : 2, lng = e.x >= e.y && e.x >= e.z ? 0 : e.y >= e.z ? 1 : 2; Vector3 look = Vector3.zero, along = Vector3.zero; look[thin] = 1; along[lng] = 1;
@@ -234,6 +234,6 @@ public partial class HUD
         c.nearClipPlane = .1f; c.farClipPlane = 20; c.transform.SetPositionAndRotation(b.center - look * 8, Quaternion.LookRotation(look, along) * Quaternion.Euler(0, 0, wear ? 0 : 45));
         var l = new GameObject("IconLight").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.1f; l.cullingMask = 1 << layer; l.transform.rotation = c.transform.rotation * Quaternion.Euler(35, 25, 0);
         c.targetTexture = t; c.Render(); c.targetTexture = null;
-        DestroyImmediate(go); DestroyImmediate(c.gameObject); DestroyImmediate(l.gameObject); icons[model] = t; return t;
+        DestroyImmediate(go); DestroyImmediate(c.gameObject); DestroyImmediate(l.gameObject); icons[key] = t; return t;
     }
 }

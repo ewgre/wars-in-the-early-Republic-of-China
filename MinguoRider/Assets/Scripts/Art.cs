@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>載入 Blender 模型、材質、特效、音效。</summary>
@@ -15,12 +16,12 @@ public static class Art
     public static void Init()
     {
         cache.Clear();
-        var vs = Resources.Load<Shader>("Shaders/Vertex");
+        var vs = Web.Shader("Vertex");
         var fx = Resources.Load<Shader>("Shaders/Fx");
         Static = new Material(vs) { enableInstancing = true };
         Static.SetFloat("_Noise", .24f); Style.Init();
         Dynamic = new Material(vs) { enableInstancing = true };
-        Water = new Material(Resources.Load<Shader>("Shaders/Water"));
+        Water = new Material(Web.Shader(Web.On ? "Fx" : "Water")); if (Web.On) Water.SetFloat("_Water", 1);
         Line = new Material(fx);
         tints.Clear();
 
@@ -43,6 +44,8 @@ public static class Art
     /// <summary>外層空物件 + 內層 FBX，外層的 +Z 就是模型正面。</summary>
     public static GameObject Spawn(string model, Vector3 pos, float yaw = 0, Transform parent = null, bool isStatic = false)
     {
+        if (System.Array.IndexOf(Horse.Coats, model) >= 0 && Kit.Has("Horse")) return Kit.Horse(model, pos, yaw, parent);
+        if (model.StartsWith("Hat") && model.Contains("_")) { var q = model.Substring(3).Split('_'); var h = new GameObject(model); h.transform.SetParent(parent, false); h.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); var hm = new GameObject("Mesh"); hm.transform.SetParent(h.transform, false); hm.transform.localRotation = Trooper.HeadUp; hm.AddComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(int.Parse(q[0])); int u = int.Parse(q[1]); hm.AddComponent<MeshRenderer>().sharedMaterial = Uniform.Mats(u, (Fac)u).hat; return h; }
         if (Kit.Has(model)) { var k = new GameObject(model); Kit.Spawn(model, k.transform); k.transform.SetParent(parent, false); k.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return k; }
         if (!cache.TryGetValue(model, out var prefab))
         {
@@ -61,6 +64,8 @@ public static class Art
 
     public static void Tint(GameObject go, Color c)
     {
+        var hd = go.GetComponentsInChildren<Renderer>().Where(r => r.sharedMaterial && r.sharedMaterial.HasProperty("_Rest")).ToArray();      // 高級模型：保留貼圖，只疊顏色
+        if (hd.Length > 0) { foreach (var r in hd) r.sharedMaterial = Kit.Shade(r.sharedMaterial, c); return; }
         // 每種顏色共用一份材質
         if (!tints.TryGetValue(c, out var m)) { m = new Material(Dynamic) { enableInstancing = false }; m.SetColor("_Tint", c); tints[c] = m; }
         foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = m;

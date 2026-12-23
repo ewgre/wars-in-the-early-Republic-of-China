@@ -19,7 +19,7 @@ public partial class Player : Actor
 
     public static Player Make(Vector3 pos)
     {
-        World.OnNav(pos, 10, out pos);
+        World.OnNav(pos, 10, out pos); World.LandNow(pos);
         var go = new GameObject("Player"); go.transform.position = pos + Vector3.up * .1f;
         var p = go.AddComponent<Player>();
         I = p; p.maxHp = p.hp = 150;
@@ -27,7 +27,7 @@ public partial class Player : Actor
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
-        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Cine>(); c.AddComponent<GrassField>(); p.Reshape();
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; if (Web.On) Web.View(p.cam); else c.AddComponent<Cine>(); c.AddComponent<GrassField>(); p.Reshape();
         c.AddComponent<AudioListener>();
         c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
         return p;
@@ -52,7 +52,7 @@ public partial class Player : Actor
     void Dress()
     {
         if (!hero) return; bool bare = HUD.FaceOpen;      // 捏臉時不戴帽子
-        for (int i = 0; i < 5; i++) look[i] = i == 0 && bare ? null : worn[i] >= 0 ? "Gear" + worn[i] : i == 0 && face[5] == 1 ? "GearHat" : null;
+        for (int i = 0; i < 5; i++) look[i] = i == 0 && bare ? null : worn[i] >= 0 ? "Gear" + Gear.Shape(worn[i]) : i == 0 && face[5] == 1 ? "GearHat" : null;
         var w5 = (int[])worn.Clone(); if (bare) w5[0] = -1; hero.Wear(w5, face[5] == 1 && !bare);
     }
 
@@ -90,7 +90,7 @@ public partial class Player : Actor
     public void Teleport(Vector3 p)
     {
         if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
-        if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q;      // 找不到落腳點也要放在地面上，不能掉到地底
+        if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q; World.LandNow(p);      // 找不到落腳點也要放在地面上，不能掉到地底
         high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
 
@@ -141,7 +141,7 @@ public partial class Player : Actor
     }
 
     /// <summary>直接放到某一點，不貼導航網格（上下城牆）。</summary>
-    public void Place(Vector3 p) { high = false; cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0; }
+    public void Place(Vector3 p) { World.LandNow(p); high = false; cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; vy = 0; }
 
     // ------------------------------------------------------------ 互動
     void FindUse()
@@ -184,7 +184,7 @@ public partial class Player : Actor
         foreach (var b in Boat.All) if (b.Gap(me) < (World.Shore(me.x, me.z) < 6 ? 14 : 26)) { int men = Game.I.party.FindAll(n => n && !n.dead).Count; prompt = men > 0 ? $"[F] 上船出海（全隊 {men} 人一起）" : "[F] 上船出海"; use = () => Game.I.Board(b); return; }
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
-            { prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
+            { if (n.Broke) { prompt = "剛被搶過，身上沒錢了"; continue; } prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
     }
 
     // ------------------------------------------------------------ 每幀
@@ -349,6 +349,7 @@ public partial class Player : Actor
             if (h.collider.GetComponentInParent<Player>() || (horse && h.collider.GetComponentInParent<Horse>() == horse)) continue;
             best = h.distance;
         }
+        if (Web.Phone) { float ang = 5; Actor to = null; foreach (var a in All) { if (a == this || a.dead || !Game.Hostile(a, this)) continue; var v = a.Chest - r.origin; float d = v.magnitude, q = Vector3.Angle(v, r.direction); if (d > 120 || q > ang || Physics.Linecast(r.origin, a.Chest, Art.StaticMask)) continue; ang = q; to = a; } if (to) return to.Chest; }      // 手機不好瞄，準心靠近敵人就算瞄到
         return r.GetPoint(best);
     }
 

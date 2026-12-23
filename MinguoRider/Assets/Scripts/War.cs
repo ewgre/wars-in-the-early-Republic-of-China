@@ -14,7 +14,7 @@ public class LegendInfo { public string name, model; public int weapon; public S
 public partial class Game
 {
     public readonly List<Army> armies = new List<Army>(); public readonly List<LegendInfo> legends = new List<LegendInfo>();
-    const float LoadR = 230, DropR = 300; const int ArmyCap = 14;
+    static float LoadR => Web.Phone ? 170 : 230; static float DropR => LoadR + 70; const int ArmyCap = 14;
     static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
 
     /// <summary>一派的首府：名單上的第一座城。</summary>

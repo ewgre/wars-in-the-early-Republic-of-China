@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>中國大地圖的地形：海岸、河流、山脈、氣候。資料在 ChinaData.cs，由 blender/china_map.py 產生。</summary>
@@ -147,7 +146,7 @@ public partial class World
 
         roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector3>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
         foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, Mathf.Max(s.r * 1.6f, s.r + 55)); for (int i = 0; i < Fields.Length; i++) { var f = Fields[i]; Spread(fieldAt, new Vector3(f.x, f.y, Built(i) ? 1 : Kinds[i] == FieldKind.Jungle ? 2 : 0), f.x, f.y, f.x, f.y, 95); }
-        shore = new float[ShoreX * ShoreN];
+        if (Web.On) shore = Blob<float>("shore"); else shore = new float[ShoreX * ShoreN]; if (!Web.On)
         Parallel.For(0, ShoreX, i => { for (int j = 0; j < ShoreN; j++) { float x = i * ShoreStep + MidX - HalfX - 100, z = j * ShoreStep - HalfZ - 100, d = Signed(coast, x, z); foreach (var l in islands) d = Mathf.Max(d, Signed(l, x, z)); shore[i * ShoreN + j] = d; } });
         foreach (var s in Sites)      // 漁村的碼頭：朝最近的海伸出去
         {
@@ -189,6 +188,7 @@ public partial class World
 
     void Terrain()
     {
+        if (Web.On) { LoadChart(); WaterPlane(); return; }
         const int n = 32, chunksX = (int)(HalfX * 2 / 100), chunks = (int)(HalfZ * 2 / 100), EX = chunksX * n + 3, E = chunks * n + 3; const float X0 = MidX - HalfX; const float step = 100f / n;
         var hs = new float[EX * E]; Parallel.For(0, EX, i => { for (int j = 0; j < E; j++) { float x = (i - 1) * step + X0, z = (j - 1) * step - HalfZ; hs[i * E + j] = Shore(x, z) < -60 ? -9 : H(x, z); } });
         var tri = new int[n * n * 6]; for (int i = 0, t = 0; i < n; i++) for (int j = 0; j < n; j++, t += 6) { int a = i * (n + 1) + j, b = a + n + 1; tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = b; tri[t + 3] = b; tri[t + 4] = a + 1; tri[t + 5] = b + 1; }

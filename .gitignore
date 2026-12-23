@@ -15,3 +15,8 @@ UserSettings/
 *.blend1
 __pycache__/
 /release/
+# 網頁版先算好的資料（make_web.ps1 產生）
+/MinguoRider/Assets/Resources/Web/Nav.asset*
+/MinguoRider/Assets/Resources/Web/map.png*
+/MinguoRider/Assets/Resources/Web/shore.bytes*
+/MinguoRider/Assets/Resources/Web/prov.bytes*

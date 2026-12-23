@@ -105,14 +105,14 @@ public partial class HUD
             center.fontSize = 40; Label(x, y0 + 14, 140, 54, SquadChar[i].ToString(), center, g.squadN[i] > 0 ? SquadC[i] : new Color(1, 1, 1, .3f)); center.fontSize = 28; Label(x, y0 + 64, 140, 38, g.squadN[i].ToString(), center, Paper); center.fontSize = 17; Label(x, y0 + 104, 140, 30, g.squadN[i] > 0 ? Game.OrderName[g.mode[i]] : "沒有人", center, new Color(1, .96f, .87f, .8f)); center.fontSize = 22;
         }
         // 左下：一圈命令
-        float cx = 640, cy = H - 270, R = 142; Disc(cx, cy, R + 52, new Color(0, 0, 0, .42f)); Label(cx - 70, cy - 18, 140, 36, Game.FormName[g.form[Mathf.Max(0, Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0))]], center, Gold);
+        float cx = Web.Phone ? W / 2 : 640, cy = H - 270, R = Web.Phone ? 142 * RingBig : 142; Disc(cx, cy, R + 52, new Color(0, 0, 0, .42f)); Label(cx - 70, cy - 18, 140, 36, Game.FormName[g.form[Mathf.Max(0, Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0))]], center, Gold);
         for (int k = 0; k < 9; k++)
         {
             float a = k * 40 * Mathf.Deg2Rad, x = cx + Mathf.Sin(a) * R, y = cy - Mathf.Cos(a) * R; Disc(x, y, 33, new Color(.95f, .9f, .8f, .9f)); Disc(x, y, 30, new Color(.1f, .09f, .08f, .97f)); center.fontSize = 26; Label(x - 33, y - 22, 66, 42, LiveChar[k], center, Paper); center.fontSize = 22;
             small.alignment = TextAnchor.MiddleCenter; Box(x - 16, y - 47, 32, 21, Paper); small.normal.textColor = Ink; GUI.Label(new Rect(x - 20, y - 49, 40, 24), "F" + (k + 1), small); Label(x - 50, y + 27, 100, 26, LiveName[k], small, Paper); small.alignment = TextAnchor.UpperLeft;
         }
         // 下方：說明
-        string tip = "[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起"; float tw = txt.CalcSize(new GUIContent(tip)).x + 40; Box(W / 2 - tw / 2 + 130, H - 60, tw, 42, new Color(0, 0, 0, .55f)); Label(W / 2 - tw / 2 + 130, H - 60, tw, 40, tip, center, Paper);
+        string tip = "[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起"; float tw = txt.CalcSize(new GUIContent(tip)).x + 40; if (!Web.Phone) Box(W / 2 - tw / 2 + 130, H - 60, tw, 42, new Color(0, 0, 0, .55f)); if (!Web.Phone) Label(W / 2 - tw / 2 + 130, H - 60, tw, 40, tip, center, Paper);
         // 戰場上：各隊在哪裡
         var cam = Camera.main; float s = Screen.height / 1080f; for (int i = 0; i < 3; i++) { if (g.squadN[i] == 0) continue; var v = cam.WorldToScreenPoint(g.squadAt[i] + Vector3.up * 3.4f); if (v.z < 1) continue; float x = v.x / s, y = H - v.y / s; Disc(x, y, 19, (cmdPick >> i & 1) != 0 ? Gold : Ink); Disc(x, y, 16, Color.Lerp(SquadC[i], Color.black, .45f)); Label(x - 20, y - 18, 40, 34, SquadChar[i].ToString(), center, Color.white); small.alignment = TextAnchor.MiddleCenter; Label(x - 60, y + 17, 120, 24, $"{g.squadN[i]} 人　{Vector3.Distance(g.squadAt[i], p.transform.position):0} 公尺", small, Paper); small.alignment = TextAnchor.UpperLeft; }
     }

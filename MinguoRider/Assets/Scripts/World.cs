@@ -91,7 +91,7 @@ public partial class World : MonoBehaviour
         Put("Lamp", x, z, 0);
         var l = new GameObject("LampLight").AddComponent<Light>();
         l.transform.position = At(x, z) + Vector3.up * 3.7f;
-        l.type = LightType.Point; l.range = 14; l.color = new Color(1, .75f, .42f); l.intensity = 0;
+        l.type = LightType.Point; l.range = 14; l.color = new Color(1, .75f, .42f); l.intensity = 0; if (Web.On) l.renderMode = LightRenderMode.ForceVertex;
         lamps.Add(l);
     }
 
@@ -255,7 +255,7 @@ public partial class World : MonoBehaviour
 
     void BuildNav()
     {
-        NavMesh.RemoveAllNavMeshData();
+        NavMesh.RemoveAllNavMeshData(); if (Web.On) { NavMesh.AddNavMeshData(Resources.Load<NavMeshData>("Web/Nav")); return; }      // 網頁版用先算好的
         var src = new List<NavMeshBuildSource>();
         var b = new Bounds(new Vector3(MidX, 20, 0), new Vector3(HalfX * 2, 160, HalfZ * 2));
         NavMeshBuilder.CollectSources(b, Art.StaticMask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), src);
@@ -268,7 +268,7 @@ public partial class World : MonoBehaviour
         var st = NavMesh.GetSettingsByID(0);
         st.agentRadius = .5f; st.agentHeight = 2; st.agentSlope = 42; st.agentClimb = .55f;
         st.overrideVoxelSize = true; st.voxelSize = .35f; st.minRegionArea = 8;
-        NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(st, src, b, Vector3.zero, Quaternion.identity));
+        NavData = NavMeshBuilder.BuildNavMeshData(st, src, b, Vector3.zero, Quaternion.identity); NavMesh.AddNavMeshData(NavData);
     }
 
     public static bool OnNav(Vector3 p, float r, out Vector3 o)
@@ -281,18 +281,18 @@ public partial class World : MonoBehaviour
     // ------------------------------------------------------------ 日夜
     void MakeSky()
     {
-        sky = new Material(Resources.Load<Shader>("Shaders/Sky"));
+        sky = new Material(Web.Shader("Sky"));
         RenderSettings.skybox = sky;
         sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .8f; sun.shadowBias = .04f;
         RenderSettings.sun = sun; RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.fog = false; RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fog = Web.On; RenderSettings.fogMode = FogMode.Linear;
         Sky();
     }
 
     void Update()
     {
-        Hour = (Hour + Time.deltaTime / 22f) % 24;   // 一天約 9 分鐘
+        Hour = (Hour + Time.deltaTime / 22f) % 24; if (Web.On) LandTick();   // 一天約 9 分鐘
         Sky();
     }
 
@@ -303,7 +303,7 @@ public partial class World : MonoBehaviour
         var dir = new Vector3(Mathf.Cos(a), Mathf.Max(Mathf.Abs(y), .12f), .45f).normalized;
         sun.transform.rotation = Quaternion.LookRotation(-dir);
         sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .7f);
-        sun.intensity = Mathf.Lerp(.7f, 2.1f, day);
+        sun.intensity = Web.On ? Mathf.Lerp(.62f, 1.4f, day) : Mathf.Lerp(.7f, 2.1f, day);
         var top = Color.Lerp(new Color(.04f, .06f, .13f), new Color(.13f, .33f, .64f), day);
         var hor = Color.Lerp(Color.Lerp(new Color(.12f, .16f, .25f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .6f);
         Shader.SetGlobalColor("_SkyTop", top); Shader.SetGlobalColor("_SkyHor", hor);
@@ -312,7 +312,7 @@ public partial class World : MonoBehaviour
         RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .4f, .54f), new Color(.36f, .44f, .54f), day);
         RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.32f, .33f, .32f), day);
         RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.17f, .15f, .12f), day);
-        RenderSettings.fogColor = hor; RenderSettings.fogStartDistance = 70; RenderSettings.fogEndDistance = 470;
+        RenderSettings.fogColor = hor; RenderSettings.fogStartDistance = Web.Far * .16f; RenderSettings.fogEndDistance = Web.Far; if (Web.On) { RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .4f, .54f), new Color(.5f, .56f, .62f), day); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.45f, .44f, .4f), day); RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.24f, .21f, .17f), day); }
         var cam = Camera.main; foreach (var l in lamps) { l.intensity = (1 - day) * 1.8f; l.enabled = day < .95f && cam && (cam.transform.position - l.transform.position).sqrMagnitude < 200 * 200; }
         foreach (var s in Sites) if (s.cloth) s.cloth.rotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 1.3f) * 9, 0) * s.clothRest;
     }

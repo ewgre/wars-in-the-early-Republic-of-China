@@ -13,15 +13,16 @@ public class Weapon
     static Weapon Fine(int k) { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 1; w.name = "精良" + w.name; w.dmg *= 1.3f; w.rate *= .85f; w.spread *= .7f; return w; }
     static Weapon Epic(int k, string n, float dmg, float rate, int sweep, float reach, int mag)
     { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 2; w.name = n; w.dmg *= dmg; w.rate *= rate; w.sweep = sweep; w.reach += reach; if (mag > 0) w.mag = mag; w.spread *= .4f; w.reload *= .6f; return w; }
+    static Weapon Look(string model, Weapon w) { w.model = model; return w; }
     /// <summary>最強的傳奇武器：榴彈槍，打到哪裡炸到哪裡。</summary>
     static Weapon Launcher() { var w = Epic(2, "傳奇・破軍榴彈槍", 1, 1, 2, 0, 6); w.lob = true; w.model = "Launcher"; w.dmg = 150; w.rate = 1.2f; w.reload = 3.6f; w.range = 130; return w; }
     /// <summary>編號 0-3 普通、4-7 精良、8-19 傳奇；存檔用編號。</summary>
     public static readonly Weapon[] All =
     {
         Dadao, Spear, Rifle, Pistol, Fine(0), Fine(1), Fine(2), Fine(3),
-        Epic(0, "傳奇・斬馬", 3.2f, .5f, 8, .7f, 0), Epic(1, "傳奇・龍膽", 3.4f, .5f, 6, .9f, 0), Epic(2, "傳奇・百步穿楊", 3, .4f, 2, 0, 10), Epic(3, "傳奇・雙喜", 2.6f, .6f, 2, 0, 20),
+        Look("Miaodao", Epic(0, "傳奇・斬馬", 3.2f, .5f, 8, .7f, 0)), Epic(1, "傳奇・龍膽", 3.4f, .5f, 6, .9f, 0), Look("Mosin", Epic(2, "傳奇・百步穿楊", 3, .4f, 2, 0, 10)), Epic(3, "傳奇・雙喜", 2.6f, .6f, 2, 0, 20),
         Epic(0, "傳奇・鬼頭", 4, .7f, 5, .4f, 0), Epic(1, "傳奇・瀝泉", 3, .35f, 6, .7f, 0), Launcher(), Epic(3, "傳奇・火蓮", 2, .4f, 2, 0, 30),
-        Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16),
+        Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Look("Smle", Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15)), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16),
         // 20 起：各地的特色武器
         new Weapon { kind = 0, tier = 1, price = 190, name = "太刀", model = "Katana", dmg = 46, reach = 2.25f, rate = .4f },
         new Weapon { kind = 0, price = 110, name = "大斧", model = "Axe", dmg = 64, reach = 2, rate = .95f, sweep = 3 },
@@ -33,8 +34,22 @@ public class Weapon
         new Weapon { kind = 2, tier = 1, price = 6500, name = "捷克式機槍", model = "Lmg", sound = "rifle", ranged = true, auto = true, dmg = 38, rate = .13f, spread = 1.1f, mag = 20, reload = 3, range = 190 },
         new Weapon { kind = 3, price = 360, name = "左輪手槍", model = "Revolver", sound = "pistol", ranged = true, dmg = 42, rate = .38f, spread = 1, mag = 6, reload = 2.2f, range = 80 },
         new Weapon { kind = 3, price = 330, name = "南部手槍", model = "Nambu", sound = "pistol", ranged = true, dmg = 30, rate = .24f, spread = .7f, mag = 8, reload = 1.5f, range = 95 },
-        new Weapon { kind = 2, tier = 1, price = 10000, name = "噴火槍", model = "Flamer", sound = "flame", ranged = true, auto = true, flame = true, dmg = 6, rate = .12f, spread = 0, mag = 60, reload = 4.5f, range = 15 }
+        new Weapon { kind = 2, tier = 1, price = 10000, name = "噴火槍", model = "Flamer", sound = "flame", ranged = true, auto = true, flame = true, dmg = 6, rate = .12f, spread = 0, mag = 60, reload = 4.5f, range = 15 },
+        // 31 起：按歷史分給各地的武器
+        new Weapon { kind = 2, price = 700, name = "水連珠步槍", model = "Mosin", sound = "rifle", ranged = true, dmg = 70, rate = 1.25f, spread = .22f, mag = 5, reload = 2.5f, range = 225 },
+        new Weapon { kind = 2, price = 720, name = "遼十三式步槍", model = "Liao13", sound = "rifle", ranged = true, dmg = 68, rate = 1.1f, spread = .24f, mag = 5, reload = 2.2f, range = 215 },
+        new Weapon { kind = 2, tier = 1, price = 980, name = "中正式步槍", model = "Zhongzheng", sound = "rifle", ranged = true, dmg = 71, rate = 1, spread = .2f, mag = 5, reload = 2, range = 220 },
+        new Weapon { kind = 2, price = 480, name = "法造步槍", model = "Berthier", sound = "rifle", ranged = true, dmg = 60, rate = .95f, spread = .28f, mag = 3, reload = 1.6f, range = 200 },
+        new Weapon { kind = 2, tier = 1, price = 1900, name = "晉造湯姆生", model = "Thompson", sound = "pistol", ranged = true, auto = true, dmg = 21, rate = .09f, spread = 2.5f, mag = 50, reload = 3.2f, range = 80 },
+        new Weapon { kind = 2, price = 260, name = "抬槍", model = "Jingal", sound = "rifle", ranged = true, dmg = 135, rate = 1, spread = .9f, mag = 1, reload = 4.6f, range = 150 },
+        new Weapon { kind = 0, price = 150, name = "馬刀", model = "Sabre", dmg = 43, reach = 2.3f, rate = .46f },
+        new Weapon { kind = 2, tier = 1, price = 7000, name = "歪把子機槍", model = "Type11", sound = "rifle", ranged = true, auto = true, dmg = 36, rate = .125f, spread = 1, mag = 30, reload = 3.2f, range = 200 },
+        new Weapon { kind = 3, price = 220, name = "槍牌擼子", model = "Browning", sound = "pistol", ranged = true, dmg = 27, rate = .2f, spread = 1.1f, mag = 7, reload = 1.2f, range = 70 },
+        new Weapon { kind = 0, tier = 1, price = 240, name = "苗刀", model = "Miaodao", dmg = 52, reach = 2.6f, rate = .6f, sweep = 4 },
+        new Weapon { kind = 2, tier = 1, price = 860, name = "英七七步槍", model = "Smle", sound = "rifle", ranged = true, dmg = 64, rate = .85f, spread = .24f, mag = 10, reload = 2.6f, range = 210 }
     };
+    /// <summary>機槍：捷克式、歪把子。</summary>
+    public bool Heavy => model == "Lmg" || model == "Type11";
     public int Id => System.Array.IndexOf(All, this); public const int Mg = 27, Flamer = 30;      // 捷克式機槍
 }
 /// <summary>玩家與 NPC 共用：血量、武器、近戰方向、動作。</summary>
@@ -85,7 +100,7 @@ public abstract partial class Actor : MonoBehaviour
     {
         if (weaponGo) Destroy(weaponGo); weaponGo = null;
         w = wp; wind = strike = -1;
-        if (suit) { bool own = wp != null && (wp.model == "Rifle" || wp.model == "Type38"); suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : suit.ShortGrip; }
+        if (suit) { bool own = wp != null && wp.model == "Rifle"; suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : suit.ShortGrip; }
         if (wp == null) return;
         weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
         weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
