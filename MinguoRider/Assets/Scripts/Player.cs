@@ -198,7 +198,7 @@ public partial class Player : Actor
             float sens = HUD.sens * (aiming ? .55f : 1);
             yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
-            for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving) SetSlot(i);
+            for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i);
             FindUse();
             if (Input.GetKeyDown(KeyCode.F)) use?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
@@ -220,7 +220,7 @@ public partial class Player : Actor
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
             return;
         }
-        if (!ui) Fight(dt); else { aiming = blocking = false; wind = -1; }
+        if (!ui && !HUD.Live) Fight(dt); else { aiming = blocking = false; wind = -1; }
         TickMelee(dt, CamForward);
         if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
         if (horse)

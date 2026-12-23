@@ -136,7 +136,7 @@ public partial class Game : MonoBehaviour
         if (n.legend) HUD.Toast($"你擊敗了傳奇高手「{n.title}」！");
         if (from is Player)
         {
-            kills++; int loot = n.legend ? 300 : Random.Range(3, 14); money += loot;
+            kills++; int loot = Boss(n) ? 5000 : n.legend ? 300 : Random.Range(3, 14); money += loot;
             HUD.Toast($"搜得 {loot} 塊大洋");
         }
         if (n.fac >= Fac.Civil || n.fac == Fac.Player) return;
@@ -458,9 +458,10 @@ public partial class Game : MonoBehaviour
     {
         NavTick(Time.deltaTime); FlagTick(); Trap.Tick();
         if (downT > 0) DownTick(Time.deltaTime);
-        if (!HUD.Modal && !over && !Player.I.dead)
+        LootTick(); if (!HUD.Modal && !HUD.Live && !over && !Player.I.dead)
         {
-            if (Input.GetKeyDown(KeyCode.B)) PlantFlag(); if (Input.GetKeyDown(KeyCode.F2)) Command(7, Hold); if (Input.GetKeyDown(KeyCode.F3)) Command(7, Charge); if (Input.GetKeyDown(KeyCode.F4)) Command(7, Follow);
+            if (Input.GetKeyDown(KeyCode.N)) ToggleLoot();
+            if (Input.GetKeyDown(KeyCode.B)) PlantFlag(); if (Input.GetKeyDown(KeyCode.F2)) Command(7, Follow); if (Input.GetKeyDown(KeyCode.F3)) Command(7, Charge); if (Input.GetKeyDown(KeyCode.F4)) Maneuver(7, 0); if (Input.GetKeyDown(KeyCode.F6)) Command(7, Hold);
             if (Input.GetKeyDown(KeyCode.F5)) Save();
             if (Input.GetKeyDown(KeyCode.F9)) Load();
             if (Input.GetKeyDown(KeyCode.L)) LordMenu();

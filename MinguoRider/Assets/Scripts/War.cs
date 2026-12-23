@@ -125,7 +125,7 @@ public partial class Game
     void PlaceLegend(LegendInfo l)
     {
         var n = Npc.Make(l.model, Fac.Civil, l.site.Pos + new Vector3(-9, 0, 4), Weapon.All[l.weapon]); l.npc = n; l.site.npcs.Add(n);
-        n.legend = true; n.title = l.name; n.maxHp = n.hp = 1500; n.armor = .2f; n.dmgMul = n.w.ranged ? .6f : .8f; n.wander = 20;
+        n.legend = true; n.title = l.name; n.maxHp = n.hp = 1500; n.armor = .2f; n.dmgMul = n.w.ranged ? .6f : .8f; n.wander = 20; if (n.w.lob) MakeBoss(n);
     }
 
     // ============================================================ 將領部隊

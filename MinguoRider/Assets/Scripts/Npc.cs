@@ -197,7 +197,7 @@ public partial class Npc : Actor
     {
         think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; } if (SapperThink() || GunThink()) return;
         var pl = Player.I;
-        if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > 110) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
+        if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > (w != null && w.lob ? 170 : 110)) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
         if (captive > 0) { CaptiveThink(); return; }
         if (Game.I.IsCarrier(this)) { CarryThink(); return; }
         if (fac == Fac.Civil && !(legend && angry))
@@ -275,7 +275,7 @@ public partial class Npc : Actor
         if (w.ranged)
         {
             bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
-            float best = w.flame ? 11 : onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
+            float best = w.flame ? 11 : w.lob ? 55 : onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
             if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
             Halt(); aiming = true;

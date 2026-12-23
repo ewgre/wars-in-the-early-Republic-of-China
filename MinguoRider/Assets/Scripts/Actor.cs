@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>kind：0 刀 1 槍 2 步槍 3 手槍。tier：0 普通 1 精良 2 傳奇。</summary>
 public class Weapon
 {
-    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole, auto, flame; public int pellets = 1, price; public float dmg, reach, rate, spread, reload, range;
+    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole, auto, flame, lob; public int pellets = 1, price; public float dmg, reach, rate, spread, reload, range;
     public static readonly Weapon Dadao = new Weapon { kind = 0, name = "大刀", model = "Dadao", dmg = 38, reach = 2.1f, rate = .55f };
     public static readonly Weapon Spear = new Weapon { kind = 1, name = "長槍", model = "Spear", dmg = 32, reach = 3.1f, rate = .7f, pole = true };
     public static readonly Weapon Rifle = new Weapon { kind = 2, name = "步槍", model = "Rifle", sound = "rifle", ranged = true, dmg = 62, rate = 1.15f, spread = .35f, mag = 5, reload = 2.4f, range = 190 };
@@ -13,12 +13,14 @@ public class Weapon
     static Weapon Fine(int k) { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 1; w.name = "精良" + w.name; w.dmg *= 1.3f; w.rate *= .85f; w.spread *= .7f; return w; }
     static Weapon Epic(int k, string n, float dmg, float rate, int sweep, float reach, int mag)
     { var w = (Weapon)basic[k].MemberwiseClone(); w.tier = 2; w.name = n; w.dmg *= dmg; w.rate *= rate; w.sweep = sweep; w.reach += reach; if (mag > 0) w.mag = mag; w.spread *= .4f; w.reload *= .6f; return w; }
+    /// <summary>最強的傳奇武器：榴彈槍，打到哪裡炸到哪裡。</summary>
+    static Weapon Launcher() { var w = Epic(2, "傳奇・破軍榴彈槍", 1, 1, 2, 0, 6); w.lob = true; w.model = "Launcher"; w.dmg = 150; w.rate = 1.2f; w.reload = 3.6f; w.range = 130; return w; }
     /// <summary>編號 0-3 普通、4-7 精良、8-19 傳奇；存檔用編號。</summary>
     public static readonly Weapon[] All =
     {
         Dadao, Spear, Rifle, Pistol, Fine(0), Fine(1), Fine(2), Fine(3),
         Epic(0, "傳奇・斬馬", 3.2f, .5f, 8, .7f, 0), Epic(1, "傳奇・龍膽", 3.4f, .5f, 6, .9f, 0), Epic(2, "傳奇・百步穿楊", 3, .4f, 2, 0, 10), Epic(3, "傳奇・雙喜", 2.6f, .6f, 2, 0, 20),
-        Epic(0, "傳奇・鬼頭", 4, .7f, 5, .4f, 0), Epic(1, "傳奇・瀝泉", 3, .35f, 6, .7f, 0), Epic(2, "傳奇・破軍", 4, .6f, 2, 0, 8), Epic(3, "傳奇・火蓮", 2, .4f, 2, 0, 30),
+        Epic(0, "傳奇・鬼頭", 4, .7f, 5, .4f, 0), Epic(1, "傳奇・瀝泉", 3, .35f, 6, .7f, 0), Launcher(), Epic(3, "傳奇・火蓮", 2, .4f, 2, 0, 30),
         Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16),
         // 20 起：各地的特色武器
         new Weapon { kind = 0, tier = 1, price = 190, name = "太刀", model = "Katana", dmg = 46, reach = 2.25f, rate = .4f },
@@ -173,7 +175,7 @@ public abstract partial class Actor : MonoBehaviour
     // ------------------------------------------------------------ 射擊
     protected void Fire(Vector3 target, float extraSpread)
     {
-        if (w.flame) { Flame(target); return; }
+        if (w.flame) { Flame(target); return; } if (w.lob) { Bomb.Shell(this, target, w.dmg * dmgMul); return; }
         var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
         for (int s = 0; s < w.pellets; s++)      // 獵槍一次打出多顆彈丸
         {

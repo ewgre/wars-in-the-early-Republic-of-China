@@ -43,6 +43,7 @@ public static class Art
     /// <summary>外層空物件 + 內層 FBX，外層的 +Z 就是模型正面。</summary>
     public static GameObject Spawn(string model, Vector3 pos, float yaw = 0, Transform parent = null, bool isStatic = false)
     {
+        if (Kit.Has(model)) { var k = new GameObject(model); Kit.Spawn(model, k.transform); k.transform.SetParent(parent, false); k.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return k; }
         if (!cache.TryGetValue(model, out var prefab))
         {
             prefab = Resources.Load<GameObject>("Models/" + model);

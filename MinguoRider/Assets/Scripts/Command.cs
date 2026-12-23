@@ -21,25 +21,25 @@ public partial class Game
         if (!now && Time.time < regroupAt) return; regroupAt = Time.time + .6f; if (now || Mathf.Abs(Mathf.DeltaAngle(faceYaw, Player.I.CamYaw)) > 35) faceYaw = Player.I.CamYaw; for (int i = 0; i < 3; i++) { squadN[i] = 0; squadAt[i] = Vector3.zero; foeAt[i] = null; } Npc any = null;
         foreach (var n in party) { if (!n || n.dead) continue; int k = SquadOf(n); n.squadId = k; n.rank = squadN[k]++; squadAt[k] += n.transform.position; any = n; } if (!any) return;
         var best = new[] { 260f, 260f, 260f }; for (int i = 0; i < 3; i++) if (squadN[i] > 0) squadAt[i] /= squadN[i];
-        foreach (var a in Actor.All) if (a is Npc e && !e.dead && !e.follower && e.w != null && e.fac != Fac.Civil && !e.onWall && Hostile(any, e)) for (int i = 0; i < 3; i++) if (squadN[i] > 0) { float d = Flat(e.transform.position, squadAt[i]); if (d < best[i]) { best[i] = d; foeAt[i] = e.transform.position; } }
+        foreach (var a in Actor.All) if (a is Npc e && !e.dead && !e.follower && e.w != null && (e.fac != Fac.Civil || e.legend && e.angry) && !e.onWall && Hostile(any, e)) for (int i = 0; i < 3; i++) if (squadN[i] > 0) { float d = Flat(e.transform.position, squadAt[i]); if (d < best[i]) { best[i] = d; foeAt[i] = e.transform.position; } }
     }
 
     /// <summary>下命令：mask 的第 0、1、2 位元代表步兵、槍兵、騎兵。</summary>
     public void Command(int mask, int m, Vector3? at = null)
     {
-        Regroup(true); var pl = Player.I.transform.position; int busy = 0; for (int i = 0; i < 3; i++) if ((mask >> i & 1) != 0 && squadN[i] > 0) busy++; int j = 0;
+        Regroup(true); var pl = Player.I.transform.position; 
         for (int i = 0; i < 3; i++)
         {
-            if ((mask >> i & 1) == 0) continue; mode[i] = m; if (m != GoTo || !at.HasValue) continue; var d = at.Value - pl; d.y = 0; spotDir[i] = d.sqrMagnitude > 9 ? d.normalized : Ahead; var side = new Vector3(spotDir[i].z, 0, -spotDir[i].x);
-            spot[i] = at.Value; if (busy > 1 && squadN[i] > 0) spot[i] += i == 2 ? side * 14 : spotDir[i] * (j++ == 0 ? 4 : -5);      // 幾隊一起去時，步兵在前、槍兵在後、騎兵在側面
+            if ((mask >> i & 1) == 0) continue; mode[i] = m;
         }
-        foreach (var n in party) if (n) n.Rethink(); string who = mask == 7 ? "全軍" : string.Join("、", Enumerable.Range(0, 3).Where(i => (mask >> i & 1) != 0).Select(i => SquadName[i])); HUD.Toast($"{who}：{OrderName[m]}！"); Sfx.Play("whistle", pl, .4f);
+        if (m == GoTo && at.HasValue) Layout(mask, at.Value, spot, spotDir);
+        foreach (var n in party) if (n) n.Rethink(); HUD.Toast($"{Who(mask)}：{OrderName[m]}！"); Sfx.Play("whistle", pl, .4f);
     }
 
     /// <summary>這名部下現在該站的位置；衝鋒是朝敵人推進，固守沒有位置。</summary>
     public Vector3? Post(Npc n, int m)
     {
-        var c = Player.I.transform.position; Vector3 fw = Ahead, rt = new Vector3(fw.z, 0, -fw.x); int k = n.rank, all = Mathf.Max(1, squadN[n.squadId]), wide = Wide(all); float col = (k % wide - (wide - 1) / 2f) * 2, row = k / wide * 2.2f;
+        var c = Player.I.transform.position; Vector3 fw = Ahead, rt = new Vector3(fw.z, 0, -fw.x); var o = Slot(n.squadId, n.rank); float col = o.x, row = o.y;
         switch (m)
         {
             case Charge: if (foeAt[n.squadId].HasValue) { var f = foeAt[n.squadId].Value; var d = f - n.transform.position; d.y = 0; d.Normalize(); return f + new Vector3(d.z, 0, -d.x) * col; } return c + fw * (16 - row + (n.squadId == 0 ? 5 : 0)) + rt * col;
@@ -87,7 +87,7 @@ public partial class HUD
         Vector2 To(Vector3 q) { var d = inv * (q - cmdMid); return new Vector2(x0 + CmdS / 2 + d.x / half * CmdS / 2, y0 + CmdS / 2 - d.z / half * CmdS / 2); }
         bool In(Vector2 v) => v.x > x0 + 4 && v.x < x0 + CmdS - 4 && v.y > y0 + 4 && v.y < y0 + CmdS - 4;
         if (ev.type == EventType.ScrollWheel && area.Contains(ev.mousePosition)) { cmdCell = Mathf.Clamp(cmdCell + (ev.delta.y > 0 ? 4 : -4), 8, 24); Center(); ev.Use(); }
-        Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(x0 - 30, 40, 1440, 990, new Color(Ink.r, Ink.g, Ink.b, .97f)); Box(x0 - 30, 40, 6, 990, Red); Label(x0, 54, 400, 60, "戰場指揮", big, Gold); Label(x0 + 230, 72, 1000, 34, "拖棋子或木旗到格子，就會插旗派他們過去　　滾輪縮放　[F1] 關閉", txt, Paper);
+        Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(x0 - 30, 40, 1440, 990, new Color(Ink.r, Ink.g, Ink.b, .97f)); Box(x0 - 30, 40, 6, 990, Red); Label(x0, 54, 400, 60, "戰場指揮", big, Gold); Label(x0 + 230, 72, 1000, 34, "拖棋子或木旗到格子，就會插旗派他們過去　　滾輪縮放　[F1] 或 [Esc] 關閉", txt, Paper);
         if (ev.type == EventType.Repaint)
         {
             mapMat.SetVector("_View", new Vector4(((cmdMid.x - World.MidX) / World.HalfX + 1) / 2, (cmdMid.z / World.HalfZ + 1) / 2, half / World.HalfZ / 2, cmdYaw * Mathf.Deg2Rad)); mapMat.SetFloat("_Asp", World.HalfZ / World.HalfX);
@@ -111,7 +111,7 @@ public partial class HUD
         Label(bx, y, bw, 34, "選擇隊伍", txt, Gold); y += 40; if (B(bx, y, bw, $"全軍　{g.squadN.Sum()} 人", cmdPick == 7)) cmdPick = 7; y += 52;
         for (int i = 0; i < 3; i++) { if (B(bx, y, bw, $"{Game.SquadName[i]}　{g.squadN[i]} 人　　{(g.squadN[i] > 0 ? Game.OrderName[g.mode[i]] : "—")}", cmdPick == 1 << i)) cmdPick = 1 << i; y += 52; }
         y += 18; Label(bx, y, bw, 34, "下命令", txt, Gold); y += 40; foreach (int m in new[] { Game.Charge, Game.Front, Game.Follow, Game.Guard, Game.Left, Game.Right, Game.Hold }) { bool sel = Enumerable.Range(0, 3).Where(i => (cmdPick >> i & 1) != 0).All(i => g.mode[i] == m); if (B(bx, y, bw, Game.OrderName[m], sel)) g.Command(cmdPick, m); y += 52; }
-        Label(bx, y + 14, bw, 100, "快捷鍵　B 插旗　F2 固守　F3 衝鋒　F4 歸隊\n紅點敵軍　白點友軍　彩色點是你的人", small, new Color(1, 1, 1, .7f));
+        Label(bx, y + 14, bw, 100, "快捷鍵　B 插旗　F2 隨我來　F3 衝鋒　F4 前進　F6 立定\n紅點敵軍　白點友軍　彩色點是你的人", small, new Color(1, 1, 1, .7f));
         if (dragSq >= 0 && over) FlagIcon(ev.mousePosition, dragSq);
         if (ev.type == EventType.MouseDown && ev.button == 0 && over) { ClickBoard(ev.mousePosition, To); ev.Use(); }
         else if (ev.rawType == EventType.MouseUp && dragSq >= 0) { DropFlag(ev.mousePosition); if (ev.type == EventType.MouseUp) ev.Use(); }

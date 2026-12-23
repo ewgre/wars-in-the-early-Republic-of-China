@@ -12,7 +12,7 @@ public partial class HUD : MonoBehaviour
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
     GUIStyle txt, big, btn, center, small; Texture2D dot; float W, H;
@@ -44,16 +44,16 @@ public partial class HUD : MonoBehaviour
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
         "移動　WASD　　疾跑／疾馳　Shift　　跳躍／手煞車　空白鍵\n撿東西、上馬、搶車、交談　F　　搶劫路人　G　　喇叭　H\n出海　到漁村的碼頭按 F，全隊一起上船；W 前進、A／D 轉向、Shift 張滿帆，靠岸按 F 登陸\n" +
         "攻擊　按住左鍵蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　右鍵　　換彈　R　　金創藥　T\n手榴彈　Q　　換手榴彈、反坦克手雷、地雷、炸藥包　Z\n" +
-        "武器　1 大刀　2 長槍　3 步槍　4 駁殼槍\n部隊　F1 指揮棋盤（拖旗子派兵）　B 把旗插在你看著的地方　F2 固守　F3 衝鋒　F4 歸隊\n庫存　E　　部隊　P（升級、留守、夥伴）　　資料庫　I（任務、外交、技能、領地）　　地圖　M（點一下標記目的地）\n存檔 F5　讀檔 F9　　選單 Esc（開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
+        "武器　1 大刀　2 長槍　3 步槍　4 駁殼槍\n指揮　F1 打開指揮（1 2 3 選隊，再按 F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能直接按 F2 F3 F4 F6 命令全軍　　B 把旗插在你看著的地方　　N 自動拾取\n庫存　E　　部隊　P（升級、留守、夥伴）　　資料庫　I（任務、外交、技能、領地）　　地圖　M（點一下標記目的地）\n存檔 F5　讀檔 F9　　選單 Esc（開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
     void Update()
     {
         if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
+            if (live) EndLive(); else if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
         }
-        if (Input.GetKeyDown(KeyCode.F1)) { if (cmd) Close(); else if (!Modal && !Player.I.dead && !Game.I.over && !Game.I.title) OpenCommand(); }
+        if (live) LiveTick(); else if (Input.GetKeyDown(KeyCode.F1)) { if (cmd) Close(); else if (!Modal && !Player.I.dead && !Game.I.over && !Game.I.title) OpenLive(); }
         if (Input.GetKeyDown(KeyCode.E)) { if (inv) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenBag(); }
         if (Input.GetKeyDown(KeyCode.P)) { if (troops) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenParty(); }
         if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle || loreOn) Close(); else if (opts == null && !faceOn && !cmd && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
@@ -126,7 +126,7 @@ public partial class HUD : MonoBehaviour
         if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g);
         if (opts != null) Dialog();
         if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn || cmd) return;
-        bool low = inv || troops; float y = low ? 996 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
+        bool low = inv || troops; float y = low ? 996 : live ? 312 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
         {
             float a = Mathf.Clamp01(5.5f - (Time.unscaledTime - toasts[i].t)); if (a <= 0) continue;
@@ -185,7 +185,8 @@ public partial class HUD : MonoBehaviour
             Label(W / 2 - 420, H - 122, 840, 34, "[左鍵／右鍵] 換人看　[滑鼠] 轉視角　[Shift] 加快" + (g.Carried ? "" : "　[空白鍵] 不等了"), center, Gold);
         }
         else if (p.dead) Label(0, H / 2 - 60, W, 120, "敗", Center(big), Red); big.alignment = TextAnchor.MiddleLeft;
-        Badges(p); MiniMap(p, g); Names(p);
+        var boss = g.BossNear(130); if (boss) { Box(W / 2 - 330, 98, 660, 50, new Color(0, 0, 0, .55f)); Label(W / 2 - 320, 96, 640, 30, $"傳奇　{boss.title}　{Mathf.Max(0, boss.hp):0} / {boss.maxHp:0}", center, Gold); Bar(W / 2 - 310, 130, 620, 11, boss.hp / boss.maxHp, Red); }
+        Badges(p); MiniMap(p, g); Names(p); if (live) LivePanel(p, g);
     }
 
     void Names(Player p)

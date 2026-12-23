@@ -31,7 +31,7 @@ public class ModelImport : AssetPostprocessor
     {
         if (assetPath.Contains("/Resources/HD/"))
         {
-            if (assetPath.EndsWith("Walls.fbx") || assetPath.EndsWith("Hats.fbx")) { var s = (ModelImporter)assetImporter; s.animationType = ModelImporterAnimationType.None; s.importAnimation = false; s.materialImportMode = ModelImporterMaterialImportMode.None; s.isReadable = assetPath.EndsWith("Hats.fbx"); s.importCameras = s.importLights = false; s.importTangents = ModelImporterTangents.CalculateMikk; return; }
+            if (assetPath.Contains("/Kit/") || assetPath.EndsWith("Walls.fbx") || assetPath.EndsWith("Hats.fbx")) { var s = (ModelImporter)assetImporter; s.animationType = ModelImporterAnimationType.None; s.importAnimation = false; s.materialImportMode = ModelImporterMaterialImportMode.None; s.preserveHierarchy = true; s.isReadable = assetPath.EndsWith("Hats.fbx") || assetPath.Contains("/Kit/Horse"); s.importCameras = s.importLights = false; s.importTangents = ModelImporterTangents.CalculateMikk; return; }
             var h = (ModelImporter)assetImporter; h.animationType = ModelImporterAnimationType.Legacy; h.importAnimation = true; h.materialImportMode = ModelImporterMaterialImportMode.None; h.isReadable = true;
             h.importBlendShapes = assetPath.Contains("/Hero/"); h.importCameras = h.importLights = false; h.animationCompression = ModelImporterAnimationCompression.KeyframeReduction; h.importTangents = ModelImporterTangents.CalculateMikk; return;
         }

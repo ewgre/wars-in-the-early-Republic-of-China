@@ -36,7 +36,7 @@ public partial class Game
         foreach (var a in Actor.All)
         {
             if (!(a is Npc n) || n.follower || n.questTarget || n.battle != null) continue;
-            n.angry = false; if (n.target is Player) n.target = null;
+            if (n.legend) continue; n.angry = false; if (n.target is Player) n.target = null;
             if (n.fac == Fac.Police && n.squad && n.homeSite != null) n.march = n.homeSite.Pos;
         }
     }
@@ -216,7 +216,7 @@ public partial class Game
             HUD.Toast(away.Count == 0 ? "你的夥伴都在身邊" : string.Join("、", away.Select(h => $"{h.name}在{h.tavern.name}")));
             foreach (var h in away.Where(h => h.tavern == n.site)) HUD.Toast($"{h.name}：{h.hint}");
         });
-        Buy("打聽江湖傳奇", 10, () => { var l = legends.Where(a => !a.dead).OrderBy(a => Flat(a.site.Pos, Player.I.transform.position)).Take(3).ToList(); if (l.Count == 0) HUD.Toast("江湖上已無敵手"); foreach (var a in l) HUD.Toast($"聽說「{a.name}」隱居在{Factions.Name[(int)a.site.owner]}的{a.site.name}，身上有{Weapon.All[a.weapon].name}"); });
+        Buy("打聽江湖傳奇", 10, () => { var l = legends.Where(a => !a.dead).OrderBy(a => Flat(a.site.Pos, Player.I.transform.position)).Take(3).ToList(); if (l.Count == 0) HUD.Toast("江湖上已無敵手"); foreach (var a in l) HUD.Toast($"聽說「{a.name}」隱居在{Factions.Name[(int)a.site.owner]}的{a.site.name}，身上有{Weapon.All[a.weapon].name}{(a.weapon == BossGun ? "。此人一槍炸倒一片，沒有一百多人別去惹他" : "")}"); });
         Buy("睡覺 8 小時（生命、體力全滿）", 8, Sleep);
         TradeOptions(n, o);
         if (party.Count < PartyMax) Buy("招募散兵（普通）", 24, () => Recruit((Fac)Random.Range(0, (int)Fac.Japan)));
@@ -247,7 +247,7 @@ public partial class Game
 
     void NewDay()
     {
-        day++; autoT = 300; HistoryTick(); WorldNews(); WorksMonth(); int inc = Income, pay = Upkeep; money += inc - pay;
+        autoT = 300; for (int m = 0; m < Pace; m++) { day++; HistoryTick(); WorksMonth(); } WorldNews(); int inc = Income, pay = Upkeep; money += inc - pay;
         HUD.Toast($"{Chronicle.Date(day)}　稅收與貿易 +{inc}　軍餉 -{pay}");
         foreach (var s in World.Sites)
         {

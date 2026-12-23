@@ -25,7 +25,16 @@ public static class Boom
 /// <summary>丟出去的手榴彈：會彈跳，三秒爆炸；反坦克手雷碰到東西就炸。</summary>
 public class Bomb : MonoBehaviour
 {
-    public static int Thrown; Vector3 v; float fuse; bool anti; Actor from;
+    public static int Thrown; Vector3 v; float fuse, shell; bool anti; Actor from;
+    /// <summary>榴彈槍：打得又快又平，碰到人或東西就炸。</summary>
+    public static void Shell(Actor who, Vector3 to, float dmg)
+    {
+        var o = who.Chest + Vector3.up * .2f + (to - who.Chest).normalized * .9f; var d = to - o; float t = Mathf.Max(.05f, d.magnitude / 46); var go = Art.Spawn("Grenade", o, 0); var b = go.AddComponent<Bomb>(); b.v = (d + Vector3.up * (4.9f * t * t)) / t; b.from = who; b.fuse = 4; b.shell = dmg; Thrown++; Sfx.Play("rifle", o, .9f); Art.Puff(o, new Color(.8f, .78f, .7f, .7f), 10, .5f, 3, .6f);
+    }
+    bool Strike(Vector3 a, Vector3 step, out Vector3 at)
+    {
+        at = a; float len = Mathf.Max(.01f, step.magnitude); var dir = step / len; foreach (var x in Actor.All) { if (x == from || x.dead || from && !(from is Player ? x.fac != Fac.Player : Game.Hostile(from, x))) continue; var c = x.Chest - a; float k = Mathf.Clamp(Vector3.Dot(c, dir), 0, len); if ((c - dir * k).sqrMagnitude < .5f) { at = a + dir * k; return true; } } return false;
+    }
     /// <summary>從 a 丟到 to 的初速。</summary>
     static Vector3 Arc(Vector3 a, Vector3 to) { var d = to - a; float t = Mathf.Clamp(new Vector2(d.x, d.z).magnitude / 13, .45f, 1.9f); return (d + Vector3.up * (4.9f * t * t)) / t; }
     public static void Throw(Actor who, Vector3 to, bool anti) => Launch(who, who.Chest + Vector3.up * .45f, Arc(who.Chest + Vector3.up * .45f, to), anti);
@@ -35,11 +44,11 @@ public class Bomb : MonoBehaviour
     }
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; v += Vector3.down * 9.8f * dt; var p = transform.position; var step = v * dt; transform.Rotate(540 * dt * Mathf.Min(1, v.magnitude / 5), 0, 0, Space.Self);
-        if (Physics.Raycast(p, step.normalized, out var h, step.magnitude + .08f, Art.StaticMask | 1 << Art.VehicleLayer)) { transform.position = h.point + h.normal * .07f; if (anti) { Pop(); return; } v = Vector3.Reflect(v, h.normal) * .2f; } else transform.position = p + step;
+        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; v += Vector3.down * 9.8f * dt; var p = transform.position; var step = v * dt; if (shell > 0 && Strike(p, step, out var hitAt)) { transform.position = hitAt; Pop(); return; } transform.Rotate(540 * dt * Mathf.Min(1, v.magnitude / 5), 0, 0, Space.Self);
+        if (Physics.Raycast(p, step.normalized, out var h, step.magnitude + .08f, Art.StaticMask | 1 << Art.VehicleLayer)) { transform.position = h.point + h.normal * .07f; if (anti || shell > 0) { Pop(); return; } v = Vector3.Reflect(v, h.normal) * .2f; } else transform.position = p + step;
         if (fuse <= 0 || p.y < -20) Pop();
     }
-    void Pop() { Boom.Blast(transform.position, anti ? 3.4f : 6.2f, anti ? 70 : 170, anti ? 340 : 95, from ? from : null); Destroy(gameObject); }
+    void Pop() { if (shell > 0) { var w = from; Boom.Blast(transform.position, 5.2f, shell, 230, w ? w : null, x => x == w && !(w is Player) || w is Npc && x && !Game.Hostile(w, x)); Destroy(gameObject); return; } Boom.Blast(transform.position, anti ? 3.4f : 6.2f, anti ? 70 : 170, anti ? 340 : 95, from ? from : null); Destroy(gameObject); }
 }
 
 /// <summary>反坦克砲：旁邊有砲手才會自己開火；玩家也可以親自操作。</summary>
@@ -85,7 +94,7 @@ public partial class Vehicle
     /// <summary>日軍戰車。crew：由日軍駕駛；mine：玩家當日軍時領用的。</summary>
     public static Vehicle Panzer(Vector3 p, float yaw, bool crew)
     {
-        var v = Make("Tank", p, yaw, false); v.crew = crew; v.mine = !crew; v.used = true; v.turret = Art.Find(v.body, "Turret"); v.barrel = Art.Find(v.body, "Barrel"); v.barrel.SetParent(v.turret, true); v.turretRest = Quaternion.Inverse(v.transform.rotation) * v.turret.rotation; v.want = p; return v;
+        var v = Make("Tank", p, yaw, false); v.crew = crew; v.mine = !crew; v.used = true; v.turret = Art.Find(v.body, "Turret"); v.barrel = Art.Find(v.body, "Barrel"); v.barrel.SetParent(v.turret, true); v.turretRest = Quaternion.Inverse(v.transform.rotation) * v.turret.rotation; v.want = p; v.Tracks(); return v;
     }
     Vector3 TurretDir => transform.rotation * Quaternion.Euler(0, turretYaw, 0) * Vector3.forward;
     Vector3 Muzzle => transform.TransformPoint(new Vector3(0, 1.95f, 0)) + TurretDir * 2.2f;
@@ -114,7 +123,7 @@ public partial class Vehicle
 
     void TankTick(float dt)
     {
-        gunT -= dt; mgT -= dt; if (wreck || !crew) return;
+        TrackTick(dt); gunT -= dt; mgT -= dt; if (wreck || !crew) return;
         if ((planT -= dt) <= 0)
         {
             planT = .7f; foe = null; float best = 100; var eye = transform.position + Vector3.up * 2; foreach (var a in Actor.All) { if (!Game.TankFoe(a)) continue; float d = Vector3.Distance(a.transform.position, transform.position); if (d < best && !Physics.Linecast(eye, a.Chest, Art.StaticMask)) { best = d; foe = a; } }

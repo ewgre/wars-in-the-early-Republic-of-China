@@ -35,6 +35,7 @@ public class SquadFlag : MonoBehaviour
 
     /// <summary>插到新的位置：從土裡升起來。</summary>
     public void Plant(Vector3 p) { p.y = World.Ground(p + Vector3.up * 2); if ((p - at).sqrMagnitude > .3f || !gameObject.activeSelf) { rise = 0; Art.Puff(p + Vector3.up * .2f, new Color(.45f, .36f, .24f, .7f), 8, .5f, 1.5f, .6f); } at = p; gameObject.SetActive(true); }
+    public void Hover(Vector3 p) { p.y = World.Ground(p + Vector3.up * 2); at = p; rise = 1; }
     void OnDestroy() { if (cloth) Destroy(cloth); }
     void Update() { rise = Mathf.MoveTowards(rise, 1, Time.unscaledDeltaTime * 4); transform.position = at + Vector3.down * (1 - rise) * 2.5f; transform.rotation = Quaternion.Euler(0, 25 + Mathf.Sin(Time.time * .4f) * 14, 0); if ((Camera.main.transform.position - at).sqrMagnitude < 150 * 150) Wave(); }
 }
@@ -49,9 +50,7 @@ public partial class Game
     /// <summary>按 B：把旗插在你正看著的地方，部下就過去那裡。</summary>
     public void PlantFlag()
     {
-        if (!party.Exists(n => n && !n.dead)) { HUD.Toast("你還沒有部下可以指揮"); return; } var c = Camera.main.transform; Vector3 p;
-        if (Physics.Raycast(c.position, c.forward, out var h, 220, Art.StaticMask)) p = h.point; else { var f = c.forward; f.y = 0; p = Player.I.transform.position + f.normalized * 60; }
-        if (World.OnNav(World.At(p.x, p.z), 12, out var q)) Command(HUD.Picked, GoTo, q); else HUD.Toast("那裡走不過去");
+        if (!party.Exists(n => n && !n.dead)) { HUD.Toast("你還沒有部下可以指揮"); return; } if (AimSpot(out var q)) Command(HUD.Picked, GoTo, q); else HUD.Toast("那裡走不過去");
     }
 }
 

@@ -147,3 +147,20 @@ def FuelTank():
     p.cyl((0, .1, .08), (0, .1, .42), .05, C("8a3326"), seg=10)
     p.box((0, .02, .27), (.36, .05, .04), TIRON)
     return [p]
+
+
+@model
+def Launcher():
+    p = Part("Launcher")
+    p.cyl((0, -.02, .03), (0, -.58, .03), .042, TIRON, seg=14)
+    p.cyl((0, -.54, .03), (0, -.62, .03), .05, BLACK, seg=14)
+    p.cyl((0, .1, .0), (0, -.1, .0), .085, TIRON, seg=16)
+    for i in range(6):
+        a = i * math.pi / 3
+        p.cyl((math.cos(a) * .055, -.105, math.sin(a) * .055), (math.cos(a) * .055, -.11, math.sin(a) * .055), .02, C("b08a3a"), seg=8)
+    p.box((0, .02, -.12), (.035, .06, .15), WOOD, (-14, 0, 0))
+    p.box((0, -.3, -.04), (.05, .2, .06), WOOD)
+    p.box((0, .3, -.03), (.045, .36, .1), WOOD, (8, 0, 0))
+    p.box((0, .49, -.06), (.05, .03, .14), BLACK, (8, 0, 0))
+    p.box((0, -.5, .09), (.012, .03, .05), C("b08a3a"))
+    return [p]
