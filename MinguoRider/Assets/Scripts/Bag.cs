@@ -14,11 +14,11 @@ public static class Item
     public static string Name(int i) => IsGear(i) ? G(i).name : W(i).name;
     public static int Tier(int i) => IsGear(i) ? 0 : W(i).tier;
     /// <summary>商人收購二手貨的價錢，遠低於新品。</summary>
-    public static int Price(int i) => IsGear(i) ? G(i).price / 2 : W(i).tier == 2 ? 600 : (W(i).tier == 1 ? Fine : Plain)[W(i).kind];
+    public static int Price(int i) => IsGear(i) ? G(i).price / 2 : W(i).price > 0 ? W(i).price / 5 : W(i).tier == 2 ? 600 : (W(i).tier == 1 ? Fine : Plain)[W(i).kind];
     public static string Text(int i)
     {
         if (IsGear(i)) return $"{Gear.Slot[G(i).slot]}　{G(i).Text}";
-        var w = W(i); return $"{(w.ranged ? "槍械" : "刀槍")}　傷害 {w.dmg:0}" + (w.ranged ? $"　彈匣 {w.mag} 發　射程 {w.range:0} 公尺" : $"　長度 {w.reach:0.0} 公尺");
+        var w = W(i); return $"{(w.ranged ? "槍械" : "刀槍")}　傷害 {w.dmg:0}{(w.pellets > 1 ? "×" + w.pellets : "")}{(w.auto ? "　連發" : "")}" + (w.ranged ? $"　彈匣 {w.mag} 發　射程 {w.range:0} 公尺" : $"　長度 {w.reach:0.0} 公尺");
     }
 }
 
@@ -74,6 +74,9 @@ public partial class Player
         HUD.Toast((n.tier == 2 ? "獲得傳奇武器！" : "獲得") + n.name + $"（按 {n.kind + 1} 使用）"); Sfx.Play(n.tier == 2 ? "gong" : "clang", transform.position, .7f);
         return true;
     }
+
+    /// <summary>花錢買的一定直接拿在手上，舊的收起來。</summary>
+    public void Buy(Weapon n) { var old = slots[n.kind]; if (n.ranged) reserve[n.kind] += n.mag * 2; Hold(n); ammo[n.kind] = n.mag; if (old != null) PutAway(old.Id); }
 
     void Hold(Weapon n) { slots[n.kind] = n; ammo[n.kind] = Mathf.Min(ammo[n.kind], n.mag); SetSlot(n.kind); }
 
@@ -214,15 +217,14 @@ public partial class HUD
         var r = CellRect(src, c); int i = Index(src, c), it = p.At(src, i); bool sel = src == selSrc && i == selIdx && it >= 0, hover = it >= 0 && r.Contains(Event.current.mousePosition);
         Box(r.x - 2, r.y - 2, r.width + 4, r.height + 4, sel ? Gold : new Color(.35f, .29f, .22f, on ? 1 : .3f)); Box(r.x, r.y, r.width, r.height, hover ? new Color(.33f, .24f, .17f) : new Color(.16f, .13f, .1f, 1));
         if (it < 0) { if (src < 2) Label(r.x, r.y, r.width, r.height, src == 0 ? new[] { "刀", "長槍", "步槍", "手槍" }[i] : Gear.Slot[i], center, new Color(1, 1, 1, .22f)); return; }
-        if (Item.IsGear(it)) { Label(r.x, r.y + 4, r.width, 70, Gear.Slot[Item.G(it).slot].Substring(0, 1), Center(big), new Color(.85f, .72f, .5f)); big.alignment = TextAnchor.MiddleLeft; }
-        else GUI.DrawTexture(new Rect(r.x + 14, r.y + 2, 84, 84), Icon(Item.W(it).model));
+        GUI.DrawTexture(new Rect(r.x + 14, r.y + 2, 84, 84), Icon(Item.IsGear(it) ? "Gear" + (it - Item.GearBase) : Item.W(it).model, Item.IsGear(it)));
         small.alignment = TextAnchor.MiddleCenter; Label(r.x, r.y + 82, r.width, 28, Item.Name(it).Replace("傳奇・", ""), small, TierColor(it));
         if (buyer) { small.alignment = TextAnchor.UpperRight; Label(r.x, r.y + 2, r.width - 6, 24, Item.Price(it).ToString(), small, Gold); }
         small.alignment = TextAnchor.UpperLeft;
     }
 
     /// <summary>用一台臨時相機把武器模型拍成圖示，每種只拍一次。</summary>
-    static RenderTexture Icon(string model)
+    static RenderTexture Icon(string model, bool wear = false)
     {
         if (icons.TryGetValue(model, out var t) && t && t.IsCreated()) return t;
         t = new RenderTexture(168, 168, 16, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -230,9 +232,11 @@ public partial class HUD
         var rs = go.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); var e = b.extents;
         // 沿最薄的方向看過去，讓最長的方向斜放在格子裡
         int thin = e.x <= e.y && e.x <= e.z ? 0 : e.y <= e.z ? 1 : 2, lng = e.x >= e.y && e.x >= e.z ? 0 : e.y >= e.z ? 1 : 2; Vector3 look = Vector3.zero, along = Vector3.zero; look[thin] = 1; along[lng] = 1;
-        var c = new GameObject("IconCam").AddComponent<Camera>(); c.enabled = false; c.orthographic = true; c.orthographicSize = Mathf.Max(e.x, e.y, e.z) * .8f; c.cullingMask = 1 << layer; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.16f, .13f, .1f, 1);
-        c.nearClipPlane = .1f; c.farClipPlane = 20; c.transform.SetPositionAndRotation(b.center - look * 8, Quaternion.LookRotation(look, along) * Quaternion.Euler(0, 0, 45));
-        var l = new GameObject("IconLight").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.6f; l.cullingMask = 1 << layer; l.transform.rotation = c.transform.rotation * Quaternion.Euler(35, 25, 0);
+        if (wear) { look = new Vector3(.25f, -.2f, -1).normalized; along = Vector3.up; }      // 穿戴的東西從正前方看
+        float half = wear ? Mathf.Max(e.x, e.y) * 1.08f : (e[lng] + e[3 - lng - thin]) * .74f;
+        var c = new GameObject("IconCam").AddComponent<Camera>(); c.enabled = false; c.orthographic = true; c.orthographicSize = half; c.cullingMask = 1 << layer; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.16f, .13f, .1f, 1);
+        c.nearClipPlane = .1f; c.farClipPlane = 20; c.transform.SetPositionAndRotation(b.center - look * 8, Quaternion.LookRotation(look, along) * Quaternion.Euler(0, 0, wear ? 0 : 45));
+        var l = new GameObject("IconLight").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.1f; l.cullingMask = 1 << layer; l.transform.rotation = c.transform.rotation * Quaternion.Euler(35, 25, 0);
         c.targetTexture = t; c.Render(); c.targetTexture = null;
         DestroyImmediate(go); DestroyImmediate(c.gameObject); DestroyImmediate(l.gameObject); icons[model] = t; return t;
     }

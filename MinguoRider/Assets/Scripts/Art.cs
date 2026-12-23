@@ -18,9 +18,8 @@ public static class Art
         var vs = Resources.Load<Shader>("Shaders/Vertex");
         var fx = Resources.Load<Shader>("Shaders/Fx");
         Static = new Material(vs) { enableInstancing = true };
-        Static.SetFloat("_Noise", .22f);
+        Static.SetFloat("_Noise", .24f); Style.Init();
         Dynamic = new Material(vs) { enableInstancing = true };
-        Dynamic.SetFloat("_Smooth", .25f);
         Water = new Material(fx); Water.SetFloat("_Water", 1);
         Line = new Material(fx);
         tints.Clear();
@@ -53,7 +52,7 @@ public static class Art
         var w = new GameObject(model);
         var inst = UnityEngine.Object.Instantiate(prefab, w.transform);
         inst.name = "Mesh";
-        foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.sharedMaterial = isStatic ? Static : Dynamic;
+        foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.sharedMaterial = r.name == "Leaves" || model == "Crop" ? Style.Leaf : isStatic ? Static : Dynamic;
         w.transform.SetParent(parent, false);
         w.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
         return w;

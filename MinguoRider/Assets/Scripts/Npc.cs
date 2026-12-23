@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -13,7 +14,7 @@ public class Npc : Actor
     Renderer[] rends;
     public override bool Mounted => horse != null;
 
-    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public Army army;
+    public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; List<GameObject> band; public Army army;
     public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null)
     {
         World.OnNav(pos, 12, out pos);
@@ -25,9 +26,17 @@ public class Npc : Actor
         n.ag.radius = .4f; n.ag.height = 1.9f; n.ag.acceleration = 14; n.ag.angularSpeed = 400; n.ag.updateRotation = false; n.ag.stoppingDistance = .4f;
         n.ag.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; n.ag.avoidancePriority = Random.Range(30, 70);
         if (mounted) n.Mount(coat ?? Horse.AnyCoat);
-        n.rends = go.GetComponentsInChildren<Renderer>();
+        n.rends = go.GetComponentsInChildren<Renderer>(); n.Band();
         n.think = Random.value * .4f;
         return n;
+    }
+
+    /// <summary>左臂的臂章，顏色就是所屬派系；加入玩家後換成義軍的橘色。</summary>
+    public void Band()
+    {
+        if (fac > Fac.Bandit || fac == Fac.Bandit) return;
+        if (band == null) { band = Attach("Armband"); rends = GetComponentsInChildren<Renderer>(); }
+        foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);
     }
 
     void Mount(string coat)
@@ -81,7 +90,7 @@ public class Npc : Actor
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
-        ag.speed = speed; ag.isStopped = false;
+        ag.speed = speed * speedMul; ag.isStopped = false;
         if ((ag.destination - p).sqrMagnitude > .6f) ag.SetDestination(p);
     }
     void Halt() { if (ag.enabled && ag.isOnNavMesh) ag.isStopped = true; }
@@ -176,13 +185,13 @@ public class Npc : Actor
         if (w.ranged)
         {
             if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; Halt(); return; }
-            float best = w.kind == 2 ? 34 : 17;
+            float best = w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
             if (!see) { aiming = false; if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
             Halt(); aiming = true;
             if (shot > 0) return;
-            shot = (w.rate * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : 1);
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f;
+            shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : 1);      // 連發槍打短點射
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f;
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload;
             return;

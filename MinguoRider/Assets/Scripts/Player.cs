@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>玩家：步行、騎馬、開車、近戰、射擊、鏡頭。</summary>
@@ -26,7 +27,7 @@ public partial class Player : Actor
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
-        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62;
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; c.AddComponent<Grade>(); c.AddComponent<GrassField>(); p.Dress();
         c.AddComponent<AudioListener>();
         c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
         return p;
@@ -42,7 +43,21 @@ public partial class Player : Actor
             if (k < 0) continue; var g = Gear.All[k];
             armor *= 1 - g.guard; maxHp += g.hp; meleeMul += g.melee; moveMul += g.speed; aimMul *= 1 - g.aim; reloadMul *= 1 - g.reload;
         }
-        hp = Mathf.Min(hp, maxHp);
+        hp = Mathf.Min(hp, maxHp); Dress();
+    }
+
+    // ------------------------------------------------------------ 外觀：穿什麼就看得到什麼
+    readonly List<GameObject>[] dress = new List<GameObject>[5]; readonly string[] look = new string[5];
+    public bool Looks(string model) => System.Array.IndexOf(look, model) >= 0 && dress[System.Array.IndexOf(look, model)].Count > 0;
+    void Dress()
+    {
+        if (rig == null) return;
+        for (int i = 0; i < 5; i++)
+        {
+            string m = worn[i] >= 0 ? "Gear" + worn[i] : i == 0 ? "GearHat" : null; if (look[i] == m) continue;
+            if (dress[i] != null) foreach (var g in dress[i]) Destroy(g);
+            look[i] = m; dress[i] = m == null ? new List<GameObject>() : Attach(m);
+        }
     }
 
     protected override bool CanHit(Actor a) => a.fac != Fac.Player;   // 玩家可以攻擊任何人（後果自負）
@@ -244,13 +259,13 @@ public partial class Player : Actor
             aiming = reloadT <= 0 && (Input.GetMouseButton(1) || Time.time < nextAtk + .25f && Input.GetMouseButton(0));
             blocking = false;
             if (Input.GetKeyDown(KeyCode.R)) Reload();
-            if (Input.GetMouseButtonDown(0) && Time.time > nextAtk && reloadT <= 0)
+            if ((w.auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0)) && Time.time > nextAtk && reloadT <= 0)
             {
                 if (ammo[slot] <= 0) { Reload(); return; }
                 aiming = true; ammo[slot]--; nextAtk = Time.time + w.rate;
                 float move = velocity.magnitude * (Mounted ? .16f : .25f);
                 Fire(AimPoint(), (Input.GetMouseButton(1) ? 0 : 1.5f) + move);
-                recoil += w.kind == 2 ? 2.4f : 1.2f;
+                recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f;
             }
             return;
         }

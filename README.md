@@ -23,9 +23,10 @@
 .\build_and_test.ps1
 ```
 
-重新產生模型：
+重新產生貼圖與模型：
 
 ```powershell
+blender --background --python blender\make_textures.py -- MinguoRider\Assets\Resources\Textures blender\preview
 blender --background --python blender\build_models.py -- MinguoRider\Assets\Resources\Models blender\preview
 ```
 

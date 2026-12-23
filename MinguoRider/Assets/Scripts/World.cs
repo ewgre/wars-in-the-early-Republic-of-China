@@ -120,24 +120,26 @@ public class World : MonoBehaviour
     void Terrain()
     {
         const int chunks = 16, n = 32; const float step = 100f / 32;
-        Color grassA = new Color(.42f, .45f, .25f), grassB = new Color(.53f, .5f, .3f), dirt = new Color(.55f, .45f, .32f),
+        Color grassA = new Color(.35f, .41f, .24f), grassB = new Color(.45f, .45f, .28f), dirt = new Color(.55f, .45f, .32f),
               road = new Color(.6f, .52f, .4f), rock = new Color(.45f, .43f, .4f), mud = new Color(.4f, .35f, .26f), stone = new Color(.5f, .49f, .46f);
         MapTex = new Texture2D(512, 512, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
 
+        Vector4 soil = default;      // 泥土、岩石、石板的比例，給地面貼圖用
         Color Col(float x, float z, float h, float slope)
         {
             float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7);
             var c = Color.Lerp(grassA, grassB, pn);
-            c = Color.Lerp(c, rock, SS(.35f, .7f, slope));
+            float k = SS(.35f, .7f, slope); soil = new Vector4(0, k, 0, 0); void Dirt(float q) { soil *= 1 - q; soil.x += q; }
+            c = Color.Lerp(c, rock, k);
             foreach (var s in Sites)
             {
                 float d = Vector2.Distance(V(x, z), s.c);
-                if (d < s.r) c = Color.Lerp(c, dirt, (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f);
+                if (d < s.r) { k = (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f; c = Color.Lerp(c, dirt, k); Dirt(k); }
             }
             float dr = Mathf.Abs(x - RiverX(z));
-            c = Color.Lerp(c, mud, 1 - SS(9, 15, dr));
-            c = Color.Lerp(c, road, 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f));
-            foreach (var s in Sites) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < 60 && az < 60 && (ax < 7 || az < 7)) c = stone; }
+            k = 1 - SS(9, 15, dr); c = Color.Lerp(c, mud, k); Dirt(k);
+            k = 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f); c = Color.Lerp(c, road, k); Dirt(k);
+            foreach (var s in Sites) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < 60 && az < 60 && (ax < 7 || az < 7)) { c = stone; soil = new Vector4(0, 0, 1, 0); } }
             return c;
         }
 
@@ -145,7 +147,7 @@ public class World : MonoBehaviour
             for (int cz = 0; cz < chunks; cz++)
             {
                 float ox = -Half + cx * n * step, oz = -Half + cz * n * step;
-                var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length];
+                var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length]; var mix = new Vector4[v.Length];
                 var tri = new int[n * n * 6];
                 for (int i = 0; i <= n; i++)
                     for (int j = 0; j <= n; j++)
@@ -154,7 +156,7 @@ public class World : MonoBehaviour
                         int k = i * (n + 1) + j;
                         v[k] = new Vector3(x, h, z);
                         nn[k] = new Vector3(H(x - 1, z) - H(x + 1, z), 2, H(x, z - 1) - H(x, z + 1)).normalized;
-                        col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0));
+                        col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0)); mix[k] = soil;
                     }
                 for (int i = 0, t = 0; i < n; i++)
                     for (int j = 0; j < n; j++, t += 6)
@@ -162,7 +164,7 @@ public class World : MonoBehaviour
                         int a = i * (n + 1) + j, b = a + n + 1;
                         tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = b; tri[t + 3] = b; tri[t + 4] = a + 1; tri[t + 5] = b + 1;
                     }
-                MeshObject("Ground", v, nn, col, tri, Art.Static, true);
+                MeshObject("Ground", v, nn, col, tri, Style.Ground, true).GetComponent<MeshFilter>().sharedMesh.SetUVs(0, mix);
             }
         for (int i = 0; i < 512; i++)
             for (int j = 0; j < 512; j++)
@@ -327,7 +329,7 @@ public class World : MonoBehaviour
 
     void Nature()
     {
-        string[] kinds = { "Pine", "Tree", "Tree", "Pine", "Rock" };
+        string[] kinds = { "Pine", "Tree", "TreeB", "Pine", "Rock" };
         int made = 0;
         for (int i = 0; i < 9000 && made < 1700; i++)
         {
@@ -346,41 +348,13 @@ public class World : MonoBehaviour
             for (int i = 0; i < 80; i++)
             {
                 float a = Random.value * 6.28f, d = Mathf.Sqrt(Random.Range(.03f, 1f)) * 88, x = f.x + Mathf.Cos(a) * d, z = f.y + Mathf.Sin(a) * d; if (RoadDist(x, z) < 8) continue;
-                var go = Put(Random.value < .7f ? "Pine" : "Tree", x, z, Random.value * 360, .1f, false, null, Random.Range(.9f, 1.6f)); var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2;
+                var go = Put(Random.value < .6f ? "Pine" : "TreeB", x, z, Random.value * 360, .1f, false, null, Random.Range(.9f, 1.6f)); var c = go.AddComponent<CapsuleCollider>(); c.radius = .3f; c.height = 5; c.center = Vector3.up * 2;
             }
         for (float z = -770; z < 770; z += 17)
         {
             float x = RiverX(z) + (Random.value < .5f ? -1 : 1) * Random.Range(15f, 19f);
             if (RoadDist(x, z) > 9) Put("Willow", x, z, Random.value * 360, .1f, false);
         }
-        // 草叢：每個區塊合成一個網格
-        const int g = 16; float cs = Half * 2 / g;
-        for (int cx = 0; cx < g; cx++)
-            for (int cz = 0; cz < g; cz++)
-            {
-                var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); var nn = new List<Vector3>();
-                for (int i = 0; i < 260; i++)
-                {
-                    float x = -Half + (cx + Random.value) * cs, z = -Half + (cz + Random.value) * cs;
-                    if (RoadDist(x, z) < 5 || Mathf.Abs(x - RiverX(z)) < 12 || Sites.Exists(s => s.kind == SiteKind.Town && Mathf.Max(Mathf.Abs(x - s.c.x), Mathf.Abs(z - s.c.y)) < 64)) continue;
-                    var p = At(x, z);
-                    var col = Color.Lerp(new Color(.4f, .45f, .22f), new Color(.62f, .56f, .32f), Random.value);
-                    for (int b = 0; b < 5; b++)
-                    {
-                        float a = Random.value * 6.28f, h = Random.Range(.25f, .6f);
-                        var o = p + new Vector3(Mathf.Cos(a * 3), 0, Mathf.Sin(a * 3)) * .2f; var side = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * .045f;
-                        int k = v.Count;
-                        v.Add(o - side); v.Add(o + side); v.Add(o + Vector3.up * h + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * .15f);
-                        c.Add(col * .7f); c.Add(col * .7f); c.Add(col);
-                        for (int q = 0; q < 3; q++) nn.Add(Vector3.up);
-                        t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 1 });
-                    }
-                }
-                if (v.Count == 0) continue;
-                for (int q = 0; q < c.Count; q++) { var k = c[q]; k.a = 1; c[q] = k; }
-                var go = MeshObject("Grass", v.ToArray(), nn.ToArray(), c.ToArray(), t.ToArray(), Art.Static, false);
-                go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            }
     }
 
     void BuildNav()
@@ -431,16 +405,16 @@ public class World : MonoBehaviour
         float day = SS(-.08f, .3f, y), dusk = Mathf.Clamp01(1 - Mathf.Abs(y - .08f) * 4);
         var dir = new Vector3(Mathf.Cos(a), Mathf.Max(Mathf.Abs(y), .12f), .45f).normalized;
         sun.transform.rotation = Quaternion.LookRotation(-dir);
-        sun.color = Color.Lerp(Color.Lerp(new Color(.45f, .55f, .8f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .7f);
-        sun.intensity = Mathf.Lerp(.22f, 1.25f, day);
-        var top = Color.Lerp(new Color(.015f, .025f, .06f), new Color(.2f, .38f, .62f), day);
-        var hor = Color.Lerp(Color.Lerp(new Color(.05f, .07f, .12f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .6f);
+        sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .7f);
+        sun.intensity = Mathf.Lerp(.62f, 1.4f, day);
+        var top = Color.Lerp(new Color(.04f, .06f, .13f), new Color(.2f, .38f, .62f), day);
+        var hor = Color.Lerp(Color.Lerp(new Color(.12f, .16f, .25f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .6f);
         Shader.SetGlobalColor("_SkyTop", top); Shader.SetGlobalColor("_SkyHor", hor);
         Shader.SetGlobalColor("_SkySun", sun.color * Mathf.Lerp(.35f, 1, day)); Shader.SetGlobalVector("_SunDir", dir);
         Shader.SetGlobalFloat("_MinguoNight", 1 - day);
-        RenderSettings.ambientSkyColor = Color.Lerp(new Color(.13f, .16f, .25f), new Color(.5f, .56f, .62f), day);
-        RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.1f, .11f, .16f), new Color(.45f, .44f, .4f), day);
-        RenderSettings.ambientGroundColor = Color.Lerp(new Color(.05f, .05f, .07f), new Color(.24f, .21f, .17f), day);
+        RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .4f, .54f), new Color(.5f, .56f, .62f), day);
+        RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.45f, .44f, .4f), day);
+        RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.24f, .21f, .17f), day);
         RenderSettings.fogColor = hor; RenderSettings.fogStartDistance = 70; RenderSettings.fogEndDistance = 470;
         var cam = Camera.main; foreach (var l in lamps) { l.intensity = (1 - day) * 1.8f; l.enabled = day < .95f && cam && (cam.transform.position - l.transform.position).sqrMagnitude < 200 * 200; }
         foreach (var s in Sites) if (s.cloth) s.cloth.rotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 1.3f) * 9, 0) * s.clothRest;

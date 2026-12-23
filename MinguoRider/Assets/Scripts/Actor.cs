@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>kind：0 刀 1 槍 2 步槍 3 手槍。tier：0 普通 1 精良 2 傳奇。</summary>
 public class Weapon
 {
-    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole; public float dmg, reach, rate, spread, reload, range;
+    public string name, model, sound; public int kind, tier, sweep = 2, mag; public bool ranged, pole, auto; public int pellets = 1, price; public float dmg, reach, rate, spread, reload, range;
     public static readonly Weapon Dadao = new Weapon { kind = 0, name = "大刀", model = "Dadao", dmg = 38, reach = 2.1f, rate = .55f };
     public static readonly Weapon Spear = new Weapon { kind = 1, name = "長槍", model = "Spear", dmg = 32, reach = 3.1f, rate = .7f, pole = true };
     public static readonly Weapon Rifle = new Weapon { kind = 2, name = "步槍", model = "Rifle", sound = "rifle", ranged = true, dmg = 62, rate = 1.15f, spread = .35f, mag = 5, reload = 2.4f, range = 190 };
@@ -19,7 +19,18 @@ public class Weapon
         Dadao, Spear, Rifle, Pistol, Fine(0), Fine(1), Fine(2), Fine(3),
         Epic(0, "傳奇・斬馬", 3.2f, .5f, 8, .7f, 0), Epic(1, "傳奇・龍膽", 3.4f, .5f, 6, .9f, 0), Epic(2, "傳奇・百步穿楊", 3, .4f, 2, 0, 10), Epic(3, "傳奇・雙喜", 2.6f, .6f, 2, 0, 20),
         Epic(0, "傳奇・鬼頭", 4, .7f, 5, .4f, 0), Epic(1, "傳奇・瀝泉", 3, .35f, 6, .7f, 0), Epic(2, "傳奇・破軍", 4, .6f, 2, 0, 8), Epic(3, "傳奇・火蓮", 2, .4f, 2, 0, 30),
-        Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16)
+        Epic(0, "傳奇・龍雀", 2.8f, .3f, 10, .6f, 0), Epic(1, "傳奇・丈八", 3.8f, .6f, 8, 1.4f, 0), Epic(2, "傳奇・驚雷", 2.6f, .25f, 2, 0, 15), Epic(3, "傳奇・追魂", 3.4f, .8f, 2, 0, 16),
+        // 20 起：各地的特色武器
+        new Weapon { kind = 0, tier = 1, price = 190, name = "太刀", model = "Katana", dmg = 46, reach = 2.25f, rate = .4f },
+        new Weapon { kind = 0, price = 110, name = "大斧", model = "Axe", dmg = 64, reach = 2, rate = .95f, sweep = 3 },
+        new Weapon { kind = 1, price = 60, name = "鐵頭棍", model = "Staff", dmg = 30, reach = 2.7f, rate = .48f, sweep = 3, pole = true },
+        new Weapon { kind = 1, tier = 1, price = 210, name = "關刀", model = "Guandao", dmg = 50, reach = 3, rate = .85f, sweep = 5, pole = true },
+        new Weapon { kind = 2, tier = 1, price = 950, name = "三八式步槍", model = "Type38", sound = "rifle", ranged = true, dmg = 72, rate = 1.1f, spread = .18f, mag = 5, reload = 2.1f, range = 230 },
+        new Weapon { kind = 2, price = 380, name = "雙管獵槍", model = "Shotgun", sound = "rifle", ranged = true, dmg = 17, pellets = 8, rate = .45f, spread = 4, mag = 2, reload = 2.2f, range = 48 },
+        new Weapon { kind = 2, tier = 1, price = 1500, name = "花機關", model = "Smg", sound = "pistol", ranged = true, auto = true, dmg = 19, rate = .1f, spread = 2.2f, mag = 32, reload = 2.6f, range = 90 },
+        new Weapon { kind = 2, tier = 1, price = 2400, name = "捷克式機槍", model = "Lmg", sound = "rifle", ranged = true, auto = true, dmg = 38, rate = .13f, spread = 1.1f, mag = 20, reload = 3, range = 190 },
+        new Weapon { kind = 3, price = 360, name = "左輪手槍", model = "Revolver", sound = "pistol", ranged = true, dmg = 42, rate = .38f, spread = 1, mag = 6, reload = 2.2f, range = 80 },
+        new Weapon { kind = 3, price = 330, name = "南部手槍", model = "Nambu", sound = "pistol", ranged = true, dmg = 30, rate = .24f, spread = .7f, mag = 8, reload = 1.5f, range = 95 }
     };
     public int Id => System.Array.IndexOf(All, this);
 }
@@ -68,6 +79,18 @@ public abstract class Actor : MonoBehaviour
         weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
         weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
         Art.SetLayer(weaponGo, Art.ActorLayer);
+    }
+
+    /// <summary>把穿戴模型的各個零件掛到同名的關節上，會跟著身體動。</summary>
+    protected List<GameObject> Attach(string model)
+    {
+        var l = new List<GameObject>(); var go = Art.Spawn(model, body.position); Art.SetLayer(go, Art.ActorLayer);
+        foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+        {
+            var b = System.Array.Find(rig.bone, x => x.name == mf.name); if (!b) continue;
+            var t = mf.transform; t.SetParent(b, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = Vector3.one; l.Add(t.gameObject);
+        }
+        Destroy(go); return l;
     }
 
     // ------------------------------------------------------------ 傷害
@@ -135,30 +158,33 @@ public abstract class Actor : MonoBehaviour
     protected void Fire(Vector3 target, float extraSpread)
     {
         var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
-        var dir = Quaternion.LookRotation(target - o) * Quaternion.Euler(Random.insideUnitCircle * ((w.spread + extraSpread) * aimMul)) * Vector3.forward;
-        var end = o + dir * w.range;
-        var hits = Physics.RaycastAll(o, dir, w.range);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        foreach (var h in hits)
+        for (int s = 0; s < w.pellets; s++)      // 獵槍一次打出多顆彈丸
         {
-            var a = h.collider.GetComponentInParent<Actor>();
-            var hr = h.collider.GetComponentInParent<Horse>();
-            var v = h.collider.GetComponentInParent<Vehicle>();
-            if (a == this || (hr && hr.rider == this) || (v && v.driver == this)) continue;
-            if (a)
+            var dir = Quaternion.LookRotation(target - o) * Quaternion.Euler(Random.insideUnitCircle * ((w.spread + extraSpread) * aimMul)) * Vector3.forward;
+            var end = o + dir * w.range;
+            var hits = Physics.RaycastAll(o, dir, w.range);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var h in hits)
             {
-                if (a.dead || !(this is Player || CanHit(a))) continue;
-                bool head = h.point.y > a.body.position.y + 1.5f;
-                a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir);
-                if (head && this is Player) HUD.Toast("爆頭！");
+                var a = h.collider.GetComponentInParent<Actor>();
+                var hr = h.collider.GetComponentInParent<Horse>();
+                var v = h.collider.GetComponentInParent<Vehicle>();
+                if (a == this || (hr && hr.rider == this) || (v && v.driver == this)) continue;
+                if (a)
+                {
+                    if (a.dead || !(this is Player || CanHit(a))) continue;
+                    bool head = h.point.y > a.body.position.y + 1.5f;
+                    a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir);
+                    if (head && s == 0 && this is Player) HUD.Toast("爆頭！");
+                }
+                else if (hr) hr.Damage(w.dmg, this);
+                else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
+                else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), w.pellets > 1 ? 2 : 6, .25f, 1.3f, .6f);
+                end = h.point;
+                break;
             }
-            else if (hr) hr.Damage(w.dmg, this);
-            else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
-            else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), 6, .25f, 1.3f, .6f);
-            end = h.point;
-            break;
+            Art.Tracer(o, end);
         }
-        Art.Tracer(o, end);
         Sfx.Play(w.sound, o);
         Game.Noise(transform.position);
     }

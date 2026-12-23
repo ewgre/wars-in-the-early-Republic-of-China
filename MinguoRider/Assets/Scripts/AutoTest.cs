@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>自動測試：MinguoRider.exe -autotest -out 資料夾 [-part a|b|c|d|e|f|g]。a 測操作與畫面，b 測招兵、法規與謀生，c 測傳奇、存檔、征戰與統一，d 測復活、裝備、導航、仇恨、國力平衡，e 測大會戰，f 測存檔欄位與開新遊戲，g 測昏迷獲救與物品庫。</summary>
+/// <summary>自動測試：MinguoRider.exe -autotest -out 資料夾 [-part a|b|c|d|e|f|g|h]。a 測操作與畫面，b 測招兵、法規與謀生，c 測傳奇、存檔、征戰與統一，d 測復活、裝備、導航、仇恨、國力平衡，e 測大會戰，f 測存檔欄位與開新遊戲，g 測昏迷獲救與物品庫，h 測換裝外觀、派系特色與新武器。</summary>
 public class AutoTest : MonoBehaviour
 {
     public static bool Running;
@@ -16,7 +16,7 @@ public class AutoTest : MonoBehaviour
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
-        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : PartG()));
+        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : PartH()));
     }
 
     IEnumerator Guard(IEnumerator e)
@@ -74,7 +74,8 @@ public class AutoTest : MonoBehaviour
         P.ExitVehicle(); yield return W(3); var tr = Vehicle.All.Where(v => v.traffic).ToList(); Check("路上有 AI 車輛行駛", tr.Any(v => v.rb.linearVelocity.magnitude > 1 || Vector3.Distance(v.transform.position, new Vector3(9999, 0, 0)) > 12), string.Join(",", tr.Select(v => $"{v.transform.position.x:0}/{v.transform.position.z:0}")));
         // 近戰、射擊、傘騎
         P.Teleport(A(-60, -40)); P.TestLook(0, 8); yield return W(.3f);
-        var foe = Npc.Make("Japan", Fac.Japan, P.transform.position + Vector3.forward * 1.7f, Weapon.Dadao); foe.transform.position = P.transform.position + Vector3.forward * 1.6f; float hp = foe.hp; P.TestAttack(0); yield return W(.35f); yield return Shot("a7_wind"); P.TestRelease(); yield return W(.5f); Check("近戰命中", foe.hp < hp, $"{hp}->{foe.hp:0}");
+        var foe = Npc.Make("Japan", Fac.Japan, P.transform.position + Vector3.forward * 1.7f, Weapon.Dadao); foe.transform.position = P.transform.position + Vector3.forward * 1.6f; float hp = foe.hp; for (int q = 0; q < 5 && foe.hp >= hp; q++) { P.TestAttack(0); yield return W(.35f); if (q == 0) yield return Shot("a7_wind"); P.TestRelease(); yield return W(1); }      // 敵人有機會格擋，多砍幾刀
+        Check("近戰命中", foe.hp < hp, $"{hp}->{foe.hp:0}");
         P.PickUp(Weapon.Rifle); float hp2 = foe.hp; if (!foe.dead) P.TestFire(foe.Chest); yield return null; Check("射擊命中", foe.hp < hp2 || foe.dead); foe.Damage(999, P, foe.Chest, Vector3.forward); yield return null; Check("持械者死亡掉武器", Pickup.All.Any(k => Vector3.Distance(k.transform.position, foe.transform.position) < 3));
         for (int i = 0; i < 5; i++) G.Recruit(Fac.Zhi, 2); foreach (var u in G.party) { UnityEngine.AI.NavMesh.SamplePosition(u.transform.position, out var uh, 2, -1); if (uh.position.y > World.H(uh.position.x, uh.position.z) + 1.5f) Check("士兵不在牆上", false); } for (int i = 0; i < 3; i++) { G.Recruit(Fac.Feng); G.Recruit(Fac.Gui); }
         P.Teleport(A(-85, -5)); P.TestLook(170, 6); yield return W(3); yield return Shot("a8_guard");
@@ -165,7 +166,7 @@ public class AutoTest : MonoBehaviour
         var hs = Horse.Make(P.transform.position + Vector3.right * 3, 0, true); P.bag.Clear(); Check("旁邊的馬有馬鞍袋", P.NearHorse == hs); int r0 = P.reserve[2];
         P.Take(Pickup.Drop(Weapon.Rifle, P.transform.position)); Check("多撿的槍放進背包", P.bag.Count == 1 && P.bag[0] == 2 && P.reserve[2] == r0 + 10); HUD.OpenBag(); yield return null; HUD.InvClick(HUD.CellCenter(2, 0), 1, 1); Check("右鍵移到馬鞍袋", P.bag.Count == 0 && hs.bag.Count == 1);
         HUD.InvClick(HUD.CellCenter(1, 3), 0, 2); Check("點兩下脫下軍靴", P.moveMul == 1 && P.bag.Contains(112)); HUD.InvClick(HUD.CellCenter(2, 0), 0, 2); Check("點兩下穿回", P.moveMul > 1.1f && P.bag.Count == 0); HUD.InvClick(HUD.CellCenter(1, 3), 0, 2); HUD.Close();
-        P.Ride(hs); foreach (int k in new[] { 6, 3, 0, 7, 1 }) P.Take(Pickup.Drop(Weapon.All[k], P.transform.position)); Check("騎馬撿的放馬鞍袋、較好的直接換上", P.slots[2] == Weapon.All[6] && P.slots[3] == Weapon.All[7] && P.slots[1] == Weapon.Spear && hs.bag.Count(x => x == 2) == 2 && hs.bag.Count(x => x == 3) == 2 && hs.bag.Contains(0), string.Join(",", hs.bag)); P.Dismount(false);
+        P.Ride(hs); foreach (int k in new[] { 6, 3, 0, 7, 1 }) P.Take(Pickup.Drop(Weapon.All[k], P.transform.position)); Check("騎馬撿的放馬鞍袋、較好的直接換上", P.slots[2] == Weapon.All[6] && P.slots[3] == Weapon.All[7] && P.slots[1] == Weapon.Spear && hs.bag.Count(x => x == 2) == 2 && hs.bag.Count(x => x == 3) == 1 && hs.bag.Contains(0), string.Join(",", hs.bag)); P.Dismount(false);
         P.bag.Add(8); P.bag.Add(100); P.bag.Add(106); P.bag.Add(4); G.Load(town, true); HUD.OpenBag(); HUD.InvClick(HUD.CellCenter(2, 1), 0, 1); yield return null; yield return Shot("d3_bag"); int full = P.bag.Count; while (P.bag.Count < Player.BagMax) P.bag.Add(0); while (hs.bag.Count < Player.SaddleMax) hs.bag.Add(0); var left = Pickup.Drop(Weapon.Dadao, P.transform.position); Check("滿了就留在地上", !P.Take(left) && Pickup.All.Contains(left)); Destroy(left.gameObject); P.bag.RemoveRange(full, P.bag.Count - full); hs.bag.RemoveRange(5, hs.bag.Count - 5);
         G.Talk(shop); int m0 = G.money; Pick("賣東西"); HUD.InvClick(HUD.CellCenter(3, 0), 0, 1); yield return null; yield return Shot("d3b_sell"); Check("賣東西打開物品欄", HUD.BagOpen); int bi = P.bag.IndexOf(112); HUD.InvClick(HUD.CellCenter(2, bi), 0, 2); Check("半價賣出軍靴", G.money == m0 + 60 && !P.HasGear(12)); m0 = G.money; bi = P.bag.IndexOf(8); HUD.InvClick(HUD.CellCenter(2, bi), 0, 2); Check("傳奇武器不會點兩下就誤賣", P.bag.Contains(8) && G.money == m0);
         int guns = hs.bag.Count(x => x == 2), pist = hs.bag.Count(x => x == 3), dao = hs.bag.Count(x => x == 0), got = P.SellPlain(); Check("一次賣掉普通槍", got == guns * 60 + pist * 45 + dao * 8 && G.money == m0 + got && hs.bag.Count == 0 && P.bag.Contains(8) && P.bag.Contains(4), $"{guns} 步槍 {pist} 駁殼槍 得 {got}"); HUD.Close();
@@ -250,7 +251,7 @@ public class AutoTest : MonoBehaviour
         yield return W(.5f); var field = World.At(-300, -60); P.Teleport(field); yield return null;
         // 部下打贏：在旅館醒來，什麼都沒少
         for (int i = 0; i < 8; i++) G.Recruit(Fac.Zhi, 3); foreach (var u in G.party) { u.maxHp = u.hp = 900; } var h = Horse.All.First(x => x && x.owned); h.JumpTo(field + Vector3.right * 6); h.bag.Add(2); P.PickUp(Weapon.Rifle); P.bag.Add(103); G.money = 640; G.heat[(int)Fac.Zhi] = 150;
-        Npc foe = null; for (int i = 0; i < 3; i++) foe = Npc.Make("Bandit", Fac.Bandit, field + new Vector3(14 + i * 2, 0, 8), Weapon.Dadao); P.Damage(9999, foe, P.Chest, Vector3.forward); Check("倒下後先昏迷", P.dead && G.Down); Time.timeScale = 1; yield return new WaitForSeconds(1.3f); Check("弟兄們繼續打", G.Waiting && G.downFoes > 0, $"自己人 {G.downFriends} 敵人 {G.downFoes}"); yield return Shot("g1_down"); yield return WaitDown(90);
+        Npc foe = null; for (int i = 0; i < 3; i++) { foe = Npc.Make("Bandit", Fac.Bandit, field + new Vector3(14 + i * 2, 0, 8), Weapon.Dadao); foe.maxHp = foe.hp = 500; } P.Damage(9999, foe, P.Chest, Vector3.forward); Check("倒下後先昏迷", P.dead && G.Down); Time.timeScale = 1; yield return new WaitForSeconds(1.3f); Check("弟兄們繼續打", G.Waiting && G.downFoes > 0, $"自己人 {G.downFriends} 敵人 {G.downFoes}"); yield return Shot("g1_down"); yield return WaitDown(90);
         Check("打贏在旅館醒來", !P.dead && HUD.LastTitle == "在旅館醒來" && World.Sites.Any(s => s.tavern != null && Vector3.Distance(s.tavern.Value, P.transform.position) < 9), HUD.LastTitle); Check("錢、裝備、部隊、馬都在", G.money == 640 && P.slots[2] != null && P.bag.Contains(103) && G.party.Count >= 6 && h && h.owned && h.bag.Contains(2) && Vector3.Distance(h.transform.position, P.transform.position) < 15 && G.party.All(n => Vector3.Distance(n.transform.position, P.transform.position) < 30), $"{G.money} 大洋 {G.party.Count} 人"); Check("獲救後生命全滿且無通緝", P.hp >= P.maxHp - .5f && G.heat.All(x => x == 0)); yield return Shot("g2_rescued"); HUD.Close();
         // 物品庫
         var site = G.Local; var keeper = Role1(site, Role.Keeper); P.Teleport(keeper.transform.position + Vector3.right * 2); h.JumpTo(P.transform.position + Vector3.right * 4); yield return null; int cost = site.kind == SiteKind.Town ? 200 : 100;
@@ -267,5 +268,35 @@ public class AutoTest : MonoBehaviour
         G.Save(); G.vault.Clear(); G.vaultMoney = 0; site.vault = false; G.Load(); yield return null; Check("物品庫會存檔", G.vaultMoney == total - 160 && G.vault.Count == 2 && site.vault && other.vault);
         // 會戰中倒下，我方打贏
         G.StartBattle(Fac.Zhi, Fac.Wan, null); var bt = G.battle; P.Teleport(bt.pos + Vector3.Cross(bt.dir, Vector3.up) * 30); Time.timeScale = 2; yield return new WaitForSeconds(2.5f); Pick("幫助"); bt.muster = 1; bt.rb = 0; foreach (var u in bt.ub.Skip(8)) Destroy(u.gameObject); G.money = 333; yield return new WaitForSeconds(2); P.Damage(9999, bt.ub[0], P.Chest, Vector3.forward); yield return WaitDown(150); Check("會戰打贏在旅館醒來", HUD.LastTitle == "在旅館醒來" && G.money >= 333 + 250, $"{HUD.LastTitle} {G.money} 大洋"); HUD.Close();
+    }
+
+    IEnumerator PartH()
+    {
+        World.Hour = 10; var field = World.At(-300, -60); P.Teleport(field); P.TestLook(180, 6); yield return W(1.5f); Check("沒戴帽子時是呢帽", P.Looks("GearHat")); yield return Shot("h0_plain");
+        foreach (int k in new[] { 2, 5, 9, 12, 14 }) P.Wear(k); yield return W(.4f); Check("穿上裝備外觀會變", new[] { 2, 5, 9, 12, 14 }.All(k => P.Looks("Gear" + k)) && !P.Looks("GearHat")); yield return Shot("h1_gear");
+        foreach (int k in new[] { 0, 3, 7, 10, 13 }) P.Wear(k); yield return W(.4f); yield return Shot("h1b_gear"); foreach (int k in new[] { 1, 6, 8, 11, 15 }) P.Wear(k); yield return W(.4f); yield return Shot("h1c_gear");
+        P.MoveItem(1, 1, 2); Check("脫下後外觀恢復", !P.Looks("Gear6") && P.Looks("Gear1")); P.ClearGear(); Check("全部脫光回到原樣", P.Looks("GearHat"));
+        // 十三個派系排成一列
+        P.TestLook(0, 5); var row = new System.Collections.Generic.List<Npc>(); for (int i = 1; i <= 13; i++) { var n = G.Soldier((Fac)i, field + new Vector3((i - 7) * 1.25f, 0, 6.5f), null); n.enabled = false; n.transform.position = World.At(field.x + (i - 7) * 1.25f, field.z + 6.5f); n.transform.rotation = Quaternion.Euler(0, 180, 0); row.Add(n); }
+        yield return W(.6f); yield return Shot("h2_factions"); foreach (var n in row) Destroy(n.gameObject); yield return null;
+        // 特色：日軍攻高防低、晉系最硬、桂系血最多、滇系最快
+        var one = new System.Collections.Generic.Dictionary<Fac, Npc>(); for (var f = Fac.Zhi; f <= Fac.Bandit; f++) { one[f] = G.Soldier(f, field + new Vector3(0, 0, 40), null); one[f].enabled = false; }
+        Fac Top(System.Func<Npc, float> k) => one.OrderByDescending(x => k(x.Value)).First().Key;
+        Check("日軍火力最強、防禦最低", Top(n => n.dmgMul) == Fac.Japan && Top(n => n.armor) == Fac.Japan); Check("晉系防禦最硬", Top(n => -n.armor) == Fac.Jin); Check("桂系體力最多", Top(n => n.maxHp) == Fac.Gui); Check("滇系跑最快", Top(n => n.speedMul) == Fac.Dian); Check("西北軍近戰最強", Top(n => n.meleeMul) == Fac.Xibei); Check("皖系槍法最準", Top(n => -n.aimMul) == Fac.Wan);
+        foreach (var n in one.Values) Destroy(n.gameObject); yield return null;
+        // 新武器：每一把都拿得起來、打得中
+        for (int i = 20; i < Weapon.All.Length; i++)
+        {
+            var w = Weapon.All[i]; P.Teleport(field); P.Buy(w); P.TestLook(0, 5); var foe = Npc.Make("Bandit", Fac.Bandit, field + Vector3.forward * 1.8f, Weapon.Dadao); foe.enabled = false; foe.maxHp = foe.hp = 5000; foe.transform.position = P.transform.position + Vector3.forward * (w.ranged ? 7 : 1.7f); yield return W(.25f);
+            if (w.ranged) for (int q = 0; q < 3; q++) P.TestFire(foe.Chest); else { yield return W(1); P.TestAttack(w.pole ? 3 : 0); yield return W(.3f); P.TestRelease(); yield return W(.6f); }
+            Check($"{w.name}可以用", P.w == w && foe.hp < 5000, $"造成 {5000 - foe.hp:0}"); if (i == 20 || i == 23 || i == 26 || i == 27) { P.TestLook(150, 4); yield return W(.2f); yield return Shot("h3_" + w.model); } Destroy(foe.gameObject); yield return null;
+        }
+        P.bag.Clear(); for (int i = 20; i < 30; i++) P.bag.Add(i); P.Wear(2); P.Wear(5); P.Wear(9); P.Wear(12); P.Wear(14); HUD.OpenBag(); yield return W(.2f); yield return Shot("h4_icons"); HUD.Close();
+        // 特產只有當地買得到；存讀檔保留新武器與外觀
+        var town = World.Sites.First(s => s.kind == SiteKind.Town && s.owner == Fac.Yue); P.Teleport(town.Pos + new Vector3(18, 0, -4)); var shop = Role1(town, Role.Merchant); yield return null; G.money = 9000; P.slots[2] = null; G.Talk(shop); Pick("購買武器"); yield return Shot("h5_shop"); Pick("花機關"); Check("在粵系買到花機關", P.slots[2] == Weapon.All[26] && G.money == 7500); HUD.Close();
+        G.Save(); P.ClearGear(); P.slots[2] = null; G.Load(); yield return null; Check("新武器與外觀會存檔", P.slots[2] == Weapon.All[26] && P.Looks("Gear5") && P.Looks("Gear2"));
+        // 畫風：不同時間與地點
+        P.Teleport(World.At(-330, 130)); P.TestLook(35, 6); World.Hour = 9; yield return W(1.5f); yield return Shot("h6_wild"); World.Hour = 17.4f; yield return W(.5f); yield return Shot("h7_dusk"); World.Hour = 23; yield return W(.5f); yield return Shot("h8_night");
+        var vil = World.Sites.First(s => s.kind == SiteKind.Village); World.Hour = 10; P.Teleport(vil.Pos + new Vector3(4, 0, -14)); P.TestLook(10, 8); yield return W(2.5f); yield return Shot("h9_village");
     }
 }

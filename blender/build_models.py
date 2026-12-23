@@ -52,7 +52,7 @@ class Part:
                 vs.append(c + m @ Vector((x * s[0] * k[0], y * s[1] * k[1], z * s[2])))
         return self.add(vs, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], col)
 
-    def tube(self, path, col, seg=10):
+    def tube(self, path, col, seg=10, fn=None):
         """path: [(中心, 半徑x, 半徑另一軸)]"""
         n = len(path)
         cs = [Vector(p[0]) for p in path]
@@ -64,7 +64,8 @@ class Part:
             b = t.cross(a)
             for k in range(seg):
                 w = 2 * math.pi * k / seg
-                vs.append(cs[i] + a * math.cos(w) * path[i][1] + b * math.sin(w) * path[i][2])
+                q = fn(w, i) if fn else 1
+                vs.append(cs[i] + a * math.cos(w) * path[i][1] * q + b * math.sin(w) * path[i][2] * q)
         for i in range(n - 1):
             for k in range(seg):
                 k2 = (k + 1) % seg
@@ -171,9 +172,59 @@ def model(fn):
     return fn
 
 
+# ---------------------------------------------------------------- 材質分類：顏色決定貼圖種類，編號寫進頂點色 alpha
+# 0 素面 1 布 2 皮膚 3 皮革 4 金屬 5 木 6 瓦 7 磚 8 灰泥 9 石塊 10 葉叢 11 稻草 12 毛髮 15 岩石
+MAT_OF = {}
+for _i, _s in {1: "7c2f26 a3946d a08d62 917f57 9c2d24", 2: "d9a67c c48f66 9c6250 a86c58 9a5a4a", 3: "5d3a22 6b4529 4d3220 5a3722 26211e 8a6a48 3a2a20",
+               4: "aab0b5 4a4d50 c79a3b c9c9c4 b8a26b 8d7a4c 7c8084 85898d 6b5730 555b4e", 5: "6b3f24 5c2f1a 7a5233 4a3122 7d2a20 5a3a22 5f2c22 5c2a20", 6: "4c5358 5d5236 7a6a54 4f6a55",
+               7: "7f7d78 6f7275 8a4636", 8: "cfc6b2 a5a39b a58a63 8f8d85 8e2f24", 9: "8a877f 95928a", 11: "b39a5c a68d52 bfa355 c7a765 b09458", 12: "1d1815", 15: "7d7a72"}.items():
+    for _h in _s.split():
+        MAT_OF[_h] = _i
+CUR = ""
+
+
+def mat_id(col):
+    h = "%02x%02x%02x" % tuple(int(round(c * 255)) for c in col[:3])
+    if h in MAT_OF:
+        return MAT_OF[h]
+    if CUR.startswith("Horse"):
+        return 12
+    if CUR in ("Car", "Truck", "Rickshaw", "Stall", "Jar", "Lamp", "Sandbag", "Pistol"):
+        return 0
+    if h == "201e1e":
+        return 1 if CUR in HUMANS else 5
+    if CUR in HUMANS or CUR in ("Dadao", "Spear", "Rifle", "Flag", "Tent", "Parasol", "Stage", "Katana", "Axe", "Staff", "Guandao") or CUR.startswith(("Gear", "Arm")):
+        return 1
+    return 8
+
+
+HUMANS = set()
+
+
+def build_leaves(p):
+    me = bpy.data.meshes.new(p.name)
+    me.from_pydata(p.v, [], p.f)
+    me.uv_layers.new(name="UV")
+    me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+    uv, ca = me.uv_layers["UV"], me.color_attributes["Col"]      # 兩層都建好才取用，否則舊參照會失效
+    for poly in me.polygons:
+        poly.use_smooth = True
+        for li in poly.loop_indices:
+            uv.data[li].uv = p.uv[li]
+            ca.data[li].color_srgb = p.c[poly.index]
+    me.normals_split_custom_set(p.n)
+    me.materials.append(MAT)
+    ob = bpy.data.objects.new(p.name, me)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
 def build(parts):
     objs = {}
     for p in parts:
+        if isinstance(p, Leaves):
+            objs[p.name] = (build_leaves(p), p)
+            continue
         me = bpy.data.meshes.new(p.name)
         me.from_pydata([v - p.pivot for v in p.v], [], p.f)
         bm = bmesh.new()
@@ -190,6 +241,8 @@ def build(parts):
         src = [d.value for d in me.attributes["c"].data]
         for poly in me.polygons:
             col = p.c[src[poly.index]]
+            if col[3] > .5:
+                col = (col[0], col[1], col[2], (255 - 8 * mat_id(col)) / 255)
             poly.use_smooth = True
             for li in poly.loop_indices:
                 ca.data[li].color_srgb = col
@@ -210,10 +263,10 @@ def human(coat, pants, shoes=BLACK, hat=None, hatc=None, belt=None, skirt=0, hai
     t = Part("Torso", (0, 0, .95))
     t.tube([((0, 0, .86), .165 * w, .125), ((0, 0, .98), .165 * w, .125), ((0, 0, 1.1), .15 * w, .115),
             ((0, -.01, 1.28), .19 * w, .135), ((0, 0, 1.4), .205 * w, .125), ((0, 0, 1.45), .175 * w, .105), ((0, 0, 1.49), .1, .085),
-            ((0, 0, 1.5), .06, .06)], coat, 14)
+            ((0, 0, 1.5), .06, .06)], coat, 20)
     if skirt:
         t.tube([((0, 0, 1.0), .168 * w, .13), ((0, 0, .9), .192, .15), ((0, 0, .9 - skirt * .5), .2, .165),
-                ((0, 0, .9 - skirt), .215, .19)], coat, 14)
+                ((0, 0, .9 - skirt), .22, .195)], coat, 32, lambda w, i: 1 + (0, .008, .025, .05)[i] * math.sin(w * 8 + i * .5))
     t.tube([((0, 0, 1.46), .075, .075), ((0, -.005, 1.56), .07, .07)], collar or coat, 10)
     t.cyl((0, 0, 1.5), (0, -.01, 1.6), .052, SKIN)
     if trim:
@@ -224,6 +277,9 @@ def human(coat, pants, shoes=BLACK, hat=None, hatc=None, belt=None, skirt=0, hai
         t.box((0, -.137, 1.03), (.06, .02, .05), GOLD)
         for s in (-1, 1):
             t.box((s * .1, -.13, 1.0), (.09, .06, .09), belt)
+            t.box((s * .085, -.133, 1.31), (.085, .022, .09), coat, (-4, 0, s * 8))          # 胸前口袋
+            t.box((s * .085, -.142, 1.352), (.092, .016, .022), coat, (-4, 0, s * 8))
+        t.box((0, -.138, 1.24), (.03, .014, .36), coat)
     if straps:
         t.box((0, -.128, 1.24), (.035, .03, .47), straps, (3, 38, 0))
         t.box((0, .122, 1.24), (.035, .03, .47), straps, (-3, 38, 0))
@@ -231,17 +287,9 @@ def human(coat, pants, shoes=BLACK, hat=None, hatc=None, belt=None, skirt=0, hai
         t.tube([((0, 0, 1.47), .11, .1), ((0, -.01, 1.52), .1, .1), ((0, 0, 1.56), .085, .085)], scarf, 10)
         t.box((.06, -.14, 1.36), (.08, .03, .26), scarf, (6, 0, 6))
     h = Part("Head", (0, 0, 1.55), "Torso")
-    h.tube([((0, -.03, 1.545), .035, .04), ((0, -.022, 1.57), .062, .075), ((0, -.01, 1.64), .08, .1),
-            ((0, 0, 1.71), .083, .102), ((0, .005, 1.765), .06, .075), ((0, .005, 1.785), .02, .025)], SKIN, 12)
-    h.box((0, -.115, 1.645), (.024, .035, .045), SKIN_D, (12, 0, 0), (.6, .5))
-    for s in (-1, 1):
-        h.box((s * .034, -.1, 1.672), (.03, .012, .012), BLACK)
-        h.box((s * .034, -.103, 1.696), (.038, .012, .009), HAIR, (0, s * 6, 0))
-        h.ball((s * .083, .005, 1.65), (.014, .025, .035), SKIN_D, 6, 4)
-    h.box((0, -.103, 1.598), (.042, .01, .01), C("9a5a4a"))
+    head_mesh(h)
     if hair:
-        h.tube([((0, .03, 1.62), .078, .078), ((0, .02, 1.7), .092, .098), ((0, .008, 1.77), .078, .09),
-                ((0, .008, 1.8), .03, .035)], HAIR, 12)
+        h.tube([((0, .032, 1.6), .072, .068), ((0, .03, 1.64), .082, .082), ((0, .021, 1.7), .088, .092), ((0, .004, 1.752), .084, .1), ((0, .001, 1.784), .064, .077), ((0, .003, 1.806), .02, .025)], HAIR, 18)
     if female:
         h.ball((0, .12, 1.68), (.055, .05, .055), HAIR, 8, 6)
         h.cyl((-.09, .12, 1.7), (.09, .12, 1.72), .008, GOLD, seg=5)
@@ -269,13 +317,15 @@ def human(coat, pants, shoes=BLACK, hat=None, hatc=None, belt=None, skirt=0, hai
     for s, n in ((1, "L"), (-1, "R")):
         k = w
         a = Part("Arm" + n, (s * .205 * k, 0, 1.42), "Torso")
-        a.ball((s * .198 * k, 0, 1.4), (.06, .064, .062), coat, 10, 6)
+        a.ball((s * .186 * k, 0, 1.394), (.068, .066, .058), coat, 14, 8)
         a.tube([((s * .205 * k, 0, 1.41), .054, .06), ((s * .235 * k, 0, 1.14), .048, .05)], coat, 10)
         fo = Part("Fore" + n, (s * .235 * k, 0, 1.14), "Arm" + n)
         fo.ball((s * .235 * k, 0, 1.14), .05, coat, 8, 6)
         fo.tube([((s * .235 * k, 0, 1.14), .049, .05), ((s * .245 * k, -.01, .9), .042, .042)], coat, 10)
         fo.tube([((s * .245 * k, -.01, .92), .026, .03), ((s * .247 * k, -.015, .85), .024, .043),
-                 ((s * .247 * k, -.02, .78), .018, .034)], SKIN, 8)
+                 ((s * .247 * k, -.02, .805), .018, .034)], SKIN, 10)
+        for j in range(4):
+            fo.cyl((s * .247 * k, -.044 + j * .016, .812), (s * .238 * k, -.044 + j * .016, .768), .0088, SKIN, .007, 5)
         fo.box((s * .225 * k, -.055, .86), (.02, .022, .065), SKIN, (18, 0, 0))
         l = Part("Leg" + n, (s * .09 * k, 0, .92), None)
         l.tube([((s * .09 * k, 0, .95), .085, .1), ((s * .092 * k, 0, .75), .08, .085),
@@ -297,7 +347,7 @@ def human(coat, pants, shoes=BLACK, hat=None, hatc=None, belt=None, skirt=0, hai
 
 @model
 def Hero():
-    return human(C("2f3b46"), C("3a332c"), LEATHER, "fedora", C("4a3a2c"), LEATHER, .22, straps=LEATHER, trim=GOLD, scarf=C("9c2d24"))
+    return human(C("2f3b46"), C("3a332c"), LEATHER, None, None, LEATHER, .22, straps=LEATHER, trim=GOLD, scarf=C("9c2d24"))
 @model
 def CivMan():
     return human(C("3d4f66"), C("23232a"), BLACK, "skull", BLACK, skirt=.72, trim=C("1d2430"))
@@ -334,9 +384,11 @@ def horse_parts(B, M, HOOF=C("2a221c")):
     b = Part("Body", (0, 0, 1.2))
     b.tube([((0, .84, 1.3), .08, .1), ((0, .76, 1.28), .2, .22), ((0, .55, 1.24), .27, .3), ((0, .2, 1.18), .27, .3),
             ((0, -.2, 1.17), .275, .32), ((0, -.5, 1.22), .24, .32), ((0, -.72, 1.26), .17, .24), ((0, -.82, 1.28), .08, .12)], B, 16)
-    b.box((0, .05, 1.47), (.5, .7, .05), C("7c2f26"))
     for s in (-1, 1):
-        b.box((s * .27, .05, 1.3), (.04, .66, .36), C("7c2f26"), (0, s * -8, 0))
+        b.ball((s * .13, -.52, 1.2), (.135, .2, .25), B, 12, 8)
+        b.ball((s * .13, .52, 1.23), (.155, .28, .27), B, 12, 8)
+    b.tube([((0, .42, 1.215), .286, .318), ((0, .2, 1.18), .29, .322), ((0, -.1, 1.172), .291, .327), ((0, -.28, 1.18), .286, .333)], C("7c2f26"), 28, lambda w, i: 1 if math.sin(w) > -.2 else .84)
+    for s in (-1, 1):
         b.box((s * .3, -.02, 1.12), (.02, .05, .5), LEATHER)
         b.box((s * .32, -.02, .85), (.1, .14, .03), IRON)
     b.tube([((0, -.2, 1.57), .1, .06), ((0, -.1, 1.52), .16, .045), ((0, .15, 1.52), .19, .05), ((0, .3, 1.6), .15, .05)], LEATHER, 10)
@@ -770,40 +822,6 @@ def Bridge():
 
 # ---------------------------------------------------------------- 道具與自然物
 @model
-def Pine():
-    p = Part("Pine")
-    p.tube([((0, 0, -.3), .3, .3), ((.1, 0, 2), .22, .22), ((.05, .05, 6.5), .08, .08)], WOOD_D, 8)
-    for i in range(6):
-        z = 2.0 + i * .95
-        r = 2.1 * (1 - i / 7)
-        p.tube([((0, 0, z), r, r * .95), ((0, 0, z + .35), r * .62, r * .6), ((0, 0, z + 1.35), .06, .06)], C("2f4a33") if i % 2 else C("38563a"), 9)
-    return [p]
-@model
-def Tree():
-    p = Part("Tree")
-    p.tube([((0, 0, -.3), .34, .34), ((.1, 0, 1.4), .22, .22), ((0, .1, 3.2), .15, .15)], WOOD_D, 8)
-    for a, r in ((0.4, 1.3), (2.6, 1.2), (4.6, 1.25)):
-        p.cyl((0, .05, 2.3), (math.cos(a) * r, math.sin(a) * r, 3.6), .1, WOOD_D, .05, 6)
-    cols = [C("5c7038"), C("6b7d3f"), C("4f6533")]
-    for i in range(9):
-        a = i * 2.4
-        d = .4 + 1.2 * ((i * 37) % 10) / 10
-        r = 1.05 + .4 * ((i * 53) % 10) / 10
-        p.ball((math.cos(a) * d, math.sin(a) * d, 3.7 + 1.3 * ((i * 29) % 10) / 10), (r, r, r * .72), cols[i % 3], 8, 6)
-    return [p]
-@model
-def Willow():
-    p = Part("Willow")
-    p.tube([((0, 0, -.3), .36, .36), ((.15, 0, 1.7), .25, .25), ((-.1, 0, 3.6), .16, .16)], WOOD_D, 8)
-    p.ball((0, 0, 4.4), (1.8, 1.8, 1.0), C("7f8f4a"), 10, 6)
-    for i in range(22):
-        a = i * 2.399
-        r = 1.1 + .8 * ((i * 7) % 5) / 5
-        x, y = math.cos(a) * r, math.sin(a) * r
-        L = 1.8 + ((i * 3) % 4) * .35
-        p.tube([((x, y, 4.5), .22, .22), ((x * 1.25, y * 1.25, 3.8), .17, .17), ((x * 1.3, y * 1.3, 4.5 - L), .04, .04)], C("8a9a50") if i % 2 else C("738444"), 5)
-    return [p]
-@model
 def Rock():
     p = Part("Rock")
     rnd = random.Random(3)
@@ -894,18 +912,11 @@ def Fence():
     for z in (.45, .95):
         p.box((0, 0, z), (4, .06, .12), WOOD)
     return [p]
-@model
-def Crop():
-    p = Part("Crop")
-    for i in range(6):
-        for k in range(5):
-            x, y = -1.6 + i * .64, -1.5 + k * .75
-            g = C("a8a04a") if (i + k) % 2 else C("8f9444")
-            p.box((x, y, .32), (.32, .3, .64), g, (0, 0, (i * 31 + k * 17) % 90), (.35, .35))
-    return [p]
-
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_lingnan.py"), encoding="utf-8").read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_gear.py"), encoding="utf-8").read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "models_arms.py"), encoding="utf-8").read())
+HUMANS |= {"Hero", "CivMan", "CivGent", "CivWoman", "Farmer", "Bandit", "Police", "Warlord", "Nra", "RedArmy", "Japan", "Fengtian", "Guangxi", "Wan", "Dian", "Jin", "Xibei", "Chuan", "Yue", "Guard"}
 
 # ---------------------------------------------------------------- 輸出
 def clear():
@@ -928,6 +939,7 @@ nt.links.new(att.outputs["Color"], bsdf.inputs["Base Color"])
 tris = 0
 for name, fn in MODELS.items():
     clear()
+    CUR = name
     obs = build(fn())
     n = sum(len(pl.vertices) - 2 for o in obs for pl in o.data.polygons)
     tris += n
@@ -944,7 +956,7 @@ sheets = {"people": ["Hero", "CivMan", "CivGent", "CivWoman", "Farmer", "Bandit"
           "vehicles": ["Horse", "Car", "Truck", "Rickshaw", "Dadao", "Spear", "Rifle", "Pistol"],
           "buildings": ["House", "Hut", "ShopA", "ShopB", "Yanglou", "Temple"],
           "forts": ["Wall", "Gate", "Tower", "Bunker", "Barracks", "Tent", "Bridge"],
-          "props": ["Pine", "Tree", "Willow", "Rock", "Crate", "Jar", "Sandbag", "Flag", "Stall", "Lamp", "Hay", "Fence", "Crop"],
+          "props": ["Pine", "Tree", "Willow", "Rock", "Crate", "Jar", "Sandbag", "Flag", "Stall", "Lamp", "Hay", "Fence", "Crop"], "arms": ["Katana", "Axe", "Staff", "Guandao", "Type38", "Shotgun", "Smg", "Lmg", "Revolver", "Nambu"], "gear": ["GearHat"] + ["Gear%d" % i for i in range(16)],
           "lingnan": ["GateFort", "QilouA", "QilouB", "QilouC", "Yamen"], "manor": ["Stage", "Mansion", "Diaolou"],
           "nations": ["Wan", "Dian", "Jin", "Xibei", "Chuan", "Yue", "HorseWhite", "HorseBlack", "HorseGold"],
           "troops": ["Hero", "CivWoman", "Warlord", "Fengtian", "Guangxi", "Guard", "Parasol"]}
@@ -968,6 +980,7 @@ row_y = 0
 for sheet, names in sheets.items():
     x, tall, far = 0, 0, 0
     for nm in names:
+        CUR = nm
         obs = build(MODELS[nm]())
         bpy.context.view_layer.update()
         pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]

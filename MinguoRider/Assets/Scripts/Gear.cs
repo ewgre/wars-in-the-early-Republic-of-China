@@ -48,11 +48,13 @@ public partial class Game
     public void WeaponShop(Npc n)
     {
         var o = new List<(string, Action)>(); var p = Player.I; string t = $"「刀槍好辦，火器可是稀罕貨，價錢沒得商量。」\n大洋 {money}\n\n目前武器：" + string.Join("、", p.slots.Where(x => x != null).Select(x => x.name));
-        for (int i = 0; i < WeaponPrice.Length; i++)
+        void Row(int i, int c, bool local)
         {
-            var w = Weapon.All[i]; int c = WeaponPrice[i]; if (p.slots[w.kind] != null && p.slots[w.kind].tier >= w.tier) continue;
-            o.Add(($"{w.name}（傷害 {w.dmg:0}）　{c} 大洋", () => { if (Pay(c)) p.PickUp(w); WeaponShop(n); }));
+            var w = Weapon.All[i]; var now = p.slots[w.kind]; if (now == w || !local && now != null && now.tier >= w.tier) return;
+            o.Add(($"{(local ? "【本地特產】" : "")}{w.name}（傷害 {w.dmg:0}{(w.pellets > 1 ? "×" + w.pellets : "")}{(w.auto ? "、連發" : "")}）　{c} 大洋", () => { if (Pay(c)) { p.Buy(w); HUD.Toast($"買下{w.name}（按 {w.kind + 1} 使用）"); } WeaponShop(n); }));
         }
+        for (int i = 0; i < WeaponPrice.Length; i++) Row(i, WeaponPrice[i], false);
+        if (n.site != null) { foreach (int i in Trait.Of(n.site.owner).goods) Row(i, Weapon.All[i].price, true); t += "\n每個國家的特產武器都不一樣，可以到別國的城裡看看。"; }
         if (o.Count == 0) t += "\n\n你的武器已經比店裡的都好。";
         o.Add(("返回", () => Talk(n))); HUD.Menu("武器", t, o.ToArray());
     }

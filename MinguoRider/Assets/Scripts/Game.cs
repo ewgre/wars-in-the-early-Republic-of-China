@@ -116,7 +116,7 @@ public partial class Game : MonoBehaviour
         // 掉落：持械者必掉；路人有機率掉東西
         if (n.fac != Fac.Player && n.hero == null)
         {
-            if (n.w != null) Pickup.Drop(n.legend ? n.w : Random.value < .1f ? Weapon.All[n.w.kind + 4] : n.w, n.transform.position);
+            if (n.w != null) Pickup.Drop(n.legend ? n.w : Random.value < .1f && n.w.Id < 4 ? Weapon.All[n.w.kind + 4] : n.w, n.transform.position);
             if (n.w != null && Random.value < .2f) Pickup.DropGear(n.transform.position + Vector3.right * .8f);
             if (n.w == null && Random.value < .3f) Pickup.Drop(Weapon.All[Random.value < .12f ? Random.Range(4, 8) : Random.Range(0, 4)], n.transform.position);
         }
@@ -139,17 +139,10 @@ public partial class Game : MonoBehaviour
     }
 
     // ------------------------------------------------------------ 人口
-    Npc Soldier(Fac f, Vector3 p, Site s, bool cavalry = false)
+    public Npc Soldier(Fac f, Vector3 p, Site s, bool cavalry = false)
     {
-        Weapon w; float r = Random.value;
-        if (f == Fac.Player) w = r < .5f ? Weapon.Rifle : r < .75f ? Weapon.Dadao : Weapon.Spear;
-        else if (f == Fac.Bandit) w = r < .45f ? Weapon.Dadao : r < .7f ? Weapon.Pistol : Weapon.Rifle;
-        else if (f == Fac.Zhi) w = r < .5f ? Weapon.Rifle : r < .9f ? Weapon.Dadao : Weapon.Pistol;   // 直系多大刀隊
-        else w = r < .72f ? Weapon.Rifle : r < .86f ? Weapon.Dadao : Weapon.Pistol;
-        bool cav = cavalry || Random.value < (f == Fac.Feng || f == Fac.Xibei ? .4f : .1f);                              // 奉系多騎兵
-        if (cav) w = r < .35f ? Weapon.Rifle : r < .7f ? Weapon.Dadao : Weapon.Spear;
-        var n = Npc.Make(Factions.Model[(int)f], f, p, w, cav);
-        n.maxHp = n.hp = f == Fac.Bandit ? 70 : f == Fac.Gui ? 105 : 90;                               // 桂系較耐打
+        var k = Trait.Of(f); bool cav = cavalry || Random.value < k.cav;
+        var n = Npc.Make(Factions.Model[(int)f], f, p, cav ? k.PickMounted() : k.Pick(), cav); k.Apply(n, 90);
         n.site = s; if (s != null) { s.garrison.Add(n); s.npcs.Add(n); n.wander = Mathf.Min(24, s.r * .6f); }
         return n;
     }
@@ -175,7 +168,7 @@ public partial class Game : MonoBehaviour
     Npc GuardRider(Fac f, Vector3 p)
     {
         var n = Npc.Make("Guard", f, p, Random.value < .5f ? Weapon.Dadao : Weapon.Rifle, true, "HorseWhite");
-        n.maxHp = n.hp = 170; n.dmgMul = 1.25f; n.GiveParasol(); return n;
+        Trait.Of(f).Apply(n, 170, 1.25f); n.GiveParasol(); return n;
     }
 
     /// <summary>kind：0 步兵 1 騎兵 2 傘騎衛隊 3 村莊精兵</summary>
@@ -183,14 +176,14 @@ public partial class Game : MonoBehaviour
     {
         var p = Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f));
         var n = kind == 2 ? GuardRider(f, p) : Soldier(f, p, null, kind == 1);
-        if (kind == 3) { n.Equip(Weapon.All[n.w.kind + 4]); n.maxHp = n.hp = 175; n.dmgMul = 1.3f; }
+        if (kind == 3) { if (n.w.Id < 4) n.Equip(Weapon.All[n.w.kind + 4]); Trait.Of(f).Apply(n, 175, 1.3f); }
         n.elite = kind >= 2; n.origin = f; n.kind = kind; Enlist(n); return n;
     }
 
     void Enlist(Npc n)
     {
         n.fac = Fac.Player; n.site = null; n.follower = true; n.role = Role.None; n.angry = false; n.target = null;
-        n.dmgMul *= gear; party.Add(n);
+        n.dmgMul *= gear; party.Add(n); n.Band();
     }
 
     // ------------------------------------------------------------ 據點攻防
@@ -293,8 +286,8 @@ public partial class Game : MonoBehaviour
             case Role.Keeper: KeeperTalk(n, o, ref text, Buy); VaultOption(n, o); break;
             case Role.Hero: HeroTalk(n); return;
             case Role.Elder:
-                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n強兵都出在鄉下，城裡可招不到。\n本村可招精兵：{s.recruits} 人　隊伍：{party.Count}/{PartyMax}";
-                if (s.recruits > 0 && party.Count < PartyMax) Buy($"招募{(Factions.Military(s.owner) ? Factions.Name[(int)s.owner] : "")}精兵", 40, () => { s.recruits--; Recruit(Factions.Military(s.owner) ? s.owner : Fac.Player, 3); });
+                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n強兵都出在鄉下，城裡可招不到。\n{(Factions.Military(s.owner) ? $"{Factions.Name[(int)s.owner]}兵種特色：{Trait.Of(s.owner).note}\n" : "")}本村可招精兵：{s.recruits} 人　隊伍：{party.Count}/{PartyMax}";
+                if (s.recruits > 0 && party.Count < PartyMax) Buy($"招募{(Factions.Military(s.owner) ? Factions.Name[(int)s.owner] : "")}精兵", Mathf.RoundToInt(40 * Trait.Of(Factions.Military(s.owner) ? s.owner : Fac.Player).cost), () => { s.recruits--; Recruit(Factions.Military(s.owner) ? s.owner : Fac.Player, 3); });
                 if (Factions.Warlord(s.owner) && party.Count < PartyMax) { if (rel[(int)s.owner] >= 15) Buy("招募黑衣傘騎衛隊", 160, () => Recruit(s.owner, 2)); else o.Add(("黑衣傘騎衛隊（關係需達 15）", () => Talk(n))); }
                 if (party.Count < PartyMax) Buy("招募鄉勇（普通）", 18, () => Recruit(Fac.Player));
                 AddQuests(n, o); VaultOption(n, o); break;
@@ -308,13 +301,13 @@ public partial class Game : MonoBehaviour
     void OfficerTalk(Npc n, List<(string, Action)> o, ref string text, Action<string, int, Action> Buy)
     {
         var f = n.fac; float r = rel[(int)f]; string name = Factions.Name[(int)f]; bool mine = allegiance == f;
-        text = Factions.Of(f).motto;
+        text = Factions.Of(f).motto + $"\n兵種特色：{Trait.Of(f).note}";
         if (mine) text += $"\n你的軍階：{GradeName}　日餉 {SoldierPay}　軍功 {service}";
         text += $"\n關係：{r:0}　隊伍：{party.Count}/{PartyMax}\n本地法令：{LawText(f)}";
         if (Stars > 0) Buy("繳罰款銷案", Stars * 40, ClearHeat);
         if (party.Count < PartyMax)
         {
-            Buy($"招募{name}步兵", mine ? 35 : 50, () => Recruit(f)); Buy($"招募{name}騎兵", mine ? 65 : 90, () => Recruit(f, 1));
+            float c = Trait.Of(f).cost; Buy($"招募{name}步兵", Mathf.RoundToInt((mine ? 35 : 50) * c), () => Recruit(f)); Buy($"招募{name}騎兵", Mathf.RoundToInt((mine ? 65 : 90) * c), () => Recruit(f, 1));
         }
         if (battle != null && battle.side < 0 && (battle.a == f || battle.b == f)) o.Add(($"參加{battle.name}", () => { TakeSide(battle.a == f ? 0 : 1); SetWaypoint(battle.pos); }));
         SoldierOptions(n, o);

@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+/// <summary>各派系的兵種特色：體力、傷害、防禦、速度、準度、近戰、騎兵比例、招募價，以及愛用的武器。</summary>
+public class Trait
+{
+    public string note; public float hp = 1, dmg = 1, armor = 1, speed = 1, aim = 1, melee = 1, cav = .1f, cost = 1;
+    public int[] arms, goods; public float[] odds;      // arms 是武器編號，odds 是比例；goods 是當地商人才有的武器
+
+    /// <summary>armor 是受到的傷害倍率（越小越耐打），aim 是散布倍率（越小越準）。mix：武器編號, 比例, 武器編號, 比例…</summary>
+    static Trait T(string note, float hp, float dmg, float armor, float speed, float aim, float melee, float cav, float cost, int[] goods, params float[] mix) => new Trait
+    {
+        note = note, hp = hp, dmg = dmg, armor = armor, speed = speed, aim = aim, melee = melee, cav = cav, cost = cost, goods = goods,
+        arms = mix.Where((_, i) => i % 2 == 0).Select(x => (int)x).ToArray(), odds = mix.Where((_, i) => i % 2 == 1).ToArray()
+    };
+
+    static readonly int[] None = { 25, 28 };
+    /// <summary>索引 = 陣營編號</summary>
+    public static readonly Trait[] All =
+    {
+        T("什麼人都有，不好不壞", 1, 1, 1, 1, 1, 1, .1f, 1, None, 2, .5f, 0, .25f, 1, .25f),
+        T("大刀隊：近戰傷害高，槍少", 1.08f, 1, 1, 1.02f, 1.1f, 1.35f, .1f, 1, new[] { 21, 28 }, 0, .42f, 21, .13f, 2, .37f, 3, .08f),
+        T("關外鐵騎：騎兵多，配有機槍", 1, 1.08f, .95f, 1, 1, 1.05f, .45f, 1.15f, new[] { 24, 27 }, 2, .72f, 27, .1f, 0, .18f),
+        T("新式陸軍：槍法最準，身子單薄", .92f, 1, 1.05f, 1, .6f, .9f, .1f, 1.1f, new[] { 25, 28 }, 2, .82f, 28, .18f),
+        T("山地狼兵：最能扛，長兵器多", 1.45f, .92f, 1, 1.05f, 1.15f, 1.1f, .05f, 1.1f, new[] { 22, 23 }, 2, .45f, 1, .22f, 23, .18f, 0, .15f),
+        T("高原快腿：跑得快，打了就走", 1.02f, 1, 1, 1.22f, .85f, 1, .1f, 1, new[] { 25, 28 }, 2, .7f, 25, .15f, 28, .15f),
+        T("重裝守軍：防禦最硬，走得慢，配花機關", 1.05f, .95f, .66f, .86f, 1, 1, .05f, 1.2f, new[] { 22, 26 }, 2, .7f, 26, .14f, 0, .16f),
+        T("西北刀客：近戰傷害最高，騎兵多，槍法差", 1.1f, 1, 1.08f, 1.08f, 1.4f, 1.6f, .35f, 1.05f, new[] { 21, 23 }, 0, .5f, 21, .2f, 2, .3f),
+        T("裝備破舊、體格瘦弱，但招募最便宜", .85f, .85f, 1.08f, 1.05f, 1.25f, 1, .05f, .55f, new[] { 22, 25 }, 22, .25f, 1, .2f, 2, .4f, 25, .15f),
+        T("洋槍隊：火力猛、連發槍多，但不耐打", .82f, 1.12f, 1.12f, 1, .95f, .85f, .05f, 1.3f, new[] { 26, 28 }, 2, .55f, 26, .25f, 28, .2f),
+        T("正規軍：樣樣都好，招募價高", 1.12f, 1.1f, .94f, 1, .82f, 1, .08f, 1.4f, new[] { 26, 27 }, 2, .72f, 27, .12f, 3, .16f),
+        T("游擊戰士：腳程快、意志強，彈藥少", 1.2f, .95f, 1, 1.18f, 1.05f, 1.15f, .05f, .75f, new[] { 22, 25 }, 2, .48f, 1, .27f, 25, .12f, 0, .13f),
+        T("武器最強、槍法準，但防禦最低", .9f, 1.35f, 1.3f, 1, .7f, 1.15f, .08f, 1.5f, new[] { 20, 24, 29 }, 24, .66f, 20, .16f, 29, .1f, 27, .08f),
+        T("烏合之眾", .78f, .95f, 1.05f, 1, 1.25f, 1.05f, .1f, 1, None, 0, .33f, 21, .12f, 3, .22f, 2, .2f, 25, .13f)
+    };
+    public static Trait Of(Fac f) => (int)f < All.Length ? All[(int)f] : All[0];
+
+    public Weapon Pick() { float r = Random.value * odds.Sum(); for (int i = 0; i < arms.Length; i++) if ((r -= odds[i]) <= 0) return Weapon.All[arms[i]]; return Weapon.All[arms[0]]; }
+    /// <summary>騎兵不拿笨重的長槍械。</summary>
+    public Weapon PickMounted() { for (int i = 0; i < 6; i++) { var w = Pick(); if (w.Id != 27 && w.Id != 22) return w; } return Weapon.Dadao; }
+
+    /// <summary>base 體力與傷害倍率乘上派系特色。</summary>
+    public void Apply(Npc n, float baseHp, float baseDmg = 1)
+    {
+        n.maxHp = n.hp = Mathf.Round(baseHp * hp); n.dmgMul = baseDmg * dmg; n.armor = armor; n.speedMul = speed; n.aimMul = aim; n.meleeMul = melee;
+    }
+}
+
+/// <summary>人物頭上的派系徽章。</summary>
+public partial class HUD
+{
+    static readonly string[] BadgeChar = { "義", "直", "奉", "皖", "桂", "滇", "晉", "西", "川", "粵", "國", "紅", "日", "匪" };
+    readonly Texture2D[] badge = new Texture2D[BadgeChar.Length]; readonly Dictionary<Npc, (float t, bool see)> seen = new Dictionary<Npc, (float, bool)>();
+
+    static Texture2D MakeBadge(Color c)
+    {
+        const int n = 64; var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        // 盾形：上半方、下半收尖；外圈金邊
+        float D(float x, float y) { float w = y > -.1f ? .86f : .86f * Mathf.Sqrt(Mathf.Max(0, 1 - Mathf.Pow((-.1f - y) / .86f, 2))); return Mathf.Min(w - Mathf.Abs(x), .9f - y, y + .97f); }
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++)
+        {
+            float x = (i + .5f) / n * 2 - 1, y = (j + .5f) / n * 2 - 1, d = D(x, y); var k = d < .05f ? Ink : d < .17f ? Gold : c * (.82f + .22f * (y * .5f + .5f)); k.a = Mathf.Clamp01(d * n / 2 + .5f); t.SetPixel(i, j, k);
+        }
+        t.Apply(); return t;
+    }
+
+    void DrawBadge(int f, float cx, float cy, float size, float alpha)
+    {
+        if (!badge[f]) badge[f] = MakeBadge(Factions.Color[f]); var c = Factions.Color[f]; bool light = c.r * .3f + c.g * .6f + c.b * .1f > .6f;
+        GUI.color = new Color(1, 1, 1, alpha); GUI.DrawTexture(new Rect(cx - size / 2, cy - size / 2, size, size), badge[f]); GUI.color = Color.white;
+        int fs = small.fontSize; small.fontSize = Mathf.RoundToInt(size * .52f); small.alignment = TextAnchor.MiddleCenter; Label(cx - size, cy - size / 2 - 1, size * 2, size * .94f, BadgeChar[f], small, light ? new Color(.55f, .08f, .05f, alpha) : new Color(1, .97f, .88f, alpha)); small.fontSize = fs; small.alignment = TextAnchor.UpperLeft;
+    }
+
+    void Badges(Player p)
+    {
+        var cam = Camera.main; float s = Screen.height / 1080f; var eye = cam.transform.position; if (seen.Count > 400) seen.Clear();
+        foreach (var a in Actor.All)
+        {
+            if (!(a is Npc n) || n.dead || (int)n.fac >= BadgeChar.Length || n.w == null) continue;
+            float d = Vector3.Distance(n.transform.position, eye); if (d > 60 || d < 1.5f) continue;
+            var top = n.transform.position + Vector3.up * (n.Mounted ? 2.95f : 2.12f); var v = cam.WorldToScreenPoint(top); if (v.z < 0) continue;
+            if (!seen.TryGetValue(n, out var k) || Time.unscaledTime - k.t > .35f) seen[n] = k = (Time.unscaledTime + Random.value * .1f, !Physics.Linecast(eye, top, Art.StaticMask));
+            if (!k.see) continue; float size = Mathf.Lerp(34, 18, d / 45); bool named = n.title != null && d < 22 || n.army != null && n.title != null;
+            DrawBadge((int)n.fac, v.x / s, H - v.y / s - size * .5f - (named ? 26 : 0), size, Mathf.Clamp01((60 - d) / 12));
+        }
+    }
+}

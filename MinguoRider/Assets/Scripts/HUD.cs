@@ -119,12 +119,12 @@ public partial class HUD : MonoBehaviour
         if (inv) Inventory(p, g);
         if (opts != null) Dialog();
         if (Event.current.type != EventType.Repaint || g.title) return;
-        float y = 150;
-        for (int i = 0; i < toasts.Count; i++)
+        float y = inv ? 996 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
+        for (int i = inv ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
         {
             float a = Mathf.Clamp01(5.5f - (Time.unscaledTime - toasts[i].t)); if (a <= 0) continue;
-            float lim = Modal ? 460 : 900, w = Mathf.Min(lim, txt.CalcSize(new GUIContent(toasts[i].s)).x + 36), h = txt.CalcHeight(new GUIContent(toasts[i].s), w - 30) + 8;
-            float x = Modal ? W - 20 - w : W / 2 - w / 2;      // 開著選單或地圖時改放右側，不遮內容
+            float lim = Modal && !inv ? 460 : 900, w = Mathf.Min(lim, txt.CalcSize(new GUIContent(toasts[i].s)).x + 36), h = txt.CalcHeight(new GUIContent(toasts[i].s), w - 30) + 8;
+            float x = Modal && !inv ? W - 20 - w : W / 2 - w / 2;      // 開著選單或地圖時改放右側，不遮內容
             Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .72f * a)); Label(x + 14, y + 3, w - 28, h, toasts[i].s, center, new Color(Paper.r, Paper.g, Paper.b, a)); y += h + 5;
         }
     }
@@ -134,7 +134,7 @@ public partial class HUD : MonoBehaviour
         // 左下：體力
         Box(30, H - 178, 420, 148, new Color(0, 0, 0, .35f)); Box(W - 300, 24, 280, 72, new Color(0, 0, 0, .35f)); Box(40, 28, Mathf.Max(txt.CalcSize(new GUIContent(g.StepText())).x, txt.CalcSize(new GUIContent("任務　" + g.questText)).x) + 34, g.quest != Game.Quest.None ? 78 : 42, new Color(0, 0, 0, .35f));
         Label(40, H - 172, 600, 34, $"{g.Rank}　大洋 {g.money}　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
-        Bar(42, H - 130, 320, 20, p.hp / p.maxHp, Red); Label(50, H - 134, 200, 28, $"{Mathf.CeilToInt(p.hp)}", small, Paper);
+        Bar(42, H - 130, 320, 20, p.hp / p.maxHp, Red); Label(50, H - 134, 200, 28, $"{Mathf.Max(0, Mathf.CeilToInt(p.hp))}", small, Paper);
         if (p.horse) { Bar(42, H - 100, 320, 10, p.horse.hp / 220, new Color(.6f, .4f, .2f)); Bar(42, H - 80, 320, 8, p.horse.stamina / 100, Gold); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.horse.speed) * 3.6f:0} 公里／時", small, Paper); }
         else if (p.car) { Bar(42, H - 100, 320, 10, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.car.Speed) * 3.6f:0} 公里／時", small, Paper); }
         else Bar(42, H - 100, 320, 8, p.stamina / 100, Gold);
@@ -170,11 +170,11 @@ public partial class HUD : MonoBehaviour
         if (p.prompt != null) { float w = txt.CalcSize(new GUIContent(p.prompt)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
         if (p.dead && g.Waiting)
         {
-            Box(W / 2 - 360, H / 2 - 90, 720, 170, new Color(0, 0, 0, .6f)); Label(0, H / 2 - 84, W, 70, "昏迷中", Center(big), Red);
+            Box(W / 2 - 360, H / 2 - 90, 720, 170, new Color(0, 0, 0, .6f)); Label(0, H / 2 - 84, W, 70, "昏迷中", Center(big), new Color(1, .42f, .34f));
             Label(W / 2 - 350, H / 2 - 16, 700, 36, $"弟兄們還在奮戰　自己人 {g.downFriends}　敵人 {g.downFoes}", center, Paper); Label(W / 2 - 350, H / 2 + 24, 700, 36, "打贏就會在旅館醒來，打輸才會被俘　[空白鍵] 不等了", center, Gold);
         }
         else if (p.dead) Label(0, H / 2 - 60, W, 120, "敗", Center(big), Red); big.alignment = TextAnchor.MiddleLeft;
-        MiniMap(p, g); Names(p);
+        Badges(p); MiniMap(p, g); Names(p);
     }
 
     void Names(Player p)
