@@ -18,10 +18,17 @@ public partial class Game
         try
         {
             if (!File.Exists(SlotPath(k))) return null; var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(k)));
-            if (OldMap(d)) return Move(d);
+            if (OldMap(d)) return Move(d); Grow(d);
             return d != null && d.owners != null && d.owners.Length == World.Sites.Count && d.rel != null && d.rel.Length == Factions.N && d.wars != null && d.wars.Length == war.Length ? d : null;
         }
         catch (Exception e) { Debug.LogWarning("存檔無法讀取 " + e.Message); return null; }
+    }
+
+    /// <summary>後來才加的據點（漁村、台灣、日本）接在名單最後，舊進度補上它們的開局狀態。</summary>
+    static void Grow(SaveData d)
+    {
+        int n = World.Sites.Count; if (d == null || d.owners == null || d.owners.Length != 85 || n <= 85) return; var f = JsonUtility.FromJson<SaveData>(I.pristine); T[] Pad<T>(T[] a, T[] b) => a == null || a.Length != 85 ? b : a.Concat(b.Skip(85)).ToArray();
+        d.owners = Pad(d.owners, f.owners); d.loyalty = Pad(d.loyalty, f.loyalty); d.tax = Pad(d.tax, f.tax); d.recruits = Pad(d.recruits, f.recruits); d.troops = Pad(d.troops, f.troops); if (d.vaultAt != null) d.vaultAt = Pad(d.vaultAt, f.vaultAt); if (d.cash != null) d.cash = Pad(d.cash, f.cash);
     }
 
     static bool OldMap(SaveData d) => d != null && d.rel != null && d.rel.Length == 16 && d.owners != null && d.owners.Length == 40 && d.wars != null && d.wars.Length == 256;

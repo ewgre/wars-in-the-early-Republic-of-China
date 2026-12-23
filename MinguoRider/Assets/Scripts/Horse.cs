@@ -30,6 +30,9 @@ public class Horse : MonoBehaviour
     }
 
     void OnDestroy() => All.Remove(this);
+    bool stowed;
+    public void Stow(Transform ship, Vector3 at) { stowed = true; speed = vy = 0; cc.enabled = false; transform.SetParent(ship); transform.localPosition = at; transform.localRotation = Quaternion.identity; body.localRotation = Quaternion.identity; body.localPosition = Vector3.zero; }
+    public void Unstow(Vector3 at) { stowed = false; transform.SetParent(null); transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0); JumpTo(at); }
     public void JumpTo(Vector3 p) { World.OnNav(p, 8, out p); cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; speed = vy = 0; }
 
     public void Damage(float d, Actor from)
@@ -83,7 +86,7 @@ public class Horse : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime;
+        float dt = Time.deltaTime; if (stowed && !dead) { rig.Gait(0, dt, transform.position); return; }
         if (dead)
         {
             deadT = Mathf.Min(1, deadT + dt * 1.6f);

@@ -13,7 +13,7 @@ public partial class Player : Actor
     CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
     System.Action use;
     public override bool Mounted => horse;
-    public bool Driving => car;
+    public bool Driving => car || boat;
     public Vector3 CamForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
     public float CamYaw => yaw; public bool Aiming => aiming; public float WindTime => wind;
 
@@ -86,7 +86,7 @@ public partial class Player : Actor
 
     public void Teleport(Vector3 p)
     {
-        if (horse) Dismount(false); if (car) ExitVehicle();
+        if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
         if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q;      // 找不到落腳點也要放在地面上，不能掉到地底
         cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
@@ -144,6 +144,7 @@ public partial class Player : Actor
     void FindUse()
     {
         prompt = null; use = null;
+        if (boat) { var at = boat.Landing; bool slow = Mathf.Abs(boat.speed) < 5; prompt = at.HasValue ? slow ? "[F] 登陸" : "可以靠岸了，先慢下來" : null; if (at.HasValue && slow) { var b = boat; use = () => { b.Leave(at.Value); HUD.Toast("全隊上岸，船會停在這裡等你"); }; } return; }
         if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
         if (horse && horse.speed < 4 && Room)                                      // 騎在馬上也能撿，直接放進馬鞍袋
         {
@@ -175,6 +176,7 @@ public partial class Player : Actor
             if (d < Mathf.Min(best, 2.4f)) { best = d; var q = k; prompt = "[F] 撿起 " + q.Name; use = () => Take(q); }
         }
         if (use != null) return;
+        foreach (var b in Boat.All) if (b.Gap(me) < (World.Shore(me.x, me.z) < 6 ? 14 : 26)) { int men = Game.I.party.FindAll(n => n && !n.dead).Count; prompt = men > 0 ? $"[F] 上船出海（全隊 {men} 人一起）" : "[F] 上船出海"; use = () => Game.I.Board(b); return; }
         var wall = Game.I.WallUse(out var climb); if (wall != null) { prompt = wall; use = climb; return; }
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
@@ -202,6 +204,10 @@ public partial class Player : Actor
 
         float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");
         bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space);
+        if (boat)
+        {
+            if (!boat.auto) boat.Steer(z, x, shift); transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation); velocity = Vector3.zero; aimPitch = 0; Animate(0, dt); return;
+        }
         if (car)
         {
             car.Input(z, x, !ui && Input.GetKey(KeyCode.Space));
@@ -338,15 +344,17 @@ public partial class Player : Actor
         if (FaceCam()) return;
         float dt = Time.deltaTime;
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
-        var focus = car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
+        if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
+        var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
         if (car && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
+        if (boat && Mathf.Abs(boat.speed) > 2 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, boat.transform.eulerAngles.y, dt * .9f);
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
-        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
+        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7);
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
         camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
-        var dir = rot * new Vector3(car ? 0 : aiming ? .3f : .12f, 0, -1);
+        var dir = rot * new Vector3(Driving ? 0 : aiming ? .3f : .12f, 0, -1);
         float dist = camDist;
         if (Physics.SphereCast(focus, .22f, dir.normalized, out var h, camDist, Art.StaticMask)) dist = Mathf.Max(.5f, h.distance);
         cam.transform.SetPositionAndRotation(camPos + dir.normalized * dist, rot);

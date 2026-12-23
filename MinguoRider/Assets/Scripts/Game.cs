@@ -444,7 +444,7 @@ public partial class Game : MonoBehaviour
         lastHour = World.Hour;
         if ((tick -= Time.deltaTime) > 0) return;
         tick = 1;
-        StreamTick(); ArmyTick(); TrafficTick(); WildTick(); BattleTick(); BrandTick(); AutoSave();
+        StreamTick(); ArmyTick(); TrafficTick(); WildTick(); BattleTick(); BoatTick(); BrandTick(); AutoSave();
         foreach (var s in World.Sites) SiteTick(s, 1);
         QuestTick(); JobTick(); PoliceTick(); LawTick(); ShipTick();
         if (step == 0 && Player.I.horse) step = 1;
@@ -458,14 +458,14 @@ public partial class Game : MonoBehaviour
     [Serializable] class SaveData
     {
         public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear;
-        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, cash, heroLv, face; public float[] shape; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public int[] flag; [NonSerialized] public bool moved;
+        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, cash, heroLv, face; public float[] shape; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; [NonSerialized] public bool moved;
     }
     SaveData Snapshot()
     {
         var p = Player.I;
         var d = new SaveData
         {
-            pos = p.transform.position, money = money, kills = kills, day = day, soldiers = party.Count(n => n.hero == null), step = step, meds = p.meds, all = (int)allegiance, army = army,
+            pos = p.boat ? p.boat.shore : p.transform.position, boats = BoatState(), money = money, kills = kills, day = day, soldiers = party.Count(n => n.hero == null), step = step, meds = p.meds, all = (int)allegiance, army = army,
             hp = p.hp, hour = World.Hour, armor = p.armor, gear = gear, rel = rel, heat = heat, loyalty = World.Sites.Select(s => s.loyalty).ToArray(), ammo = p.ammo, reserve = p.reserve,
             owners = World.Sites.Select(s => (int)s.owner).ToArray(), tax = World.Sites.Select(s => s.tax).ToArray(), weapons = p.slots.Select(w => w == null ? -1 : w.Id).ToArray(),
             powers = Powers.Select(x => x.state).ToArray(), heroes = Heroes.Select(h => h.joined).ToArray(), defeated = defeated, deals = deals, troops = World.Sites.Select(s => s.live && !s.filling ? s.garrison.Count(n => n && !n.dead) : s.troops).ToArray(), legends = legends.Select(l => l.dead).ToArray(), wars = war.Cast<bool>().ToArray(), worn = p.worn, vaultAt = World.Sites.Select(s => s.vault).ToArray(), bag = p.bag.ToArray(), saddle = Horse.All.Where(h => h && h.owned && !h.dead).SelectMany(h => h.bag).ToArray(), declared = declared, troopFac = party.Where(n => n.hero == null).Select(n => (int)n.origin).ToArray(), troopKind = party.Where(n => n.hero == null).Select(n => n.kind).ToArray(), recruits = World.Sites.Select(s => s.recruits).ToArray(), armyN = armies.Select(a => a.n).ToArray(), armyPos = armies.Select(a => a.pos).ToArray(),
@@ -492,7 +492,7 @@ public partial class Game : MonoBehaviour
         for (int i = 0; i < declared.Length; i++) declared[i] = d.declared != null && d.declared.Length == declared.Length ? d.declared[i] : rel[i] <= -20;
         for (int i = 0; i < d.wars.Length; i++) war[i / Factions.N, i % Factions.N] = d.wars[i];
         for (int i = 0; i < armies.Count; i++) { var a = armies[i]; foreach (var u in a.units) if (u) Destroy(u.gameObject); a.units.Clear(); a.live = false; a.n = d.armyN[i]; a.pos = d.armyPos[i]; }
-        p.Teleport(d.pos);
+        p.Teleport(d.pos); LoadBoats(d.boats);
         foreach (var n in party.ToArray()) if (n.hero == null) Destroy(n.gameObject);
         party.RemoveAll(n => n.hero == null);
         for (int i = 0; i < Heroes.Length; i++) if (d.heroes[i] && !Heroes[i].joined) JoinHero(Heroes[i]); else if (!d.heroes[i] && Heroes[i].joined) { party.Remove(Heroes[i].npc); Scatter(Heroes[i]); }

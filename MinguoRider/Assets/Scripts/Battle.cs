@@ -72,11 +72,10 @@ public partial class Game
         for (var a = Fac.Player; a <= Fac.Japan; a++)
         {
             if (a == Fac.Player ? Owned == 0 : defeated[(int)a]) continue;
-            var ca = CenterOf(a);
             for (var b = Fac.Player; b <= Fac.Japan; b++)
             {
                 if (a == b || !AtWar(a, b) || (b == Fac.Player ? Owned == 0 : defeated[(int)b]) || (a == Fac.Player && Random.value < .5f)) continue;
-                var cb = CenterOf(b); if (Flat(ca, cb) > 850) continue;
+                if (!Closest(a, b, out var ca, out var cb) || Flat(ca, cb) > 520) continue;
                 bool siege = Random.value < .5f && a != Fac.Player; Site s = null; Vector3 at;
                 if (siege)
                 {
@@ -95,11 +94,11 @@ public partial class Game
     public void StartBattle(Fac a, Fac b, Site site)
     {
         var g = new Battle { a = a, b = b, site = site, ra = SideTotal + (site != null && site.kind == SiteKind.Town ? 16 : 0), rb = site != null ? SideTotal - 14 : SideTotal };
-        Vector3 ca = CenterOf(a), cb = CenterOf(b);
+        if (!Closest(a, b, out var ca, out var cb)) { ca = CenterOf(a); cb = CenterOf(b); }
         if (site != null)
         {
-            g.pos = site.Pos; g.name = site.name + "攻城戰"; g.dir = ca - site.Pos; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.forward; g.dir.Normalize();
-            if (site.kind == SiteKind.Town) g.dir = new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)).First();   // 對準城門
+            g.pos = site.Pos; g.name = site.name + "攻城戰"; g.dir = World.Sites.Where(k => k.Capturable && k.owner == a && k != site).OrderBy(k => Flat(k.Pos, site.Pos)).Select(k => k.Pos).DefaultIfEmpty(ca).First() - site.Pos; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.forward; g.dir.Normalize();
+            g.dir = LandDir(site, g.dir);
         }
         else
         {

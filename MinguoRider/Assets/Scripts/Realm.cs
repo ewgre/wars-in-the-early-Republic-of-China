@@ -173,7 +173,7 @@ public partial class Game
     /// <summary>把夥伴放到某間酒館等待招募。</summary>
     public void Scatter(Hero h, int at = -1)
     {
-        var t = World.Sites.Where(s => s.tavern != null).ToList();
+        var t = World.Sites.Where(s => s.tavern != null && s.isle == 0).ToList();      // 夥伴不會流落到海外
         if (h.npc && !h.npc.dead) Destroy(h.npc.gameObject);
         h.joined = false; h.tavern = t[at >= 0 ? at % t.Count : Random.Range(0, t.Count)];
         h.npc = null; if (h.tavern.live) PlaceHero(h);

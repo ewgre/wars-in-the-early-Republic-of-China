@@ -1,9 +1,9 @@
 # 產生中國大地圖的資料：海岸、河流、據點、道路、橋、會戰地點。
 # 用法：python china_map.py <輸出 ChinaData.cs> [預覽圖 png]
-# 座標單位是公尺，x 向東、z 向北，地圖範圍 ±1600。位置照真實地理的相對方位，沿海人口稠密的地方拉開一些。
+# 座標單位是公尺，x 向東、z 向北，地圖範圍 x -1600～2700、z ±1600。位置照真實地理的相對方位，沿海人口稠密的地方拉開一些。
 import math, struct, sys, zlib
 
-HALF = 1600
+HALF, X0, X1 = 1600, -1600, 2700
 R = {"T": 92, "F": 42, "V": 36}
 
 # 派系代號對應 Nations.cs 的 Fac
@@ -93,14 +93,42 @@ Bandit F 野狼窩 640 1090
 Bandit F 斷魂谷 -470 -590
 Bandit F 亂石崗 -660 50
 Bandit F 大漠寨 -600 860
+Zhi V 塘沽漁村 745 705
+Feng V 葫蘆島漁村 930 838
+Lu V 石島漁村 1240 420
+Nra V 連雲港漁村 1033 212
+Su V 寧波漁村 1083 -407
+Su V 泉州漁村 928 -924
+Yue V 湛江漁村 60 -1362
+Japan T 台北 1455 -745
+Japan F 台南 1440 -1035
+Japan V 鹿港漁村 1350 -893
+Japan V 安平漁村 1354 -1127
+Japan T 福岡 1685 -30
+Japan F 鹿兒島 1700 -300
+Japan V 長崎漁港 1613 -187
+Japan F 廣島 1950 90
+Japan T 大阪 2145 125
+Japan T 東京 2420 300
+Japan F 仙台 2425 560
+Japan V 橫濱漁港 2400 110
+Japan V 新潟漁港 2262 520
+Japan V 高知漁港 1990 -150
+Japan F 札幌 2440 1170
+Japan V 函館漁港 2360 1010
 """
 SITES = [(l.split()[2], float(l.split()[3]), float(l.split()[4]), l.split()[1], l.split()[0]) for l in P.strip().splitlines()]
 
 # 陸地輪廓（順時針，從西南角沿海岸往北）；地圖外的陸地一直延伸到邊界
 COAST = [(-1700, -1700), (-560, -1700), (-560, -1430), (-420, -1385), (-200, -1370), (-60, -1420), (20, -1470), (90, -1430), (120, -1385), (330, -1420), (480, -1400), (640, -1400), (760, -1300), (840, -1130), (930, -1040),
          (1000, -900), (1040, -740), (1130, -600), (1150, -430), (1110, -340), (1230, -270), (1270, -150), (1210, -40), (1160, 90), (1090, 220), (1060, 285), (1190, 300), (1330, 360), (1340, 430), (1220, 480),
-         (1060, 520), (950, 520), (850, 590), (810, 680), (850, 760), (960, 780), (1040, 760), (1070, 660), (1080, 560), (1150, 500), (1290, 540), (1330, 660), (1420, 760), (1500, 740), (1560, 600), (1700, 520), (1700, 1700), (-1700, 1700)]
-ISLANDS = {"台灣": [(1220, -900), (1290, -800), (1350, -790), (1360, -870), (1320, -1020), (1270, -1100), (1230, -1030)], "海南": [(-10, -1540), (60, -1510), (130, -1530), (110, -1590), (30, -1600)]}
+         (1060, 520), (950, 520), (850, 590), (810, 680), (850, 760), (960, 780), (1040, 760), (1070, 660), (1080, 560), (1150, 500), (1290, 540), (1330, 660), (1420, 760), (1480, 690), (1470, 560), (1500, 420), (1580, 340), (1680, 400), (1690, 540), (1630, 720), (1600, 860), (1700, 1010), (1820, 1150), (1910, 1300), (1950, 1460), (1980, 1700), (-1700, 1700)]
+ISLANDS = {"台灣": [(1400, -640), (1480, -600), (1565, -650), (1580, -800), (1550, -960), (1490, -1120), (1425, -1260), (1370, -1240), (1290, -1130), (1280, -980), (1295, -840), (1335, -710)],
+           "海南": [(-10, -1540), (60, -1510), (130, -1530), (110, -1590), (30, -1600)],
+           "九州": [(1600, 65), (1690, 95), (1785, 55), (1815, -80), (1800, -230), (1755, -370), (1690, -430), (1625, -365), (1583, -250), (1540, -150), (1555, -30)],
+           "本州": [(1860, 80), (1900, 170), (1990, 215), (2090, 285), (2180, 370), (2200, 480), (2230, 590), (2300, 680), (2310, 780), (2360, 870), (2450, 880), (2510, 800), (2530, 640), (2535, 480), (2580, 330), (2550, 190), (2460, 60), (2340, 50), (2270, 0), (2200, -70), (2110, -40), (2030, 10), (1950, 5), (1880, 15)],
+           "四國": [(1890, -90), (1990, -70), (2080, -120), (2090, -200), (2010, -215), (1930, -220), (1890, -170)],
+           "北海道": [(2290, 1000), (2300, 1100), (2340, 1230), (2420, 1340), (2540, 1260), (2630, 1130), (2540, 1030), (2450, 1010), (2400, 950), (2320, 940)]}
 # 民國時期的疆界，只用在地圖著色
 BORDER = [(-1480, 480), (-1530, 640), (-1480, 780), (-1400, 900), (-1420, 1040), (-1300, 1200), (-1120, 1290), (-900, 1330), (-700, 1430), (-400, 1400), (-150, 1330), (150, 1300), (420, 1360), (600, 1450), (800, 1400), (900, 1530),
           (1080, 1570), (1230, 1560), (1420, 1500), (1500, 1330), (1470, 1180), (1500, 1010), (1430, 930), (1420, 800), (1330, 660), (1290, 540), (1150, 500), (1080, 560), (1070, 660), (1040, 760), (960, 780), (850, 760), (810, 680), (850, 590),
@@ -144,14 +172,24 @@ def smooth(l, n=3):                                                             
 
 
 RIV = [smooth(r) for _, r in RIVERS]
-shore = lambda p: line(p, COAST, True) * (1 if inside(p, COAST) else -1)
+LAND = [COAST, *ISLANDS.values()]
+shore = lambda p: max(line(p, l, True) * (1 if inside(p, l) else -1) for l in LAND)
+mass = lambda p: next((i for i, l in enumerate(LAND) if inside(p, l)), -1)
 riv = lambda p: min(line(p, r) for r in RIV)
+_ns = {}
+def near_sea(p):                                                                    # 100 公尺一格先粗略判斷
+    c = (round(p[0] / 100), round(p[1] / 100))
+    if c not in _ns: _ns[c] = shore((c[0] * 100, c[1] * 100)) < 105
+    return _ns[c]
+
+
 bad = []
 for i, (n, x, z, k, f) in enumerate(SITES):
     need = {"T": 135, "F": 85, "V": 78}[k]
     if riv((x, z)) < need: bad.append(f"{n} 離河 {riv((x, z)):.0f} < {need}")
-    if shore((x, z)) < R[k] + 12: bad.append(f"{n} 離海 {shore((x, z)):.0f}")
-    if max(abs(x), abs(z)) > HALF - 90 - R[k]: bad.append(f"{n} 太靠邊界")
+    if k == "V" and n.endswith(("漁村", "漁港")) and not 46 <= shore((x, z)) <= 72: bad.append(f"{n} 碼頭離海 {shore((x, z)):.0f}")
+    if shore((x, z)) < R[k] + 10: bad.append(f"{n} 離海 {shore((x, z)):.0f}")
+    if abs(z) > HALF - 90 - R[k] or x < X0 + 90 + R[k] or x > X1 - 70 - R[k]: bad.append(f"{n} 太靠邊界")
     for m, a, b, q, _ in SITES[:i]:
         d, w = math.hypot(x - a, z - b), {"TT": 260, "FT": 170, "TV": 170}.get("".join(sorted(k + q)), 125)
         if d < w: bad.append(f"{n}-{m} 相距 {d:.0f} < {w}")
@@ -210,12 +248,12 @@ def build(i, j):
         m = max(1, int(math.hypot(d[0] - c[0], d[1] - c[1]) / 10))
         for e in range(m + 1):
             w = (c[0] + (d[0] - c[0]) * e / m, c[1] + (d[1] - c[1]) * e / m)
-            if shore(w) < 30: return None
             if riv(w) < 24 and all(math.hypot(w[0] - x, w[1] - z) > 36 for x, z, _ in br): return None
             for k, s in enumerate(SITES):
                 if k in (i, j):
                     if s[3] == "T" and max(abs(w[0] - s[1]), abs(w[1] - s[2])) < 66: return None
                 elif math.hypot(w[0] - s[1], w[1] - s[2]) < R[s[3]] + 14: return None
+            if near_sea(w) and shore(w) < 30: return None
     return full, br, sum(math.hypot(d[0] - c[0], d[1] - c[1]) for c, d in zip(full, full[1:]))
 
 
@@ -224,7 +262,7 @@ cand = []
 for i in range(N):
     for j in range(i + 1, N):
         d = math.hypot(SITES[i][1] - SITES[j][1], SITES[i][2] - SITES[j][2])
-        if d > 620: continue
+        if d > 620 or mass(SITES[i][1:3]) != mass(SITES[j][1:3]): continue
         b = build(i, j)
         if b: cand.append((b[2], i, j, b[0], b[1]))
 cand.sort(key=lambda c: c[0])
@@ -262,7 +300,7 @@ for c in cand:
     add(c)
 groups = {}
 for i in range(N): groups.setdefault(root(i), []).append(SITES[i][0])
-if len(groups) > 1: bad.append("路網沒有全部相連：" + " / ".join(",".join(g) for g in sorted(groups.values(), key=len)[:-1]))
+if len(groups) > len({mass(s[1:3]) for s in SITES}): bad.append("路網沒有全部相連：" + " / ".join(",".join(g) for g in sorted(groups.values(), key=len)[:-1]))
 
 roads = [u[3] for u in used]
 bridges = [b for u in used for b in u[4]]
@@ -299,23 +337,23 @@ o += ["    public static readonly string[] FieldName = { " + ", ".join(f'"{f[0]}
 if not bad or "--force" in sys.argv: open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(o)); print("已寫入", sys.argv[1])
 
 if len(sys.argv) > 2 and sys.argv[2].endswith(".png"):
-    W = 800
-    px = bytearray(W * W * 3)
+    W, WW = 800, 800 * (X1 - X0) // (2 * HALF)
+    px = bytearray(W * WW * 3)
     def put(x, z, c, r=0):
-        i, j = int((x + HALF) / (2 * HALF) * W), int((HALF - z) / (2 * HALF) * W)
+        i, j = int((x - X0) / (2 * HALF) * W), int((HALF - z) / (2 * HALF) * W)
         for a in range(i - r, i + r + 1):
             for b in range(j - r, j + r + 1):
-                if 0 <= a < W and 0 <= b < W: px[(b * W + a) * 3:(b * W + a) * 3 + 3] = bytes(c)
+                if 0 <= a < WW and 0 <= b < W: px[(b * WW + a) * 3:(b * WW + a) * 3 + 3] = bytes(c)
     def spans(poly, z):
         xs = sorted((b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(poly, poly[1:] + poly[:1]) if (a[1] > z) != (b[1] > z))
         return list(zip(xs[::2], xs[1::2]))
     for j in range(W):
         z = HALF - (j + .5) * 2 * HALF / W
         sp = [spans(p, z) for p in [COAST, BORDER, *ISLANDS.values()]]
-        for i in range(W):
-            x = (i + .5) * 2 * HALF / W - HALF
+        for i in range(WW):
+            x = (i + .5) * 2 * HALF / W + X0
             c = [any(a <= x <= b for a, b in s) for s in sp]
-            px[(j * W + i) * 3:(j * W + i) * 3 + 3] = bytes((196, 205, 150) if c[1] else (222, 218, 205) if c[0] or c[2] or c[3] else (140, 180, 205))
+            px[(j * WW + i) * 3:(j * WW + i) * 3 + 3] = bytes((196, 205, 150) if c[1] else (222, 218, 205) if c[0] or any(c[2:]) else (140, 180, 205))
     def draw(l, c, r):
         for a, b in zip(l, l[1:]):
             m = int(math.hypot(b[0] - a[0], b[1] - a[1]) / 3) + 1
@@ -329,6 +367,6 @@ if len(sys.argv) > 2 and sys.argv[2].endswith(".png"):
         h = list(dict.fromkeys(s[4] for s in SITES)).index(f) * 47 % 360 / 60
         q = 1 - abs(h % 2 - 1); c = [(1, q, 0), (q, 1, 0), (0, 1, q), (0, q, 1), (q, 0, 1), (1, 0, q)][int(h)]
         put(x, z, (0, 0, 0), {"T": 7, "F": 5, "V": 3}[k]); put(x, z, tuple(int(e * 220) for e in c), {"T": 6, "F": 4, "V": 2}[k])
-    raw = b"".join(b"\0" + bytes(px[j * W * 3:(j + 1) * W * 3]) for j in range(W))
+    raw = b"".join(b"\0" + bytes(px[j * WW * 3:(j + 1) * WW * 3]) for j in range(W))
     ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    open(sys.argv[2], "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", W, W, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 6)) + ch(b"IEND", b""))
+    open(sys.argv[2], "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", WW, W, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 6)) + ch(b"IEND", b""))

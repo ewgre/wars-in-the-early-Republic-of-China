@@ -36,8 +36,8 @@ Shader "Minguo/Fx"
                     float r = sin(i.w.x * 1.7 + t * 1.3 + sin(i.w.z * 0.9 + t)) * sin(i.w.z * 1.3 - t * 1.1 + sin(i.w.x * 0.6));
                     float3 v = normalize(_WorldSpaceCameraPos - i.w);
                     float f = pow(1 - saturate(v.y), 3);
-                    c.rgb = lerp(c.rgb * saturate(_SkyHor.g * 1.4 + 0.1), _SkyHor.rgb, saturate(f * 0.8 + 0.1)) + smoothstep(0.6, 1, r) * 0.08 * _SkyHor.rgb;
-                    c.a = lerp(0.72, 0.95, f);
+                    c.rgb = lerp(c.rgb * saturate(_SkyHor.g * 1.4 + 0.1), _SkyHor.rgb, saturate(f * 0.8 + 0.1) * (1 - 0.5 * saturate((i.c.a - 0.8) / 0.15))) + smoothstep(0.6, 1, r) * 0.08 * _SkyHor.rgb;
+                    c.a = max(lerp(0.72, 0.95, f), i.c.a);
                 }
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;

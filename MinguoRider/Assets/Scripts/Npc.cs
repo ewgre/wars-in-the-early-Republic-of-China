@@ -54,6 +54,11 @@ public class Npc : Actor
         foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);
     }
 
+    public bool aboard;
+    /// <summary>上船：站在甲板的位置上，跟著船走。</summary>
+    public void Aboard(Transform ship, Vector3 at) { aboard = true; target = null; march = null; aiming = blocking = false; wind = -1; ag.enabled = false; ag.baseOffset = 0; hitbox.enabled = false; velocity = Vector3.zero; transform.SetParent(ship); transform.localPosition = at; transform.localRotation = Quaternion.identity; }
+    public void Ashore(Vector3 at) { transform.SetParent(null); transform.SetPositionAndRotation(at, Quaternion.Euler(0, transform.eulerAngles.y, 0)); ag.enabled = true; ag.Warp(at); hitbox.enabled = !dead; aboard = false; }
+
     /// <summary>站上城牆：牆頂沒有導航網格，守在原地射擊。</summary>
     public void Post(Vector3 p, int k, Vector3 face)
     {
@@ -149,7 +154,7 @@ public class Npc : Actor
         Actor best = null; float bd = range;
         foreach (var a in All)
         {
-            if (a == this || a.dead || !Game.Hostile(this, a) || High(a) && (w == null || !w.ranged)) continue;
+            if (a == this || a.dead || a is Npc s && s.aboard || a is Player u && u.boat || !Game.Hostile(this, a) || High(a) && (w == null || !w.ranged)) continue;
             float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1);
             if (d < bd && (d < 9 && !Game.I.Shut && !onWall || See(a))) { bd = d; best = a; }
         }
@@ -267,6 +272,7 @@ public class Npc : Actor
         bool vis = cd < 170 * 170;
         if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
         if (dead) { if (vis) Animate(0, dt); return; }
+        if (aboard) { if (vis) Animate(0, dt); return; }
         if (dropT > 0) { dropT -= dt * 2; float k = 1 - Mathf.Clamp01(dropT); transform.position = Vector3.Lerp(dropA, dropB, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 1.2f); if (dropT <= 0) { transform.position = dropB; ag.enabled = true; } Animate(0, dt); return; }
         if ((think -= dt) <= 0) Think();
         velocity = ag.enabled ? ag.velocity : Vector3.zero;

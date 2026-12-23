@@ -141,7 +141,7 @@ public partial class Game
                 if (home == null) { a.wait = 30; continue; }
                 a.n = 8; a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
             }
-            if (Flat(a.pos, pl) < 190) { Materialize(a); continue; }
+            if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
             var foe = armies.FirstOrDefault(b => b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac) && Flat(a.pos, b.pos) < 25);
             if (foe != null)
             {
@@ -178,7 +178,7 @@ public partial class Game
 
     public void Materialize(Army a)
     {
-        a.live = true; a.units.Clear();
+        a.live = true; a.units.Clear(); int isle = World.Isle(a.pos.x, a.pos.z); if (a.target.isle != isle) a.target = World.Sites.Where(s => s.isle == isle).OrderBy(s => (s.owner == a.fac ? 0 : 2000) + Flat(s.Pos, a.pos)).FirstOrDefault() ?? a.target;      // 現身後走不過海
         for (int i = 0; i < a.n; i++)
         {
             var s = i == 0 ? (Factions.Warlord(a.fac) ? GuardRider(a.fac, a.pos) : Soldier(a.fac, a.pos, null, true)) : Soldier(a.fac, a.pos + new Vector3(i % 4 * 2 - 3, 0, -(i / 4) * 2 - 2), null);
@@ -196,7 +196,7 @@ public partial class Game
         a.pos = a.units[0].transform.position;
         if (Flat(a.pos, pl) > 270) { foreach (var u in a.units) Destroy(u.gameObject); a.units.Clear(); a.live = false; return; }
         if (Flat(a.pos, a.target.Pos) > 28 || (AtWar(a.fac, a.target.owner) && a.target.Capturable) || (a.wait -= 1) > 0) return;
-        PickTarget(a, false); foreach (var u in a.units) { u.march = Spot(a.target); u.home = a.target.Pos; }
+        PickTarget(a, false); if (a.target.isle != World.Isle(a.pos.x, a.pos.z)) a.target = World.Sites.Where(s => s.owner == a.fac && s.isle == World.Isle(a.pos.x, a.pos.z)).OrderBy(_ => Random.value).FirstOrDefault() ?? a.target; foreach (var u in a.units) { u.march = Spot(a.target); u.home = a.target.Pos; }
     }
 
     /// <summary>俘虜或擊殺敵將：領取贖金。</summary>

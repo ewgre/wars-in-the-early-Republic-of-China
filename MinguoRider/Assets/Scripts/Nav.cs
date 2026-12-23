@@ -10,7 +10,7 @@ public partial class Game
     public Vector3? RouteTarget => waypoint ?? (quest != Quest.None ? questPos : (Vector3?)null);
     static readonly Color WayColor = new Color(.8f, .45f, 1), QuestColor = new Color(1, .85f, .2f);
     public Color RouteColor => RouteIsQuest ? QuestColor : WayColor;
-    Vector2[] node; List<int>[] link; LineRenderer beam; float routeT;
+    Vector2[] node; bool[] sail; List<int>[] link; LineRenderer beam; float routeT;
 
     public void SetWaypoint(Vector3? p)
     {
@@ -44,7 +44,22 @@ public partial class Game
             for (int b = 0; b < n.Count; b++) { float q = (n[e] - n[b]).sqrMagnitude; if (road[b] != road[e] && q < d) { d = q; best = b; } }
             if (best >= 0) Join(e, best);
         }
-        node = n.ToArray(); link = l.ToArray();
+        int land = n.Count; const float G = 50; int cx = (int)(World.HalfX * 2 / G), cz = (int)(World.HalfZ * 2 / G); var sea = new int[cx, cz];      // 海面切成格子，航線會繞過陸地
+        int Add(Vector2 p) { n.Add(p); road.Add(-1); l.Add(new List<int>()); return n.Count - 1; }
+        for (int i = 0; i < cx; i++) for (int j = 0; j < cz; j++) { var p = new Vector2(World.MidX - World.HalfX + (i + .5f) * G, -World.HalfZ + (j + .5f) * G); sea[i, j] = i > 0 && j > 0 && i < cx - 1 && j < cz - 1 && World.Shore(p.x, p.y) < -18 ? Add(p) : -1; }
+        for (int i = 0; i < cx; i++) for (int j = 0; j < cz; j++) if (sea[i, j] >= 0) foreach (var (dx, dz) in new[] { (1, 0), (0, 1), (1, 1), (1, -1) })
+        {
+            int a = i + dx, b = j + dz; if (a >= cx || b < 0 || b >= cz || sea[a, b] < 0) continue; var m = (n[sea[i, j]] + n[sea[a, b]]) / 2; if (World.Shore(m.x, m.y) < -16) Join(sea[i, j], sea[a, b]);
+        }
+        int seaEnd = n.Count;
+        foreach (var s in World.Sites)
+        {
+            if (!s.dock.HasValue) continue; int quay = Add(s.PierAt(2)), moor = Add(s.PierAt(49)); Join(quay, moor); int best = -1, near = -1; float bd = 1e9f, nd = 1e9f;
+            for (int i = 0; i < land; i++) { float q = (n[i] - n[quay]).sqrMagnitude; if (q < bd) { bd = q; best = i; } }
+            for (int i = land; i < seaEnd; i++) { float q = (n[i] - n[moor]).sqrMagnitude; if (q < nd) { nd = q; near = i; } }
+            Join(quay, best); Join(moor, near);
+        }
+        node = n.ToArray(); link = l.ToArray(); sail = new bool[node.Length]; for (int i = 0; i < node.Length; i++) sail[i] = World.Shore(node[i].x, node[i].y) < -4;
     }
 
     /// <summary>兩點之間的直線會不會跨過河。</summary>
@@ -74,16 +89,18 @@ public partial class Game
         if (node == null) BuildRoadGraph();
         const float rough = 1.6f;                                                 // 離開道路的代價
         var s = new Vector2(Player.I.transform.position.x, Player.I.transform.position.z); var t = new Vector2(to.Value.x, to.Value.z);
+        bool afloat = World.Shore(s.x, s.y) < 0, toSea = World.Shore(t.x, t.y) < 0;
+        bool Apart(Vector2 a, Vector2 b, bool wet) => wet ? (a - b).sqrMagnitude > 120 * 120 : Wet(a, b) || World.OverSea(a, b);
         int n = node.Length; var dist = new float[n]; var from = new int[n]; var done = new bool[n];
-        heap.Clear(); for (int i = 0; i < n; i++) { float d = (node[i] - s).magnitude; dist[i] = d < 500 && !Wet(node[i], s) ? d * rough : 1e9f; from[i] = -1; if (dist[i] < 1e9f) Push(dist[i], i); }
-        float best = Wet(s, t) ? 1e9f : (s - t).magnitude * rough; int last = -1;
+        heap.Clear(); for (int i = 0; i < n; i++) { float d = (node[i] - s).magnitude; dist[i] = d < 500 && sail[i] == afloat && !Apart(node[i], s, afloat) ? d * rough : 1e9f; from[i] = -1; if (dist[i] < 1e9f) Push(dist[i], i); }
+        float best = afloat != toSea || Apart(s, t, afloat) ? 1e9f : (s - t).magnitude * rough; int last = -1;
         while (heap.Count > 0)
         {
             var (d, u) = Pop(); if (d >= best) break; if (done[u]) continue; done[u] = true;
-            float e0 = d + (node[u] - t).magnitude * rough; if (e0 < best && !Wet(node[u], t)) { best = e0; last = u; }
+            float e0 = d + (node[u] - t).magnitude * rough; if (e0 < best && sail[u] == toSea && !Apart(node[u], t, toSea)) { best = e0; last = u; }
             foreach (int v in link[u]) { float e = d + (node[u] - node[v]).magnitude; if (e < dist[v]) { dist[v] = e; from[v] = u; Push(e, v); } }
         }
-        route.Add(to.Value);
+        if (best > 9e8f) return; route.Add(to.Value);
         for (int k = last; k >= 0; k = from[k]) route.Add(new Vector3(node[k].x, 0, node[k].y));
         route.Add(Player.I.transform.position); route.Reverse();
     }
@@ -106,8 +123,11 @@ public partial class Game
         var c = RouteColor; c.a = .5f; beam.startColor = c; c.a = 0; beam.endColor = c;
     }
 
-    public Vector3? NearestTavern() => World.Sites.Where(s => s.tavern != null).OrderBy(s => Flat(s.Pos, Player.I.transform.position)).Select(s => s.tavern).FirstOrDefault();
-    public Vector3 NearestSite(SiteKind k) => World.Sites.Where(s => s.kind == k).OrderBy(s => Flat(s.Pos, Player.I.transform.position)).First().Pos;
+    public Vector3? NearestTavern() => World.Sites.Where(s => s.tavern != null).OrderBy(Travel).Select(s => s.tavern).FirstOrDefault();
+    public Vector3 NearestSite(SiteKind k) => World.Sites.Where(s => s.kind == k).OrderBy(Travel).First().Pos;
+    public Vector3 NearestPort() { var d = World.Sites.Where(s => s.dock.HasValue).OrderBy(Travel).First().PierAt(8); return new Vector3(d.x, World.PierY, d.y); }
+    /// <summary>找最近的地方時，隔著海的排後面。</summary>
+    static float Travel(Site s) { var p = Player.I.transform.position; return Flat(s.Pos, p) + (s.isle == World.Isle(p.x, p.z) ? 0 : 3000); }
     /// <summary>雜貨鋪在每座首都的市集。</summary>
     public Vector3 NearestShop() => NearestSite(SiteKind.Town) + new Vector3(22, 0, -21);
 }

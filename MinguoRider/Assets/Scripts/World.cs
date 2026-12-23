@@ -15,7 +15,7 @@ public class Site
     public Vector3 Pos => World.At(c.x, c.y);
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
     public bool filling, vault; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
-    public bool live; public int troops = 10; public Site parent; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
+    public bool live; public int troops = 10; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
     public bool Capturable => kind != SiteKind.Village;
 }
 
@@ -94,7 +94,7 @@ public partial class World : MonoBehaviour
 
     void Town(Site site)
     {
-        float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0; string gate = north ? "Gate" : "GateFort";
+        float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) => Put(m, ox + x, oz + z, yaw, sink, col);
         void LampL(float x, float z) => LampAt(ox + x, oz + z);
         foreach (int s in new[] { -1, 1 })
@@ -124,14 +124,14 @@ public partial class World : MonoBehaviour
                 PutL("Lamp", sx * 34, sz * 6.6f, 0); PutL("Lamp", sx * 6.6f, sz * 34, 0);
             }
         site.tavern = At(ox + 25, oz - 5.8f);
-        PutL("Yamen", 0, -51.3f, 0); PutL("Stage", 0, -38, 0); PutL("Mansion", -37, 36, 180); PutL("Diaolou", -46, 52, 180);
+        PutL("Yamen", 0, -51.3f, 0); PutL("Stage", 0, -38, 0); PutL(jp ? "Tenshu" : "Mansion", -37, 36, 180); if (jp) PutL("Torii", 0, 48, 0); PutL("Diaolou", -46, 52, 180);
         PutL("Temple", 36, 36, 180);
         foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x, p.y, Random.value * 360, .05f, false);
         // 市集
         for (int i = 0; i < 4; i++) { PutL("Stall", 24 + i * 7, -26, 180); PutL("Stall", 24 + i * 7, -36, 0); }
-        PutL("House", 36, -48, 0); PutL("House", 25, -48, 0);
-        PutL("House", -28, 52, 180);
-        foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL("House", p.x, p.y, 0);
+        PutL(home, 36, -48, 0); PutL(home, 25, -48, 0);
+        PutL(home, -28, 52, 180);
+        foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL(home, p.x, p.y, 0);
         PutL("Barracks", -44, -42, 90);
         for (int i = 0; i < 26; i++)
         {
@@ -144,26 +144,33 @@ public partial class World : MonoBehaviour
 
     void Village(Site s)
     {
-        int built = 0;
+        int built = 0; bool jp = s.home == Fac.Japan && s.isle > 0; bool Lane(float x, float z, float w) { if (!s.dock.HasValue) return false; var d = V(x, z) - s.c; float k = Vector2.Dot(d, s.sea); return k > 0 && Mathf.Abs(d.x * s.sea.y - d.y * s.sea.x) < w; }      // 往碼頭的路要空出來
+        if (s.dock.HasValue)
+        {
+            var e = s.dock.Value; float yaw = Mathf.Atan2(s.sea.x, s.sea.y) * Mathf.Rad2Deg; Put("Pier", e.x, e.y, yaw, 0, true, PierY); var side = V(s.sea.y, -s.sea.x);
+            for (int i = 0; i < 3; i++) { var q = e - s.sea * (6 + i * 3) + side * (i % 2 == 0 ? 11 + i * 3 : -13); if (RoadDist(q.x, q.y) > 5) Put("Net", q.x, q.y, yaw + i * 25); }
+            for (int i = 0; i < 4; i++) { var q = e - s.sea * 3 + side * (i < 2 ? 4.5f + i * 1.3f : -4.5f - (i - 2) * 1.3f); Put(i % 2 == 0 ? "Crate" : "Jar", q.x, q.y, i * 30); }
+            if (jp) { var q = e - s.sea * 8; if (RoadDist(q.x, q.y) > 7) Put("Torii", q.x, q.y, yaw); }
+        }
         string[] b = { "Hut", "House", "Hut", "Hut", "House", "Hut", "Hut", "Hut" };
         for (int i = 0; i < 9; i++)
         {
             float a = i / 9f * Mathf.PI * 2 + .3f, x = s.c.x + Mathf.Cos(a) * 21, z = s.c.y + Mathf.Sin(a) * 21;
-            if (RoadDist(x, z) < 7) continue;
-            string m = b[i % b.Length];
+            if (RoadDist(x, z) < 7 || Lane(x, z, 7.5f)) continue;
+            string m = b[i % b.Length]; if (jp && m == "House") m = "JHouse";
             if (s.tavern == null) { m = "ShopA"; s.tavern = At(s.c.x + Mathf.Cos(a) * 14, s.c.y + Mathf.Sin(a) * 14); } else if (++built == 4) m = "Diaolou";
             Put(m, x, z, Mathf.Atan2(s.c.x - x, s.c.y - z) * Mathf.Rad2Deg);
         }
         for (int i = 0; i < 40; i++)
         {
             float a = Random.value * 6.28f, d = Random.Range(31f, 52f), x = s.c.x + Mathf.Cos(a) * d, z = s.c.y + Mathf.Sin(a) * d;
-            if (RoadDist(x, z) < 6 || RiverDist(x, z) < 17 || Shore(x, z) < 20) continue;
+            if (RoadDist(x, z) < 6 || RiverDist(x, z) < 17 || Shore(x, z) < (s.dock.HasValue ? 34 : 20) || Lane(x, z, 9)) continue;
             Put("Crop", x, z, 0, .05f, false);
         }
         for (int i = 0; i < 4; i++)
         {
             float a = i * 1.57f + .9f, x = s.c.x + Mathf.Cos(a) * 13, z = s.c.y + Mathf.Sin(a) * 13;
-            if (RoadDist(x, z) > 4) Put(i % 2 == 0 ? "Hay" : "Jar", x, z, i * 40);
+            if (RoadDist(x, z) > 4 && !Lane(x, z, 4)) Put(i % 2 == 0 ? "Hay" : "Jar", x, z, i * 40);
         }
         Put("Stall", s.c.x + 7, s.c.y + 8, 200);
         Put("Tree", s.c.x - 8, s.c.y + 8, 0, .05f, false);
@@ -200,9 +207,9 @@ public partial class World : MonoBehaviour
     void Nature()
     {
         int made = 0;
-        for (int i = 0; i < 26000 && made < 4300; i++)
+        for (int i = 0; i < 35000 && made < 4900; i++)
         {
-            float x = Random.Range(20 - Half, Half - 20), z = Random.Range(20 - Half, Half - 20), pick = Random.value; var cl = Climate(x, z);
+            float x = Random.Range(MidX - HalfX + 20, MidX + HalfX - 20), z = Random.Range(20 - HalfZ, HalfZ - 20), pick = Random.value; var cl = Climate(x, z);
             if (Mathf.PerlinNoise(x * .015f + 30, z * .015f + 80) < .42f && Random.value < .85f || Random.value < cl.x * .9f) continue;
             if (RoadDist(x, z) < 8 || RiverDist(x, z) < 18 || Shore(x, z) < 24) continue;
             bool near = false;
@@ -232,14 +239,14 @@ public partial class World : MonoBehaviour
     {
         NavMesh.RemoveAllNavMeshData();
         var src = new List<NavMeshBuildSource>();
-        var b = new Bounds(Vector3.up * 20, new Vector3(Half * 2, 160, Half * 2));
+        var b = new Bounds(new Vector3(MidX, 20, 0), new Vector3(HalfX * 2, 160, HalfZ * 2));
         NavMeshBuilder.CollectSources(b, Art.StaticMask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), src);
         for (int i = 0; i < src.Count; i++)      // 只有地面與橋可以走，屋頂與城牆不行
         {
             var q = src[i]; if (!q.component) continue; var tr = q.component.transform;
-            if (tr.name != "Ground" && !(tr.parent && tr.parent.name == "Bridge") && !(tr.parent && tr.parent.parent && tr.parent.parent.name == "Bridge")) { q.area = 1; src[i] = q; }
+            bool deck = false; for (var u = tr; u; u = u.parent) deck |= u.name == "Bridge" || u.name == "Pier"; if (tr.name != "Ground" && !deck) { q.area = 1; src[i] = q; }
         }
-        src.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, size = new Vector3(Half * 2 + 50, 40, Half * 2 + 50), transform = Matrix4x4.Translate(Vector3.up * (Wade - 20)), area = 1 });      // 海底不能走
+        src.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.ModifierBox, size = new Vector3(HalfX * 2 + 50, 40, HalfZ * 2 + 50), transform = Matrix4x4.Translate(new Vector3(MidX, Wade - 20, 0)), area = 1 });      // 海底不能走
         var st = NavMesh.GetSettingsByID(0);
         st.agentRadius = .5f; st.agentHeight = 2; st.agentSlope = 42; st.agentClimb = .55f;
         st.overrideVoxelSize = true; st.voxelSize = .35f; st.minRegionArea = 8;

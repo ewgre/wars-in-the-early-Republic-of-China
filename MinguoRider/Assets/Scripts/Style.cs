@@ -59,7 +59,7 @@ public class GrassField : MonoBehaviour
         for (int i = 0; i < Per; i++)
         {
             float x = (k.x + F(0, 1)) * Cell, z = (k.y + F(0, 1)) * Cell, keep = F(0, 1);
-            if (Mathf.Abs(x) > World.Half - 5 || Mathf.Abs(z) > World.Half - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;
+            if (Mathf.Abs(x - World.MidX) > World.HalfX - 5 || Mathf.Abs(z) > World.HalfZ - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;
             if (near != null)
             {
                 if (near.kind == SiteKind.Town && Mathf.Max(Mathf.Abs(x - near.c.x), Mathf.Abs(z - near.c.y)) < 64) continue;

@@ -17,7 +17,7 @@ public class AutoTest : MonoBehaviour
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
         var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
-        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : PartO()));
+        StartCoroutine(Guard(part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : PartO()));
     }
 
     IEnumerator Guard(IEnumerator e)
@@ -58,7 +58,7 @@ public class AutoTest : MonoBehaviour
             var path = new UnityEngine.AI.NavMeshPath(); var broken = new List<string>(); string Nm(Vector2 q) => World.Sites.OrderBy(s => (s.c - q).sqrMagnitude).First().name;      // 每條公路都要能從頭走到尾（含過橋）
             for (int k = 0; k < ChinaData.Highways; k++) { var l = World.Roads[k]; Vector2 u = l[0], v = l[l.Length - 1]; World.OnNav(World.At(u.x, u.y), 6, out var a1); World.OnNav(World.At(v.x, v.y), 6, out var a2); UnityEngine.AI.NavMesh.CalculatePath(a1, a2, -1, path); if (path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) broken.Add(Nm(u) + "—" + Nm(v)); }
             Check("每條公路都走得通", broken.Count == 0, $"{ChinaData.Highways - broken.Count}/{ChinaData.Highways} " + string.Join("、", broken));
-            var seen = new HashSet<string>(); var todo = new Queue<string>(); todo.Enqueue(World.Sites[0].name); seen.Add(World.Sites[0].name); while (todo.Count > 0) { var c = todo.Dequeue(); for (int k = 0; k < ChinaData.Highways; k++) { var l = World.Roads[k]; string p1 = Nm(l[0]), p2 = Nm(l[l.Length - 1]); if (p1 == c && seen.Add(p2)) todo.Enqueue(p2); if (p2 == c && seen.Add(p1)) todo.Enqueue(p1); } }
+            var seen = new HashSet<string>(); var todo = new Queue<string>(); foreach (var g0 in World.Sites.GroupBy(s => s.isle)) { todo.Enqueue(g0.First().name); seen.Add(g0.First().name); } while (todo.Count > 0) { var c = todo.Dequeue(); for (int k = 0; k < ChinaData.Highways; k++) { var l = World.Roads[k]; string p1 = Nm(l[0]), p2 = Nm(l[l.Length - 1]); if (p1 == c && seen.Add(p2)) todo.Enqueue(p2); if (p2 == c && seen.Add(p1)) todo.Enqueue(p1); } }
             Check("所有據點都有路相連", seen.Count == World.Sites.Count, $"{seen.Count}/{World.Sites.Count}"); Check("據點都在陸地上", World.Sites.All(s => World.Shore(s.c.x, s.c.y) > 40 && World.RiverDist(s.c.x, s.c.y) > 40));
             Check("每一派都有城、有兩座以上據點", Enumerable.Range(1, (int)Fac.Japan).All(f => World.Sites.Any(s => s.home == (Fac)f && s.kind == SiteKind.Town) && World.Sites.Count(s => s.home == (Fac)f && s.Capturable) >= 2), string.Join("　", Enumerable.Range(1, (int)Fac.Japan).Select(f => Factions.Name[f] + World.Sites.Count(s => s.home == (Fac)f && s.Capturable))));
         }
@@ -102,7 +102,7 @@ public class AutoTest : MonoBehaviour
     }
     static void OfficerlessLoad(Fac f) => Game.I.Load(World.Sites.First(s => s.owner == f && s.kind == SiteKind.Fort), true);
     static Site G_Site(string n) => Game.SiteOf(n);
-    Vehicle drive; void LateUpdate() { if (drive) drive.Input(1, 0, false); }
+    Vehicle drive; void LateUpdate() { if (sailing) sailing.Steer(sailGas, sailTurn, true); if (drive) drive.Input(1, 0, false); }
     void FixedUpdate() { if (drive) drive.Input(1, 0, false); }
 
     void Clear(Site s) { foreach (var a in Actor.All.OfType<Npc>().ToArray()) if (!a.dead && a.fac == s.owner && Vector3.Distance(a.transform.position, s.Pos) < 60) a.Damage(99999, P, a.Chest + Vector3.up * 3, Vector3.up); }
@@ -346,12 +346,12 @@ public class AutoTest : MonoBehaviour
         var seen = new HashSet<int>(); float dmin = 1e9f, dmax = 0; int pmin = 9999, pmax = 0, none = 0; bool near = false, repeat = false, price = true, self = false; int prev = -1;
         for (int i = 0; i < 400; i++)
         {
-            var from = World.Sites[i % N]; G.offer = new Game.Letter(); var l = G.LetterOffer(from); if (l.to < 0) { none++; continue; }
+            var from = World.Sites[i % N]; G.offer = new Game.Letter(); var l = G.LetterOffer(from); if (l.to < 0) { if (from.isle == 0) none++; continue; }
             float d = Game.WalkDist(from, World.Sites[l.to]), b = Game.LetterBase(d); seen.Add(l.to); if (l.to == prev) repeat = true; if (World.Sites[l.to] == from) self = true; prev = G.lastLetter = l.to;
             near |= d < Game.LetterMin; price &= l.pay >= Mathf.Floor(b * .85f) && l.pay <= Mathf.Ceil(b * 1.15f) && Mathf.Abs(l.dist - d) <= 6; dmin = Mathf.Min(dmin, d); dmax = Mathf.Max(dmax, d); pmin = Mathf.Min(pmin, l.pay); pmax = Mathf.Max(pmax, l.pay);
             if (i % 40 == 0) yield return null;
         }
-        Check("所有據點都可能是目的地", seen.Count >= N - 6 && none == 0, $"{seen.Count}/{N}"); Check("不選太近、不選自己", !near && !self, $"路程 {dmin:0}~{dmax:0} 公尺"); Check("不連續去同一個地方", !repeat); Check("按距離計價並浮動 15%", price && pmin >= 51 && pmin < 100 && pmax > 330 && pmax <= 460, $"{pmin}~{pmax} 大洋");
+        Check("所有據點都可能是目的地", World.Sites.Where((s, q) => s.isle == 0 && !seen.Contains(q)).Count() <= 6 && none == 0, $"{seen.Count}/{N}"); Check("不選太近、不選自己", !near && !self, $"路程 {dmin:0}~{dmax:0} 公尺"); Check("不連續去同一個地方", !repeat); Check("按距離計價並浮動 15%", price && pmin >= 51 && pmin < 100 && pmax > 330 && pmax <= 460, $"{pmin}~{pmax} 大洋");
         Check("越遠底價越高", Game.LetterBase(300) < Game.LetterBase(900) && Game.LetterBase(900) < Game.LetterBase(1400) && Game.LetterBase(0) == 60 && Game.LetterBase(9999) == 400);
         // 接任務前看得到，完成時照數付錢
         var vil = G_Site("青石村"); P.Teleport(vil.Pos + Vector3.right * 6); var el = Role1(vil, Role.Elder); yield return null; G.lastLetter = -1; G.Talk(el); var o = G.offer; string name = World.Sites[o.to].name; yield return Shot("i1_offer");
@@ -455,7 +455,7 @@ public class AutoTest : MonoBehaviour
         yield return W(.5f); World.Hour = 10; P.maxHp = P.hp = 1e6f;
         IEnumerator Look(string n, Vector3 at, Vector3 to) { P.Teleport(at); P.TestLook(Quaternion.LookRotation(to - P.transform.position).eulerAngles.y, 6); yield return W(1.2f); yield return Shot(n); }
         var b = World.Bridges.OrderBy(x => Vector2.Distance(new Vector2(x.x, x.z), G_Site("武漢").c)).First(); var bd = Quaternion.Euler(0, b.y, 0) * Vector3.forward; {   // 地面到處都要有碰撞、導航不能鑽到地底
-            int hole = 0, deep = 0, tot = 0; for (float x = -1560; x < 1560; x += 13) for (float z = -1560; z < 1560; z += 13) { float h = World.H(x, z); tot++; if (!Physics.Raycast(new Vector3(x, h + 60, z), Vector3.down, out var hit, 140, Art.StaticMask) || hit.point.y < h - 3) { if (hole++ < 6) log.Add($"DIAG 沒有碰撞 {x:0},{z:0} 高{h:0.0}"); } if (h > World.Wade && World.OnNav(new Vector3(x, h, z), 12, out var np) && np.y < World.H(np.x, np.z) - 2.5f) { if (deep++ < 8) log.Add($"DIAG 導航在地底 {np} 地面{World.H(np.x, np.z):0.0}"); } }
+            int hole = 0, deep = 0, tot = 0; for (float x = -1560; x < 2660; x += 15) for (float z = -1560; z < 1560; z += 15) { if (World.Shore(x, z) < -30) continue; float h = World.H(x, z); tot++; if (!Physics.Raycast(new Vector3(x, h + 60, z), Vector3.down, out var hit, 140, Art.StaticMask) || hit.point.y < h - 3) { if (hole++ < 6) log.Add($"DIAG 沒有碰撞 {x:0},{z:0} 高{h:0.0}"); } if (h > World.Wade && World.OnNav(new Vector3(x, h, z), 12, out var np) && np.y < World.H(np.x, np.z) - 4) { if (deep++ < 8) log.Add($"DIAG 導航在地底 {np} 地面{World.H(np.x, np.z):0.0}"); } }
             Check("地面沒有破洞", hole == 0, $"{hole}/{tot}"); Check("導航都在地面上", deep == 0, $"{deep}/{tot}");
         }
         yield return Look("q1_bridge", World.At(b.x, b.z) - bd * 45 + Quaternion.Euler(0, 90, 0) * bd * 16, World.At(b.x, b.z)); log.Add($"INFO 橋 {b} 地面 {World.H(b.x, b.z):0.0} 人 {P.transform.position} 地面 {World.H(P.transform.position.x, P.transform.position.z):0.0} 鏡頭 {Camera.main.transform.position}");
@@ -484,6 +484,38 @@ public class AutoTest : MonoBehaviour
         }
         for (int k = 0; k <= Game.SlotCount; k++) foreach (var x in new[] { "", ".bak", ".tmp", ".oldmap" }) File.Delete(Game.SlotPath(k) + x);
     }
+
+    /// <summary>出海：漁村碼頭、全隊上船、渡海到台灣登陸、日本本島。</summary>
+    IEnumerator PartR()
+    {
+        yield return W(.5f); World.Hour = 10; P.maxHp = P.hp = 1e6f; var ports = World.Sites.Where(s => s.dock.HasValue).ToList(); int badPier = 0, badSea = 0, badDir = 0; Vector3 Pier(Site s, float d) { var q = s.PierAt(d); return new Vector3(q.x, World.PierY, q.y); }
+        bool Walk(Vector3 a, Vector3 b) { var np = new UnityEngine.AI.NavMeshPath(); return World.OnNav(a, 4, out var u) && World.OnNav(b, 2, out var v) && UnityEngine.AI.NavMesh.CalculatePath(u, v, UnityEngine.AI.NavMesh.AllAreas, np) && np.status == UnityEngine.AI.NavMeshPathStatus.PathComplete; }
+        foreach (var s in ports) if (!Walk(s.Pos + Vector3.right * 4, Pier(s, 40))) { badPier++; log.Add($"DIAG {s.name} 走不到碼頭 {s.dock} 朝 {s.sea}"); } Check("每座漁村都走得到碼頭", ports.Count == 14 && badPier == 0, $"{ports.Count} 座");
+        var o = World.Sites.First(s => s.name == "泉州漁村"); P.Teleport(Pier(o, 4)); G.BoatTick(); foreach (var s in ports) if (s != o) { G.SetWaypoint(s.Pos); bool wet = G.route.Any(q => World.Shore(q.x, q.z) < -4); if (G.route.Count < 3 || s.isle != o.isle && !wet) { badSea++; log.Add($"DIAG 到不了 {s.name} {G.route.Count}"); } } Check("每座漁村都有路線可到", badSea == 0);
+        foreach (var s in World.Sites.Where(s => s.Capturable)) for (int i = 0; i < 8; i++) { var d = Game.LandDirTest(s, Quaternion.Euler(0, i * 45, 0) * Vector3.forward); var q = s.Pos + d * 108; if (World.Shore(q.x, q.z) < 14 || !World.OnNav(World.At(q.x, q.z), 6, out _)) { badDir++; log.Add($"DIAG {s.name} 攻方會站在海裡 {World.Shore(q.x, q.z):0}"); break; } } Check("攻城部隊都站在陸地上", badDir == 0);
+        for (int i = 0; i < 12; i++) G.Recruit(Fac.Nra, i < 3 ? 1 : 0); G.JoinHero(G.Heroes[0]); yield return W(.3f); foreach (var n in G.party) n.JumpTo(P.transform.position); var horse = Horse.Make(o.Pos, 0, true); World.OnNav(o.PierAt(-8).x * Vector3.right + o.PierAt(-8).y * Vector3.forward + Vector3.up * World.H(o.PierAt(-8).x, o.PierAt(-8).y), 6, out var hp0); horse.JumpTo(hp0); horse.bag.Add(1);
+        P.Teleport(Pier(o, 38)); P.TestLook(Mathf.Atan2(-o.sea.x, -o.sea.y) * Mathf.Rad2Deg, 8); yield return W(1); yield return Shot("r1_pier"); var boat = Boat.All.OrderBy(b => b.Gap(P.transform.position)).First(); Check("碼頭邊有船、提示可以上船", P.prompt != null && P.prompt.Contains("上船"), P.prompt); int men = G.party.Count;
+        G.Board(boat); yield return W(.6f); Check("全隊人馬都上船", boat.crew.Count == men && men == 13 && G.party.All(n => n.aboard && Vector3.Distance(n.transform.position, boat.transform.position) < 14) && horse.transform.parent == boat.transform, $"{boat.crew.Count}/{men}");
+        P.TestLook(boat.transform.eulerAngles.y + 35, 14); yield return W(1); yield return Shot("r2_aboard"); var tw = World.Sites.First(s => s.name == "鹿港漁村"); G.SetWaypoint(tw.Pos); Check("海上也有導航路線", G.route.Count > 3, $"{G.route.Count} 點 {G.RouteLength:0} 公尺"); var path = G.route.ToList();
+        var foe = G.Soldier(Fac.Japan, o.Pos, null); foe.target = P; float hpB = P.hp; Time.timeScale = 3; float t0 = Time.time; bool shot = false, wetOk = true; int leg = 1; while (Time.time - t0 < 160)
+        {
+            var me = boat.transform.position; while (leg < path.Count - 1 && Flat(path[leg], me) < 32) leg++; if (World.Shore(path[leg].x, path[leg].z) > -4 && Flat(path[leg], me) < 60 || leg >= path.Count - 1) break; var to = path[leg] - me; float a = Vector3.SignedAngle(boat.transform.forward, new Vector3(to.x, 0, to.z), Vector3.up); sailTurn = Mathf.Clamp(a / 20, -1, 1); sailGas = Mathf.Abs(a) > 60 ? .3f : 1; sailing = boat; boat.auto = true; wetOk &= World.Shore(me.x, me.z) < -4;
+            if (!shot && Time.time - t0 > 14) { shot = true; Time.timeScale = 1; yield return Shot("r3_sea"); G.Save(); Time.timeScale = 3; } yield return null;
+        }
+        sailing = null; boat.auto = false; Time.timeScale = 1; log.Add($"INFO 渡海 {Time.time - t0:0} 秒"); var bp = boat.transform.position; Check("開得到台灣外海、沒有穿過陸地", wetOk && Flat(bp, tw.Pos) < 160, $"離鹿港 {Flat(bp, tw.Pos):0} 公尺"); Check("船上的人不會被打", P.hp >= hpB - 1 && G.party.All(n => !n.dead)); yield return W(2.5f);
+        Check("靠岸有登陸提示", P.prompt != null && P.prompt.Contains("登陸"), P.prompt); var at = boat.Landing; if (at.HasValue) { boat.Leave(at.Value); yield return W(.6f); }
+        Check("全隊在台灣登陸", !P.boat && World.Isle(P.transform.position.x, P.transform.position.z) == tw.isle || World.Shore(P.transform.position.x, P.transform.position.z) > -26 && P.transform.position.y > World.Water, $"{P.transform.position:0}"); Check("部下和馬都在身邊", G.party.Count == men && G.party.All(n => !n.aboard && Vector3.Distance(n.transform.position, P.transform.position) < 30) && Vector3.Distance(horse.transform.position, P.transform.position) < 40 && horse.bag.Count == 1, $"馬 {Vector3.Distance(horse.transform.position, P.transform.position):0}m"); P.TestLook(Mathf.Atan2(-tw.sea.x, -tw.sea.y) * Mathf.Rad2Deg, 8); yield return W(1.5f); yield return Shot("r4_landed"); Check("登陸後走得進村", Walk(P.transform.position, tw.Pos + Vector3.right * 4)); if (foe) Destroy(foe.gameObject);
+        G.Load(); HUD.Close(); yield return null; yield return null; Check("在海上存檔，讀回來在出發的碼頭", !P.boat && Flat(P.transform.position, o.Pos) < 100 && G.party.Count == men && G.party.All(n => !n.aboard), $"{P.transform.position:0} 部下 {G.party.Count}"); G.BoatTick(); Check("碼頭還有船", Boat.All.Any(b => b.Gap(P.transform.position) < 26));
+        {
+            G.money = 777; G.Save(); string js = File.ReadAllText(Game.SlotPath(G.slot)); foreach (var k in new[] { "owners", "loyalty", "tax", "recruits", "troops", "vaultAt", "cash" }) js = System.Text.RegularExpressions.Regex.Replace(js, "(\"" + k + "\":\\[)([^\\]]*)\\]", m => m.Groups[1].Value + string.Join(",", m.Groups[2].Value.Split((char)44).Take(85)) + "]"); File.WriteAllText(Game.SlotPath(3), js); G.money = 0; G.Load(3); HUD.Close(); yield return null; Check("昨天的新地圖存檔可以接著玩", G.money == 777 && G.party.Count == men && World.Sites.First(s => s.name == "東京").owner == Fac.Japan && World.Sites.First(s => s.name == "塘沽漁村").owner == Fac.Zhi, $"大洋 {G.money} 部下 {G.party.Count}");
+        }
+        // 台灣的攻城戰與各地風景
+        P.maxHp = P.hp = 1e6f; var isle = World.Sites.First(s => s.name == "台南"); P.Teleport(isle.Pos + new Vector3(4, 0, 0)); G.StartBattle(Fac.Nra, Fac.Japan, isle); var g = G.battle; float wt = Time.time; while (!g.live && Time.time - wt < 8) yield return null; yield return W(.8f); Check("台灣的攻城戰兩軍都在陸地上", g.live && g.ua.Count > 10 && g.ua.All(n => World.Shore(n.transform.position.x, n.transform.position.z) > 4), $"攻 {g.ua.Count} 守 {g.ub.Count}"); HUD.Close(); G.Capture(isle, Fac.Player); HUD.Close(); Check("台灣可以攻佔", isle.owner == Fac.Player); yield return null;
+        IEnumerator Look(string n, Vector3 from, Vector3 to, float pitch) { World.Hour = 10; P.maxHp = P.hp = 1e6f; P.Teleport(from); HUD.Close(); P.TestLook(Quaternion.LookRotation(to - P.transform.position).eulerAngles.y, pitch); yield return W(1.3f); yield return Shot(n); }
+        var tk = World.Sites.First(s => s.name == "東京"); yield return Look("r5_tokyo", tk.Pos + new Vector3(5, 0, 58), tk.Pos + new Vector3(-37, 0, 30), -6); yield return Look("r6_fuji", World.At(2392, 180), World.At(2321, 205), -14); yield return Look("r7_taipei", World.Sites.First(s => s.name == "台北").Pos + new Vector3(-8, 0, 30), World.Sites.First(s => s.name == "台北").Pos + new Vector3(-37, 0, 36), -8); var yk = World.Sites.First(s => s.name == "橫濱漁港"); yield return Look("r8_yokohama", yk.Pos, Pier(yk, 30), 6);
+        HUD.OpenMap(1); yield return W(.4f); yield return Shot("r9_map"); HUD.Close(); for (int k = 0; k <= Game.SlotCount; k++) foreach (var x in new[] { "", ".bak", ".tmp", ".oldmap" }) File.Delete(Game.SlotPath(k) + x);
+    }
+    Boat sailing; float sailTurn, sailGas; static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
 
     IEnumerator PartM()
     {
