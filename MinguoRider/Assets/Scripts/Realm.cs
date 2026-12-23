@@ -201,7 +201,7 @@ public partial class Game
     public void JoinHero(Hero h)
     {
         var p = h.npc ? h.npc.transform.position : Player.I.transform.position; if (h.npc) Destroy(h.npc.gameObject);
-        h.npc = Npc.Make(h.model, Fac.Player, p, h.Held, h.mounted); h.npc.hero = h; h.npc.title = h.name; h.npc.maxHp = h.npc.hp = 260; h.npc.dmgMul = h.dmg;
+        h.npc = Npc.Make(h.model, Fac.Player, p, h.Held, h.mounted, null, true); h.npc.hero = h; h.npc.title = h.name; h.npc.maxHp = h.npc.hp = 260; h.npc.dmgMul = h.dmg;
         h.joined = true; h.metBefore = true; Enlist(h.npc); Refit(h);
         if (Vector3.Distance(p, Player.I.transform.position) > 40) h.npc.JumpTo(Player.I.transform.position);
     }

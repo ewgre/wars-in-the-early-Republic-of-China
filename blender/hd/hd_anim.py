@@ -68,28 +68,35 @@ def below(n):
 def turn(D, n, q):
     for x in sub(n): D[x] = q @ D[x]
 def ik(D, pv, s, target, pole):
-    P = fk(D, pv); a, b, c = f'upperarm_{s}', f'lowerarm_{s}', f'hand_{s}'; L1 = (RP[b] - RP[a]).length; L2 = (RP[c] - RP[b]).length; v = target - P[a]; d = min(v.length, (L1 + L2) * .985); v.normalize()
+    P = fk(D, pv); a, b, c = f'upperarm_{s}', f'lowerarm_{s}', f'hand_{s}'; L1 = (RP[b] - RP[a]).length; L2 = (RP[c] - RP[b]).length; v = target - P[a]; d = min(v.length, (L1 + L2) * .985); MISSD[s] = max(MISSD.get(s, 0), v.length - d); v.normalize()
     ca = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d); h = L1 * math.sqrt(max(0, 1 - ca * ca)); pl = pole - v * pole.dot(v); pl.normalize(); el = P[a] + v * L1 * ca + pl * h; tg = P[a] + v * d
     D[a] = (D[a] @ (RP[b] - RP[a])).rotation_difference(el - P[a]) @ D[a]; D[b] = (D[b] @ (RP[c] - RP[b])).rotation_difference(tg - el) @ D[b]
 # 手掌握槍方向
 def handrot(s, d, palm):
     a = (RP[f'middle_01_{s}'] - RP[f'hand_{s}']).normalized(); ac = (RP[f'pinky_01_{s}'] - RP[f'index_01_{s}']).normalized(); p = a.cross(ac); p = p if p.z < 0 else -p; p = (p - a * p.dot(a)).normalized()
     d = d.normalized(); palm = (palm - d * palm.dot(d)).normalized(); R = lambda x, y: Matrix((x, y, x.cross(y))).transposed(); return (R(d, palm) @ R(a, p).inverted()).to_quaternion()
-HR = handrot('r', Vector((.34, -.66, -.42)), Vector((1, .25, -.12))); HL = handrot('l', Vector((-.80, -.55, .18)), Vector((-.10, .05, 1)))
+HR = handrot('r', Vector((.16, -.70, -.60)), Vector((1, .20, .05))); HL = handrot('l', Vector((-.62, -.76, .10)), Vector((-.12, .05, 1)))
 def curl(D, s, ang, thumb=20):
     h = D[f'hand_{s}']; a = (RP[f'middle_01_{s}'] - RP[f'hand_{s}']).normalized(); ac = (RP[f'pinky_01_{s}'] - RP[f'index_01_{s}']).normalized(); p = a.cross(ac); p = p if p.z < 0 else -p; ax = a.cross(p).normalized()
     for k in ('index', 'middle', 'ring', 'pinky'):
         for j in (1, 2, 3): D[f'{k}_0{j}_{s}'] = h @ Quaternion(ax, math.radians(ang * j * .92))
-    for j in (1, 2, 3): D[f'thumb_0{j}_{s}'] = h @ Quaternion(ax, math.radians(thumb + 9 * j))
-FORE = Vector((0, -.27, .008)); OFFR = RP['weapon'] - RP['hand_r']
-hl = (RP['middle_01_l'] - RP['hand_l']); acl = (RP['pinky_01_l'] - RP['index_01_l']).normalized(); pl_ = hl.normalized().cross(acl); pl_ = pl_ if pl_.z < 0 else -pl_; OFFL = hl * .75 + pl_ * .026
+    # 拇指繞過槍身，扣在另一側
+    for j, (x, y, z) in enumerate(((-.62, .42, .66), (-.05, .55, .83), (.45, .62, .64)), 1):
+        n = f'thumb_0{j}_{s}'; r = (RP[f'thumb_0{j + 1}_{s}'] if j < 3 else TB[n].tail_local) - RP[n]; t = h @ (ac * x + a * y + p * z); D[n] = (h @ r).rotation_difference(t) @ h
+def untwist(D, s, k=.55):
+    """手腕的扭轉分一半給前臂，袖口才不會擰成一團"""
+    b, c = f'lowerarm_{s}', f'hand_{s}'; f = (D[b] @ (RP[c] - RP[b])).normalized(); q = D[c] @ D[b].inverted(); a = 2 * math.atan2(Vector((q.x, q.y, q.z)).dot(f), q.w); a = math.atan2(math.sin(a), math.cos(a)); D[b] = Quaternion(f, a * k) @ D[b]
+MISSD = {}
+FORE = Vector((0, -.25, .003)); OFFR = RP['weapon'] - RP['hand_r']
+hl = (RP['middle_01_l'] - RP['hand_l']); acl = (RP['pinky_01_l'] - RP['index_01_l']).normalized(); pl_ = hl.normalized().cross(acl); pl_ = pl_ if pl_.z < 0 else -pl_; OFFL = hl * .86 + pl_ * .030
 def hold(D, pv, G, Q, left=True, pr=Vector((-.55, .5, -.8)), pl=Vector((.5, .1, -1)), grip=None):
-    hq = Q @ (grip or HR); ik(D, pv, 'r', G - hq @ OFFR, pr); D['hand_r'] = hq; curl(D, 'r', 52, 30)
+    hq = Q @ (grip or HR); ik(D, pv, 'r', G - hq @ OFFR, pr); D['hand_r'] = hq; untwist(D, 'r'); curl(D, 'r', 50)
     D['weapon'] = Q
-    if left: lq = Q @ HL; ik(D, pv, 'l', G + Q @ FORE - lq @ OFFL, pl); D['hand_l'] = lq; curl(D, 'l', 50, 30)
+    G = fk(D, pv)['weapon']      # 右手搆不到時槍會跟著手，左手以實際的槍為準
+    if left: lq = Q @ HL; ik(D, pv, 'l', G + Q @ FORE - lq @ OFFL, pl); D['hand_l'] = lq; untwist(D, 'l'); curl(D, 'l', 54)
 def euler(yaw, pitch, roll=0): return Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(-pitch)) @ Quaternion((0, 1, 0), math.radians(roll))
 def carry(D, pv, t=0):
-    q = D['spine_03'].slerp(Quaternion(), .72); D['head'] = D['head'].slerp(Quaternion((1, 0, 0), math.radians(4)), .8); P = fk(D, pv); hold(D, pv, P['spine_03'] + q @ Vector((-.150, -.235, -.235)), q @ euler(52, 26, -18))
+    q = D['spine_03'].slerp(Quaternion(), .72); D['head'] = D['head'].slerp(Quaternion((1, 0, 0), math.radians(4)), .8); P = fk(D, pv); hold(D, pv, P['spine_03'] + q @ Vector((-.150, -.235, -.185)), q @ euler(50, 27, -14), pl=Vector((1, .1, -.8)))
 def aim(D, pv, kick=0, low=0):
     for b, a in (('spine_01', -12), ('spine_02', -14), ('spine_03', -16)): turn(D, b, Quaternion((0, 0, 1), math.radians(a)))
     turn(D, 'spine_01', Quaternion((1, 0, 0), math.radians(7)))
@@ -97,7 +104,7 @@ def aim(D, pv, kick=0, low=0):
     P = fk(D, pv); eye = P['head'] + face @ Vector((-.034, -.085, .075)); Q = euler(1.5, 0 - low + kick * 5)
     G = Vector((eye.x - .012, eye.y - .150, eye.z - .072)) + Vector((0, kick * .035, kick * .008 - low * .003)); hold(D, pv, G, Q, pr=Vector((-1, .25, -.55)), pl=Vector((.35, 0, -1)))
 CL = {}
-def clip(name, n, fn): CL[name] = [fn(i / 30, i / max(1, n - 1)) for i in range(n)]
+def clip(name, n, fn): MISSD.clear(); CL[name] = [fn(i / 30, i / max(1, n - 1)) for i in range(n)]; print('REACH', name, {k: round(v, 3) for k, v in MISSD.items() if v > .004})
 def base(u, a, post=None, speed=1):
     def f(t, x):
         D, pv = sample(u, a, t * speed)
@@ -118,9 +125,20 @@ clip('Bolt', 36, base('ual1', 'Idle_Loop', bolt))
 def stab(D, pv, x):
     k = 1 if .30 < x < .42 else max(0, min(1, x / .30)) ** 2 if x <= .3 else max(0, 1 - (x - .42) / .58) ** 1.5; back = math.sin(min(1, x / .25) * math.pi) * .10 if x < .25 else 0
     for b, a in (('spine_01', -12), ('spine_02', -12), ('spine_03', -8)): turn(D, b, Quaternion((0, 0, 1), math.radians(a - 6 + 10 * k)))
-    turn(D, 'spine_01', Quaternion((1, 0, 0), math.radians(6 + 12 * k))); D['head'] = Quaternion((1, 0, 0), math.radians(8)); P = fk(D, pv); hold(D, pv, P['spine_03'] + Vector((-.10, -.17 - .30 * k + back, -.17 + .05 * k)), euler(3, 6))
+    turn(D, 'spine_01', Quaternion((1, 0, 0), math.radians(6 + 12 * k))); D['head'] = Quaternion((1, 0, 0), math.radians(8)); P = fk(D, pv); hold(D, pv, P['spine_03'] + Vector((-.09, -.16 - .20 * k + back, -.15 + .05 * k)), euler(3, 6))
 clip('Stab', 26, base('ual1', 'Idle_Loop', stab))
 loop('Hit', 'ual1', 'Hit_Chest', C); loop('Death', 'ual1', 'Death01'); loop('Slash', 'ual2', 'Sword_Regular_A'); loop('SwordIdle', 'ual1', 'Sword_Idle'); loop('Sit', 'ual1', 'Sitting_Idle_Loop')
+# 單手武器、手槍與騎馬
+loop('Idle1', 'ual1', 'Idle_Loop'); loop('Walk1', 'ual1', 'Walk_Loop'); loop('Run1', 'ual1', 'Jog_Fwd_Loop'); loop('Sprint1', 'ual1', 'Sprint_Loop'); loop('Hit1', 'ual1', 'Hit_Chest')
+loop('SlashB', 'ual2', 'Sword_Regular_B'); loop('Over', 'ual1', 'Sword_Attack'); loop('Block', 'ual2', 'Sword_Block'); loop('PAim', 'ual1', 'Pistol_Idle_Loop'); loop('PShoot', 'ual1', 'Pistol_Shoot'); loop('PReload', 'ual1', 'Pistol_Reload')
+def ride(D, pv, x):
+    for s, g in (('l', 1), ('r', -1)):
+        q = Quaternion((0, 0, 1), math.radians(36 * g)); D[f'thigh_{s}'] = q @ Quaternion((1, 0, 0), math.radians(-56)); D[f'calf_{s}'] = q @ Quaternion((1, 0, 0), math.radians(14)); D[f'foot_{s}'] = D[f'ball_{s}'] = Quaternion((0, 0, 1), math.radians(22 * g))
+    pv.x, pv.y, pv.z = RP['pelvis']
+def rideC(D, pv, x): ride(D, pv, x); carry(D, pv)
+loop('Ride', 'ual1', 'Idle_Loop', ride); loop('RideC', 'ual1', 'Idle_Loop', rideC)
+for k in ('Slash', 'SlashB', 'Over', 'Stab', 'Block', 'PShoot'):
+    ps = [fk(D, pv)['hand_r'] for D, pv in CL[k]]; v = [(b - a).length for a, b in zip(ps, ps[1:])]; i = max(range(len(v)), key=v.__getitem__); print('PEAK', k, len(ps), round(i / len(v), 2), ' '.join('%.0f' % (x * 1000) for x in v[::2]))
 for s in SRC.values(): bpy.data.objects.remove(s)
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 # 死亡時槍留在手裡；寫進關鍵影格

@@ -1,4 +1,4 @@
-﻿# 第二步：做步槍、減面分三級、烘焙貼圖。blender -b -P hd_bake.py -- 工作資料夾
+# 第二步：做步槍、減面分三級、烘焙貼圖。blender -b -P hd_bake.py -- 工作資料夾
 import bpy, bmesh, math, sys, os
 from mathutils import Vector, Matrix
 OUT = sys.argv[-1]; bpy.ops.wm.open_mainfile(filepath=OUT + r'\soldier_src.blend'); S = bpy.context.scene
@@ -28,7 +28,7 @@ gun = [loft([(.352, .036, .118, -.052), (.345, .043, .128, -.052), (.20, .040, .
  loft([(-.06, .024, .024, .050), (-.22, .023, .023, .050), (-.30, .019, .019, .049), (-.88, .015, .015, .048)], STEEL), loft([(.055, .024, .026, .046), (.03, .029, .030, .047), (-.10, .030, .030, .048)], STEEL),
  loft([(-.055, .026, .060, -.012), (-.125, .026, .062, -.014)], STEEL), loft([(.356, .038, .120, -.052), (.350, .046, .131, -.052)], STEEL), loft([(-.42, .045, .049, .030), (-.44, .045, .049, .030)], STEEL), loft([(-.735, .036, .042, .034), (-.765, .035, .041, .034)], STEEL),
  loft([(-.862, .004, .020, .062), (-.872, .004, .020, .062)], STEEL), loft([(-.16, .016, .016, .066), (-.21, .016, .010, .062)], STEEL)]
-b = loft([(0, .010, .010, 0), (.045, .009, .009, 0), (.050, .017, .017, 0), (.062, .017, .017, 0)], STEEL); b.data.transform(Matrix.Translation((-.012, .028, .046)) @ Matrix.Rotation(math.radians(90), 4, 'Z') @ Matrix.Rotation(math.radians(-35), 4, 'X')); gun.append(b)
+b = loft([(0, .010, .010, 0), (.045, .009, .009, 0), (.050, .017, .017, 0), (.062, .017, .017, 0)], STEEL); b.data.transform(Matrix.Translation((-.012, -.045, .050)) @ Matrix.Rotation(math.radians(90), 4, 'Z') @ Matrix.Rotation(math.radians(-12), 4, 'X')); gun.append(b)
 v = []; f = []; N = 14
 for i in range(N + 1):
     a = math.pi * i / N; c = Vector((0, -.008 - math.cos(a) * .042, -.004 - math.sin(a) * .032))
@@ -39,13 +39,13 @@ me = bpy.data.meshes.new('guard'); me.from_pydata(v, [], f); me.materials.append
 only(*gun); bpy.ops.object.join(); gun = bpy.context.object; gun.name = 'Rifle'
 # 武器骨：右掌心，靜止時槍口朝前
 hb = rig.data.bones; H = hb['hand_r'].head_local; M1 = hb['middle_01_r'].head_local; idx = hb['index_01_r'].head_local; pk = hb['pinky_01_r'].head_local
-d = (M1 - H).normalized(); pn = d.cross((pk - idx).normalized()); pn = pn if pn.z < 0 else -pn; palm = H.lerp(M1, .78) + pn * .030
+d = (M1 - H).normalized(); pn = d.cross((pk - idx).normalized()); pn = pn if pn.z < 0 else -pn; palm = H.lerp(M1, .88) + pn * .040
 only(rig); bpy.ops.object.mode_set(mode='EDIT'); e = rig.data.edit_bones.new('weapon'); e.head = palm; e.tail = palm + Vector((0, -.2, 0)); e.parent = rig.data.edit_bones['hand_r']; bpy.ops.object.mode_set(mode='OBJECT')
 gun.data.transform(Matrix.Translation(palm)); gun.vertex_groups.new(name='weapon').add(range(len(gun.data.vertices)), 1, 'REPLACE'); gun.parent = rig; gun.modifiers.new('Armature', 'ARMATURE').object = rig
 
 meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == rig and o.name != 'Collider']
 brow = next(o for o in meshes if 'eyebrow' in o.name)
-hi = [o for o in meshes if o != brow]
+hi = [o for o in meshes if o != brow and not o.name.startswith(('Cap', 'Visor', 'Star'))]
 for o in hi:
     for m in list(o.modifiers):
         if m.type != 'ARMATURE': only(o); bpy.ops.object.modifier_apply(modifier=m.name)
@@ -85,6 +85,12 @@ p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type 
 B = S.render.bake; B.use_selected_to_active = True; B.cage_extrusion = .006; B.max_ray_distance = .014; B.margin = 8
 for o in bpy.data.objects:
     if o.type == 'MESH' and o not in (HI, L0): o.hide_render = True
+def away(o, x):
+    """烘焙時把槍移開，手和槍才不會互相染色"""
+    g = o.vertex_groups['weapon'].index
+    for v in o.data.vertices:
+        if any(e.group == g and e.weight > .9 for e in v.groups): v.co.x += x
+away(HI, 2); away(L0, 2)
 def bake(kind, name, cs, **kw):
     im = bpy.data.images.new(name, Z, Z); im.colorspace_settings.name = cs; tn.image = im; only(HI, L0); bpy.ops.object.bake(type=kind, **kw); im.filepath_raw = OUT + '\\' + name + '.png'; im.file_format = 'PNG'; im.save(); return im
 bake('NORMAL', 'Soldier_N', 'Non-Color'); r = bake('ROUGHNESS', 'r', 'Non-Color')
@@ -96,7 +102,10 @@ for n in prin:
         n.inputs[i].default_value = 0
 a = bake('DIFFUSE', 'a', 'sRGB', pass_filter={'COLOR'})
 for n, m in zip(prin, met): n.inputs['Emission Color'].default_value = (m, m, m, 1); n.inputs['Emission Strength'].default_value = 1
-mt = bake('EMIT', 'm', 'Non-Color'); S.cycles.samples = 48
+mt = bake('EMIT', 'm', 'Non-Color')
+MK = {'Cloth': (1, 0, 0, 1), 'Band': (0, 1, 0, 1), 'Wrap': (0, 0, 1, 1)}
+for n in prin: n.inputs['Emission Color'].default_value = MK.get(n.id_data.name if n.id_data.name in MK else next((m.name for m in bpy.data.materials if m.node_tree == n.id_data), ''), (0, 0, 0, 1))
+bake('EMIT', 'Soldier_C', 'Non-Color'); S.cycles.samples = 48
 ao = bake('AO', 'o', 'Non-Color')
 import numpy as np
 px = lambda i: np.array(i.pixels[:], 'f').reshape(-1, 4)
@@ -106,7 +115,7 @@ i = bpy.data.images.new('Soldier_A', Z, Z); i.pixels.foreach_set(A.ravel()); i.f
 Q = np.zeros_like(A); Q[:, 0] = M[:, 0]; Q[:, 1] = O[:, 0]; Q[:, 3] = 1 - R[:, 0]
 i = bpy.data.images.new('Soldier_M', Z, Z, alpha=True); i.colorspace_settings.name = 'Non-Color'; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(Q.ravel()); i.filepath_raw = OUT + r'\Soldier_M.png'; i.file_format = 'PNG'; i.save()
 # 分級
-bpy.data.objects.remove(HI)
+bpy.data.objects.remove(HI); away(L0, -2)
 L1 = dup(L0, .32, ''); L1.name = 'Soldier_LOD1'; L2 = dup(L0, .075, ''); L2.name = 'Soldier_LOD2'
 for m in list(brow.modifiers):
     if m.type != 'ARMATURE': only(brow); bpy.ops.object.modifier_apply(modifier=m.name)

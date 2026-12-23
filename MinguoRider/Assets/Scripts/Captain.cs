@@ -53,7 +53,7 @@ public partial class Game
         void Put(Npc n) { n.fac = Fac.Player; n.site = n.ward = s; n.follower = false; n.home = s.Pos; n.wander = 16; s.npcs.Add(n); n.Band(); }
         foreach (var h in Heroes)
         {
-            if (h.guard != s || h.npc) continue; h.npc = Npc.Make(h.model, Fac.Player, Near(s, 9), h.Held, h.mounted); h.npc.hero = h; h.npc.title = h.name; h.npc.maxHp = h.npc.hp = 260; Refit(h); Put(h.npc);
+            if (h.guard != s || h.npc) continue; h.npc = Npc.Make(h.model, Fac.Player, Near(s, 9), h.Held, h.mounted, null, true); h.npc.hero = h; h.npc.title = h.name; h.npc.maxHp = h.npc.hp = 260; Refit(h); Put(h.npc);
             foreach (var u in h.squad) { var n = Raise(u, Near(s, 14)); n.lead = h; n.dmgMul *= gear; Put(n); }
         }
     }

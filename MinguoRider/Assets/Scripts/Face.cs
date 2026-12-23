@@ -15,6 +15,7 @@ public static class Face
     public static readonly string[] Shape = { "臉寬", "下巴", "臉長", "鼻子", "眼睛" };
     static readonly Color[] Skin = { new Color(1, 1, 1), new Color(1.1f, 1.13f, 1.18f), new Color(.86f, .8f, .73f), new Color(.66f, .57f, .5f), new Color(1.06f, .93f, .9f) };
     static readonly Color32[] Hair = { new Color32(29, 24, 21, 0), new Color32(66, 42, 27, 0), new Color32(120, 116, 112, 0), new Color32(206, 203, 196, 0), new Color32(98, 44, 26, 0) };
+    public static Color SkinTone(int i) => Skin[i]; public static Color HairTone(int i) => Hair[i];
     public static int[] Plain() => new[] { 0, 0, 1, 0, 0, 1 };
 
     static float Fade(float from, float to, float v) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, to, v));
@@ -55,18 +56,8 @@ public static class Face
 public partial class Player
 {
     public readonly int[] face = Face.Plain(); public readonly float[] shape = new float[5];
-    readonly List<Mesh> skinMesh = new List<Mesh>(); readonly List<GameObject> hairParts = new List<GameObject>();
-
-    /// <summary>依目前的選擇重做頭、手、身體與毛髮。</summary>
-    public void Reshape()
-    {
-        foreach (var m in skinMesh) Destroy(m); skinMesh.Clear(); foreach (var g in hairParts) Destroy(g); hairParts.Clear();
-        Mesh New(string model, string bone, bool bend) { var m = Face.Make(Face.Source(model, bone), face, bend ? shape : null); skinMesh.Add(m); return m; }
-        void Set(int bone, string model) { var t = rig.bone[bone]; t.GetComponent<MeshFilter>().sharedMesh = New(model, t.name, bone == Rig.Head); }
-        Set(Rig.Head, "HeadBald"); Set(Rig.Torso, face[0] == 1 ? "TorsoF" : "Hero"); Set(Rig.ForeL, "Hero"); Set(Rig.ForeR, "Hero");
-        void Add(string model) { foreach (var g in Attach(model)) { g.GetComponent<MeshFilter>().sharedMesh = New(model, "Head", true); hairParts.Add(g); } }
-        if (face[2] > 0) Add("Hair" + face[2]); if (face[4] > 0) Add("Beard" + face[4]); Dress();
-    }
+    /// <summary>依目前的選擇重做臉型、膚色與毛髮。</summary>
+    public void Reshape() { if (hero) hero.Looks(face, shape, Face.SkinTone(face[1]), Face.HairTone(face[3])); Dress(); }
 
     public void SetFace(int[] f, float[] s)
     {
@@ -83,8 +74,8 @@ public partial class Player
     /// <summary>捏臉時鏡頭正對著臉。</summary>
     bool FaceCam()
     {
-        if (!HUD.FaceOpen) return false; var head = rig.bone[Rig.Head].position + Vector3.up * .1f; var fwd = body.forward; fwd.y = 0; var dir = Quaternion.Euler(0, HUD.faceYaw, 0) * fwd.normalized;
-        var pos = head + dir * 1.25f + Vector3.up * .04f; var rot = Quaternion.LookRotation(head - pos); cam.fieldOfView = 34; cam.transform.SetPositionAndRotation(pos + rot * Vector3.right * .2f, rot); camPos = transform.position + Vector3.up * 1.6f; return true;
+        if (!HUD.FaceOpen) return false; var head = suit.Head.position + Vector3.up * .065f; var fwd = body.forward; fwd.y = 0; var dir = Quaternion.Euler(0, HUD.faceYaw, 0) * fwd.normalized;
+        var pos = head + dir * 1.05f + Vector3.up * .04f; var rot = Quaternion.LookRotation(head - pos); cam.fieldOfView = 34; cam.transform.SetPositionAndRotation(pos + rot * Vector3.right * .2f, rot); camPos = transform.position + Vector3.up * 1.6f; return true;
     }
 }
 

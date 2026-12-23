@@ -79,7 +79,7 @@ public partial class Game
         questText = $"護送商隊到{to.name}"; caravan.Clear();
         for (int i = 0; i < 3; i++)
         {
-            var c = Npc.Make(i == 0 ? "CivGent" : "Farmer", Fac.Player, caravanFrom + new Vector3(i * 2 - 2, 0, 2), i == 0 ? Weapon.Pistol : Weapon.Rifle, true);
+            var c = Npc.Make(i == 0 ? "CivGent" : "Farmer", Fac.Player, caravanFrom + new Vector3(i * 2 - 2, 0, 2), i == 0 ? Weapon.Pistol : Weapon.Rifle, true, null, true);
             c.squad = true; c.neutral = true; c.maxHp = c.hp = 160; c.title = i == 0 ? "商隊東家" : "商隊夥計"; c.march = to.Pos + new Vector3(i * 2, 0, 4); caravan.Add(c);
         }
         HUD.Toast($"商隊出發前往{to.name}，跟緊並保護他們");

@@ -4,7 +4,7 @@ from mathutils import Vector, Matrix, noise
 from bl_ext.user_default.mpfb.services.humanservice import HumanService as H
 from bl_ext.user_default.mpfb.services.targetservice import TargetService as T
 A = r'C:\ting\game\_tools\blender_user\extensions\.user\user_default\mpfb\data'
-OUT = sys.argv[sys.argv.index('--') + 1]
+OUT = sys.argv[sys.argv.index('--') + 1]; HERO = os.environ.get('HERO', ''); FEM = HERO == 'f'      # HERO=m/f：改做主角（見 hd_hero_parts.py）
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_homefile(use_empty=True) if False else None
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -54,10 +54,10 @@ BRASS = mat('Brass', (.55, .36, .12), .34, metal=1, var=.25, vscale=60)
 BAND = mat('Band', (.32, .035, .025), .9, bump=.3, bscale=220)
 
 # ───── 人體 ─────
-b = H.create_human(macro_detail_dict=dict(gender=1.0, age=.54, muscle=.62, weight=.44, proportions=.62, height=.56, cupsize=.5, firmness=.5, race=dict(asian=1.0, caucasian=0, african=0)))
+b = H.create_human(macro_detail_dict=dict(gender=0.0 if FEM else 1.0, age=.5 if HERO else .54, muscle=.5 if FEM else .62, weight=.44, proportions=.68 if FEM else .62, height=.6 if FEM else .56, cupsize=.42 if FEM else .5, firmness=.6 if FEM else .5, race=dict(asian=1.0, caucasian=0, african=0)))
 T.bake_targets(b)
 rig = H.add_builtin_rig(b, 'game_engine')
-H.set_character_skin(A + r'\skins\young_asian_male\young_asian_male.mhmat', b, skin_type='MAKESKIN')
+SK = 'young_asian_female' if FEM else 'young_asian_male'; H.set_character_skin(A + r'\skins\%s\%s.mhmat' % (SK, SK), b, skin_type='MAKESKIN')
 def asset(p, t):
     o = H.add_mhclo_asset(A + '\\' + p, b, asset_type=t, subdiv_levels=0); return o
 eyes = asset(r'eyes\low-poly\low-poly.mhclo', 'Eyes'); brow = asset(r'eyebrows\eyebrow010\eyebrow010.mhclo', 'Eyebrows'); hair = asset(r'hair\short02\short02.mhclo', 'Hair'); shoes = asset(r'clothes\shoes05\shoes05.mhclo', 'Clothes')
@@ -166,9 +166,9 @@ loop, no, ctr = slice_loop(jac, (0, 0, waist), (0, 0, 1)); parts.append(ribbon('
 front = min(loop, key=lambda p: p.y); parts.append(box('Buckle', (.052, .008, .05), frame(front + Vector((0, -.008, 0)), Vector((0, -1, 0))), BRASS, .003))
 def ring_at(x, back=False):
     c = [p for p in loop if (p.y > ctr.y) == back]; p = min(c, key=lambda q: abs(q.x - x)); return p, (p - ctr)
-for x in (-.125, -.072, .072, .125):
+for x in () if HERO else (-.125, -.072, .072, .125):
     p, d = ring_at(x); d = d.normalized(); M = frame(p + d * .022 - Vector((0, 0, .012)), d); parts.append(box('Pouch', (.05, .036, .078), M, LEATHER, .007, 3)); parts.append(box('Flap', (.053, .040, .030), M @ Matrix.Translation((0, 0, .026)), LEATHER, .006, 3)); parts.append(box('Stud', (.009, .006, .009), M @ Matrix.Translation((0, -.022, .013)) if False else M @ Matrix.Translation((0, .021, .013)), BRASS, .002))
-for s in (1, -1):
+for s in (1,) if HERO else (1, -1):
     co = Vector((0, ctr.y, (waist + necky) / 2 - .02)); nn = Vector((s * .80, 0, .60)) ; lp, n2, c2 = slice_loop(jac, co, nn, lim=.19, off=.003); parts.append(ribbon('Strap', lp, n2, c2, .034 if s > 0 else .028, .005, LEATHER if s > 0 else WRAP))
 # 立領
 bm = bmesh.new(); bm.from_mesh(jac.data); rim = [v.co.copy() for v in bm.verts if v.is_boundary and v.co.z > necky - .08 and abs(v.co.x) < .14]; bm.free()
@@ -203,6 +203,15 @@ for k in range(5):
     z = waist + .06 + (ztop - waist - .075) * k / 4; p, q = hit(.015, z); bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=.0085); o = bpy.context.object; o.data.transform(Matrix.Translation(p + q * .005) @ q.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, .5, 1))); o.data.materials.append(BRASS); smooth(o); parts.append(o)
 for s in (-1, 1):
     zc = necky - .155; patch('Pocket', *sorted((s * .055, s * .135)), zc - .11, zc, CLOTH, .005, 12, 14); patch('PFlap', *sorted((s * .052, s * .138)), zc - .028, zc + .008, CLOTH, .010, 12, 8, .012)
+if HERO: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_hero_parts.py'), encoding='utf8').read(), 'hd_hero_parts.py', 'exec')); sys.exit(0)
+# 左臂臂章與領章（各派顏色）
+ax = (P('lowerarm_l') - P('upperarm_l')).normalized(); co = P('upperarm_l').lerp(P('lowerarm_l'), .42); bm = bmesh.new(); bm.from_mesh(jac.data); r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=ax); ring = [v.co.copy() for v in r['geom_cut'] if isinstance(v, bmesh.types.BMVert) and (v.co - co).length < .12]; bm.free()
+u = ax.cross(Vector((0, 1, 0))).normalized(); w = ax.cross(u); near = sorted(q.x for q in ring); ring = [q for q in ring if (q - co).length < .082]; mid = sum(ring, Vector()) / len(ring); md = sorted((q - mid).length for q in ring)[len(ring) // 2]; ring = [q for q in ring if (q - mid).length < md * 1.3]; print('ARMRING', len(near), len(ring), round(md, 3)); ring.sort(key=lambda q: math.atan2((q - mid).dot(w), (q - mid).dot(u))); an = [math.atan2((q - mid).dot(w), (q - mid).dot(u)) for q in ring]; rad = [(q - mid).length for q in ring]; lp = []
+for i in range(36):
+    a = -math.pi + 2 * math.pi * i / 36; ws = [(math.exp(-(math.atan2(math.sin(a - q), math.cos(a - q)) / .16) ** 2), s) for q, s in zip(an, rad)]; s = sum(x * y for x, y in ws) / sum(x for x, _ in ws); lp.append(mid + (u * math.cos(a) + w * math.sin(a)) * (s + .006))
+parts.append(ribbon('Armband', lp, ax, mid, .075, .004, BAND))
+for s in (-1, 1):
+    p = rimat(s * .42) + Vector((math.sin(s * .42) * .004, -math.cos(s * .42) * .004, .014)); parts.append(box('Tab', (.034, .004, .022), frame(p, Vector((math.sin(s * .42), -math.cos(s * .42), 0))), BAND, .0015))
 # 大盤帽
 hz = top - .080
 bm = bmesh.new(); bm.from_mesh(hair.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > hz + .030], context='VERTS'); bm.to_mesh(hair.data); bm.free()
@@ -249,6 +258,8 @@ for o in parts:
     bpy.ops.object.datalayout_transfer(modifier='dt'); apply_mods(o)
     for g in [g for g in o.vertex_groups if g.name not in rig.data.bones]: o.vertex_groups.remove(g)
     if o.name.startswith(('Cap', 'Visor', 'Star')): o.vertex_groups.clear(); o.vertex_groups.new(name='head').add(range(len(o.data.vertices)), 1, 'REPLACE')
+    if o.name.startswith('Armband'): o.vertex_groups.clear(); o.vertex_groups.new(name='upperarm_l').add(range(len(o.data.vertices)), 1, 'REPLACE')
+    if o.name.startswith('Tab'): o.vertex_groups.clear(); o.vertex_groups.new(name='neck_01').add(range(len(o.data.vertices)), .5, 'REPLACE'); o.vertex_groups.new(name='spine_03').add(range(len(o.data.vertices)), .5, 'REPLACE')
     if o.name.startswith(('Pouch', 'Flap', 'Stud', 'Buckle')): o.vertex_groups.clear(); o.vertex_groups.new(name='spine_01').add(range(len(o.data.vertices)), 1, 'REPLACE')
     o.parent = rig; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = rig
 skin_full.modifiers.clear(); skin_full.hide_render = True; skin_full.hide_set(True)

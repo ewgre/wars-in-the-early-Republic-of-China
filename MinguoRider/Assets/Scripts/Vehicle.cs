@@ -161,7 +161,7 @@ public class Vehicle : MonoBehaviour
         if (Vector3.Dot(transform.up, Vector3.up) < .3f && !wreck && rb.linearVelocity.sqrMagnitude < 4)   // 翻車自動扶正
             transform.SetPositionAndRotation(transform.position + Vector3.up, Quaternion.Euler(0, transform.eulerAngles.y, 0));
         if (transform.position.y < -40) { transform.position = World.At(transform.position.x, transform.position.z) + Vector3.up; rb.linearVelocity = Vector3.zero; }
-        if (World.Sea(transform.position.x, transform.position.z)) { transform.position = dry + Vector3.up * .3f; rb.linearVelocity = Vector3.zero; } else if (grounded) dry = transform.position;      // 不能開進海裡
+        if (World.Drown(transform.position)) { transform.position = dry + Vector3.up * .3f; rb.linearVelocity = Vector3.zero; } else if (grounded) dry = transform.position;      // 不能開進海裡
         if (Mathf.Abs(v) > 3.5f) RunOver(v);
         bool on = (driver || traffic) && !far;
         if (on != eng.isPlaying) { if (on) eng.Play(); else eng.Stop(); }
@@ -176,13 +176,14 @@ public class Vehicle : MonoBehaviour
     {
         foreach (var a in Actor.All.ToArray())
         {
-            if (a == driver || a.dead) continue;
+            if (a == driver || a.dead || driver is Player && a.fac == Fac.Player) continue;      // 自己開車撞到自己人不會受傷
             var l = transform.InverseTransformPoint(a.transform.position + Vector3.up);
             if (Mathf.Abs(l.x) > (truck ? 1.2f : 1) || Mathf.Abs(l.z) > (truck ? 3 : 2.3f) || l.y < -.5f || l.y > 2.4f) continue;
             if (hitAt.TryGetValue(a, out float t) && Time.time - t < 1) continue;
             hitAt[a] = Time.time;
-            bumping = true; try { a.Damage(Mathf.Abs(v) * 9, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; }
-            hp -= 4;
+            // 車是趕路用的，不是武器：頂多擦傷、撞不死人，自己反而減速又損車（但不會因此爆炸）
+            float d = Mathf.Min(Mathf.Abs(v), 12, (a.hp - 1) * .5f); if (d > 0) { bumping = true; try { a.Damage(d, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; } }
+            rb.linearVelocity *= .5f; hp = Mathf.Min(hp, Mathf.Max(60, hp - 20));
         }
     }
 

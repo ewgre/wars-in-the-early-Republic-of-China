@@ -12,7 +12,7 @@ public partial class Player : Actor
     public int slot; public float reloadT; public string prompt;
     CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
     System.Action use;
-    public override bool Mounted => horse;
+    public override bool Mounted => horse; protected override bool Reloading => reloadT > 0; HeroLook hero; public HeroLook Look => hero;
     public bool Driving => car || boat;
     public Vector3 CamForward => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
     public float CamYaw => yaw; public bool Aiming => aiming; public float WindTime => wind;
@@ -23,7 +23,7 @@ public partial class Player : Actor
         var go = new GameObject("Player"); go.transform.position = pos + Vector3.up * .1f;
         var p = go.AddComponent<Player>();
         I = p; p.maxHp = p.hp = 150;
-        p.Setup("Hero", Fac.Player, Weapon.Dadao);
+        p.Setup("Hero", Fac.Player, Weapon.Dadao, -2); p.hero = HeroLook.On(p.suit);
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -47,17 +47,13 @@ public partial class Player : Actor
     }
 
     // ------------------------------------------------------------ 外觀：穿什麼就看得到什麼
-    readonly List<GameObject>[] dress = new List<GameObject>[5]; readonly string[] look = new string[5];
-    public bool Looks(string model) => System.Array.IndexOf(look, model) >= 0 && dress[System.Array.IndexOf(look, model)].Count > 0;
+    readonly string[] look = new string[5];
+    public bool Looks(string model) => System.Array.IndexOf(look, model) >= 0;
     void Dress()
     {
-        if (rig == null) return;
-        for (int i = 0; i < 5; i++)
-        {
-            string m = worn[i] >= 0 ? "Gear" + worn[i] : i == 0 && face[5] == 1 ? "GearHat" : null; if (i == 0 && HUD.FaceOpen) m = null; if (look[i] == m) continue;
-            if (dress[i] != null) foreach (var g in dress[i]) Destroy(g);
-            look[i] = m; dress[i] = m == null ? new List<GameObject>() : Attach(m);
-        }
+        if (!hero) return; bool bare = HUD.FaceOpen;      // 捏臉時不戴帽子
+        for (int i = 0; i < 5; i++) look[i] = i == 0 && bare ? null : worn[i] >= 0 ? "Gear" + worn[i] : i == 0 && face[5] == 1 ? "GearHat" : null;
+        var w5 = (int[])worn.Clone(); if (bare) w5[0] = -1; hero.Wear(w5, face[5] == 1 && !bare);
     }
 
     protected override bool CanHit(Actor a) => a.fac != Fac.Player;   // 玩家可以攻擊任何人（後果自負）
@@ -230,7 +226,7 @@ public partial class Player : Actor
         }
         else Walk(x, testWalk ? 1 : z, shift, jump, dt);
         aimPitch = pitch;
-        Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude, dt);
+        Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude * (Vector3.Dot(velocity, transform.forward) < -.5f ? -1 : 1), dt);
     }
 
     // ------------------------------------------------------------ 倒下後：看自己人的視角
@@ -292,7 +288,7 @@ public partial class Player : Actor
         if (cc.isGrounded) { vy = -3; if (jump) vy = 6; } else vy -= 17 * dt;
         velocity = flat; cc.Move((flat + Vector3.up * vy) * dt); FallCheck(transform.position, cc.isGrounded);
         if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
-        if (World.Sea(transform.position.x, transform.position.z)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
+        if (World.Drown(transform.position)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
         var face = aiming || Attacking || blocking ? CamForward : flat;
         if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), dt * 13);
     }

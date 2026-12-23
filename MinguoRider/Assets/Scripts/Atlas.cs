@@ -66,6 +66,8 @@ public partial class World
 
     /// <summary>深海：人、馬、車都進不去。</summary>
     public static bool Sea(float x, float z) => Shore(x, z) < 30 && H(x, z) < Wade;
+    /// <summary>真的泡在深海裡；站在棧橋上不算。</summary>
+    public static bool Drown(Vector3 p) => p.y < PierY - .6f && Sea(p.x, p.z);
 
     /// <summary>屬於哪塊陸地：0 是大陸，其他是各個島。</summary>
     public static int Isle(float x, float z) { for (int i = 0; i < islands.Count; i++) if (Inside(islands[i], x, z)) return i + 1; return 0; }

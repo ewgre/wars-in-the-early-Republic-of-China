@@ -12,7 +12,7 @@ public partial class Npc : Actor
     public Actor target;
     NavMeshAgent ag; Rig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
     Renderer[] rends;
-    public override bool Mounted => horse != null;
+    public override bool Mounted => horse != null; protected override bool Reloading => reload > 0;
 
     bool shaded = true; static int made; readonly int slotId = made++;
     public bool neutral, elite, ally; public Battle battle; public Fac origin; public int kind; public float speedMul = 1; int burst; public SiegeGate gate; public int slot; public bool onWall, posting; readonly List<Vector3> climb = new List<Vector3>(); float climbWait; Vector3 postAt, postDir; List<GameObject> band; public Army army; public Component errand; public float errandUntil, leaveAt; public Vector3 leaveTo; public bool routed; public Horse led; public readonly List<int> haul = new List<int>();
@@ -25,18 +25,18 @@ public partial class Npc : Actor
     /// <summary>夥伴穿戴的外觀；戴上帽子時換成沒有帽子的頭，兩頂才不會疊在一起。</summary>
     public void Dress(int[] worn, bool woman)
     {
-        foreach (var g in kit) Destroy(g); kit.Clear(); var head = rig.bone[Rig.Head].GetComponent<MeshFilter>(); if (!ownHead) ownHead = head.sharedMesh;
+        if (suit) return; foreach (var g in kit) Destroy(g); kit.Clear(); var head = rig.bone[Rig.Head].GetComponent<MeshFilter>(); if (!ownHead) ownHead = head.sharedMesh;
         foreach (int k in worn) if (k >= 0) kit.AddRange(Attach("Gear" + k));
         bool hat = worn[0] >= 0; head.sharedMesh = hat ? global::Face.Source("HeadBald", "Head").sharedMesh : ownHead; if (hat) kit.AddRange(Attach(woman ? "Hair4" : "Hair1"));
         rends = GetComponentsInChildren<Renderer>();
     }
 
-    public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null)
+    public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null, bool own = false)
     {
         World.OnNav(pos, 12, out pos);
         var go = new GameObject(model); go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, Random.value * 360, 0));
         var n = go.AddComponent<Npc>();
-        n.Setup(model, f, w);
+        n.Setup(model, f, w, own ? -1 : Uniform.Of(model, f));      // own：夥伴、商隊維持自己的樣子
         n.home = pos; n.ammo = w != null ? w.mag : 0;
         n.ag = go.AddComponent<NavMeshAgent>();
         n.ag.radius = .4f; n.ag.height = 1.9f; n.ag.acceleration = 14; n.ag.angularSpeed = 400; n.ag.updateRotation = false; n.ag.stoppingDistance = .4f;
@@ -50,6 +50,7 @@ public partial class Npc : Actor
     /// <summary>左臂的臂章，顏色就是所屬派系；加入玩家後換成義軍的橘色。</summary>
     public void Band()
     {
+        if (suit) { suit.Wear(fac); return; }
         if (fac > Fac.Bandit || fac == Fac.Bandit) return;
         if (band == null) { band = Attach("Armband"); rends = GetComponentsInChildren<Renderer>(); }
         foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);
@@ -64,7 +65,7 @@ public partial class Npc : Actor
     public void Post(Vector3 p, int k, Vector3 face, bool now = true)
     {
         if (Mounted) { DestroyImmediate(horseBody.gameObject); horse = null; horseBody = null; seated = false; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f; body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14; rends = GetComponentsInChildren<Renderer>(); }      // 馬留在城下
-        if (w == null || w.kind != 2) { Equip(Weapon.Rifle); ammo = w.mag; Art.SetLayer(weaponGo, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
+        if (w == null || w.kind != 2) { Equip(Weapon.Rifle); ammo = w.mag; rends = GetComponentsInChildren<Renderer>(); }
         slot = k; march = null; target = null; postAt = p; postDir = face; if (!now) { posting = true; return; }
         ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; home = p;
     }
@@ -187,7 +188,7 @@ public partial class Npc : Actor
 
     public void GiveParasol()
     {
-        var p = Art.Spawn("Parasol", body.position, 0, rig.bone[Rig.Torso]); p.transform.position = body.TransformPoint(new Vector3(-.34f, .55f, .1f)); p.transform.rotation = body.rotation;
+        var p = Art.Spawn("Parasol", body.position, 0, suit ? suit.Back : rig.bone[Rig.Torso]); p.transform.position = body.TransformPoint(new Vector3(-.34f, .55f, .1f)); p.transform.rotation = body.rotation;
         Art.SetLayer(p, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>();
     }
 

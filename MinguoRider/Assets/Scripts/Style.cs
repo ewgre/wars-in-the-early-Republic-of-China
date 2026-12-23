@@ -32,7 +32,7 @@ public class Grade : MonoBehaviour
 /// <summary>鏡頭附近的草叢：一格一格產生，走遠就回收。</summary>
 public class GrassField : MonoBehaviour
 {
-    public const float R = 68; const float Cell = 8; const int Per = 150;
+    public const float R = 48; const float Cell = 8; const int Per = 70;
     readonly Dictionary<Vector2Int, GameObject> live = new Dictionary<Vector2Int, GameObject>(); readonly Stack<GameObject> pool = new Stack<GameObject>(); readonly List<Vector2Int> drop = new List<Vector2Int>(), order = new List<Vector2Int>();
     readonly List<Vector3> v = new List<Vector3>(), nn = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<Color> col = new List<Color>(); readonly List<int> tri = new List<int>();
 
@@ -66,7 +66,7 @@ public class GrassField : MonoBehaviour
                 if (keep > Mathf.InverseLerp(near.r * .55f, near.r, Vector2.Distance(near.c, new Vector2(x, z))) + .08f) continue;
             }
             if (World.RoadDist(x, z) < 3.4f + keep * 1.4f) continue;
-            float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7), h = F(.3f, .62f) * (.7f + Mathf.PerlinNoise(x * .13f, z * .13f) * .8f), w = F(.38f, .62f), a = F(0, 3.14f);
+            float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7), h = F(.26f, .52f) * (.7f + Mathf.PerlinNoise(x * .13f, z * .13f) * .8f), w = F(.38f, .62f), a = F(0, 3.14f);
             var p = World.At(x, z) + Vector3.down * .03f; var tint = Color.Lerp(Color.Lerp(Color.Lerp(new Color(.36f, .43f, .28f), new Color(.47f, .47f, .31f), pn), Color.Lerp(new Color(.27f, .41f, .2f), new Color(.38f, .47f, .25f), pn), cl.z), new Color(.68f, .68f, .6f), cl.y * .7f) * F(.85f, 1.12f); tint.a = 1;
             for (int q = 0; q < 2; q++)
             {

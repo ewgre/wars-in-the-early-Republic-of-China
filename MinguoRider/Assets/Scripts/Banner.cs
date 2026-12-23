@@ -36,7 +36,7 @@ public static class Banner
     }
 
     /// <summary>把一個字畫成黑底白字的遮罩。</summary>
-    static Color[] Glyph(char ch, float cx, float cy, float size)
+    public static Color[] Glyph(char ch, float cx, float cy, float size)
     {
         if (!font) font = Font.CreateDynamicFontFromOSFont(new[] { "DFKai-SB", "KaiTi", "Microsoft JhengHei", "Noto Serif CJK TC", "Noto Sans CJK TC" }, 96);
         font.RequestCharactersInTexture(ch.ToString(), 96); font.GetCharacterInfo(ch, out var c, 96);

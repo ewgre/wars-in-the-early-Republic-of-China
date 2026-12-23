@@ -42,7 +42,7 @@ public abstract class Actor : MonoBehaviour
     public Weapon w; public bool blocking, aiming; public float dmgMul = 1, meleeMul = 1, aimMul = 1;
     public Vector3 velocity;
     protected Transform body, holder; protected Rig rig; protected CapsuleCollider hitbox;
-    protected GameObject weaponGo; Quaternion gripPerp, gripAlong;
+    protected GameObject weaponGo; protected Trooper suit; protected virtual bool Reloading => false; public Trooper Suit => suit; Quaternion gripPerp, gripAlong;
     protected float speed01, phase, deadT, flinch; int lastStep;
     protected bool seated, visible = true; protected float aimPitch;
     // 近戰：0 右劈 1 左劈 2 上劈 3 突刺
@@ -51,18 +51,25 @@ public abstract class Actor : MonoBehaviour
     public virtual bool Mounted => false;
     public Vector3 Chest => body.position + Vector3.up * 1.25f;
 
-    protected void Setup(string model, Fac f, Weapon wp)
+    protected void Setup(string model, Fac f, Weapon wp, int uniform = -1)
     {
         fac = f;
-        body = Art.Spawn(model, transform.position, transform.eulerAngles.y, transform).transform;
-        Art.SetLayer(gameObject, Art.ActorLayer);
-        rig = Rig.Human(body);
-        holder = new GameObject("Hand").transform;
-        holder.SetParent(rig.bone[Rig.ForeR]);
-        holder.position = body.TransformPoint(new Vector3(.247f, .84f, .03f));
-        var inv = Quaternion.Inverse(rig.bone[Rig.ForeR].rotation);
-        gripPerp = inv * (body.rotation * Quaternion.LookRotation(Vector3.forward, Vector3.up));
-        gripAlong = inv * (body.rotation * Quaternion.LookRotation(Vector3.down, Vector3.forward));
+        if (uniform != -1)      // 軍人，-2 是主角：高畫質模型，動作由片段驅動
+        {
+            body = new GameObject("Body").transform; body.SetParent(transform, false); suit = Trooper.Spawn(body.position, transform.eulerAngles.y, uniform, f, body); Art.SetLayer(gameObject, Art.ActorLayer);
+        }
+        else
+        {
+            body = Art.Spawn(model, transform.position, transform.eulerAngles.y, transform).transform;
+            Art.SetLayer(gameObject, Art.ActorLayer);
+            rig = Rig.Human(body);
+            holder = new GameObject("Hand").transform;
+            holder.SetParent(rig.bone[Rig.ForeR]);
+            holder.position = body.TransformPoint(new Vector3(.247f, .84f, .03f));
+            var inv = Quaternion.Inverse(rig.bone[Rig.ForeR].rotation);
+            gripPerp = inv * (body.rotation * Quaternion.LookRotation(Vector3.forward, Vector3.up));
+            gripAlong = inv * (body.rotation * Quaternion.LookRotation(Vector3.down, Vector3.forward));
+        }
         hitbox = gameObject.AddComponent<CapsuleCollider>();
         hitbox.isTrigger = true; hitbox.radius = .36f; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f;
         Equip(wp);
@@ -73,8 +80,9 @@ public abstract class Actor : MonoBehaviour
 
     public void Equip(Weapon wp)
     {
-        if (weaponGo) Destroy(weaponGo);
+        if (weaponGo) Destroy(weaponGo); weaponGo = null;
         w = wp; wind = strike = -1;
+        if (suit) { bool own = wp != null && (wp.model == "Rifle" || wp.model == "Type38"); suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : suit.ShortGrip; }
         if (wp == null) return;
         weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
         weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
@@ -193,13 +201,19 @@ public abstract class Actor : MonoBehaviour
             }
             Art.Tracer(o, end);
         }
-        Sfx.Play(w.sound, o);
+        Sfx.Play(w.sound, o); if (suit) suit.Shot();
         Game.Noise(transform.position);
     }
 
     // ------------------------------------------------------------ 動作
     protected void Animate(float spd, float dt)
     {
+        if (suit)
+        {
+            flinch = Mathf.MoveTowards(flinch, 0, dt * 4); suit.Drive(spd, w, dead, seated, aiming, blocking, Reloading, wind, strike, atkDir, flinch, aimPitch); if (!seated) body.localPosition = Vector3.zero;
+            if (this is Player && !seated && !dead) { float q = Mathf.Abs(spd); phase += dt * (q < .15f ? 0 : 3.2f + q * 1.35f); int f = Mathf.FloorToInt(phase / Mathf.PI); if (f != lastStep && q > .6f) { lastStep = f; Sfx.Play("step", transform.position, .3f + Mathf.InverseLerp(2.2f, 5.5f, q) * .3f); } }
+            return;
+        }
         var e = rig.e;
         for (int i = 0; i < e.Length; i++) e[i] = Vector3.zero;
         flinch = Mathf.MoveTowards(flinch, 0, dt * 4);
