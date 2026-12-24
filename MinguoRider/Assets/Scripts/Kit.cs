@@ -27,7 +27,20 @@ public static class Kit
         var lod = g.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.16f, all.Except(far).Cast<Renderer>().ToArray()), new LOD(.006f, far) }); lod.RecalculateBounds(); return g;
     }
 
-    static Mesh[] horse; static readonly string[] HorseBone = { "Body", "Neck", "HeadH", "Tail", "LegFL", "CannonFL", "LegFR", "CannonFR", "LegHL", "CannonHL", "LegHR", "CannonHR" };
+    /// <summary>野馬和小馬不上鞍：毛色換了也不變色的地方就是馬具（HorseTack 是那些地方的遮罩），把那些三角形拿掉；眼睛、耳朵、蹄子留著。</summary>
+    static Mesh Strip(Mesh m, Matrix4x4 at)
+    {
+        var mask = Resources.Load<TextAsset>("HD/Kit/HorseTack").bytes; var uv = m.uv; var v = m.vertices; var t = m.triangles; var keep = new List<int>(t.Length); var a = new Vector3(.05f, 1.985f, 1.005f); var b = new Vector3(.066f, 2.135f, 1.045f);
+        for (int i = 0; i < t.Length; i += 3)
+        {
+            var c = (uv[t[i]] + uv[t[i + 1]] + uv[t[i + 2]]) / 3; int k = Mathf.Clamp((int)(c.y * 1024), 0, 1023) * 1024 + Mathf.Clamp((int)(c.x * 1024), 0, 1023); bool tack = (mask[k >> 3] >> (k & 7) & 1) == 1;
+            if (tack) { var p = at.MultiplyPoint3x4((v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3); p.x = Mathf.Abs(p.x); if (p.y < .2f || (p - new Vector3(.069f, 1.893f, 1.163f)).magnitude < .034f || p.y > 2 && (p - a - Vector3.Project(p - a, b - a)).magnitude < .04f) tack = false; }
+            if (!tack) { keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]); }
+        }
+        var n = Object.Instantiate(m); n.name = m.name + "Bare"; n.SetTriangles(keep, 0); n.UploadMeshData(true); return n;
+    }
+    public static void Tack(Transform body, bool on) { foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true)) for (int i = 0; i < 3; i++) if (r.name == "Skin" + i) r.sharedMesh = on ? horse[i] : bare[i]; }
+    static readonly Mesh[] bare = new Mesh[3]; static Mesh[] horse; static readonly string[] HorseBone = { "Body", "Neck", "HeadH", "Tail", "LegFL", "CannonFL", "LegFR", "CannonFR", "LegHL", "CannonHL", "LegHR", "CannonHR" };
     /// <summary>高級的馬：骨架沿用原本的關節，外皮是一整張會跟著彎的網格；比重存在第二、三組 UV。</summary>
     public static GameObject Horse(string coat, Vector3 pos, float yaw, Transform parent)
     {
@@ -37,7 +50,7 @@ public static class Kit
             var src = Object.Instantiate(Prefab("Horse"), w.transform); horse = Enumerable.Range(0, 3).Select(i =>
             {
                 var f = src.GetComponentsInChildren<MeshFilter>().First(x => x.name == "Skin" + i); var m = Object.Instantiate(f.sharedMesh); m.name = "Horse" + i; var a = new List<Vector2>(); var b = new List<Vector2>(); m.GetUVs(1, a); m.GetUVs(2, b);
-                m.boneWeights = a.Select((q, k) => new BoneWeight { boneIndex0 = Mathf.RoundToInt(q.x), weight0 = q.y, boneIndex1 = Mathf.RoundToInt(b[k].x), weight1 = b[k].y }).ToArray(); m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); m.SetUVs(1, (List<Vector2>)null); m.SetUVs(2, (List<Vector2>)null); m.UploadMeshData(true); return m;
+                m.boneWeights = a.Select((q, k) => new BoneWeight { boneIndex0 = Mathf.RoundToInt(q.x), weight0 = q.y, boneIndex1 = Mathf.RoundToInt(b[k].x), weight1 = b[k].y }).ToArray(); m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); m.SetUVs(1, (List<Vector2>)null); m.SetUVs(2, (List<Vector2>)null); bare[i] = Strip(m, f.transform.localToWorldMatrix); m.UploadMeshData(true); return m;
             }).ToArray(); Object.DestroyImmediate(src);
         }
         var mat = coat == "Horse" ? Mat("Horse") : Mat("Horse", coat.Substring(5), "HD/Kit/" + coat + "_A"); var lods = new LOD[3];

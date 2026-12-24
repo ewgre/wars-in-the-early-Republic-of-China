@@ -33,6 +33,7 @@ public partial class World
     {
         if (s.tavern.HasValue && (new Vector2(s.tavern.Value.x, s.tavern.Value.z) - s.c - V(x, z)).sqrMagnitude < (4 + pad) * (4 + pad)) return true;
         if (s.kind != SiteKind.Town) return V(x, z).magnitude < 5 || (V(3, 5) - V(x, z)).magnitude < 3 + pad || (V(-6, -9) - V(x, z)).magnitude < 3 + pad || (V(9, -12) - V(x, z)).magnitude < 3 + pad || (V(7, -12) - V(x, z)).magnitude < 3 + pad;
+        if ((V(-21, -20) - V(x, z)).sqrMagnitude < (6 + pad) * (6 + pad)) return true;      // 馬廄前面要停馬
         foreach (var k in new[] { V(9, 3), V(22, -21), V(-21, -20), V(-21, 21), V(-24, -20), V(-20, -24), V(27 - s.half, 5.2f), V(s.half - 24, 5.2f), V(8, -16) }) if ((k - V(x, z)).sqrMagnitude < (2.6f + pad) * (2.6f + pad)) return true;
         foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }) foreach (float o in Game.StairAt) { var w = Game.StairWay(s, d, o); foreach (var q in new[] { w[2], w[3] }) if ((V(q.x, q.z) - s.c - V(x, z)).sqrMagnitude < (3.2f + pad) * (3.2f + pad)) return true; }      // 石階口要空著
         return false;

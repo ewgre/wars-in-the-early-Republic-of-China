@@ -5,8 +5,11 @@ using UnityEngine;
 public class Horse : MonoBehaviour
 {
     public static readonly List<Horse> All = new List<Horse>();
-    public Npc led; public float calm; bool tow; public Player rider; public float hp = 160, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
+    public Npc led; public float calm; bool tow; public Player rider; public float hp = 160, maxHp = 220, top = 14.5f, tire = 1, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
     public readonly List<int> bag = new List<int>();     // 馬鞍袋
+    /// <summary>steed 是能力；登記過（id > 0）才是資產。lent：別人的馬，只能暫時騎。tamed：騎上過的野馬。young：還不能騎的小馬。</summary>
+    public Steed steed; public bool lent, tamed, young; public int coat; public bool Wild => steed != null && steed.id == 0; public bool Mine => owned && !dead && (steed == null || steed.state == Steed.Out);
+    float called = -1, fright, roam, calmTill, lag; Vector3 lastAt;
     CharacterController cc; Rig rig; Transform body; float vy, deadT, bob;
     public Vector3 Velocity => transform.forward * speed;
     public Vector3 Seat => body.position + transform.up * .62f;
@@ -14,20 +17,41 @@ public class Horse : MonoBehaviour
     public static readonly string[] Coats = { "Horse", "HorseBlack", "HorseGold", "HorseWhite" };
     public static string AnyCoat => Coats[Random.Range(0, 4)]; public Site site;
 
-    public static Horse Make(Vector3 p, float yaw, bool owned)
+    public static Horse Make(Vector3 p, float yaw, bool owned, Steed steed = null)
     {
         World.OnNav(p, 6, out p);
         var go = new GameObject("Horse"); go.transform.SetPositionAndRotation(p + Vector3.up * .1f, Quaternion.Euler(0, yaw, 0));
         var h = go.AddComponent<Horse>();
-        h.owned = owned;
-        h.body = Art.Spawn(AnyCoat, go.transform.position, yaw, go.transform).transform;
+        h.owned = owned; h.steed = steed; h.coat = steed?.coat ?? Random.Range(0, 4);
+        h.body = Art.Spawn(Coats[h.coat], go.transform.position, yaw, go.transform).transform;
         Art.SetLayer(go, Art.VehicleLayer);
         h.rig = Rig.Horse(h.body);
         h.cc = go.AddComponent<CharacterController>();
         h.cc.radius = .55f; h.cc.height = 2.1f; h.cc.center = Vector3.up * 1.13f; h.cc.slopeLimit = 48; h.cc.stepOffset = .5f;
-        All.Add(h);
+        h.Fit(); if (owned) h.hp = h.maxHp; All.Add(h);
         return h;
     }
+    /// <summary>照品種和能力調整體力、速度、耐力和體型。</summary>
+    public void Fit()
+    {
+        if (steed == null) return; float full = hp / maxHp; maxHp = 120 + steed.hp * 2; hp = Wild ? maxHp : full * maxHp; top = 11.5f + steed.spd * .06f; tire = 1.6f - steed.sta * .012f; young = steed.state == Steed.Foal; float k = young ? .62f : steed.breed == 5 ? .93f : Mathf.Lerp(.96f, 1.05f, steed.hp / 100f); body.localScale = Vector3.one * k; Kit.Tack(body, !Wild && !young);
+    }
+    public void Call() { called = Time.time; lag = 0; lastAt = transform.position; }
+    void Run(Vector3 to, float want, float dt) { to.y = 0; speed = Mathf.MoveTowards(speed, want, dt * 9); if (to.sqrMagnitude > .1f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), dt * 170); }
+    /// <summary>聽到哨聲跑向主人；卡住或太久就直接到身邊。</summary>
+    void Come(float dt)
+    {
+        var p = Player.I; var to = p.transform.position - transform.position; to.y = 0; float d = to.magnitude; if (p.boat || p.car || p.horse) { called = -1; return; }
+        if (d < 3.4f) { called = -1; speed = Mathf.Min(speed, 2); return; } Run(to, Mathf.Min(top, 2 + d * 1.1f), dt); if ((lag += dt) > 1.5f) { bool stuck = (transform.position - lastAt).magnitude < 2; lastAt = transform.position; lag = 0; if (stuck || Time.time - called > 14) { JumpTo(p.transform.position + p.transform.right * 2.6f); called = -1; } }
+    }
+    /// <summary>野馬：低頭吃草、慢慢走；有人跑步、騎馬、開車靠近，或附近開槍，就會跑掉。</summary>
+    void Graze(float dt)
+    {
+        var p = Player.I; var off = transform.position - p.transform.position; off.y = 0; float d = off.magnitude; bool loud = p.horse || p.car || new Vector2(p.velocity.x, p.velocity.z).magnitude > 5.4f;
+        if (Time.time > calmTill && d < (loud ? 26 : 0)) { fright = 3.5f; } if (fright > 0) { fright -= dt; Run(off, top * .92f, dt); return; }
+        if ((roam -= dt) < 0) { roam = Random.Range(3f, 8f); roamTo = Random.value < .45f ? Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward : Vector3.zero; } Run(roamTo, roamTo == Vector3.zero || d < 9 ? 0 : 1.3f, dt);
+    }
+    Vector3 roamTo; public void Scare() { if (Wild && !rider) { fright = 5; calmTill = 0; } } public void Settle() => calmTill = Time.time + 40; public bool Spooked => fright > 0;
 
     void OnDestroy() => All.Remove(this);
     /// <summary>牽馬的人死了或不見了：重新無主。</summary>
@@ -51,15 +75,15 @@ public class Horse : MonoBehaviour
         dead = true; All.Remove(this);
         if (rider) { HUD.Toast("你的馬倒下了！"); rider.Dismount(true); }
         if (bag.Count > 0) { foreach (int it in bag) { var c = Random.insideUnitCircle * 2.5f; Pickup.DropItem(it, transform.position + new Vector3(c.x, 0, c.y)); } bag.Clear(); HUD.Toast("馬鞍袋裡的東西散落一地"); }
-        cc.enabled = false; Destroy(gameObject, 25);
+        cc.enabled = false; Destroy(gameObject, 25); if (owned && steed != null && steed.id > 0) Game.I.SteedDown(steed);
     }
 
     /// <summary>throttle -1..1、turn -1..1</summary>
     public void Drive(float throttle, float turn, bool gallop, bool jump, float dt)
     {
         bool can = gallop && stamina > 1 && throttle > 0;
-        stamina = Mathf.Clamp(stamina + (can && speed > 8 ? -7 : 9) * dt, 0, 100);
-        float target = throttle > 0 ? (can ? 14.5f : 8f) : throttle < 0 ? (speed > .5f ? 0 : -1.8f) : Mathf.MoveTowards(speed, 0, 1);
+        stamina = Mathf.Clamp(stamina + (can && speed > 8 ? -7 * tire : 9) * dt, 0, 100);
+        float target = throttle > 0 ? (can ? top : 8f) : throttle < 0 ? (speed > .5f ? 0 : -1.8f) : Mathf.MoveTowards(speed, 0, 1);
         bool water = transform.position.y < -.9f;
         if (water) target = Mathf.Min(target, 5);
         speed = Mathf.MoveTowards(speed, target, dt * (throttle < 0 ? 13 : target > speed ? 4.6f : 3.5f));
@@ -103,8 +127,8 @@ public class Horse : MonoBehaviour
         float cam = Camera.main ? (Camera.main.transform.position - transform.position).sqrMagnitude : 0;
         if (!rider)
         {
-            if (led) Follow(dt); else { if (tow) { if (cam > 60 * 60) { Destroy(gameObject); return; } Freed(); } speed = Mathf.MoveTowards(speed, 0, dt * 6); }      // 牽走牠的部隊離開了，馬也跟著離開
-            if (cam > 150 * 150) return;
+            if (led) Follow(dt); else if (called >= 0) Come(dt); else if (Wild) { if (cam < 150 * 150) Graze(dt); } else { if (tow) { if (cam > 60 * 60) { Destroy(gameObject); return; } Freed(); } speed = Mathf.MoveTowards(speed, 0, dt * 6); }      // 牽走牠的部隊離開了，馬也跟著離開
+            if (cam > 150 * 150) { if (lent && Game.I.stray != this) Destroy(gameObject); return; }
         }
         vy -= 18 * dt;
         var before = transform.position;

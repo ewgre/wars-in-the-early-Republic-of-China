@@ -53,7 +53,7 @@ public partial class HUD : MonoBehaviour
 
     static string K(KeyCode k) => Keys.Of(k);
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
-        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　喇叭　{K(KeyCode.H)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
+        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
         $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
@@ -157,7 +157,7 @@ public partial class HUD : MonoBehaviour
         var keep = Move(30, H - 178, 330, 134); Box(30, H - 178, 420, 148, new Color(0, 0, 0, .35f)); GUI.matrix = keep; Box(W - 300, 24, 280, 72, new Color(0, 0, 0, .35f)); Box(40, 28, Mathf.Max(txt.CalcSize(new GUIContent(g.StepText())).x, txt.CalcSize(new GUIContent("任務　" + g.questText)).x) + 34, g.quest != Game.Quest.None ? 78 : 42, new Color(0, 0, 0, .35f));
         keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, $"{(g.Named ? g.heroName + "　" : "")}{g.Rank}　大洋 {g.money}　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
         Bar(42, H - 130, 320, 20, p.hp / p.maxHp, Red); Label(50, H - 134, 200, 28, $"{Mathf.Max(0, Mathf.CeilToInt(p.hp))}", small, Paper);
-        if (p.horse) { Bar(42, H - 100, 320, 10, p.horse.hp / 220, new Color(.6f, .4f, .2f)); Bar(42, H - 80, 320, 8, p.horse.stamina / 100, Gold); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.horse.speed) * 3.6f:0} 公里／時", small, Paper); }
+        if (p.horse) { Bar(42, H - 100, 320, 10, p.horse.hp / p.horse.maxHp, new Color(.6f, .4f, .2f)); Bar(42, H - 80, 320, 8, p.horse.stamina / 100, Gold); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.horse.speed) * 3.6f:0} 公里／時", small, Paper); }
         else if (p.boat) Label(42, H - 108, 400, 28, $"帆船　{Mathf.Abs(p.boat.speed) * 3.6f:0} 公里／時　載員 {p.boat.crew.Count(n => n) + 1} 人", small, Paper);
         else if (p.car) { Bar(42, H - 100, 320, 10, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); Label(372, H - 112, 200, 28, $"{Mathf.Abs(p.car.Speed) * 3.6f:0} 公里／時", small, Paper); }
         else Bar(42, H - 100, 320, 8, p.stamina / 100, Gold);
@@ -241,7 +241,7 @@ public partial class HUD : MonoBehaviour
         DrawRoute(g, 3, 6, q => To(q, false));
         foreach (var s in World.Sites) if (s.Capturable) Dot(s.FlagPos, Factions.Color[(int)s.owner], 11);
         foreach (var b in Boat.All) if (!b.helm) Char(b.transform.position, "船", new Color(.62f, .86f, 1));
-        foreach (var h in Horse.All) if (h.owned && !h.rider) Char(h.transform.position, "騎", new Color(1, .8f, .55f));
+        foreach (var h in Horse.All) if (h.Mine && !h.rider) Char(h.transform.position, "騎", new Color(1, .8f, .55f));
         foreach (var a in Actor.All)
         {
             if (a.dead || a == p) continue; var n = a as Npc;
@@ -312,17 +312,18 @@ public partial class HUD : MonoBehaviour
         if (g.battle != null && Vector2.Distance(new Vector2(g.battle.pos.x, g.battle.pos.z), at) < d) to = g.battle.pos;
         g.SetWaypoint(to);
     }
+    static float Row(string t) => t.Contains("\n") ? 80 : 52;      // 兩行的選項要高一點
     void Dialog()
     {
-        float w = 900, bodyH = txt.CalcHeight(new GUIContent(body), w - 100), list = Mathf.Min(opts.Length * 52, 470), h = Mathf.Min(140 + bodyH + list + 30, H - 40), x = W / 2 - w / 2, y = Mathf.Max(20, H / 2 - h / 2);
+        float w = 900, bodyH = txt.CalcHeight(new GUIContent(body), w - 100), rows = opts.Sum(q => Row(q.t)), list = Mathf.Min(rows, 470), h = Mathf.Min(140 + bodyH + list + 30, H - 40), x = W / 2 - w / 2, y = Mathf.Max(20, H / 2 - h / 2);
         Box(0, 0, W, H, new Color(0, 0, 0, .35f)); Box(x, y, w, h, Ink); Box(x, y, 6, h, Red);
         Label(x + 48, y + 24, w - 90, 62, title, big, Gold); Label(x + 50, y + 104, w - 100, bodyH + 8, body, txt, Paper);
         float ly = y + 122 + bodyH; var o = opts;
-        scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, o.Length * 52));
+        scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, rows)); float at = 0;
         for (int i = 0; i < o.Length; i++)
         {
             var c = new UnityEngine.GUIContent((i < 9 ? $"{i + 1}　" : "　　") + Lang.Show(o[i].t)); btn.wordWrap = false; float need = btn.CalcSize(c).x; if (need > w - 112) btn.fontSize = Mathf.Max(13, (int)(22 * (w - 112) / need));      // 太長的一行縮小字，不要換行被切掉
-            bool hit = GUI.Button(new Rect(0, i * 52, w - 112, 46), c, btn); btn.fontSize = 22; btn.wordWrap = true; if (hit) { Choose(i); break; }
+            bool hit = GUI.Button(new Rect(0, at, w - 112, Row(o[i].t) - 6), c, btn); at += Row(o[i].t); btn.fontSize = 22; btn.wordWrap = true; if (hit) { Choose(i); break; }
         }
         GUI.EndScrollView();
     }

@@ -69,7 +69,7 @@ public partial class Game
     public void Rest()
     {
         var p = Player.I; p.hp = p.maxHp; p.stamina = 100; foreach (var n in party) if (n) n.hp = n.maxHp;
-        foreach (var h in Horse.All) if (h.owned) { h.hp = Mathf.Max(h.hp, 220); h.stamina = 100; }
+        foreach (var h in Horse.All) if (h.owned) { h.hp = h.maxHp; h.stamina = 100; }
     }
 
     public void Sleep() { Rest(); World.Hour += 8; if (World.Hour >= 24) World.Hour -= 24; HUD.Toast("你好好睡了一覺，生命與體力全滿"); }

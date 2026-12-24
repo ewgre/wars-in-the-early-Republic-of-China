@@ -56,6 +56,7 @@ public static class Sfx
         Make("step", .09f, t => { lp = Mathf.Lerp(lp, N(), .2f); return lp * Mathf.Exp(-t * 45) * .6f; });
         Make("coin", .4f, t => (Mathf.Sin(t * 15700) + Mathf.Sin(t * 23500 + 1) * .6f) * Mathf.Exp(-(t % .13f) * 26) * .25f);
         Make("whistle", .9f, t => Mathf.Sin(t * 15400 + Mathf.Sin(t * 150) * 3) * Mathf.Min(1, (.9f - t) * 6) * .22f);
+        Make("whistle", .75f, t => Mathf.Sin(6.2832f * (t < .28f ? 1500 * t + 1900 * t * t : 420 + 149 + 2560 * (t - .28f) - 900 * (t - .28f) * (t - .28f))) * Mathf.Min(1, t * 30) * Mathf.Min(1, (.75f - t) * 9) * (t > .25f && t < .31f ? .15f : 1) * .3f);
         Make("horn", .6f, t => (Mathf.Sin(t * 2300) + Mathf.Sin(t * 2900) * .7f + Mathf.Sin(t * 4600) * .4f) * Mathf.Min(1, (.6f - t) * 12) * .25f);
         Make("gong", 2.2f, t => (Mathf.Sin(t * 900) + Mathf.Sin(t * 1370) * .6f + Mathf.Sin(t * 2110) * .4f) * Mathf.Exp(-t * 2.2f) * .35f);
         Make("engine", 1f, t => (Mathf.Sin(t * Mathf.PI * 2 * 40) + Mathf.Sin(t * Mathf.PI * 2 * 80) * .6f + Mathf.Sin(t * Mathf.PI * 2 * 20) * .7f) * .22f);

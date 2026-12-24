@@ -26,7 +26,7 @@ public partial class Game
             foreach (var n in free) { if (isHorse && n.led) continue; float d = Flat(n.transform.position, p); if (d < LootR && d < best) { best = d; pick = c; who = n; } }
         }
         foreach (var k in Pickup.All) if (k.spoils) Weigh(k, k.transform.position, ref k.calm, false);
-        foreach (var h in Horse.All) if (h.loose && !h.owned && !h.rider && !h.dead) Weigh(h, h.transform.position, ref h.calm, true);
+        foreach (var h in Horse.All) if (h.loose && !h.owned && !h.lent && !h.rider && !h.dead) Weigh(h, h.transform.position, ref h.calm, true);
         if (!pick) return;
         who.errand = pick; who.errandUntil = Time.time + 25;      // 每秒最多派一個人，所以是慢慢收走
         if (Flat(who.transform.position, Player.I.transform.position) < 90 && Time.time - sweepTold > 60) { sweepTold = Time.time; HUD.Toast($"{Factions.Name[(int)who.fac]}開始清理戰場，武器和馬會慢慢被收走"); }
@@ -48,7 +48,7 @@ public partial class Game
     public void Collect(Npc n)
     {
         if (n.errand is Pickup k && k) { n.haul.Add(k.gear >= 0 ? Item.GearBase + k.gear : k.w.Id); Sfx.Play("step", n.transform.position, .6f); Destroy(k.gameObject); }
-        else if (n.errand is Horse h && h && !h.rider && !h.owned && !h.dead) { h.led = n; h.loose = false; n.led = h; }
+        else if (n.errand is Horse h && h && !h.rider && !h.owned && !h.lent && !h.dead) { h.led = n; h.loose = false; n.led = h; }
         n.errand = null;
     }
 

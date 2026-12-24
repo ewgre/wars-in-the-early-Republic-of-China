@@ -224,6 +224,8 @@ public partial class Game
     }
 
     /// <summary>win：0 進攻方勝 1 防守方勝 -1 不了了之。</summary>
+    /// <summary>測試用：戰事不分勝負直接結束，城門重開。</summary>
+    public void StopBattle() { if (battle != null) FinishBattle(battle, -1); }
     void FinishBattle(Battle g, int win)
     {
         foreach (var n in g.ub) if (n && !n.dead && (n.onWall || n.posting)) n.Unpost(g.dir, Random.value);

@@ -29,7 +29,7 @@ public partial class Player
     public readonly List<int> bag = new List<int>();
 
     /// <summary>用得到馬鞍袋的馬：騎著的，或十公尺內自己的馬。</summary>
-    public Horse NearHorse => horse ? horse : Horse.All.Where(h => h && h.owned && !h.dead && Vector3.Distance(h.transform.position, transform.position) < 10).OrderBy(h => Vector3.Distance(h.transform.position, transform.position)).FirstOrDefault();
+    public Horse NearHorse => horse && horse.Mine ? horse : Horse.All.Where(h => h && h.Mine && Vector3.Distance(h.transform.position, transform.position) < 10).OrderBy(h => Vector3.Distance(h.transform.position, transform.position)).FirstOrDefault();
     public bool HasGear(int k) => worn[Gear.All[k].slot] == k || bag.Contains(Item.GearBase + k) || NearHorse && NearHorse.bag.Contains(Item.GearBase + k);
     public bool Room => bag.Count < BagMax || NearHorse && NearHorse.bag.Count < SaddleMax;
 

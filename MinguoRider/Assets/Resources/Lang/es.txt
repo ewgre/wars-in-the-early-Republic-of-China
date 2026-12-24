@@ -167,7 +167,7 @@
 振邦	Zhenbang
 定山	Dingshan
 雲起	Yunqi
-長風	Changfeng
+長風	Longwind
 望北	Wangbei
 平川	Pingchuan
 靖安	Jing'an
@@ -1759,3 +1759,117 @@
 含{0} {1} 發×{2}	incl. {0}, {1} uds. ×{2}
 步槍子彈	balas de fusil
 手槍子彈	balas de pistola
+蒙古馬	Mongol
+河曲馬	Hequ
+伊犁馬	Yili
+三河馬	Sanhe
+汗血馬	Ferganá
+川馬	Poni de Sichuan
+耐力好，跑得久	Gran resistencia, corre mucho tiempo
+骨架粗壯，最耐打	Robusto, el más resistente a los golpes
+腿長，跑得最快	Patas largas, el más veloz
+各方面都均衡	Equilibrado en todo
+毛色漂亮，又快又名貴	Pelaje hermoso, veloz y valioso
+個子小，便宜耐操	Pequeño, barato y sufrido
+追風	Windchaser
+踏雪	Snowstep
+烏騅	Wuzhui
+赤電	Red Bolt
+奔雷	Thunder
+流雲	Cloud
+逐日	Sunchaser
+照夜	Nightshine
+飛霜	Frost
+紫燕	Swallow
+黃驃	Dapple Gold
+青驄	Bluegrey
+白義	Baiyi
+驚帆	Sail
+絕影	Shadowless
+凌霄	Skyward
+破陣	Linebreaker
+鐵蹄	Ironhoof
+晚霞	Sunset
+小滿	Xiaoman
+金鬃	Goldmane
+墨玉	Black Jade
+驪珠	Dragon Pearl
+凡馬	Común
+良馬	Bueno
+駿馬	Excelente
+寶馬	Soberbio
+神駒	Legendario
+公	macho
+母	hembra
+體格 {0}　速度 {1}　耐力 {2}　品相 {3}	Físico {0}  Velocidad {1}  Resistencia {2}  Belleza {3}
+馬欄	establo
+配種房	sala de cría
+產駒房	paridera
+{0} 小時	{0} h
+「{0}」倒下了，會被送回{1}馬廄休養，{2}後復原	{0} ha caído. Descansará en el establo de {1} y se recuperará en {2}
+「{0}」在{1}馬廄養好傷了，可以吹哨叫牠	{0} se ha recuperado en {1}. Ya puedes silbarle
+「{0}」懷了小馬	{0} está preñada
+{0}馬廄添了一匹小馬：{1}	Ha nacido un potro en {0}: {1}
+「{0}」長大了，可以騎了	{0} ha crecido y ya se puede montar
+你還沒有登記過的馬，到城裡找馬販子	No tienes ningún caballo registrado. Busca al tratante en una ciudad
+先到馬廄選一匹馬，哨子才知道要叫誰	Elige antes un caballo en el establo
+「{0}」還在{1}休養，再等 {2}	{0} sigue descansando en {1}. Faltan {2}
+「{0}」現在不能離開馬廄	{0} no puede salir del establo ahora
+「{0}」正在路上，約 {1} 秒後到	{0} viene de camino, unos {1} s
+遠處	lejos
+「{0}」聽到哨聲，正從{1}趕來，約 {2} 秒後到	{0} ha oído el silbido y viene desde {1}, unos {2} s
+「{0}」跑來了	{0} ha llegado
+附近有野馬。慢慢走過去，跑步或開槍會把牠嚇跑	Hay un caballo salvaje cerca. Acércate despacio; correr o disparar lo espanta
+買馬	Comprar caballo
+我的馬（{0}）	Mis caballos ({0})
+配種	Criar
+把「{0}」牽進馬廄	Guardar a {0}
+你的馬	tu caballo
+這匹野馬	este caballo salvaje
+登記{0}　{1} 大洋	Registrar {0}  {1} de plata
+馬欄滿了，先多買一間	No quedan establos libres. Compra otro
+買一間{0}　{1} 大洋	Comprar {0}  {1} de plata
+{0}多了一間{1}	Nuevo en {0}: {1}
+怎麼養馬	Cómo criar caballos
+養馬	Cría de caballos
+・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Establo: uno por caballo. Un caballo registrado siempre vuelve tras morir; descansa medio día.\n- Sala de cría: hacen falta macho y hembra en la misma ciudad.\n- Paridera: aquí nacen y crecen los potros, unos cuatro días en total.\n- Cada ciudad va aparte y cada sala más del mismo tipo cuesta más.\n- Los potros suelen superar un poco la media de los padres. El mestizaje fortalece; la consanguinidad debilita.\n- Los caballos salvajes son raros. Acércate despacio, monta y llévalo a un establo.\n- Los caballos del campo de batalla solo se montan un rato.\n- Silba para llamar a tu caballo. Cuanto más lejos, más tarda.
+{0}馬廄	Establo de {0}
+「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {0}/{1}　　配種房 {2}/{3}　　產駒房 {4}/{5}　　大洋 {6}	«Primero hace falta un establo. Un caballo registrado aquí nunca se pierde.»\n\nEstablos {0}/{1}    Cría {2}/{3}    Paridera {4}/{5}    Plata {6}
+登記好了：{0}	Registrado: {0}
+「{0}」改住{1}馬廄	{0} vive ahora en el establo de {1}
+「{0}」回到馬欄了	{0} ha vuelto a su establo
+{0}　{1} 大洋\n{2}	{0}  {1} de plata\n{2}
+「{0}」是你的了，已經牽進馬欄	{0} es tuyo y ya está en su establo
+空的馬欄 {0} 間　　大洋 {1}\n每兩天換一批馬。體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。	Establos libres {0}    Plata {1}\nLos caballos cambian cada dos días. Físico es aguante, velocidad es ritmo, resistencia es cuánto galopa. Los bellos valen más y montarlos sube la lealtad de tus tierras.
+在馬欄	En el establo
+在外面	Fuera
+休養中，還要 {0}	Descansando, faltan {0}
+配種中，還要 {0}	En cría, faltan {0}
+要生了，等空的產駒房	A punto de parir, espera paridera libre
+懷孕中，還要 {0}	Preñada, faltan {0}
+長大了，等空的馬欄	Ya creció, espera establo libre
+小馬，還要 {0} 長大	Potro, crecerá en {0}
+我的馬	Mis caballos
+★ 是吹哨子會叫來的馬。	★ es el caballo que acude al silbar.
+牽出來騎	Sacar y montar
+吹哨子時叫牠	Que acuda al silbar
+以後吹哨子會叫「{0}」	Ahora al silbar vendrá {0}
+賣掉　得 {0} 大洋	Vender por {0} de plata
+賣馬	Vender caballo
+把{0}賣掉，換 {1} 大洋？	¿Vender {0} por {1} de plata?
+賣掉	Vender
+這裡沒有空閒的母馬。	No hay yeguas libres aquí.
+這裡沒有空閒的公馬。	No hay sementales libres aquí.
+先選母馬。	Elige primero la yegua.
+替「{0}」選公馬。	Elige un semental para {0}.
+{0}\n每次 {1} 大洋。配種半天、懷胎一天半，小馬兩天長大。	{0}\n{1} de plata cada vez. Cría medio día, gestación día y medio, el potro crece en dos días.
+這兩匹馬現在不能配種	Estos dos no pueden criar ahora
+配種房滿了	No hay sala de cría libre
+還沒有產駒房，小馬沒地方出生	Primero necesitas una paridera
+「{0}」和「{1}」進了配種房	{0} y {1} están en la sala de cría
+吹哨叫馬	Silbar al caballo
+哨	Silbar
+騎上野馬了！騎到城裡的馬廄登記，牠才會是你的	¡Montaste un caballo salvaje! Llévalo a un establo y regístralo para que sea tuyo
+這匹馬不是你的，只能暫時騎，也不能登記	Este caballo no es tuyo. Puedes montarlo un rato, pero no registrarlo
+[F] 騎上野馬	[F] Montar el caballo salvaje
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}\n撿東西、上馬、搶車、交談　{6}　　搶劫路人　{7}　　喇叭　{8}　　吹哨叫馬　{9}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{10}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{11}　　換彈　{12}　　金創藥　{13}\n手榴彈　{14}　　換手榴彈、反坦克手雷、地雷、炸藥包　{15}\n武器　滾輪切換，或 {16} 大刀　{17} 長槍　{18} 步槍　{19} 駁殼槍\n指揮　{20} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{21} 隨我來　{22} 衝鋒　{23} 前進　{24} 立定　　{25} 把旗插在你看著的地方　　{26} 自動拾取\n庫存　{27}　　部隊　{28}（升級、留守、夥伴）　　資料庫　{29}（任務、外交、技能、領地）　　地圖　{30}（點一下標記目的地）\n存檔 {31}　讀檔 {32}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Los primeros años de la República de China. Los señores de la guerra se reparten el país y las potencias acechan. Tienes un caballo, un sable y una Mauser.\n\nMover  {0} {1} {2} {3}    Correr / galopar  {4}    Saltar / freno de mano  {5}\nRecoger, montar, robar coches, hablar  {6}    Atracar  {7}    Bocina  {8}    Silbar al caballo  {9}\nNavegar  Pulsa [F] en el muelle de un pueblo pesquero; suben todos. Mismas teclas, [Shift] a toda vela, [F] para desembarcar\nAtacar  {10}: mantén para cargar, suelta para golpear; el gesto del ratón decide la dirección\nTres toques hacen un combo y el tercero es el más fuerte; bloquea justo antes del golpe para repeler al rival\nBloquear / apuntar  {11}    Recargar  {12}    Medicina  {13}\nGranada  {14}    Cambiar granada, antitanque, mina o carga  {15}\nArmas  Rueda del ratón, o {16} espada  {17} lanza  {18} fusil  {19} pistola\nMando  {20} (1 2 3 eligen escuadrón; F1 ir, F2 seguir, F3 cargar, F4 avanzar, F5 atrás, F6 alto, F7 retirada, F9 tablero)\nTodo el ejército  {21} seguir  {22} cargar  {23} avanzar  {24} alto    {25} bandera donde miras    {26} recogida automática\nInventario  {27}    Tropas  {28}    Códice  {29} (misiones, diplomacia, habilidades, tierras)    Mapa  {30} (clic para marcar)\nGuardar {31}  Cargar {32}    Menú Esc (teclas, partida nueva, guardados)\n\nLas tabernas venden almacenes. Lo guardado no se pierde al caer, pero solo se recoge allí.

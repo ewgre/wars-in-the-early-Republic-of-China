@@ -167,7 +167,7 @@
 振邦	Zhenbang
 定山	Dingshan
 雲起	Yunqi
-長風	Changfeng
+長風	Longwind
 望北	Wangbei
 平川	Pingchuan
 靖安	Jing'an
@@ -1759,3 +1759,117 @@
 含{0} {1} 發×{2}	incl. {0}, {1} rounds ×{2}
 步槍子彈	rifle rounds
 手槍子彈	pistol rounds
+蒙古馬	Mongolian
+河曲馬	Hequ
+伊犁馬	Yili
+三河馬	Sanhe
+汗血馬	Ferghana
+川馬	Sichuan pony
+耐力好，跑得久	Great stamina, runs for a long time
+骨架粗壯，最耐打	Heavy build, the toughest
+腿長，跑得最快	Long legs, the fastest
+各方面都均衡	Balanced in every way
+毛色漂亮，又快又名貴	Beautiful coat, fast and precious
+個子小，便宜耐操	Small, cheap and hardy
+追風	Windchaser
+踏雪	Snowstep
+烏騅	Wuzhui
+赤電	Red Bolt
+奔雷	Thunder
+流雲	Cloud
+逐日	Sunchaser
+照夜	Nightshine
+飛霜	Frost
+紫燕	Swallow
+黃驃	Dapple Gold
+青驄	Bluegrey
+白義	Baiyi
+驚帆	Sail
+絕影	Shadowless
+凌霄	Skyward
+破陣	Linebreaker
+鐵蹄	Ironhoof
+晚霞	Sunset
+小滿	Xiaoman
+金鬃	Goldmane
+墨玉	Black Jade
+驪珠	Dragon Pearl
+凡馬	Common
+良馬	Good
+駿馬	Fine
+寶馬	Superb
+神駒	Legendary
+公	male
+母	female
+體格 {0}　速度 {1}　耐力 {2}　品相 {3}	Build {0}  Speed {1}  Stamina {2}  Looks {3}
+馬欄	stall
+配種房	breeding room
+產駒房	foaling room
+{0} 小時	{0} h
+「{0}」倒下了，會被送回{1}馬廄休養，{2}後復原	{0} has fallen and is taken back to the stable in {1}. Recovered in {2}
+「{0}」在{1}馬廄養好傷了，可以吹哨叫牠	{0} has recovered in {1}. You can whistle for it
+「{0}」懷了小馬	{0} is in foal
+{0}馬廄添了一匹小馬：{1}	A foal was born in {0}: {1}
+「{0}」長大了，可以騎了	{0} has grown up and can be ridden
+你還沒有登記過的馬，到城裡找馬販子	You have no registered horse. See the horse dealer in a town
+先到馬廄選一匹馬，哨子才知道要叫誰	Choose a horse at the stable first
+「{0}」還在{1}休養，再等 {2}	{0} is still resting in {1}. Wait {2} more
+「{0}」現在不能離開馬廄	{0} cannot leave the stable now
+「{0}」正在路上，約 {1} 秒後到	{0} is on the way, about {1} s
+遠處	afar
+「{0}」聽到哨聲，正從{1}趕來，約 {2} 秒後到	{0} heard the whistle and is coming from {1}, about {2} s
+「{0}」跑來了	{0} has arrived
+附近有野馬。慢慢走過去，跑步或開槍會把牠嚇跑	A wild horse is near. Walk up slowly; running or shooting scares it off
+買馬	Buy a horse
+我的馬（{0}）	My horses ({0})
+配種	Breed
+把「{0}」牽進馬廄	Stable {0}
+你的馬	your horse
+這匹野馬	this wild horse
+登記{0}　{1} 大洋	Register {0}  {1} silver
+馬欄滿了，先多買一間	No free stall. Buy another first
+買一間{0}　{1} 大洋	Buy a {0}  {1} silver
+{0}多了一間{1}	New in {0}: {1}
+怎麼養馬	How to keep horses
+養馬	Horse keeping
+・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Stall: one per horse. A registered horse always comes back after death; it rests for half a day.\n- Breeding room: a male and a female stabled in the same town can breed.\n- Foaling room: foals are born and raised here, about four days in all.\n- Each town's stable is separate, and each further room of a kind costs more.\n- Foals are usually a little better than their parents' average. Mixed breeds are stronger; inbreeding weakens them.\n- Wild horses are rare. Walk up slowly, mount, and ride to a stable to register.\n- Horses taken on the battlefield can only be ridden for a while.\n- Whistle to call your horse. The farther it is, the longer it takes.
+{0}馬廄	Stable of {0}
+「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {0}/{1}　　配種房 {2}/{3}　　產駒房 {4}/{5}　　大洋 {6}	"First you need a stall. A horse registered with me is never lost."\n\nStalls {0}/{1}    Breeding {2}/{3}    Foaling {4}/{5}    Silver {6}
+登記好了：{0}	Registered: {0}
+「{0}」改住{1}馬廄	{0} now lives in the stable of {1}
+「{0}」回到馬欄了	{0} is back in its stall
+{0}　{1} 大洋\n{2}	{0}  {1} silver\n{2}
+「{0}」是你的了，已經牽進馬欄	{0} is yours and is now in its stall
+空的馬欄 {0} 間　　大洋 {1}\n每兩天換一批馬。體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。	Free stalls {0}    Silver {1}\nThe horses change every two days. Build is toughness, speed is pace, stamina is how long it can gallop. Good-looking horses are worth more, and riding one raises loyalty in your lands.
+在馬欄	In its stall
+在外面	Outside
+休養中，還要 {0}	Resting, {0} left
+配種中，還要 {0}	Breeding, {0} left
+要生了，等空的產駒房	Due, waiting for a free foaling room
+懷孕中，還要 {0}	In foal, {0} left
+長大了，等空的馬欄	Grown, waiting for a free stall
+小馬，還要 {0} 長大	Foal, grown in {0}
+我的馬	My horses
+★ 是吹哨子會叫來的馬。	★ marks the horse that comes when you whistle.
+牽出來騎	Take out and ride
+吹哨子時叫牠	Call this one when I whistle
+以後吹哨子會叫「{0}」	Your whistle now calls {0}
+賣掉　得 {0} 大洋	Sell for {0} silver
+賣馬	Sell a horse
+把{0}賣掉，換 {1} 大洋？	Sell {0} for {1} silver?
+賣掉	Sell
+這裡沒有空閒的母馬。	No free mare here.
+這裡沒有空閒的公馬。	No free stallion here.
+先選母馬。	Choose the mare first.
+替「{0}」選公馬。	Choose a stallion for {0}.
+{0}\n每次 {1} 大洋。配種半天、懷胎一天半，小馬兩天長大。	{0}\n{1} silver each time. Breeding takes half a day, gestation a day and a half, and foals grow up in two days.
+這兩匹馬現在不能配種	These two cannot breed now
+配種房滿了	No free breeding room
+還沒有產駒房，小馬沒地方出生	You need a foaling room first
+「{0}」和「{1}」進了配種房	{0} and {1} are in the breeding room
+吹哨叫馬	Whistle for horse
+哨	Call
+騎上野馬了！騎到城裡的馬廄登記，牠才會是你的	You mounted a wild horse! Ride it to a town stable and register it to make it yours
+這匹馬不是你的，只能暫時騎，也不能登記	This horse is not yours. You can ride it for now but not register it
+[F] 騎上野馬	[F] Mount the wild horse
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}\n撿東西、上馬、搶車、交談　{6}　　搶劫路人　{7}　　喇叭　{8}　　吹哨叫馬　{9}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{10}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{11}　　換彈　{12}　　金創藥　{13}\n手榴彈　{14}　　換手榴彈、反坦克手雷、地雷、炸藥包　{15}\n武器　滾輪切換，或 {16} 大刀　{17} 長槍　{18} 步槍　{19} 駁殼槍\n指揮　{20} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{21} 隨我來　{22} 衝鋒　{23} 前進　{24} 立定　　{25} 把旗插在你看著的地方　　{26} 自動拾取\n庫存　{27}　　部隊　{28}（升級、留守、夥伴）　　資料庫　{29}（任務、外交、技能、領地）　　地圖　{30}（點一下標記目的地）\n存檔 {31}　讀檔 {32}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nMove  {0} {1} {2} {3}    Sprint / gallop  {4}    Jump / handbrake  {5}\nPick up, mount, steal cars, talk  {6}    Rob passers-by  {7}    Horn  {8}    Whistle for horse  {9}\nSailing  Press [F] at a fishing village pier; everyone boards. Same movement keys, hold [Shift] for full sail, [F] to land\nAttack  {10}: hold to wind up, release to strike; flick the mouse to choose direction\nTap three times for a combo; the third hit is the heaviest. Block just before a blow lands to knock the attacker back\nBlock / aim  {11}    Reload  {12}    Medicine  {13}\nGrenade  {14}    Switch grenade, anti-tank grenade, mine, satchel  {15}\nWeapons  Mouse wheel, or {16} blade  {17} polearm  {18} rifle  {19} pistol\nCommand  {20} (then 1 2 3 pick a squad; F1 go to, F2 follow, F3 charge, F4 advance, F5 back, F6 halt, F7 retreat, F9 board)\nWhole army, any time  {21} follow  {22} charge  {23} advance  {24} halt    {25} plant flag where you look    {26} auto-loot\nInventory  {27}    Troops  {28}    Codex  {29} (quests, diplomacy, skills, lands)    Map  {30} (click to mark)\nSave {31}  Load {32}    Menu Esc (key bindings, new game, saves)\n\nTaverns sell storehouses. Whatever you store there survives defeat, but can only be collected at that place.

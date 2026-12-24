@@ -164,11 +164,12 @@ public partial class Npc : Actor
 
     public void Flee(Vector3 from) { fleeFrom = from; fleeUntil = Time.time + 9; think = 0; }
 
+    Vector3 goal;
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
         ag.speed = speed * speedMul * Snag; ag.isStopped = false;
-        if ((ag.destination - p).sqrMagnitude > .6f) ag.SetDestination(p);
+        if ((goal - p).sqrMagnitude > .6f || !ag.hasPath && !ag.pathPending) { goal = p; ag.SetDestination(p); }      // 不能拿 ag.destination 來比：只算出半條路時它會變成半路的點，結果每次都重算
     }
     void Halt() { if (ag.enabled && ag.isOnNavMesh) ag.isStopped = true; }
 

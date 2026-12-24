@@ -228,7 +228,7 @@ public class Pad : MonoBehaviour
         bool gun = p.w != null && p.w.ranged;
         Add(R - 92, VH - 104, 56, gun ? "開火" : "攻擊", KeyCode.Mouse0, true); if (gun) { Add(R - 208, VH - 66, 40, "瞄", KeyCode.Mouse1, false, scope); Add(R - 196, VH - 162, 33, "換彈", KeyCode.R); } else Add(R - 208, VH - 72, 42, "格擋", KeyCode.Mouse1, true);
         Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
-        if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true);
+        if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true); else Add(R - 156, VH - 226, 25, "哨", KeyCode.J);
         for (int i = 0; i < 4; i++) if (p.slots[i] != null) Add(R - 38 - (3 - i) * 58, 212, 25, new[] { "刀", "槍", "步槍", "短槍" }[i], KeyCode.Alpha1 + i, false, p.slot == i);
         if (g.autoLoot) Add(R - 38 - 4 * 58, 212, 25, "拾取", KeyCode.N, false, g.autoOn);
     }

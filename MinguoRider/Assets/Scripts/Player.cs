@@ -113,15 +113,16 @@ public partial class Player : Actor
     {
         if (!h.owned)
         {
-            h.owned = true; if (h.led) h.Freed();
+            if (h.led) h.Freed(); if (h.Wild) { if (!h.tamed) HUD.Toast("騎上野馬了！騎到城裡的馬廄登記，牠才會是你的"); h.tamed = true; } else if (!h.lent) { h.lent = h.loose = true; HUD.Toast("這匹馬不是你的，只能暫時騎，也不能登記"); }
         }
+        if (h.steed != null && h.steed.id > 0) { h.steed.state = Steed.Out; Game.I.marked = h.steed.id; }
         horse = h; h.rider = this; cc.enabled = false; seated = true; blocking = false;
         yaw = h.transform.eulerAngles.y;
     }
 
     public void Dismount(bool thrown)
     {
-        var h = horse; horse = null; h.rider = null; seated = false;
+        var h = horse; horse = null; h.rider = null; seated = false; if (h.Wild) h.Settle();
         var p = h.transform.position - h.transform.right * 1.3f; World.OnNav(p, 5, out p);
         transform.SetPositionAndRotation(p + Vector3.up * .15f, Quaternion.Euler(0, h.transform.eulerAngles.y, 0));
         body.localPosition = Vector3.zero; body.localRotation = Quaternion.identity; cc.enabled = true; vy = 0;
@@ -174,7 +175,7 @@ public partial class Player : Actor
         foreach (var h in Horse.All)
         {
             float d = Vector3.Distance(me, h.transform.position);
-            if (d < best && !h.rider) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.loose ? "[F] 騎上無主的馬" : h.led ? "[F] 搶走被牽著的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
+            if (d < best && !h.rider && !h.young) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.Wild ? "[F] 騎上野馬" : h.loose ? "[F] 騎上無主的馬" : h.led ? "[F] 搶走被牽著的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
         }
         foreach (var v in Vehicle.All)
         {

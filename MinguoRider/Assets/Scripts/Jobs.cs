@@ -72,6 +72,7 @@ public partial class Game
         if (quest == Quest.None) o.Add(("加入商隊當護衛（100 大洋）", () => StartCaravan(n.site)));
     }
 
+    bool penned; bool Pent(Vector3 p) => battle.site != null && Mathf.Max(Mathf.Abs(p.x - battle.site.c.x), Mathf.Abs(p.z - battle.site.c.y)) < battle.site.half + 2;
     public void StartCaravan(Site from)
     {
         var to = World.Sites.Where(s => s.tavern != null && s != from).OrderBy(s => Flat(s.Pos, from.Pos)).Take(3).OrderBy(_ => Random.value).First();
@@ -96,6 +97,7 @@ public partial class Game
         {
             var c = caravan[0];
             if (!c || c.dead) { HUD.Toast("商隊東家遇害，任務失敗"); EndQuest(); return; }
+            if (Shut && battle != null && (Pent(c.transform.position) || Pent(questSite.Pos))) { if (!penned) { penned = true; HUD.Toast($"{battle.site.name}正在打仗，城門關著，商隊要等開門才能走"); } } else penned = false;
             questPos = c.transform.position; float left = Vector3.Distance(c.transform.position, questSite.Pos);
             if (!ambushed && left < Vector3.Distance(caravanFrom, questSite.Pos) * .5f)
             {

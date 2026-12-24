@@ -78,7 +78,7 @@ public partial class Game
         CalmNations(); Forget(); foreach (var l in legends) if (l.npc && !l.npc.dead) { l.npc.angry = false; l.npc.target = null; l.npc.hp = l.npc.maxHp; }
         var s = World.Sites.Where(x => x.tavern != null && Shelter(x)).OrderBy(x => Flat(x.Pos, at) + Peril(x) + (FoeNear(x.Pos) ? 4000 : 0) + (battle != null && Flat(x.Pos, battle.pos) < 260 ? 1000 : 0)).FirstOrDefault();
         if (to != null) s = to; var wake = to != null ? to.Pos + (to.kind == SiteKind.Town ? new Vector3(4, 0, 14) : new Vector3(5, 0, -5)) : s != null ? s.tavern.Value + new Vector3(2, 0, 2) : WakePlace(captor as Npc).pos; string name = s != null ? s.name + "的旅館" : "路邊茶棚";
-        var h = Horse.All.Where(x => x && x.owned && !x.dead && Flat(x.transform.position, at) < 150).OrderBy(x => Flat(x.transform.position, at)).FirstOrDefault();
+        var h = Horse.All.Where(x => x && x.Mine && Flat(x.transform.position, at) < 150).OrderBy(x => Flat(x.transform.position, at)).FirstOrDefault();
         p.Respawn(wake); if (h) h.JumpTo(p.transform.position + new Vector3(4, 0, 3));
         int k = 0; foreach (var n in party) if (n && !n.dead) { float a = k++ * 2.4f; n.target = null; n.JumpTo(p.transform.position + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (3 + Mathf.Sqrt(k) * 1.2f)); }
         Rest(); lastLocal = null; World.Hour += 6; if (World.Hour >= 24) World.Hour -= 24;

@@ -73,7 +73,7 @@ public class Boat : MonoBehaviour
     {
         if (p.horse) p.Dismount(false); shore = p.transform.position; used = true; helm = p; look = 0; crew.Clear(); stock.Clear(); int i = 0;
         foreach (var n in men) { if (!n || n.dead) continue; n.Aboard(transform, Slot(i % 24), i >= 24); i++; crew.Add(n); }
-        foreach (var h in Horse.All.Where(h => h && h.owned && !h.dead && !h.rider && Vector3.Distance(h.transform.position, p.transform.position) < 70).Take(2).ToList()) { h.Stow(transform, new Vector3(stock.Count * 2 - 1, DeckY, 6.4f)); stock.Add(h); }
+        foreach (var h in Horse.All.Where(h => h && h.Mine && !h.rider && Vector3.Distance(h.transform.position, p.transform.position) < 70).Take(2).ToList()) { h.Stow(transform, new Vector3(stock.Count * 2 - 1, DeckY, 6.4f)); stock.Add(h); }
         p.TakeHelm(this);
     }
 
