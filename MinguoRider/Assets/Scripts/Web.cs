@@ -10,7 +10,8 @@ using E = UnityEngine.Input;
 /// 在電腦上用 -web 或 -web -phone 啟動 Windows 版也能看到同樣的畫面，方便測試。</summary>
 public static class Web
 {
-    public static readonly bool On, Phone;
+    public static readonly bool On, Phone; /// <summary>電腦瀏覽器：用第二代建築與烘焙光照。</summary>
+    public static bool Rich => On && !Phone && !plain; static readonly bool plain = Application.absoluteURL.Contains("light=0");      // 網址加 ?light=0 可以關掉烘焙光照，比較快慢用
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern int MinguoPhone();
     [DllImport("__Internal")] static extern int MinguoLocked(); [DllImport("__Internal")] static extern int MinguoZone();
@@ -297,19 +298,19 @@ public partial class World
 
     System.Collections.IEnumerator MakeLand(int q)
     {
-        int n = Web.Phone ? 16 : 32, w = n + 1; float step = 100f / n, ox = q / LandZ * 100 + MidX - HalfX, oz = q % LandZ * 100 - HalfZ; var mid = LandMid(q); if (Shore(mid.x, mid.y) < -140) { land[q] = null; yield break; }
+        int n = Web.Phone ? 16 : 32, w = n + 1; float step = 100f / n, ox = q / LandZ * 100 + MidX - HalfX, oz = q % LandZ * 100 - HalfZ; var mid = LandMid(q); if (Shore(mid.x, mid.y) < -140) { land[q] = null; yield break; } int lt = Lit.Tile(ox, oz, 100); var lit = lt < 0 ? null : new Vector3[w * w];
         var hs = new float[(n + 3) * (n + 3)]; for (int i = 0; i < n + 3; i++) { for (int j = 0; j < n + 3; j++) hs[i * (n + 3) + j] = H((i - 1) * step + ox, (j - 1) * step + oz); yield return null; }
         var v = new Vector3[w * w]; var nn = new Vector3[w * w]; var c = new Color32[w * w]; var mix = new Vector4[w * w];
         for (int i = 0; i <= n; i++)
         {
             for (int j = 0; j <= n; j++)
             {
-                int k = i * w + j, a = (i + 1) * (n + 3) + j + 1; float x = i * step + ox, z = j * step + oz, h = hs[a]; v[k] = new Vector3(x, h, z); nn[k] = new Vector3(hs[a - n - 3] - hs[a + n + 3], 2 * step, hs[a - 1] - hs[a + 1]).normalized; c[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k]);
+                int k = i * w + j, a = (i + 1) * (n + 3) + j + 1; float x = i * step + ox, z = j * step + oz, h = hs[a]; v[k] = new Vector3(x, h, z); nn[k] = new Vector3(hs[a - n - 3] - hs[a + n + 3], 2 * step, hs[a - 1] - hs[a + 1]).normalized; c[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k]); if (lit != null) lit[k] = Lit.Uv(lt, x, z);
             }
             yield return null;
         }
         if (landTri == null || landTri.Length != n * n * 6) { landTri = new int[n * n * 6]; for (int i = 0, t = 0; i < n; i++) for (int j = 0; j < n; j++, t += 6) { int a = i * w + j, b = a + w; landTri[t] = a; landTri[t + 1] = a + 1; landTri[t + 2] = b; landTri[t + 3] = b; landTri[t + 4] = a + 1; landTri[t + 5] = b + 1; } }
-        var m = new Mesh { name = "Ground" }; m.vertices = v; m.normals = nn; m.colors32 = c; m.SetUVs(0, mix); m.triangles = landTri; m.RecalculateBounds(); var go = new GameObject("Ground"); go.transform.SetParent(root); go.layer = Art.StaticLayer; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = Style.Ground; go.AddComponent<MeshCollider>().sharedMesh = m;
+        var m = new Mesh { name = "Ground" }; m.vertices = v; m.normals = nn; m.colors32 = c; m.SetUVs(0, mix); if (lit == null) { lit = new Vector3[w * w]; for (int i = 0; i < lit.Length; i++) lit[i] = new Vector3(0, 0, -1); } m.SetUVs(1, lit); m.triangles = landTri; m.RecalculateBounds(); var go = new GameObject("Ground"); go.transform.SetParent(root); go.layer = Art.StaticLayer; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = Style.Ground; go.AddComponent<MeshCollider>().sharedMesh = m;
         if (land.TryGetValue(q, out var old) && old) Drop(old); land[q] = go;
     }
     static void Drop(GameObject g) { Destroy(g.GetComponent<MeshFilter>().sharedMesh); Destroy(g); }

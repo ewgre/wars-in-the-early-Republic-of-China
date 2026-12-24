@@ -1879,3 +1879,8 @@
 弟兄們跟著你上城牆	Tus hombres te siguen a la muralla
 前面有敵軍碉堡，子彈打不穿。繞到後門，或用手榴彈、炸藥包、砲炸掉它	Búnker enemigo delante. Las balas no lo atraviesan. Rodéalo por la puerta trasera o usa granadas, cargas o cañones
 碉堡炸毀了！	¡Búnker destruido!
+壕溝	Trincheras
+這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈	Batalla de trincheras: el silbato anuncia una carga. En la trinchera estás más seguro
+哨音響了，弟兄們衝出壕溝！	¡Suena el silbato! ¡Tus hombres salen de la trinchera!
+敵人衝出壕溝了，守住！	¡El enemigo sale de la trinchera! ¡Aguantad!
+哨音響了，一隊人衝出壕溝	Suena el silbato y un pelotón sale de la trinchera

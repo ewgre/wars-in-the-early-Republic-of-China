@@ -53,7 +53,7 @@ public partial class Game
 
     void DownTick(float dt)
     {
-        downFor += dt; bool skip = Waiting && Input.GetKeyDown(KeyCode.Space);
+        downFor += dt; if ((swapT -= dt) <= 0) { swapT = .2f; if (!carrier || carrier.dead) CarryTick(); SmokeTick(); } bool skip = Waiting && Input.GetKeyDown(KeyCode.Space);
         if (!skip && (downCheck -= dt) > 0) return;
         downCheck = 1; CountDown(); CarryTick(); downQuiet = downFoes == 0 ? downQuiet + 1 : 0;
         if (verdict > 0) { Rescue(); return; } if (verdict < 0 && !carrier) { Revive(); return; }

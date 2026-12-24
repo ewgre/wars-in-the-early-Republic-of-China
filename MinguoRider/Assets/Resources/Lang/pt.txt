@@ -1879,3 +1879,8 @@
 弟兄們跟著你上城牆	Seus homens sobem a muralha com você
 前面有敵軍碉堡，子彈打不穿。繞到後門，或用手榴彈、炸藥包、砲炸掉它	Bunker inimigo à frente. Balas não o atravessam. Vá pela porta dos fundos ou use granadas, cargas ou canhões
 碉堡炸毀了！	Bunker destruído!
+壕溝	Trincheiras
+這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈	Batalha de trincheiras: o apito anuncia um ataque. Na trincheira você fica mais seguro
+哨音響了，弟兄們衝出壕溝！	O apito soou! Seus homens saem da trincheira!
+敵人衝出壕溝了，守住！	O inimigo saiu da trincheira! Aguentem!
+哨音響了，一隊人衝出壕溝	O apito soa e um pelotão sai da trincheira

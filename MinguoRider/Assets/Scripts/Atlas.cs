@@ -127,7 +127,7 @@ public partial class World
         }
         float dr = RiverDist(x, z), sea = Shore(x, z); if (dr < 60) h *= SS(13, 48, dr);
         if (sea < 30) h = Mathf.Lerp(-9, h, SS(-14, 26, sea));
-        return h - 2.4f * (1 - SS(6, 12, dr));
+        return h - 2.4f * (1 - SS(6, 12, dr)) - DigDown(x, z);
     }
 
     // ------------------------------------------------------------ 讀入資料
@@ -146,7 +146,7 @@ public partial class World
 
         roadAt = Grid<Seg>(); riverAt = Grid<Seg>(); siteAt = Grid<Site>(); fieldAt = Grid<Vector3>(); Lay(roadAt, Roads); Lay(riverAt, Rivers);
         foreach (var s in Sites) Spread(siteAt, s, s.c.x, s.c.y, s.c.x, s.c.y, Mathf.Max(s.r * 1.6f, s.r + 55)); for (int i = 0; i < Fields.Length; i++) { var f = Fields[i]; Spread(fieldAt, new Vector3(f.x, f.y, Built(i) ? 1 : Kinds[i] == FieldKind.Jungle ? 2 : 0), f.x, f.y, f.x, f.y, 95); }
-        if (Web.On) shore = Blob<float>("shore"); else shore = new float[ShoreX * ShoreN]; if (!Web.On)
+        PlanDigs(); if (Web.On) shore = Blob<float>("shore"); else shore = new float[ShoreX * ShoreN]; if (!Web.On)
         Parallel.For(0, ShoreX, i => { for (int j = 0; j < ShoreN; j++) { float x = i * ShoreStep + MidX - HalfX - 100, z = j * ShoreStep - HalfZ - 100, d = Signed(coast, x, z); foreach (var l in islands) d = Mathf.Max(d, Signed(l, x, z)); shore[i * ShoreN + j] = d; } });
         foreach (var s in Sites)      // 漁村的碼頭：朝最近的海伸出去
         {

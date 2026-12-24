@@ -5,9 +5,11 @@ import re, sys, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Scripts')
 OUT = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Resources', 'Lang')
-SKIP = {'AutoTest.cs', 'Film.cs'}
+SKIP = {'AutoTest.cs', 'Film.cs', 'Film2.cs'}
 ZH = re.compile('[\u4e00-\u9fff]')
 ESC = {'n': '\n', 't': '\t', '"': '"', '\\': '\\', "'": "'", '0': '\0'}
+
+STR = re.compile(r'(\$@|@\$|\$|@)?"'); TOK = re.compile(r'[A-Za-z_]\w*|\d[\w.]*|==|!=|&&|\|\||=>|\?\?|\?\.|\+=|\+\+|<=|>=|.')
 
 def tokens(s):
     """C# 切成 (種類, 內容, 位置)；內插字串的內容是 [文字或程式碼] 的清單。"""
@@ -22,9 +24,9 @@ def tokens(s):
             j = i + 1
             while s[j] != "'": j += 2 if s[j] == '\\' else 1
             out.append(('chr', s[i:j + 1], i)); i = j + 1; continue
-        m = re.match(r'(\$@|@\$|\$|@)?"', s[i:])
+        m = STR.match(s, i)
         if m:
-            pre = m.group(1) or ''; at = i; i += m.end(); parts, buf = [], ''
+            pre = m.group(1) or ''; at = i; i = m.end(); parts, buf = [], ''
             while True:
                 c = s[i]
                 if c == '"':
@@ -47,8 +49,8 @@ def tokens(s):
                 if '$' in pre and c == '}' and s[i + 1] == '}': buf += '}'; i += 2; continue
                 buf += c; i += 1
             out.append(('str', parts + [buf], at)); continue
-        m = re.match(r'[A-Za-z_]\w*|\d[\w.]*|==|!=|&&|\|\||=>|\?\?|\?\.|\+=|\+\+|<=|>=|.', s[i:])
-        out.append(('t', m.group(0), i)); i += m.end()
+        m = TOK.match(s, i)
+        out.append(('t', m.group(0), i)); i = m.end()
     return out
 
 STOP = {',', ';', '?', ':', '==', '!=', '&&', '||', '=>', '??', '=', '+=', 'return', '<', '>', '<=', '>=', 'case', 'in'}

@@ -9,7 +9,7 @@ public class Battle
 {
     public Fac a, b; public Site site; public Vector3 pos, dir; public string name; public int ra, rb, side = -1, kills;   // side：玩家幫 0=a 1=b
     public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool own, armed; public int tanks; public bool live, asked, hard;      // hard：玩家參與進攻，守方會一直補兵，直到城中心被拿下
-    public float refill, tail; public int size = 1;      // 野戰規模：0 遭遇戰 1 會戰 2 大會戰 3 決戰
+    public float refill, tail; public float whistle = 14, fought; public int size = 1;      // 野戰規模：0 遭遇戰 1 會戰 2 大會戰 3 決戰
     public static readonly string[] Scale = { "遭遇戰", "會戰", "大會戰", "決戰" }; static readonly int[] MenMin = { 12, 34, 90, 200 }, MenMax = { 24, 60, 160, 320 }; public static readonly int[] Prize = { 120, 250, 450, 800 };
     /// <summary>大多是中小規模；大會戰約兩成，數百人的決戰約一成。</summary>
     public static int RollSize() { float r = Random.value; return r < .3f ? 0 : r < .7f ? 1 : r < .9f ? 2 : 3; }
@@ -60,11 +60,11 @@ public partial class Game
         if (Chronicle.AtPeace(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
         if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
-        else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } }      // 大軍分批列陣，不會一下子卡住
+        else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } TrenchOrders(g, false); }      // 大軍分批列陣，不會一下子卡住
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
         if (d < 170 && !g.asked && !pl.dead && !HUD.Modal) AskSide(g);
-        if (g.muster > 0) { if ((g.muster -= 1) <= 0) HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); return; }
+        if (g.muster > 0) { if ((g.muster -= 1) <= 0) HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); if (g.muster <= 0 && g.live && g.site == null && World.DigAt(g.pos) != null) HUD.Toast("這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈"); return; }
         if (g.live) LiveBattle(g);
         else
         {
@@ -137,7 +137,7 @@ public partial class Game
         else
         {
             g.pos = FieldFor(ca, cb); g.name = World.FieldName[Array.FindIndex(World.Fields, f => Mathf.Abs(f.x - g.pos.x) < 1 && Mathf.Abs(f.y - g.pos.z) < 1)] + Battle.Scale[g.size];
-            g.dir = ca - cb; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.right; g.dir.Normalize();
+            g.dir = ca - cb; g.dir.y = 0; if (g.dir.sqrMagnitude < 1) g.dir = Vector3.right; g.dir.Normalize(); var dg = World.DigAt(g.pos); if (dg != null) g.dir = Vector3.Dot(g.dir, dg.Axis) >= 0 ? dg.Axis : -dg.Axis;      // 兩軍各占一條壕溝
         }
         battle = g; if (a == Fac.Player) g.side = 0; else if (b == Fac.Player) g.side = 1; g.asked = g.side >= 0;
         HUD.Toast($"號外：{g.name}！{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(g.site != null ? "調集兵馬" : $"擺開陣勢，{g.ra} 人對 {g.rb} 人，地形是{GroundOf(g)}")}，約兩分鐘後開戰（按 M 看位置）");
@@ -199,7 +199,7 @@ public partial class Game
         if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
         {
             int cap = Cap(g), more = cap > FieldMax ? 12 : 6; g.wave = 3; if (g.ua.Count <= cap - more) Deploy(g, true, more); if (g.ub.Count <= (g.hard && g.site.Size == 2 ? HardMax : cap) - more) Deploy(g, false, more);
-            if (Shut) SiegeOrders(g); else {
+            if (Shut) SiegeOrders(g); else if (!TrenchOrders(g, true)) {
             Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.own ? party.Where(n => n && !n.dead).ToList() : g.ua, g.own ? g.site.Pos : Base(g, true), g.site != null ? 60 : 999); if (g.hard) for (int i = 0; i < g.ua.Count; i += 2) if (!g.ua[i].target) g.ua[i].march = g.site.Pos; }      // 一半的人直取城中心
         }
         if (g.hard && !g.site.seized && (g.refill -= 1) <= 0) { g.refill = 8; int k = Mathf.Min(g.site.pool, g.site.Size == 2 ? 8 : 4); if (g.rb < 12) { g.rb += k; g.site.pool -= k; } }

@@ -18,8 +18,63 @@ public static class WebBuild
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); Directory.CreateDirectory(Dir); Art.Init(); new GameObject("World").AddComponent<World>().Build();
         File.WriteAllBytes(Dir + "shore.bytes", Bytes(World.ShoreData)); File.WriteAllBytes(Dir + "prov.bytes", Bytes(World.ProvPos.SelectMany(p => new[] { p.x, p.y }).ToArray())); File.WriteAllBytes(Dir + "map.png", World.MapTex.EncodeToPNG());
         AssetDatabase.DeleteAsset(Dir + "Nav.asset"); AssetDatabase.CreateAsset(World.NavData, Dir + "Nav.asset"); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+        PackArch(); BakeLight(); AssetDatabase.Refresh();
         foreach (var f in Directory.GetFiles(Dir)) Debug.Log("BAKE " + f + " " + new FileInfo(f).Length / 1024 + " KB");
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+    }
+
+    /// <summary>第二代建築抽掉最細的一級，材質圖集縮小，給電腦瀏覽器用。</summary>
+    static void PackArch()
+    {
+        string src = "Assets/Resources/HD2/Arch/", dst = Dir + "Arch/"; Directory.CreateDirectory(dst); long sum = 0;
+        foreach (var ix in new[] { "index" })      // 碉堡的高階模型只留在電腦版
+        {
+            if (!File.Exists(src + ix + ".txt")) continue; var names = File.ReadAllLines(src + ix + ".txt").Where(n => n.Trim() != "").ToArray(); File.WriteAllLines(dst + ix + ".txt", names);
+            foreach (var n in names)
+            {
+                byte[] d; using (var ms = new MemoryStream(File.ReadAllBytes(src + n + ".bytes"))) using (var z = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionMode.Decompress)) using (var o = new MemoryStream()) { z.CopyTo(o); d = o.ToArray(); }
+                int nv = BitConverter.ToInt32(d, 4), ni = BitConverter.ToInt32(d, 8), skip = 12 + nv * 36 + ni * 4; bool has = BitConverter.ToInt32(d, skip) > 0; var m = new MemoryStream();
+                using (var z = new System.IO.Compression.DeflateStream(m, System.IO.Compression.CompressionLevel.Optimal, true)) { if (!has) z.Write(d, 0, d.Length); else { z.Write(d, 0, 4); z.Write(new byte[8], 0, 8); z.Write(d, skip, d.Length - skip); } }
+                File.WriteAllBytes(dst + n + ".bytes", m.ToArray()); sum += m.Length;
+            }
+        }
+        foreach (var (n, size) in new[] { ("Surf_A", 4096), ("Surf_N", 2048) })
+        {
+            File.Copy("Assets/Resources/HD2/" + n + ".jpg", Dir + n + ".jpg", true); var meta = File.ReadAllText("Assets/Resources/HD2/" + n + ".jpg.meta"); meta = System.Text.RegularExpressions.Regex.Replace(meta, "guid: \\w+", "guid: " + (n == "Surf_A" ? "5a1e0c7d9b3f4e6288d1c0a7f3b9e201" : "5a1e0c7d9b3f4e6288d1c0a7f3b9e202")); meta = System.Text.RegularExpressions.Regex.Replace(meta, "maxTextureSize: \\d+", "maxTextureSize: " + size); File.WriteAllText(Dir + n + ".jpg.meta", meta);
+        }
+        Debug.Log("BAKE arch " + sum / 1024 + " KB");
+    }
+
+    /// <summary>每個據點從地面往太陽與天空打射線，存成一張拼起來的光照圖。</summary>
+    static void BakeLight()
+    {
+        const int N = Lit.Size, Sky = 20, Soft = 3; Physics.SyncTransforms(); int count = World.Sites.Count; if (count * 2 > Lit.Cols * Lit.Rows) throw new Exception("據點太多"); var big = new Texture2D(N * Lit.Cols, N * Lit.Rows, TextureFormat.RGBA32, false, true); var all = new Color32[big.width * big.height]; for (int i = 0; i < all.Length; i++) all[i] = new Color32(255, 255, 255, 255);
+        int H = Lit.Hours.Length, per = H * Soft + Sky; var sun = Lit.Hours.Select(h => Lit.Sun(h)).ToArray(); var clock = System.Diagnostics.Stopwatch.StartNew(); var q = new QueryParameters(Art.StaticMask, false, QueryTriggerInteraction.Ignore, false); var val = new float[N * N * 8]; var tmp = new float[val.Length];
+        for (int si = 0; si < count; si++)
+        {
+            var s = World.Sites[si]; float half = Lit.Half(s), step = half * 2 / N;
+            for (int row = 0; row < N; row += 32)
+            {
+                var cmd = new Unity.Collections.NativeArray<RaycastCommand>(32 * N * per, Unity.Collections.Allocator.TempJob); var hit = new Unity.Collections.NativeArray<RaycastHit>(cmd.Length, Unity.Collections.Allocator.TempJob); int k = 0; var rnd = new System.Random(si * 1000 + row);
+                for (int j = row; j < row + 32; j++) for (int i = 0; i < N; i++)
+                {
+                    float x = s.c.x - half + (i + .5f) * step, z = s.c.y - half + (j + .5f) * step; var p = new Vector3(x, World.H(x, z) + .12f, z); float spin = (float)rnd.NextDouble() * 6.283f;
+                    for (int h = 0; h < H; h++) for (int e = 0; e < Soft; e++) { var d = sun[h] + new Vector3(Mathf.Cos(spin + e * 2.094f), 0, Mathf.Sin(spin + e * 2.094f)) * .035f; cmd[k++] = new RaycastCommand(p, d.normalized, q, 90); }
+                    for (int e = 0; e < Sky; e++) { float u = (e + .5f) / Sky, r = Mathf.Sqrt(u), a = e * 2.39996f + spin; cmd[k++] = new RaycastCommand(p, new Vector3(Mathf.Cos(a) * r, Mathf.Sqrt(1 - u) + .02f, Mathf.Sin(a) * r).normalized, q, 9); }
+                }
+                RaycastCommand.ScheduleBatch(cmd, hit, 256).Complete(); k = 0;
+                for (int j = row; j < row + 32; j++) for (int i = 0; i < N; i++)
+                {
+                    int o = (j * N + i) * 8; for (int h = 0; h < H; h++) { float v = 0; for (int e = 0; e < Soft; e++) if (hit[k++].colliderInstanceID == 0) v++; val[o + h] = v / Soft; }
+                    float sky = 0; for (int e = 0; e < Sky; e++) { var t = hit[k++]; sky += t.colliderInstanceID == 0 ? 1 : Mathf.Clamp01(t.distance / 9) * .7f; } val[o + 7] = sky / Sky;
+                }
+                cmd.Dispose(); hit.Dispose();
+            }
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) for (int c = 0; c < 8; c++) { float v = 0, ws = 0; int R = c == 7 ? 2 : 1; for (int b = -R; b <= R; b++) for (int a = -R; a <= R; a++) { int x = Mathf.Clamp(i + a, 0, N - 1), y = Mathf.Clamp(j + b, 0, N - 1); float g = a == 0 && b == 0 ? 2 : 1; v += val[(y * N + x) * 8 + c] * g; ws += g; } tmp[(j * N + i) * 8 + c] = v / ws; }
+            for (int l = 0; l < 2; l++) { int t = si * 2 + l, cx = t % Lit.Cols, cy = Lit.Rows - 1 - t / Lit.Cols; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int o = (j * N + i) * 8 + l * 4; all[(cy * N + j) * big.width + cx * N + i] = new Color(tmp[o], tmp[o + 1], tmp[o + 2], tmp[o + 3]); } }
+        }
+        big.SetPixels32(all); File.WriteAllBytes(Dir + "light.png", big.EncodeToPNG()); AssetDatabase.ImportAsset(Dir + "light.png"); var ti = (TextureImporter)AssetImporter.GetAtPath(Dir + "light.png"); ti.textureShape = TextureImporterShape.Texture2DArray; ti.sRGBTexture = false; ti.mipmapEnabled = false; ti.wrapMode = TextureWrapMode.Clamp; ti.filterMode = FilterMode.Bilinear; ti.maxTextureSize = 4096; ti.alphaSource = TextureImporterAlphaSource.FromInput;
+        var st = new TextureImporterSettings(); ti.ReadTextureSettings(st); st.flipbookColumns = Lit.Cols; st.flipbookRows = Lit.Rows; ti.SetTextureSettings(st); ti.SaveAndReimport(); Debug.Log($"BAKE light {count} 個據點 {clock.Elapsed.TotalSeconds:0} 秒");
     }
 
     /// <summary>地面與樹葉貼圖縮成一半；只在網頁版的專案副本裡做。</summary>

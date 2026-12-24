@@ -140,6 +140,7 @@ public partial class Npc : Actor
     {
         if (dead || ally && from is Player && !Game.I.Betray(this)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
+        if (Game.I.IsCarrier(this)) d *= .3f;      // 救你的人咬著牙撐住，不會一碰就倒
         if (duel && from is Player dp) { if (dp.w != null && dp.w.ranged) { Game.I.DuelOver(false, "比武不能開槍"); return; } if (d >= hp - maxHp * .2f) { Game.I.DuelOver(true, ""); return; } }
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
         if (from != null && from != this && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
@@ -182,7 +183,7 @@ public partial class Npc : Actor
         foreach (var a in All)
         {
             if (a == this || a.dead || a is Npc s && s.aboard || a is Player u && (u.boat || u.Safe) || !Game.Hostile(this, a) || leaveAt > 0 && a is Npc rt && rt.routed || High(a) && (w == null || !w.ranged)) continue;
-            float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1);
+            float d = Vector3.Distance(a.transform.position, transform.position) * (a.fac == Fac.Civil ? 2 : 1) * (a == target ? .75f : 1) * (a is Npc cr && Game.I.IsCarrier(cr) ? 1.7f : 1);
             if (d < bd && (d < 9 && !Game.I.Shut && !onWall || See(a))) { bd = d; best = a; }
         }
         return best;
@@ -227,12 +228,13 @@ public partial class Npc : Actor
             }
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
-        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; }
-        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (!onWall && !legend) range *= Sight;
+        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; } if (DugThink()) return;
+        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (follower && Game.I.Down) range = Mathf.Max(range, 45);      // 你倒下時弟兄們主動擋住追兵
+        if (!onWall && !legend) range *= Sight;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
         if (target) { errand = null; return; }
-        if (onWall && follower) return;
+        if (onWall && follower) return; if (dug.HasValue) { Halt(); return; }
         if (errand)      // 清理戰場
         {
             var at = errand.transform.position; if (errand is Horse eh && (eh.owned || eh.rider || eh.dead || eh.led)) { errand = null; return; }
@@ -275,7 +277,7 @@ public partial class Npc : Actor
         Face(to, dt);
         aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
         shot -= dt;
-        bool hold = follower && (Ord == Game.Hold || Ord == Game.GoTo);
+        bool hold = dug.HasValue || follower && (Ord == Game.Hold || Ord == Game.GoTo);
         if (w.ranged)
         {
             bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
@@ -285,7 +287,7 @@ public partial class Npc : Actor
             Halt(); aiming = true;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f;      // 居高臨下射得急，攻方有時間瞄準垛口
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; if (Game.I.Smoked(target)) miss *= 2.6f;      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload * reloadMul;
             return;
@@ -316,7 +318,7 @@ public partial class Npc : Actor
         PushTick(dt); if (dead) { if (vis) Animate(0, dt); return; }
         if (aboard) { if (vis) Animate(0, dt); return; }
         if (climb.Count > 0) { ClimbStep(dt); return; }
-        if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) target = null;
+        if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) { target = null; think = Mathf.Min(think, .12f); } else DashEnd();
         velocity = ag.enabled ? ag.velocity : Vector3.zero;
         if (!posting && target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
         else if (gate && Game.I.Shut && w != null) GateWork(dt);

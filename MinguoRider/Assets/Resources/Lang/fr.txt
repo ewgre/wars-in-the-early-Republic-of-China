@@ -1879,3 +1879,8 @@
 弟兄們跟著你上城牆	Vos hommes vous suivent sur le rempart
 前面有敵軍碉堡，子彈打不穿。繞到後門，或用手榴彈、炸藥包、砲炸掉它	Bunker ennemi devant. Les balles ne le percent pas. Passez par la porte arrière ou utilisez grenades, charges, canons
 碉堡炸毀了！	Le bunker est détruit !
+壕溝	Tranchées
+這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈	Bataille de tranchées : le sifflet annonce une charge. Vous êtes plus à l'abri dans la tranchée
+哨音響了，弟兄們衝出壕溝！	Coup de sifflet ! Vos hommes sortent de la tranchée !
+敵人衝出壕溝了，守住！	L'ennemi sort de sa tranchée. Tenez bon !
+哨音響了，一隊人衝出壕溝	Coup de sifflet : une escouade sort de la tranchée

@@ -20,6 +20,11 @@ __pycache__/
 /MinguoRider/Assets/Resources/Web/map.png*
 /MinguoRider/Assets/Resources/Web/shore.bytes*
 /MinguoRider/Assets/Resources/Web/prov.bytes*
+/MinguoRider/Assets/Resources/Web/light.png*
+/MinguoRider/Assets/Resources/Web/Surf_A.jpg*
+/MinguoRider/Assets/Resources/Web/Surf_N.jpg*
+/MinguoRider/Assets/Resources/Web/Arch/
+/MinguoRider/Assets/Resources/Web/Arch.meta
 
 # 高階模型先只留在自己的電腦，不公開
 /MinguoRider/Assets/Resources/HD2/Horse/
@@ -30,4 +35,5 @@ __pycache__/
 /MinguoRider/Assets/Resources/HD2/Arch/Blockhouse.bytes*
 /MinguoRider/Assets/Resources/HD2/Arch/BunkerRuin.bytes*
 /MinguoRider/Assets/Resources/HD2/Arch/Wire.bytes*
+/MinguoRider/Assets/Resources/HD2/Arch/Trench*.bytes*
 /MinguoRider/Assets/Resources/HD2/Arch/forts.txt*

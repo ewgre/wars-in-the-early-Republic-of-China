@@ -11,7 +11,7 @@ using Random = UnityEngine.Random;
 /// <summary>拍宣傳片：MinguoRider.exe -film -out 資料夾 -shots abc -w 1080 -h 1920 -ss 1.5 -ffmpeg 路徑。
 /// 時間一格一格走，算圖再慢，拍出來也是順的。每個鏡頭一支影片，另外記下每個音效發生在第幾秒，配音時用。</summary>
 [DefaultExecutionOrder(10000)]
-public class Film : MonoBehaviour
+public partial class Film : MonoBehaviour
 {
     string dir = ".", shots = "abcdefghi", ff = "ffmpeg"; int w = 1080, h = 1920, fps = 60; float ss = 1; bool Tall => h > w;
     Player P => Player.I; Game G => Game.I; Camera cam; RenderTexture rt; Action<float> view; float at; bool rolling; readonly List<string> heard = new List<string>(), log = new List<string>();
@@ -26,9 +26,10 @@ public class Film : MonoBehaviour
 
     IEnumerator Run()
     {
-        yield return new WaitForSecondsRealtime(1); Directory.CreateDirectory(dir); FindFirstObjectByType<HUD>().enabled = false; cam = Camera.main; rt = new RenderTexture(Mathf.RoundToInt(w * ss) / 2 * 2, Mathf.RoundToInt(h * ss) / 2 * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); rt.Create(); cam.targetTexture = rt;
+        yield return new WaitForSecondsRealtime(1); Directory.CreateDirectory(dir); ui = Web.Args.Contains("-ui"); hud = FindFirstObjectByType<HUD>(); hud.enabled = ui; cam = Camera.main; rt = new RenderTexture(Mathf.RoundToInt(w * ss) / 2 * 2, Mathf.RoundToInt(h * ss) / 2 * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); rt.Create(); if (!ui) cam.targetTexture = rt;
         QualitySettings.lodBias = 4; Time.captureFramerate = fps;
-        foreach (char c in shots)
+        foreach (var n in Arg("-list", "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) { Random.InitState(n.GetHashCode() & 0xffff); var st = new Stack<IEnumerator>(); st.Push(Ep(n)); while (st.Count > 0) { bool on; try { on = st.Peek().MoveNext(); } catch (Exception x) { log.Add($"CRASH {n} {x}"); break; } if (!on) { st.Pop(); continue; } if (st.Peek().Current is IEnumerator inner) st.Push(inner); else yield return st.Peek().Current; } Clean(); yield return Wait(.5f); }
+        if (Arg("-list", "") == "") foreach (char c in shots)
         {
             Random.InitState(1911 + c); var e = Shot(c); while (true) { try { if (!e.MoveNext()) break; } catch (Exception x) { log.Add($"CRASH {c} {x}"); break; } yield return e.Current; }
             Clean(); yield return Wait(.5f);
@@ -55,12 +56,13 @@ public class Film : MonoBehaviour
     IEnumerator Roll(string n, float sec, Action<float> v, float slow = 1)
     {
         view = v; at = 0; Time.timeScale = .001f; for (int i = 0; i < 12; i++) yield return null; Time.timeScale = slow; heard.Clear(); rolling = true; log.Add($"INFO {n} {Actor.All.Count(a => !a.dead)} 人");
-        var psi = new ProcessStartInfo(ff, $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {rt.width}x{rt.height} -r {fps} -i - -vf \"vflip,scale={w}:{h}:flags=lanczos,format=yuv420p\" -c:v libx264 -preset fast -crf 12 -color_primaries bt709 -color_trc bt709 -colorspace bt709 \"{Path.Combine(dir, n + ".mp4")}\"") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true };
-        var p = Process.Start(psi); var o = p.StandardInput.BaseStream; var tx = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); var end = new WaitForEndOfFrame();
-        for (int i = 0; i < sec * fps; i++) { at = i / (float)fps; yield return end; RenderTexture.active = rt; tx.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0, false); RenderTexture.active = null; var raw = tx.GetRawTextureData(); o.Write(raw, 0, raw.Length); }
+        var psi = new ProcessStartInfo(ff, $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {W}x{Hh} -r {fps} -i - -vf \"vflip,scale={w}:{h}:flags=lanczos,format=yuv420p\" -c:v libx264 -preset fast -crf 12 -color_primaries bt709 -color_trc bt709 -colorspace bt709 \"{Path.Combine(dir, n + ".mp4")}\"") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true };
+        var p = Process.Start(psi); var o = p.StandardInput.BaseStream; var tx = new Texture2D(W, Hh, TextureFormat.RGBA32, false); var end = new WaitForEndOfFrame();
+        for (int i = 0; i < sec * fps; i++) { at = i / (float)fps; yield return end; RenderTexture.active = ui ? null : rt; tx.ReadPixels(new Rect(0, 0, W, Hh), 0, 0, false); RenderTexture.active = null; var raw = tx.GetRawTextureData(); o.Write(raw, 0, raw.Length); }
         o.Close(); p.WaitForExit(); rolling = false; Destroy(tx); File.WriteAllLines(Path.Combine(dir, n + ".csv"), heard); view = null; Time.timeScale = 1;
     }
 
+    int W => ui ? Screen.width / 2 * 2 : rt.width; int Hh => ui ? Screen.height / 2 * 2 : rt.height;
     IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : c == 'o' ? Blade() : c == 'p' ? Horses() : c == 'q' ? Volley() : c == 'r' ? Grow() : c == 's' ? KeyArt() : Play();
 
     static Vector3 Side(Vector3 d) => Vector3.Cross(Vector3.up, d).normalized;

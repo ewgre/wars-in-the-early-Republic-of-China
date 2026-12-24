@@ -18,7 +18,8 @@ public static class Style
         L = Side(); var leaf = new Texture2D(L, L, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
         leaf.SetPixelData(data, 0); leaf.Apply(true, true); Shader.SetGlobalTexture("_Leaves", leaf); Shader.SetGlobalVector("_Leaves_TexelSize", new Vector4(1f / L, 1f / L, L, L));
         if (!Web.On) { Shader.SetGlobalTexture("_SurfA", Resources.Load<Texture>("HD2/Surf_A")); Shader.SetGlobalTexture("_SurfN", Resources.Load<Texture>("HD2/Surf_N")); }      // 電腦版：實拍材質圖集
-        Ground = new Material(Web.Shader("Ground"));
+        else if (Web.Rich) { var ta = Resources.Load<Texture>("Web/Surf_A"); bool own = ta; Shader.SetGlobalTexture("_SurfA", own ? ta : Resources.Load<Texture>("HD2/Surf_A")); Shader.SetGlobalTexture("_SurfN", Resources.Load<Texture>(own ? "Web/Surf_N" : "HD2/Surf_N")); }
+        Lit.Init(); Ground = new Material(Web.Shader("Ground"));
         var ls = Web.Shader("Leaf"); Leaf = new Material(ls) { enableInstancing = true }; Grass = new Material(ls); Grass.SetFloat("_Fade", GrassField.R); Leaf.SetTexture("_Leaves", leaf); Grass.SetTexture("_Leaves", leaf); if (!Web.On) { Meadow = new Material(Arch.Plant); Meadow.SetFloat("_Fade", GrassField.R); }
         raw = Resources.Load<TextAsset>("Textures/jungle"); data = raw.bytes; Resources.UnloadAsset(raw); L = Side(); var wild = new Texture2D(L, L, TextureFormat.RGBA32, true, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2 };
         wild.SetPixelData(data, 0); wild.Apply(true, true); Jungle = new Material(ls) { enableInstancing = true }; Jungle.SetTexture("_Leaves", wild); Fern = new Material(ls); Fern.SetTexture("_Leaves", wild); Fern.SetFloat("_Fade", GrassField.R);

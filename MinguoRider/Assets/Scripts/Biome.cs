@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>會戰場地的種類：密林、廢村巷戰、古廟遺跡、叢林、沙漠土城。</summary>
-public enum FieldKind { Woods, Street, Ruins, Jungle, MudTown }
+public enum FieldKind { Woods, Street, Ruins, Jungle, MudTown, Trench }
 
 /// <summary>矮掩體：士兵可以躲在後面，從上面開槍。along 是牆的方向，half 是半長。</summary>
 public class Cover { public Vector3 p, along; public float half; public Npc user; }
@@ -12,10 +12,10 @@ public class Cover { public Vector3 p, along; public float half; public Npc user
 public partial class World
 {
     /// <summary>順序和 ChinaData.FieldName 一樣。</summary>
-    public static readonly FieldKind[] Kinds = { FieldKind.Street, FieldKind.Ruins, FieldKind.Street, FieldKind.Woods, FieldKind.Street, FieldKind.Woods, FieldKind.Ruins, FieldKind.Jungle, FieldKind.Street, FieldKind.Jungle, FieldKind.Ruins, FieldKind.Woods, FieldKind.Ruins, FieldKind.Ruins, FieldKind.MudTown, FieldKind.MudTown, FieldKind.MudTown, FieldKind.Jungle, FieldKind.Woods };
-    public static readonly string[] KindName = { "密林", "巷戰", "遺跡", "叢林", "沙漠土城" };
+    public static readonly FieldKind[] Kinds = { FieldKind.Street, FieldKind.Ruins, FieldKind.Trench, FieldKind.Woods, FieldKind.Trench, FieldKind.Trench, FieldKind.Ruins, FieldKind.Jungle, FieldKind.Street, FieldKind.Jungle, FieldKind.Ruins, FieldKind.Woods, FieldKind.Ruins, FieldKind.Ruins, FieldKind.MudTown, FieldKind.MudTown, FieldKind.MudTown, FieldKind.Jungle, FieldKind.Woods };
+    public static readonly string[] KindName = { "密林", "巷戰", "遺跡", "叢林", "沙漠土城", "壕溝" };
     public static readonly List<Cover>[] Covers = new List<Cover>[19]; const float Rubbled = 47;
-    static bool Built(int i) => Kinds[i] == FieldKind.Street || Kinds[i] == FieldKind.Ruins || Kinds[i] == FieldKind.MudTown;
+    static bool Built(int i) => Kinds[i] == FieldKind.Street || Kinds[i] == FieldKind.Ruins || Kinds[i] == FieldKind.MudTown || Kinds[i] == FieldKind.Trench;
     public static bool BuiltAt(int i) => Built(i);
     /// <summary>這裡是第幾個會戰場地；不是就回傳 -1。</summary>
     public static int FieldAt(Vector3 p, float r = 95) { for (int i = 0; i < Fields.Length; i++) { float x = p.x - Fields[i].x, z = p.z - Fields[i].y; if (x * x + z * z < r * r) return i; } return -1; }
@@ -70,6 +70,7 @@ public partial class World
                     for (int a = -3; a < 3; a++) for (int b = -3; b < 3; b++) { float x = (a + .5f) * 15, z = (b + .5f) * 14.5f, q = F(0, 1); if (new Vector2(x, z).magnitude > Rubbled - 3) continue; if (q < .6f) P("RuinMud", x, z, Mathf.Round(F(0, 4)) * 90); else if (q < .85f) P("RuinWallM", x, z, F(0, 1) < .5f ? 0 : 90); }
                     P("Stupa", 0, 0, 0, 2.2f); for (int k = 0; k < 9; k++) { float a = k * .7f + F(0, .3f), d = F(46, 56); P("Yardang", Mathf.Cos(a) * d, Mathf.Sin(a) * d, F(0, 360), 2); } for (int k = 0; k < 26; k++) P(k % 4 == 3 ? "Rubble" : "RuinLowM", F(-40, 40), F(-40, 40), Mathf.Round(F(0, 4)) * 45, 1.2f);
                     break;
+                case FieldKind.Trench: MakeDig(Digs.First(d => d.field == i), cover); break;
                 case FieldKind.Jungle:      // 叢林裡只剩幾道老寨牆
                     P("Stupa", F(-12, 12), F(-12, 12), 30); for (int k = 0; k < 14; k++) P(k % 3 == 0 ? "RuinWall" : k % 3 == 1 ? "RuinLow" : "Rock", F(-40, 40), F(-40, 40), F(0, 180), 1.4f);
                     break;

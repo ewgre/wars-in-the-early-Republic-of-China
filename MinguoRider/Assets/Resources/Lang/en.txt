@@ -1879,3 +1879,8 @@
 弟兄們跟著你上城牆	Your men follow you up the wall
 前面有敵軍碉堡，子彈打不穿。繞到後門，或用手榴彈、炸藥包、砲炸掉它	Enemy bunker ahead. Bullets cannot pierce it. Go round to the back door, or use grenades, satchels or guns
 碉堡炸毀了！	The bunker is destroyed!
+壕溝	Trenches
+這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈	Trench battle: a whistle means a charge. You are safer inside the trench
+哨音響了，弟兄們衝出壕溝！	The whistle blows. Your men go over the top!
+敵人衝出壕溝了，守住！	The enemy is over the top. Hold!
+哨音響了，一隊人衝出壕溝	The whistle blows and a squad goes over the top

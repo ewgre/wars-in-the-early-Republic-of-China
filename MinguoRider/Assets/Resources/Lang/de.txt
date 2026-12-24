@@ -1879,3 +1879,8 @@
 弟兄們跟著你上城牆	Deine Leute folgen dir auf die Mauer
 前面有敵軍碉堡，子彈打不穿。繞到後門，或用手榴彈、炸藥包、砲炸掉它	Feindlicher Bunker voraus. Kugeln dringen nicht durch. Geh zur Hintertür oder nimm Granaten, Sprengladungen, Geschütze
 碉堡炸毀了！	Der Bunker ist zerstört!
+壕溝	Schützengräben
+這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈	Grabenkampf: Ein Pfiff bedeutet Sturmangriff. Im Graben bist du sicherer
+哨音響了，弟兄們衝出壕溝！	Der Pfiff ertönt. Deine Leute stürmen aus dem Graben!
+敵人衝出壕溝了，守住！	Der Feind stürmt aus dem Graben. Haltet stand!
+哨音響了，一隊人衝出壕溝	Ein Pfiff, und ein Trupp stürmt aus dem Graben

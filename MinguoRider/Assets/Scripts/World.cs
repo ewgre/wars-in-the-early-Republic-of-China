@@ -83,7 +83,7 @@ public partial class World : MonoBehaviour
         if (collide)
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
-        if (!Web.On) { placed.Add((model, go.transform.position, yaw)); if (scale == 1 || Arch.Flora(model)) Arch.Dress(go, model); }
+        if (!Web.On) placed.Add((model, go.transform.position, yaw)); if (scale == 1 || Arch.Flora(model)) Arch.Dress(go, model);
         return go;
     }
 
@@ -312,7 +312,7 @@ public partial class World : MonoBehaviour
 
     void Update()
     {
-        Hour = (Hour + Time.deltaTime / 22f) % 24; if (Web.On) LandTick();   // 一天約 9 分鐘
+        Hour = (Hour + Time.deltaTime / 22f) % 24; if (Web.On) { LandTick(); Lit.Tick(Hour); }   // 一天約 9 分鐘
         Sky();
     }
 
@@ -320,7 +320,7 @@ public partial class World : MonoBehaviour
     {
         float a = (Hour - 6) / 12 * Mathf.PI, y = Mathf.Sin(a);
         float day = SS(-.08f, .3f, y), dusk = Mathf.Clamp01(1 - Mathf.Abs(y - .08f) * 4);
-        var dir = new Vector3(Mathf.Cos(a), Mathf.Max(Mathf.Abs(y), .12f), .45f).normalized;
+        var dir = Lit.Sun(Hour);
         sun.transform.rotation = Quaternion.LookRotation(-dir);
         sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .7f);
         sun.intensity = Web.On ? Mathf.Lerp(.62f, 1.4f, day) : Mathf.Lerp(.7f, 2.1f, day);
