@@ -169,20 +169,22 @@ public partial class World
     static readonly Color abyss = new Color(.12f, .22f, .26f), grassA = new Color(.35f, .41f, .24f), grassB = new Color(.45f, .45f, .28f), dirt = new Color(.55f, .45f, .32f), road = new Color(.6f, .52f, .4f), rock = new Color(.45f, .43f, .4f), mud = new Color(.4f, .35f, .26f), stone = new Color(.5f, .49f, .46f),
         sand = new Color(.69f, .57f, .38f), snow = new Color(.86f, .88f, .92f), lushA = new Color(.24f, .38f, .17f), lushB = new Color(.36f, .45f, .22f);
     /// <summary>地表顏色；soil 是泥土、岩石、石板的比例，給地面貼圖用。</summary>
-    static Color Col(float x, float z, float h, float slope, out Vector4 soil)
+    static Color Col(float x, float z, float h, float slope, out Vector4 soil) => Col(x, z, h, slope, out soil, out _);
+    /// <summary>bio 是沙、雪、林地、枯草的比例，只有電腦版的地面用得到。</summary>
+    static Color Col(float x, float z, float h, float slope, out Vector4 soil, out Vector4 bio)
     {
         float pn = Mathf.PerlinNoise(x * .05f + 3, z * .05f + 7); var cl = Climate(x, z); var m = Vector4.zero; void Dirt(float q) { m *= 1 - q; m.x += q; }
         var c = Color.Lerp(Color.Lerp(grassA, grassB, pn), Color.Lerp(lushA, lushB, pn), cl.z); if (z < -600) c = Color.Lerp(c, new Color(.17f, .27f, .11f), Jungle(x, z) * (.55f + pn * .4f));
         float k = cl.x * (.75f + pn * .4f); k = Mathf.Clamp01(k); c = Color.Lerp(c, sand, k); Dirt(k * .85f);
         k = SS(.35f, .7f, slope); c = Color.Lerp(c, rock, k); m *= 1 - k; m.y += k;
-        k = Mathf.Clamp01(cl.y * (.6f + pn * .7f) + SS(44, 60, h + pn * 8) * (1 - .95f * Mathf.Max(cl.x, cl.z))) * (1 - .6f * SS(.45f, .8f, slope)); c = Color.Lerp(c, snow, k * .9f);
+        k = Mathf.Clamp01(cl.y * (.6f + pn * .7f) + SS(44, 60, h + pn * 8) * (1 - .95f * Mathf.Max(cl.x, cl.z))) * (1 - .6f * SS(.45f, .8f, slope)); c = Color.Lerp(c, snow, k * .9f); float jg = z < -600 ? Jungle(x, z) : 0; bio = new Vector4(cl.x, k, Mathf.Clamp01(SS(.40f, .56f, Mathf.PerlinNoise(x * .015f + 30, z * .015f + 80)) * (1 - cl.x) * .8f + jg * .5f), Mathf.Clamp01(1 - cl.z - jg));
         foreach (var f in fieldAt[CellOf(x, z)]) if (f.z == 1) { k = (1 - SS(30, 56, Mathf.Sqrt((x - f.x) * (x - f.x) + (z - f.y) * (z - f.y)) + pn * 12)) * .8f; c = Color.Lerp(c, dirt, k * (1 - cl.x)); Dirt(k); }      // 打爛的村子是泥土地
         var near = siteAt[CellOf(x, z)]; foreach (var s in near) { float d = Vector2.Distance(V(x, z), s.c); if (d < s.r) { k = (1 - SS(s.r * .55f, s.r, d + pn * 10)) * .85f; c = Color.Lerp(c, dirt, k); Dirt(k); } }
         k = 1 - SS(9, 15, RiverDist(x, z)); c = Color.Lerp(c, mud, k); Dirt(k);
-        k = 1 - SS(16, 34, Shore(x, z) + pn * 8); c = Color.Lerp(c, sand, k); Dirt(k);
+        k = 1 - SS(16, 34, Shore(x, z) + pn * 8); c = Color.Lerp(c, sand, k); Dirt(k); bio.x = Mathf.Max(bio.x, k);
         k = SS(-12, -60, Shore(x, z)); c = Color.Lerp(c, abyss, k); m = Vector4.Lerp(m, new Vector4(1, 0, 0, 0), k);
         k = 1 - SS(2.2f, 4.2f, RoadDist(x, z) + (pn - .5f) * 1.5f); c = Color.Lerp(c, road, k); Dirt(k);
-        foreach (var s in near) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < s.half && az < s.half && (ax < 7 || az < 7)) { c = stone; m = new Vector4(0, 0, 1, 0); } }
+        foreach (var s in near) { float ax = Mathf.Abs(x - s.c.x), az = Mathf.Abs(z - s.c.y); if (s.kind == SiteKind.Town && ax < s.half && az < s.half && (ax < 7 || az < 7)) { c = stone; m = new Vector4(0, 0, 1, 0); bio = Vector4.zero; } }
         soil = m; return c;
     }
 
@@ -192,21 +194,21 @@ public partial class World
         const int n = 32, chunksX = (int)(HalfX * 2 / 100), chunks = (int)(HalfZ * 2 / 100), EX = chunksX * n + 3, E = chunks * n + 3; const float X0 = MidX - HalfX; const float step = 100f / n;
         var hs = new float[EX * E]; Parallel.For(0, EX, i => { for (int j = 0; j < E; j++) { float x = (i - 1) * step + X0, z = (j - 1) * step - HalfZ; hs[i * E + j] = Shore(x, z) < -60 ? -9 : H(x, z); } });
         var tri = new int[n * n * 6]; for (int i = 0, t = 0; i < n; i++) for (int j = 0; j < n; j++, t += 6) { int a = i * (n + 1) + j, b = a + n + 1; tri[t] = a; tri[t + 1] = a + 1; tri[t + 2] = b; tri[t + 3] = b; tri[t + 4] = a + 1; tri[t + 5] = b + 1; }
-        int all = chunksX * chunks; var vs = new Vector3[all][]; var ns = new Vector3[all][]; var cs = new Color[all][]; var ms = new Vector4[all][];
+        int all = chunksX * chunks; var vs = new Vector3[all][]; var ns = new Vector3[all][]; var cs = new Color[all][]; var ms = new Vector4[all][]; var bs = new Vector4[all][];
         Parallel.For(0, all, q =>
         {
-            int ci = q / chunks * n, cj = q % chunks * n; if (Shore(ci * step + X0 + 50, cj * step - HalfZ + 50) < -140) return; var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length]; var mix = new Vector4[v.Length];
+            int ci = q / chunks * n, cj = q % chunks * n; if (Shore(ci * step + X0 + 50, cj * step - HalfZ + 50) < -140) return; var v = new Vector3[(n + 1) * (n + 1)]; var nn = new Vector3[v.Length]; var col = new Color[v.Length]; var mix = new Vector4[v.Length]; var bio = new Vector4[v.Length];
             for (int i = 0; i <= n; i++)
                 for (int j = 0; j <= n; j++)
                 {
                     int gi = ci + i + 1, gj = cj + j + 1, k = i * (n + 1) + j; float x = (gi - 1) * step + X0, z = (gj - 1) * step - HalfZ, h = hs[gi * E + gj];
                     v[k] = new Vector3(x, h, z); nn[k] = new Vector3(hs[(gi - 1) * E + gj] - hs[(gi + 1) * E + gj], 2 * step, hs[gi * E + gj - 1] - hs[gi * E + gj + 1]).normalized;
-                    col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k]);
+                    col[k] = Col(x, z, h, 1 - nn[k].y + (nn[k].y < .85f ? .3f : 0), out mix[k], out bio[k]);
                 }
-            vs[q] = v; ns[q] = nn; cs[q] = col; ms[q] = mix;
+            vs[q] = v; ns[q] = nn; cs[q] = col; ms[q] = mix; bs[q] = bio;
         });
         var mesh = new Mesh[all]; var id = new int[all];
-        for (int q = 0; q < all; q++) { if (vs[q] == null) continue; var m = new Mesh { name = "Ground" }; m.vertices = vs[q]; m.normals = ns[q]; m.colors = cs[q]; m.triangles = tri; m.SetUVs(0, ms[q]); m.RecalculateBounds(); mesh[q] = m; id[q] = m.GetInstanceID(); }
+        for (int q = 0; q < all; q++) { if (vs[q] == null) continue; var m = new Mesh { name = "Ground" }; m.vertices = vs[q]; m.normals = ns[q]; m.colors = cs[q]; m.triangles = tri; m.SetUVs(0, ms[q]); m.SetUVs(1, bs[q]); m.RecalculateBounds(); mesh[q] = m; id[q] = m.GetInstanceID(); }
         Parallel.For(0, all, q => { if (vs[q] != null) Physics.BakeMesh(id[q], false); });      // 碰撞先在多個執行緒算好
         for (int q = 0; q < all; q++) { if (vs[q] == null) continue; var go = new GameObject("Ground"); go.transform.SetParent(root); go.layer = Art.StaticLayer; go.AddComponent<MeshFilter>().sharedMesh = mesh[q]; go.AddComponent<MeshRenderer>().sharedMaterial = Style.Ground; go.AddComponent<MeshCollider>().sharedMesh = mesh[q]; }
         Chart(hs, EX, E, step); WaterPlane();

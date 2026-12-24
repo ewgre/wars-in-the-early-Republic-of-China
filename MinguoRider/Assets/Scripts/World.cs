@@ -56,7 +56,7 @@ public partial class World : MonoBehaviour
             var f = Quaternion.Euler(0, h.y, 0); void Near(string m, float x, float z) { var p = f * new Vector3(x, 0, z); Put(m, h.x + p.x, h.z + p.z, h.y); }
             Near("Hut", 0, 0); Near("Stall", -7, 4); Near("Lamp", 5, 5); Near("Hay", 9, 0);
         }
-        Lap("建築"); Battlefields(); Lap("戰場"); GreatWall(); Lap("長城"); Nature(); JungleTrees(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
+        DressAll(); Lap("建築"); Battlefields(); Lap("戰場"); GreatWall(); Lap("長城"); Nature(); JungleTrees(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
         MakeSky();
     }
 
@@ -83,8 +83,11 @@ public partial class World : MonoBehaviour
         if (collide)
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+        if (!Web.On) { placed.Add((model, go.transform.position, yaw)); if (scale == 1) Arch.Dress(go, model); }
         return go;
     }
+
+    readonly List<(string m, Vector3 p, float yaw)> placed = new List<(string, Vector3, float)>();
 
     void LampAt(float x, float z)
     {
@@ -100,7 +103,7 @@ public partial class World : MonoBehaviour
         float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) { var g = Put(m, ox + x, oz + z, yaw, sink, col); Stonework.Dress(g, m, north, jp); return g; }
         void LampL(float x, float z) => LampAt(ox + x, oz + z);
-        float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
+        float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; int fn = Flip(site, 3), fs = Flip(site, 4); bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
         foreach (int s in new[] { -1, 1 })
         {
             if (s > 0) PutL(gate, 0, B, 0); else { PutL("Wall", -2.6f, -B, 180); PutL("Wall", 2.6f, -B, 180); }   // 南面是公署，不開城門
@@ -120,7 +123,7 @@ public partial class World : MonoBehaviour
             foreach (int sz in new[] { -1, 1 })
             {
                 PutL("Yanglou", sx * 15, sz * 12.6f, sz > 0 ? 180 : 0);
-                string[] q = north ? new[] { "ShopA", "QilouC", "ShopB" } : new[] { "QilouA", "QilouB", "QilouC" }; int o = sx + sz * 2 + 6;
+                string[] q = Row(site, north); int o = sx + sz * 2 + 6;
                 for (int i = 0; i < shops; i++)
                     PutL(sx > 0 && sz < 0 && i == 0 ? "ShopA" : q[(i + o) % 3], sx * (25 + i * 8.6f), sz * 12, sz > 0 ? 180 : 0);
                 for (int i = 0; i < shops; i++)
@@ -131,21 +134,21 @@ public partial class World : MonoBehaviour
         site.tavern = At(ox + 25, oz - 5.8f);
         if (!small)
         {
-            PutL("Yamen", 0, -B + 8.7f, 0); PutL("Stage", 0, -B + 22, 0); PutL(jp ? "Tenshu" : "Mansion", -37, 36, 180); if (jp) PutL("Torii", 0, B - 12, 0); PutL("Diaolou", -46, 52, 180);
-            PutL("Temple", 36, 36, 180);
-            foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x, p.y, Random.value * 360, .05f, false);
+            PutL("Yamen", 0, -B + 8.7f, 0); PutL("Stage", 0, -B + 22, 0); PutL(jp ? "Tenshu" : "Mansion", -37 * fn, 36, 180); if (jp) PutL("Torii", 0, B - 12, 0); PutL("Diaolou", -46 * fn, 52, 180);
+            PutL("Temple", 36 * fn, 36, 180);
+            foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x * fn, p.y, Random.value * 360, .05f, false);
         }
-        else { if (jp) PutL("Torii", 0, B - 10, 0); PutL("Barracks", 0, -B + 8, 0); PutL("Temple", 30, 30, 180); PutL("Diaolou", -31, 32, 180); }
+        else { if (jp) PutL("Torii", 0, B - 10, 0); PutL("Barracks", 0, -B + 8, 0); PutL("Temple", (Web.On ? 30 : 27.5f) * fn, 30, 180); PutL("Diaolou", -31 * fn, 32, 180); }
         // 市集
-        for (int i = 0; i < (small ? 2 : 4); i++) { PutL("Stall", 24 + i * 7, -26, 180); if (!small) PutL("Stall", 24 + i * 7, -36, 0); }
+        for (int i = 0; i < (small ? 2 : 4); i++) { PutL("Stall", fs * (24 + i * 7), -26, 180); if (!small) PutL("Stall", fs * (24 + i * 7), -36, 0); }
         if (!small)
         {
-            PutL(home, 36, -48, 0); PutL(home, 25, -48, 0);
-            PutL(home, -28, 52, 180);
-            foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL(home, p.x, p.y, 0);
-            PutL("Barracks", -44, -42, 90);
+            PutL(home, 36 * fs, -48, 0); PutL(home, 25 * fs, -48, 0);
+            PutL(home, -28 * fn, 52, 180);
+            foreach (var p in new[] { V(-28, -28), V(-40, -28), V(-28, -48) }) PutL(home, p.x * fs, p.y, 0);
+            PutL("Barracks", -44 * fs, -42, 90 * fs);
         }
-        else PutL(home, -30, -31, 90);
+        else PutL(home, -30 * fs, -31, 90 * fs);
         if (huge)      // 大城多一圈坊巷：一排排民宅、第二座廟、營房與碉樓
         {
             PutL("Temple", -72, 66, 180); PutL("Mansion", 70, -62, 0); PutL("Barracks", 74, 60, -90); PutL("Barracks", -74, -64, 90); PutL("Diaolou", 78, -34, 0); PutL("Diaolou", -78, 34, 180);

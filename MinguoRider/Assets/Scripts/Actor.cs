@@ -72,9 +72,10 @@ public abstract partial class Actor : MonoBehaviour
     protected void Setup(string model, Fac f, Weapon wp, int uniform = -1)
     {
         fac = f;
+        if (uniform == -1 && !Web.On && Folk.Fits(model)) uniform = -3;      // 平民：真人比例的新模型
         if (uniform != -1)      // 軍人，-2 是主角：高畫質模型，動作由片段驅動
         {
-            body = new GameObject("Body").transform; body.SetParent(transform, false); suit = Trooper.Spawn(body.position, transform.eulerAngles.y, uniform, f, body); Art.SetLayer(gameObject, Art.ActorLayer);
+            body = new GameObject("Body").transform; body.SetParent(transform, false); suit = Trooper.Spawn(body.position, transform.eulerAngles.y, uniform, f, body); if (uniform == -3) Folk.On(suit, model); Art.SetLayer(gameObject, Art.ActorLayer);
         }
         else
         {

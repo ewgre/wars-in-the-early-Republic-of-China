@@ -169,9 +169,10 @@ public partial class Game
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; var mb = mf.sharedMesh.bounds; var mt = inv * mf.transform.localToWorldMatrix;
                 for (int i = 0; i < 8; i++) { var q = mt.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1))); if (any) b.Encapsulate(q); else b = new Bounds(q, Vector3.zero); any = true; }
             }
-            var ob = go.AddComponent<NavMeshObstacle>(); ob.shape = NavMeshObstacleShape.Box; ob.center = b.center; ob.size = b.size; ob.carving = true; ob.carveOnlyStationary = false;
+            Arch.Dress(go, m); var ob = go.AddComponent<NavMeshObstacle>(); ob.shape = NavMeshObstacleShape.Box; ob.center = b.center; ob.size = b.size; ob.carving = true; ob.carveOnlyStationary = false;
         }
         float Wide(string m) { var go = Art.Spawn(m, Vector3.down * 500, 0, s.works, true); var b = new Bounds(go.transform.position, Vector3.zero); foreach (var k in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(k.bounds); go.SetActive(false); Destroy(go); return Mathf.Max(1, b.size.x); }
+        World.WarDress(s, s.works);
         if (s.kind == SiteKind.Town)
         {
             // 每條大街四道街壘，缺口左右交錯，得繞著打進去

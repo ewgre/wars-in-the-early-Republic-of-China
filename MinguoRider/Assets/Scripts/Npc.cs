@@ -50,7 +50,7 @@ public partial class Npc : Actor
     /// <summary>左臂的臂章，顏色就是所屬派系；加入玩家後換成義軍的橘色。</summary>
     public void Band()
     {
-        if (suit) { suit.Wear(fac); return; }
+        if (suit) { if (suit.Kind >= 0) suit.Wear(fac); return; }
         if (fac > Fac.Bandit || fac == Fac.Bandit) return;
         if (band == null) { band = Attach("Armband"); rends = GetComponentsInChildren<Renderer>(); }
         foreach (var b in band) if (b) Art.Tint(b, Factions.Color[(int)fac] * .8f);

@@ -15,7 +15,7 @@ public static class Art
 
     public static void Init()
     {
-        cache.Clear();
+        cache.Clear(); Arch.Reset();
         var vs = Web.Shader("Vertex");
         var fx = Resources.Load<Shader>("Shaders/Fx");
         Static = new Material(vs) { enableInstancing = true };

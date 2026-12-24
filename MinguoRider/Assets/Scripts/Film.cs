@@ -61,7 +61,7 @@ public class Film : MonoBehaviour
         o.Close(); p.WaitForExit(); rolling = false; Destroy(tx); File.WriteAllLines(Path.Combine(dir, n + ".csv"), heard); view = null; Time.timeScale = 1;
     }
 
-    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : c == 'o' ? Blade() : c == 'p' ? Horses() : c == 'q' ? Volley() : c == 'r' ? Grow() : Play();
+    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : c == 'o' ? Blade() : c == 'p' ? Horses() : c == 'q' ? Volley() : c == 'r' ? Grow() : c == 's' ? KeyArt() : Play();
 
     static Vector3 Side(Vector3 d) => Vector3.Cross(Vector3.up, d).normalized;
     IEnumerator Fight(Fac a, Fac b, int size, Vector3 at, float gap)
@@ -240,6 +240,19 @@ public class Film : MonoBehaviour
     {
         var m = World.MapTex; var r = RenderTexture.GetTemporary(m.width, m.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); Graphics.Blit(m, r); RenderTexture.active = r; var t = new Texture2D(m.width, m.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, m.width, m.height), 0, 0); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, "m_map.png"), t.EncodeToPNG());
         string C(Fac f) => ColorUtility.ToHtmlStringRGB(Factions.Color[(int)f]); File.WriteAllLines(Path.Combine(dir, "m_sites.csv"), World.Sites.Select(s => FormattableString.Invariant($"{s.name},{(int)s.kind},{(s.Pos.x - World.MidX) / World.HalfX / 2 + .5f:0.0000},{.5f - s.Pos.z / World.HalfZ / 2:0.0000},{C(s.owner)},{Factions.Name[(int)s.owner]}")).Append("me,-1,0,0," + C(Fac.Player) + ",")); yield return null;
+    }
+    /// <summary>商店主視覺：主角騎白馬站在部隊前面，背後是冒煙的城門。前三秒主角在中間，再來偏右、偏左，留位置放標題。</summary>
+    IEnumerator KeyArt()
+    {
+        World.Hour = 16.9f; var s = Game.SiteOf("瀋陽"); G.StartBattle(Fac.Jin, Fac.Feng, s); var g = G.battle; g.asked = true; P.Teleport(s.Pos + g.dir * (s.half + 50)); while (!g.live) yield return null; yield return Wait(1); var d = g.dir; var r = Side(d); var gp = G.MainGate.transform.position; G.battle = null; foreach (var n in Actor.All.OfType<Npc>().ToArray()) Destroy(n.gameObject); yield return null;
+        var o = gp + d * 27; o = World.At(o.x, o.z); P.Teleport(o); G.skill[2] = 30; for (int i = 0; i < 96; i++) G.Recruit(Fac.Zhi, 0); yield return null; foreach (var n in G.party.Where(n => n.Mounted).ToArray()) { G.party.Remove(n); Destroy(n.gameObject); } yield return null; OnFoot(); yield return Wait(.4f); int j = 0;
+        foreach (var n in G.party.ToArray()) { int row = j / 16, c = j % 16; float x = (c - 7.5f) * 1.5f; x += Mathf.Sign(x) * 1.1f; var q = o - d * (3.2f + row * 2) + r * (x + Random.Range(-.15f, .15f)); q = World.At(q.x, q.z); n.JumpTo(q); n.enabled = false; n.transform.position = q; n.transform.rotation = Quaternion.LookRotation(d); j++; }
+        Horse h = null; for (int i = 0; i < 40 && !h; i++) { var x = Horse.Make(o + r, 0, true); if (x.GetComponentsInChildren<Transform>().Any(t => t.name.StartsWith("HorseWhite"))) h = x; else Destroy(x.gameObject); } if (!h) h = Horse.Make(o + r, 0, true); yield return null; P.Ride(h); P.TestLook(Quaternion.LookRotation(d).eulerAngles.y, 5); for (int i = 0; i < 2; i++) { var q = o - d * 2.2f + r * (i * 9 - 4.5f); SquadFlag.Make(i).Plant(World.At(q.x, q.z)); } yield return Wait(1.5f); h.transform.rotation = Quaternion.LookRotation(d) * Quaternion.Euler(0, 24, 0); float bang = 0;
+        yield return Roll("s_key", 9, t =>
+        {
+            int k = Mathf.Min(2, (int)(t / 3)); float side = k == 0 ? 0 : k == 1 ? -1 : 1; var from = h.transform.position + d * 6.6f + r * 1.2f; from.y = World.H(from.x, from.z) + 1.05f; Look(from, h.transform.position + Up(Tall ? 2.7f : 2.35f) + r * side * 2.3f, Tall ? 50 : 42);
+            if (t > bang) { bang += .55f; var q = gp + d * Random.Range(3f, 7f) + r * (Random.value < .5f ? -1 : 1) * Random.Range(7f, 20f); Bang(G0(q, .3f), 0, 0); }
+        });
     }
     /// <summary>真正的遊玩畫面：玩家視角射擊，旁邊有部隊。</summary>
     IEnumerator Play()

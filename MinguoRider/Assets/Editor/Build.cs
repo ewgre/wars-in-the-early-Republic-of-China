@@ -9,11 +9,21 @@ public class ModelImport : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
+        if (assetPath.Contains("/Resources/HD2/")) { Modern(); return; }
         if (!assetPath.Contains("/Resources/HD/")) return;
         var t = (TextureImporter)assetImporter; bool web = context.selectedBuildTarget == BuildTarget.WebGL; t.maxTextureSize = web ? assetPath.Contains("/Kit/") ? 512 : 1024 : 2048; t.anisoLevel = web ? 2 : 8; t.mipmapEnabled = true;
         if (assetPath.EndsWith("_N.png")) t.textureType = TextureImporterType.NormalMap;
         if (assetPath.EndsWith("_M.png") || assetPath.EndsWith("_C.png")) t.sRGBTexture = false;
         if (assetPath.EndsWith("Brow.png")) { t.alphaIsTransparency = true; t.mipMapsPreserveCoverage = true; }
+    }
+    /// <summary>只有電腦版用的新素材（HD2）：Surf_ 開頭的是 8x4 的材質圖集。</summary>
+    void Modern()
+    {
+        var t = (TextureImporter)assetImporter; string f = System.IO.Path.GetFileNameWithoutExtension(assetPath); t.mipmapEnabled = true; t.anisoLevel = 8; t.maxTextureSize = 8192; t.textureCompression = TextureImporterCompression.CompressedHQ; t.filterMode = FilterMode.Trilinear;
+        if (f.EndsWith("_N")) t.sRGBTexture = false;
+        if (f.StartsWith("Surf_")) { var s = new TextureImporterSettings(); t.ReadTextureSettings(s); s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = 8; s.flipbookRows = 4; s.wrapMode = TextureWrapMode.Repeat; t.SetTextureSettings(s); }
+        else if (f.EndsWith("_NM")) t.textureType = TextureImporterType.NormalMap;
+        if (f.StartsWith("Leaf")) { t.wrapMode = TextureWrapMode.Clamp; t.alphaIsTransparency = f.EndsWith("_A"); t.mipMapsPreserveCoverage = f.EndsWith("_A"); t.alphaTestReferenceValue = .4f; }
     }
     void OnPreprocessAnimation()
     {

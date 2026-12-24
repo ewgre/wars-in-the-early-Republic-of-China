@@ -10,7 +10,7 @@ $baked = 'Nav.asset', 'map.png', 'shore.bytes', 'prov.bytes'
 if (-not $SkipBake) {      # 先在電腦上把海岸、地圖、導航算好，再搬到副本
     Run $src 'WebBuild.Bake' "$Work\bake.log" @(); foreach ($f in $baked) { Move-Item "$web\$f", "$web\$f.meta" $keep -Force }
 }
-robocopy $src "$Work\project" /MIR /XD Library Temp Logs obj UserSettings /NFL /NDL /NJH /NJS | Out-Null
+robocopy $src "$Work\project" /MIR /XD Library Temp Logs obj UserSettings HD2 /NFL /NDL /NJH /NJS | Out-Null
 foreach ($f in $baked) { Copy-Item "$keep\$f", "$keep\$f.meta" "$Work\project\Assets\Resources\Web" -Force }
 foreach ($t in $Tex) { $env:MINGUO_TEX = $t; $env:MINGUO_OUT = "$Work\$t"; Run "$Work\project" 'WebBuild.Player' "$Work\build_$t.log" @('-buildTarget', 'WebGL') }
 exit 0
