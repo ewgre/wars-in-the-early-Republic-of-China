@@ -22,7 +22,7 @@ public class Trooper : MonoBehaviour
     static void Prepare()
     {
         prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation;
-        HeadUpPos = Rest(r, "head").GetColumn(3); var hp = Instantiate(Resources.Load<GameObject>("HD/Hats")); var mf = hp.GetComponentsInChildren<MeshFilter>();
+        HeadUpPos = Rest(r, "head").GetColumn(3); var hp = Instantiate((Uniform.Fine && Resources.Load<GameObject>("HD2/Soldier/Hats") ? Resources.Load<GameObject>("HD2/Soldier/Hats") : Resources.Load<GameObject>("HD/Hats"))); var mf = hp.GetComponentsInChildren<MeshFilter>();
         Mesh Bake(string n)
         {
             var f = mf.First(x => x.name == n); var m = Instantiate(f.sharedMesh); m.name = n; var k = inv * (n == "Hat2" || n == "HatFar2" || n == "Badge2" ? Matrix4x4.TRS(HeadUpPos + Vector3.up * .011f, Quaternion.Euler(-7, 0, 0), Vector3.one) * Matrix4x4.Translate(-HeadUpPos) : Matrix4x4.identity) * f.transform.localToWorldMatrix; m.vertices = m.vertices.Select(v => k.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(v => k.MultiplyVector(v).normalized).ToArray();
@@ -67,7 +67,7 @@ public class Trooper : MonoBehaviour
             foreach (var r in skin) { r.updateWhenOffscreen = false; r.quality = r.name.EndsWith("LOD1") ? SkinQuality.Bone2 : r.name.EndsWith("LOD2") ? SkinQuality.Bone1 : SkinQuality.Auto; if (r.name.StartsWith("Brow")) { r.sharedMaterial = brow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } }
             var g2 = gameObject.AddComponent<LODGroup>(); g2.SetLODs(new[] { new LOD(.30f, L(0)), new LOD(.09f, L(1)), new LOD(.006f, L(2)) }); g2.RecalculateBounds();
         }
-        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = m.hat; badgeR.sharedMaterial = m.badge;
+        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = Uniform.HatMat(Kind, side); badgeR.sharedMaterial = m.badge;
     }
 
     /// <summary>手上是不是模型自帶的步槍；拿別的武器時把那支槍的面拿掉。</summary>
@@ -121,6 +121,7 @@ public class Trooper : MonoBehaviour
         if (up != clip) { if (clip == null) anim.Blend(up, 0, .2f); else { st[clip].normalizedTime = 0; anim.CrossFade(clip, .1f, PlayMode.StopSameLayer); } up = clip; }
         if (clip == null) return; var s = st[clip]; if (at >= 0) { s.speed = 0; s.normalizedTime = at; } else s.speed = speed;
     }
+    public Vector3 HeadAt => head.position; public void Pose(int k, Fac f) { face = k; Wear(f); }
     public void Shot() => shotT = Time.time; public bool Kneel, Low; public bool CanKneel => st.ContainsKey("CrouchAim") && st.ContainsKey("Crouch");      // Kneel：跪姿射擊；Low：壓低身子跑
     /// <summary>拿長傢伙的攻擊只有突刺；刀有三個方向。peak 是動作裡揮得最快的那一刻，對準判定時間。</summary>
     static float Swing(float wind, float strike, float peak) => strike < 0 ? Mathf.Clamp01(wind / .35f) * peak * .7f : strike < .4f ? Mathf.Lerp(peak * .7f, peak + .06f, strike / .4f) : Mathf.Lerp(peak + .06f, Mathf.Min(1, peak + .5f), (strike - .4f) / .6f);

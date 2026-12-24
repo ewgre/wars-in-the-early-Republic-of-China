@@ -29,7 +29,7 @@ Shader "Minguo/DeferredShading"
                 UnityIndirect ind; ind.diffuse = 0; ind.specular = 0;
                 half4 r = UNITY_BRDF_PBS(d.diffuseColor, d.specularColor, omr, d.smoothness, d.normalWorld, -eye, light, ind); float nl = dot(d.normalWorld, light.dir);
                 if (g2.a < .5) { float back = pow(saturate(dot(eye, light.dir)), 5); r.rgb += d.diffuseColor * light.color * (saturate(nl * .5 + .5) * .3 + back * 1.5) * half3(1.02, 1.08, .55); }
-                else if (g2.a < .85) { float wrap = saturate((nl + .35) / 1.35) - saturate(nl); r.rgb += d.diffuseColor * light.color * wrap * half3(.85, .28, .16); }
+                else if (g2.a < .85) { float wrap = saturate((nl + .35) / 1.35) - saturate(nl); r.rgb += d.diffuseColor * light.color * wrap * half3(.62, .30, .20); }
                 return r;
             }
             #ifdef UNITY_HDR_ON

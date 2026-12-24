@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>各派軍服：布料顏色、帽子款式、帽徽。編號與 Fac 相同。</summary>
@@ -36,12 +36,20 @@ public static class Uniform
 
     static int fine; /// <summary>高階士兵（只在電腦版、檔案在本機時才有）。</summary>
     public static bool Fine { get { if (fine == 0) fine = !Web.On && Resources.Load<GameObject>("HD2/Soldier/Soldier") ? 1 : 2; return fine == 1; } }
+    static void Detail(Material m, float weave) { m.SetTexture("_Weave", Resources.Load<Texture>("HD2/Soldier/Weave_N")); m.SetTexture("_Pore", Resources.Load<Texture>("HD2/Soldier/Pore_N")); m.SetTexture("_Detail", Resources.Load<Texture>("HD2/Soldier/Detail_C")); m.SetFloat("_WeaveK", weave); }
+    static readonly Dictionary<int, Material> hatMats = new Dictionary<int, Material>();
+    /// <summary>高階帽子的材質；沒有高階素材時用原本的。</summary>
+    public static Material HatMat(int u, Fac f)
+    {
+        var a = Mats(u, f).hat; if (!Fine || !Resources.Load<GameObject>("HD2/Soldier/Hats")) return a; int key = u * 100 + (int)f; if (hatMats.TryGetValue(key, out var m) && m) return m; Texture T(string n) => Resources.Load<Texture>("HD2/Soldier/" + n);
+        m = new Material(Resources.Load<Shader>("Shaders/UniformFine")) { name = "FineHat" + key, mainTexture = T("Hats_A"), enableInstancing = true }; m.SetTexture("_BumpMap", T("Hats_N")); m.SetTexture("_Pbr", T("Hats_M")); m.SetTexture("_Mask", T("Hats_C")); Detail(m, 30); foreach (var c in new[] { "_Cloth", "_Accent", "_Rest" }) m.SetColor(c, a.GetColor(c)); m.SetColor("_Dust", new Color(.36f, .29f, .20f, .35f)); return hatMats[key] = m;
+    }
     static readonly Dictionary<int, Material> looks = new Dictionary<int, Material>();
     /// <summary>同一派的兵也有三張臉、三種髒的程度。</summary>
     public static Material Body(int u, Fac f, int face)
     {
         if (!Fine) return Mats(u, f).body; int key = (u * 100 + (int)f) * 9 + face; if (looks.TryGetValue(key, out var m) && m) return m; const string H = "HD2/Soldier/"; Texture T(string n) => Resources.Load<Texture>(H + n);
-        var a = Mats(u, f).body; m = new Material(Resources.Load<Shader>("Shaders/UniformFine")) { name = "Fine" + key, mainTexture = T(face % 3 == 0 ? "Soldier_A" : "Soldier_A" + (face % 3 + 1)), enableInstancing = true }; m.SetTexture("_BumpMap", T("Soldier_N")); m.SetTexture("_Pbr", T("Soldier_M")); m.SetTexture("_Mask", T("Soldier_C")); m.SetTexture("_Weave", T("Weave_N"));
+        var a = Mats(u, f).body; m = new Material(Resources.Load<Shader>("Shaders/UniformFine")) { name = "Fine" + key, mainTexture = T(face % 3 == 0 ? "Soldier_A" : "Soldier_A" + (face % 3 + 1)), enableInstancing = true }; m.SetTexture("_BumpMap", T("Soldier_N")); m.SetTexture("_Pbr", T("Soldier_M")); m.SetTexture("_Mask", T("Soldier_C")); Detail(m, 34);
         float worn = .92f + face / 3 * .07f; var c = a.GetColor("_Cloth") * worn; c.a = 1; m.SetColor("_Cloth", c); m.SetColor("_Accent", a.GetColor("_Accent")); m.SetColor("_Dust", new Color(.36f, .29f, .20f, .30f + face / 3 * .22f)); return looks[key] = m;
     }
 
