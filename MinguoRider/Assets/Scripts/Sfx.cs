@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>程式合成音效，不需要外部音檔。
+/// <summary>音效：先用程式算一套，再用 Resources/Sfx 裡的真實錄音（CC0，tools/make_sfx.py 剪的）換掉；缺哪個就用算的。
 /// 槍聲分三層：自己開的槍永遠清楚；附近別人的槍小聲一點；遠處的換成悶悶的「啪」，同時響的數量有上限，
 /// 其他的合成一層低音量的背景交火聲。這樣大會戰聽得出來很激烈，但不會幾十聲疊在一起刺耳。</summary>
 public static class Sfx
@@ -60,7 +60,17 @@ public static class Sfx
         Make("horn", .6f, t => (Mathf.Sin(t * 2300) + Mathf.Sin(t * 2900) * .7f + Mathf.Sin(t * 4600) * .4f) * Mathf.Min(1, (.6f - t) * 12) * .25f);
         Make("gong", 2.2f, t => (Mathf.Sin(t * 900) + Mathf.Sin(t * 1370) * .6f + Mathf.Sin(t * 2110) * .4f) * Mathf.Exp(-t * 2.2f) * .35f);
         Make("engine", 1f, t => (Mathf.Sin(t * Mathf.PI * 2 * 40) + Mathf.Sin(t * Mathf.PI * 2 * 80) * .6f + Mathf.Sin(t * Mathf.PI * 2 * 20) * .7f) * .22f);
+        Recorded();
     }
+
+    /// <summary>同一種聲音有好幾段錄音，播的時候隨機挑一段。</summary>
+    static readonly Dictionary<string, List<AudioClip>> takes = new Dictionary<string, List<AudioClip>>();
+    static void Recorded()
+    {
+        takes.Clear(); foreach (var c in Resources.LoadAll<AudioClip>("Sfx").OrderBy(c => c.name)) { string n = c.name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'); if (n == "rifle" || n == "pistol" || n == "far") { clips[c.name] = c; continue; } if (!takes.TryGetValue(n, out var l)) { takes[n] = l = new List<AudioClip>(); clips[n] = c; } l.Add(c); }
+        foreach (var n in new[] { "war", "engine" }) { var b = Resources.Load<TextAsset>("Sfx/" + n); if (!b) continue; var s = b.bytes; int k = 0; Make(n, s.Length / 2 / (float)SR, t => { int i = Mathf.Min(k++ * 2, s.Length - 2); return (short)(s[i] | s[i + 1] << 8) / 32768f; }); }
+    }
+    static AudioClip Take(string n) => takes.TryGetValue(n, out var l) ? l[UnityEngine.Random.Range(0, l.Count)] : clips[n];
 
     public static AudioClip Get(string n) => clips[n];
 
@@ -103,7 +113,7 @@ public static class Sfx
     public static Action<string, Vector3, float> Heard;
     public static void Play(string n, Vector3 p, float vol = 1, bool mine = false)
     {
-        Heard?.Invoke(n, p, vol); var cam = Camera.main; if (!cam) return; float d = (cam.transform.position - p).magnitude, near = 6; if (d > 160) return;
+        if (!clips.ContainsKey(n + (n == "rifle" || n == "pistol" ? "0" : ""))) return; Heard?.Invoke(n, p, vol); var cam = Camera.main; if (!cam) return; float d = (cam.transform.position - p).magnitude, near = 6; if (d > 160) return;
         if (n == "rifle" || n == "pistol") { n = Pick(n, d, mine, Time.time, out float v, out near); if (n == null) return; vol *= v * guns; }
         else
         {
@@ -113,9 +123,9 @@ public static class Sfx
         var go = new GameObject("Sfx");
         go.transform.position = p;
         var s = go.AddComponent<AudioSource>();
-        s.clip = clips[n]; s.volume = vol; s.pitch = UnityEngine.Random.Range(.93f, 1.08f);
+        var clip = s.clip = Take(n); s.volume = vol; s.pitch = UnityEngine.Random.Range(.93f, 1.08f);
         s.spatialBlend = mine ? .3f : 1; s.minDistance = near; s.maxDistance = 160; s.rolloffMode = AudioRolloffMode.Logarithmic; s.priority = mine ? 40 : 128;
         s.Play();
-        UnityEngine.Object.Destroy(go, clips[n].length + .1f);
+        UnityEngine.Object.Destroy(go, clip.length / .9f + .1f);
     }
 }

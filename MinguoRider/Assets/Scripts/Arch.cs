@@ -14,16 +14,14 @@ public static class Arch
     static readonly VertexAttributeDescriptor[] Layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm8, 4) };
     const int Stride = 36;
 
-    static string dir; /// <summary>網頁版讀的是抽掉最細一級的版本。</summary>
-    static string Dir => dir ??= Web.On && Resources.Load<TextAsset>("Web/Arch/index") ? "Web/Arch/" : "HD2/Arch/";
     public static void Reset() { cache.Clear(); Folk.Reset(); names = null; mat = plant = null; flora.Clear(); Dressed = 0; }
     /// <summary>這個模型有哪幾種樣子；null 表示沒有新版。</summary>
     public static List<string> Looks(string model)
     {
-        if (Web.On && !Web.Rich) return null;
+        if (Web.On) return null;
         if (names == null)
         {
-            names = new Dictionary<string, List<string>>(); foreach (var f in Web.On ? new[] { "index" } : new[] { "index", "flora", "forts" }) { var ix = Resources.Load<TextAsset>(Dir + f);
+            names = new Dictionary<string, List<string>>(); foreach (var f in new[] { "index", "flora", "forts" }) { var ix = Resources.Load<TextAsset>("HD2/Arch/" + f);
             if (ix) foreach (var n in ix.text.Split(new[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries)) { var k = n.Split('_')[0]; if (f == "flora") flora.Add(k); if (!names.TryGetValue(k, out var l)) names[k] = l = new List<string>(); l.Add(n); } }
         }
         return names.TryGetValue(model, out var r) ? r : null;
@@ -33,7 +31,7 @@ public static class Arch
     static Set Load(string file)
     {
         if (cache.TryGetValue(file, out var s) && s.lod[0]) return s;
-        var ta = Resources.Load<TextAsset>(Dir + file); byte[] d; using (var ms = new MemoryStream(ta.bytes)) using (var z = new DeflateStream(ms, CompressionMode.Decompress)) using (var o = new MemoryStream()) { z.CopyTo(o); d = o.ToArray(); }
+        var ta = Resources.Load<TextAsset>("HD2/Arch/" + file); byte[] d; using (var ms = new MemoryStream(ta.bytes)) using (var z = new DeflateStream(ms, CompressionMode.Decompress)) using (var o = new MemoryStream()) { z.CopyTo(o); d = o.ToArray(); }
         Resources.UnloadAsset(ta);
         int p = 0; int I() { int v = System.BitConverter.ToInt32(d, p); p += 4; return v; }
         int n = I(); s = new Set { lod = new Mesh[n] };
@@ -43,7 +41,7 @@ public static class Arch
             m.SetVertexBufferParams(nv, Layout); m.SetVertexBufferData(d, p, 0, nv * Stride, 0, MeshUpdateFlags.DontValidateIndices); p += nv * Stride;
             m.SetIndexBufferParams(ni, IndexFormat.UInt32); m.SetIndexBufferData(d, p, 0, ni * 4, MeshUpdateFlags.DontValidateIndices); p += ni * 4; m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, ni), MeshUpdateFlags.DontValidateIndices); m.RecalculateBounds(); m.UploadMeshData(true);
         }
-        s.b = (s.lod[0].vertexCount > 0 ? s.lod[0] : s.lod[1]).bounds; return cache[file] = s;
+        s.b = s.lod[0].bounds; return cache[file] = s;
     }
     static int Hash(Vector3 p) => ((Mathf.RoundToInt(p.x * 7.3f) * 73856093 ^ Mathf.RoundToInt(p.z * 5.1f) * 19349663) & 0x7fffffff) >> 3;
 
@@ -55,11 +53,11 @@ public static class Arch
     }
     static Bounds Attach(GameObject go, string file)
     {
-        if (!mat) mat = new Material(Web.Shader("Build")) { enableInstancing = true };
+        if (!mat) mat = new Material(Resources.Load<Shader>("Shaders/Build")) { enableInstancing = true };
         var s = Load(file); var lods = new List<LOD>(); float size = Mathf.Max(s.b.size.x, Mathf.Max(s.b.size.y, s.b.size.z)), k = Mathf.InverseLerp(1.5f, 12, size); var far = new[] { Mathf.Lerp(16, 34, k), Mathf.Lerp(48, 120, k), size < 4 ? 130f : 520f };      // 大房子遠一點才換簡單版
         for (int i = 0; i < 3; i++)
         {
-            if (s.lod[i].vertexCount == 0 || Web.On && i == 0 && s.lod[1].vertexCount > 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = flora.Contains(file.Split('_')[0]) ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = flora.Contains(file.Split('_')[0]) ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
             lods.Add(new LOD(Mathf.Min(.98f - i * .01f, size / (1.2f * far[i]) * QualitySettings.lodBias), new Renderer[] { r }));
         }
         for (int i = 1; i < lods.Count; i++) { var a = lods[i]; a.screenRelativeTransitionHeight = Mathf.Min(a.screenRelativeTransitionHeight, lods[i - 1].screenRelativeTransitionHeight - .005f); lods[i] = a; }

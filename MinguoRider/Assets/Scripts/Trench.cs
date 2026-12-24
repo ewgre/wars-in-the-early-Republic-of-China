@@ -120,7 +120,7 @@ public partial class Game
     void Over(Battle g, int s, bool all)
     {
         var l = (s == 0 ? g.ua : g.ub).Where(n => n && !n.dead && !n.over).ToList(); if (l.Count == 0) return; var p = l[0].transform.position; int want = all ? l.Count : Mathf.Max(6, l.Count / 2); foreach (var n in l.OrderBy(n => n.dug.HasValue ? 1 + Random.value : Random.value).Take(want)) { n.over = true; n.dug = null; n.speedMul *= 1.2f; }
-        Sfx.Play("whistle", p); Charges++; if (Flat(p, Player.I.transform.position) < 110) HUD.Toast(g.side == s ? "哨音響了，弟兄們衝出壕溝！" : g.side >= 0 ? "敵人衝出壕溝了，守住！" : "哨音響了，一隊人衝出壕溝");
+        Sfx.Play("whistle", p); Sfx.Play("shout", p, .8f); Charges++; if (Flat(p, Player.I.transform.position) < 110) HUD.Toast(g.side == s ? "哨音響了，弟兄們衝出壕溝！" : g.side >= 0 ? "敵人衝出壕溝了，守住！" : "哨音響了，一隊人衝出壕溝");
     }
     public static int Charges; public void Whistle(int side) => Over(battle, side, true);
 }
