@@ -1,27 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>民國亂世</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>民國亂世 Warlords of the Republic</title>
 <meta name="description" content="如果 GTA 的舞台是民國 11 年？騎馬、開車、招兵買馬、攻城。免費，打開瀏覽器就能玩。"><meta property="og:type" content="website"><meta property="og:url" content="https://ewgre.github.io/wars-in-the-early-Republic-of-China/"><meta property="og:title" content="民國亂世｜如果 GTA 的舞台是民國 11 年？"><meta property="og:description" content="騎馬、開車、招兵買馬、攻城。免費，打開瀏覽器就能玩。"><meta property="og:image" content="https://ewgre.github.io/wars-in-the-early-Republic-of-China/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--ink:#17120e;--paper:#efe4cd;--red:#b8321f;--dim:#a99a80}
-*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
-header{min-height:78vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(20px,calc(50vw - 520px)) 48px;background:linear-gradient(180deg,rgba(23,18,14,.1) 20%,rgba(23,18,14,.75) 65%,var(--ink)),url(siege.jpg) center/cover}
-h1{font-family:"Noto Serif TC","PMingLiU",serif;font-size:clamp(48px,11vw,104px);line-height:1.05;margin:0 0 10px;font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7}
+header{position:relative;min-height:78vh;display:flex;flex-direction:column;justify-content:flex-end;padding:72px max(20px,calc(50vw - 520px)) 48px;background:linear-gradient(180deg,rgba(23,18,14,.1) 20%,rgba(23,18,14,.75) 65%,var(--ink)),url(siege.jpg) center/cover}
+h1{font-family:"Noto Serif TC","PMingLiU",Georgia,serif;font-size:clamp(40px,9vw,96px);line-height:1.08;margin:0 0 12px;font-weight:700;text-wrap:balance}
 header p{margin:0 0 26px;max-width:34em;font-size:18px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-a.b,button.b{font:inherit;font-size:19px;font-weight:700;border:0;border-radius:4px;padding:15px 26px;cursor:pointer;text-decoration:none;background:var(--red);color:#fff}
-button.b.s,a.b.s{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px var(--dim)}button:disabled{opacity:.7;cursor:default}
-.b:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.b{font:inherit;font-size:19px;font-weight:700;border:0;border-radius:4px;padding:15px 26px;cursor:pointer;text-decoration:none;background:var(--red);color:#fff}
+.b.s{background:rgba(23,18,14,.5);color:var(--paper);box-shadow:inset 0 0 0 2px var(--dim)}button:disabled{opacity:.7;cursor:default}[hidden]{display:none!important}
+select{position:absolute;top:16px;right:20px;font:inherit;font-size:16px;background:var(--ink);color:var(--paper);border:2px solid var(--dim);border-radius:4px;padding:7px 10px}
+.b:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #bar{height:8px;background:#3a2f25;border-radius:4px;margin-top:18px;max-width:480px;overflow:hidden;display:none}#bar i{display:block;height:100%;width:0;background:var(--red)}
-#msg{min-height:1.7em;margin-top:8px;color:var(--dim)}
-main{max-width:1040px;margin:0 auto;padding:24px 20px 80px}h2{font-size:24px;margin:36px 0 10px}ol{padding-left:1.4em;margin:0}li{margin:6px 0}
+#msg{min-height:1.7em;margin-top:8px;color:var(--paper)}
+main{max-width:1040px;margin:0 auto;padding:24px 20px 80px}main p,main li{max-width:44em}h2{font-size:24px;margin:36px 0 10px}ol{padding-left:1.4em;margin:0}li{margin:6px 0}
 </style></head><body>
-<header><h1>民國亂世</h1><p>民國十一年，軍閥割據。騎馬、開車、招兵、攻城，從江湖遊俠一路打到一統天下。</p>
-<div class="btns"><a class="b" href="play/">直接在網頁玩</a><button class="b s" id="dl">下載 Windows 高畫質版（231 MB）</button></div><div id="bar"><i></i></div><div id="msg" role="status"></div></header>
-<main><h2>網頁版</h2><p>電腦和手機都能玩，不用安裝。第一次要下載約 60 MB，手機建議連 Wi-Fi，並把手機轉成橫的。進度存在你的瀏覽器裡，清除瀏覽資料會一起消失。</p><p>網頁版的畫面、視野和同時上場的士兵都比較少；想看完整畫質請下載 Windows 版。</p><h2>下載後怎麼玩</h2><ol><li>等進度跑完，瀏覽器會存下 <b>MinguoRider-HD-Windows.zip</b>。</li><li>對它按右鍵 →「解壓縮全部」。不要直接在壓縮檔裡面點。</li><li>打開解壓縮後的資料夾，點兩下 <b>MinguoRider.exe</b>。</li><li>如果出現藍色的「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。這是因為遊戲沒有付費的數位簽章。</li></ol>
-<h2>電腦需求</h2><p>Windows 10 或 11，64 位元，建議有獨立顯示卡。遊戲裡按 F9 可以切換畫質。</p></main>
-<script>
-const N=6,SIZE=242075770,b=document.getElementById('dl'),m=document.getElementById('msg'),bar=document.getElementById('bar');
-b.onclick=async()=>{if(/Android|iPhone|iPad/i.test(navigator.userAgent)){m.textContent='這是 Windows 電腦版，請用電腦打開這個網頁下載。';return}
-b.disabled=true;bar.style.display='block';let got=0;const all=[];try{for(let i=0;i<N;i++){const r=await fetch('dl/win'+i+'.bin?'+SIZE);if(!r.ok)throw 0;const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;all.push(value);got+=value.length;bar.firstChild.style.width=got/SIZE*100+'%';m.textContent='下載中 '+Math.floor(got/SIZE*100)+'%，請不要關掉這個分頁'}}
-if(got!==SIZE)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(all,{type:'application/zip'}));a.download='MinguoRider-HD-Windows.zip';document.body.append(a);a.click();m.textContent='完成！到「下載」資料夾解壓縮，再打開 MinguoRider.exe。'}catch(e){m.textContent='下載中斷了，請再按一次。'}b.disabled=false}
-</script></body></html>
+<header><select id="lang"></select><h1 data-t="title">民國亂世</h1><p data-t="tag"></p>
+<div class="btns"><a class="b" id="go" href="play/" data-t="play"></a><button class="b s" id="dl" data-t="dl" data-n="235"></button><button class="b s" data-support hidden data-t="sup" onclick="support()"></button></div><div id="bar"><i></i></div><div id="msg" role="status"></div></header>
+<main><h2 data-t="h1"></h2><p data-t="p1" data-n="69"></p><p data-t="p2"></p><h2 data-t="h2"></h2><ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li><li data-t="s4"></li></ol><h2 data-t="h3"></h2><p data-t="p3"></p></main>
+<script src="site.js?202612241240"></script>
+<script>const q=s=>document.querySelector(s);langPick(q('#lang'));paint();q('#dl').onclick=()=>download(q('#dl'),q('#msg'),q('#bar'));if(location.hash==='#download')q('#dl').click()</script></body></html>
