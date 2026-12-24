@@ -14,6 +14,7 @@ button{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:4px;pa
 #turn{position:fixed;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-wrap:balance;background:#17120e;padding:24px;box-sizing:border-box}
 #turn b{font-size:32px;line-height:1.35}#turn b+b{font-size:24px;margin-top:8px}#turn p{font-size:17px;margin-top:22px}#turn p+p{font-size:15px;margin-top:4px}
 #turn i{width:58px;height:104px;border:5px solid #efe4cd;border-radius:12px;box-sizing:border-box;margin-bottom:44px;animation:tilt 2.6s ease-in-out infinite}@keyframes tilt{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}@media (prefers-reduced-motion:reduce){#turn i{animation:none;transform:rotate(-90deg)}}
+#inapp{margin-top:18px}#inapp button{display:block;width:min(300px,80vw);margin:10px auto 0;padding:13px 10px;font-size:17px}#inapp button+button{background:none;color:#efe4cd;box-shadow:inset 0 0 0 2px #a99a80}
 @media (orientation:portrait){.phone #turn{display:flex}}[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.row button{font-size:16px;padding:10px 18px;margin:0;background:rgba(23,18,14,.6);color:#efe4cd;box-shadow:inset 0 0 0 2px #a99a80}button:disabled{opacity:.7}
 select{position:fixed;top:12px;right:14px;font:inherit;font-size:16px;background:#17120e;color:#efe4cd;border:2px solid #a99a80;border-radius:4px;padding:6px 9px;touch-action:auto}select:focus-visible{outline:3px solid #fff}
@@ -21,7 +22,7 @@ select{position:fixed;top:12px;right:14px;font:inherit;font-size:16px;background
 </style></head><body>
 <canvas id="unity" tabindex="-1"></canvas>
 <div id="cover"><select id="lang"></select><h1 data-t="title">民國亂世</h1><p id="how"></p><button id="go"></button><div id="bar" hidden><i></i></div><p id="msg" class="dim" role="status"></p><div class="row" id="more"><button id="dl" data-t="dl" data-n="235"></button><button data-support hidden data-t="sup" onclick="support()"></button></div><div id="dlbar"><i></i></div><p id="dlmsg" class="dim" role="status"></p></div>
-<div id="turn"><i></i><b lang="zh-Hant">請把手機橫過來玩</b><b lang="en">Turn your phone sideways to play</b><b id="turnown" hidden></b><p lang="zh-Hant">轉了沒反應？請點一下畫面，或關掉手機的「直向鎖定」。</p><p lang="en" class="dim">Nothing happens? Tap the screen, or turn off rotation lock.</p></div>
+<div id="turn"><i></i><b lang="zh-Hant">請把手機橫過來玩</b><b lang="en">Turn your phone sideways to play</b><b id="turnown" hidden></b><p lang="zh-Hant">轉了沒反應？請點一下畫面，或關掉手機的「直向鎖定」。</p><p lang="en" class="dim">Nothing happens? Tap the screen, or turn off rotation lock.</p><div id="inapp" hidden><p>你現在用的是 App 裡面的瀏覽器，有些手機轉不了。<br><span class="dim">You are in an in-app browser, which may not rotate.</span></p><button id="open">用 Chrome 打開　Open in Chrome</button><button id="copy">複製網址　Copy link</button></div></div>
 <script src="../site.js?202612241240"></script>
 <script>
 const $=q=>document.querySelector(q),V='202612241240',FILES={"dxt":{"loader":[{"url":"dxt/loader0.bin?202612241240","size":7118}],"framework":[{"url":"dxt/framework0.bin?202612241240","size":85653}],"wasm":[{"url":"dxt/wasm0.bin?202612241240","size":8207834}],"data":[{"url":"dxt/data0.bin?202612241240","size":25165824},{"url":"dxt/data1.bin?202612241240","size":25165824},{"url":"dxt/data2.bin?202612241240","size":10491968}]},"astc":{"loader":[{"url":"astc/loader0.bin?202612241240","size":7118}],"framework":[{"url":"astc/framework0.bin?202612241240","size":85653}],"wasm":[{"url":"astc/wasm0.bin?202612241240","size":8207834}],"data":[{"url":"astc/data0.bin?202612241240","size":25165824},{"url":"astc/data1.bin?202612241240","size":25165824},{"url":"astc/data2.bin?202612241240","size":5636374}]}};
@@ -37,6 +38,13 @@ const both=k=>langId==='en'?TEXT.en[k]+'　'+TEXT.tw[k]:t(k)+'　'+TEXT.en[k];
 let busy=false,failed=false;window.onpaint=()=>{$('#how').textContent=t(phone?'ph':'pc');$('#go').textContent=both(failed?'again':'start');$('#turnown').hidden=/^(tw|cn|en)$/.test(langId);$('#turnown').textContent=t('turn');if(!busy)$('#msg').textContent=failed?t('fail'):gl?t('first',Math.round(total/1e6))+(phone?' '+t('wifi'):''):t('nogl')};
 langPick($('#lang'));if(phone)$('#dl').hidden=true;paint();$('#dl').onclick=()=>download($('#dl'),$('#dlmsg'),$('#dlbar'));
 $('#turn').onclick=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}};      // 安卓點一下就會自己轉橫；iPhone 只能用手轉
+// 脆、IG、FB、LINE 裡面的瀏覽器常常不能轉橫：給一個按鈕換到真正的瀏覽器，再不行就複製網址
+{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),link=location.origin+location.pathname;
+ if(phone&&(/Barcelona|Threads|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|BytedanceWebview|musical_ly|Twitter/i.test(ua)||/; wv\)/.test(ua))){$('#inapp').hidden=false;
+  if(ios)$('#open').textContent='用 Safari 打開　Open in Safari';
+  $('#open').onclick=e=>{e.stopPropagation();location.href=/Line\//.test(ua)?link+'?openExternalBrowser=1':ios?'x-safari-'+link:'intent://'+link.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(link)+';end'};
+  $('#copy').onclick=async e=>{e.stopPropagation();let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(x){const i=document.createElement('textarea');i.value=link;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();ok=document.execCommand('copy');i.remove()}
+   $('#copy').textContent=ok?'已複製，貼到瀏覽器打開　Copied':link}}}
 let got=0;const say=t=>$('#msg').textContent=t,prog=v=>$('#bar i').style.width=v*100+'%';
 // 檔案是分段的 gzip；存進瀏覽器快取，下次不用重新下載
 async function part(f){
