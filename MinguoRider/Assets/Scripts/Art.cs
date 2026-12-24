@@ -151,35 +151,4 @@ public class Rig
     public static Rig Human(Transform t) => new Rig(t,
         new[] { "Torso", "Head", "ArmL", "ForeL", "ArmR", "ForeR", "LegL", "ShinL", "LegR", "ShinR" },
         new[] { -1, 0, 0, 2, 0, 4, -1, 6, -1, 8 });
-
-    // 馬
-    public static Rig Horse(Transform t) => new Rig(t,
-        new[] { "Body", "Neck", "HeadH", "Tail", "LegFL", "CannonFL", "LegFR", "CannonFR", "LegHL", "CannonHL", "LegHR", "CannonHR" },
-        new[] { -1, 0, 1, 0, 0, 4, 0, 6, 0, 8, 0, 10 });
-
-    float phase; int lastBeat;
-    /// <summary>馬的步態；回傳身體起伏高度。</summary>
-    public float Gait(float speed, float dt, Vector3 soundPos)
-    {
-        float s = Mathf.Abs(speed), run = Mathf.InverseLerp(5, 11, s);
-        phase += dt * Mathf.Sign(speed) * (s < .1f ? 0 : 1.6f + s * .95f);
-        float amp = Mathf.Clamp01(s / 1.5f) * Mathf.Lerp(20, 42, run);
-        float[] walk = { 0, .5f, .75f, .25f }, gal = { .1f, .22f, .55f, .67f };
-        for (int i = 0; i < 4; i++)
-        {
-            float p = phase + Mathf.Lerp(walk[i], gal[i], run) * Mathf.PI * 2;
-            e[4 + i * 2] = new Vector3(Mathf.Sin(p) * amp, 0, 0);
-            float bend = Mathf.Max(0, Mathf.Cos(p)) * amp * 1.5f;
-            e[5 + i * 2] = new Vector3(bend, 0, 0);
-        }
-        float bob = Mathf.Sin(phase * (run > .5f ? 1 : 2));
-        e[0] = new Vector3(bob * run * 4, 0, 0);
-        e[1] = new Vector3(Mathf.Lerp(0, 16, run) + bob * Mathf.Clamp01(s / 3) * 5, 0, 0);
-        e[2] = new Vector3(-Mathf.Lerp(0, 10, run), 0, 0);
-        e[3] = new Vector3(Mathf.Lerp(0, 45, run) + Mathf.Sin(Time.time * 1.7f) * 4, Mathf.Sin(Time.time * 2.3f) * 9, 0);
-        Apply(dt, 18);
-        int beat = Mathf.FloorToInt(phase / Mathf.PI);
-        if (beat != lastBeat && s > .5f) { lastBeat = beat; Sfx.Play("hoof", soundPos, .25f + run * .35f); }
-        return bob * run * .07f;
-    }
 }

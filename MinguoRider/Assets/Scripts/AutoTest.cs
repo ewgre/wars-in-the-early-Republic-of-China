@@ -17,7 +17,7 @@ public class AutoTest : MonoBehaviour
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
         var a = Web.Args; int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
-        StartCoroutine(Guard(part == "look" ? PartLook() : part == "perf" ? PartPerf() : part == "feel" ? PartFeel() : part == "stable" ? PartStable() : part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "2" ? Part2() : part == "3" ? Part3() : part == "4" ? Part4() : part == "5" ? Part5() : part == "6" ? Part6() : part == "7" ? Part7() : part == "8" ? Part8() : part == "9" ? Part9() : part == "0" ? Part0() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
+        StartCoroutine(Guard(part == "look" ? PartLook() : part == "perf" ? PartPerf() : part == "feel" ? PartFeel() : part == "gait" ? PartGait() : part == "stable" ? PartStable() : part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "2" ? Part2() : part == "3" ? Part3() : part == "4" ? Part4() : part == "5" ? Part5() : part == "6" ? Part6() : part == "7" ? Part7() : part == "8" ? Part8() : part == "9" ? Part9() : part == "0" ? Part0() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
     }
 
     IEnumerator Guard(IEnumerator e)
@@ -534,6 +534,40 @@ public class AutoTest : MonoBehaviour
         }
         Check("拍完", true);
     }
+    IEnumerator PartGait()      // 馬的步態：踩在地上的蹄子不能滑，左右腿的長度不能變；另外拍一張連續動作
+    {
+        HUD.Close(); World.Hour = 10; var o = Wild(); P.Teleport(o + Vector3.right * 60); yield return null; Physics.SyncTransforms(); o = World.At(o.x, o.z) + Vector3.up * 60; var body = Art.Spawn("Horse", o, 0, null).transform; var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.position = o - Vector3.up * .05f; floor.transform.localScale = new Vector3(30, .1f, 60); Art.Tint(floor, new Color(.45f, .42f, .36f));
+        foreach (var lg in body.GetComponentsInChildren<LODGroup>()) lg.ForceLOD(0); var rig = new HorseRig(body); var cam = new GameObject("GaitCam").AddComponent<Camera>(); cam.enabled = false; cam.fieldOfView = 20; int W = 480, H = 400; var rt = new RenderTexture(W, H, 24); cam.targetTexture = rt; cam.renderingPath = RenderingPath.Forward; string[] names = { "站", "走", "小跑", "慢跑", "狂奔", "吃草" }; float[] sp = { 0, 1.5f, 3.8f, 7.5f, 13, 0 };
+        var sheet = new Texture2D(W * 8, H * 6, TextureFormat.RGB24, false); var hoof = new[] { "FL", "FR", "HL", "HR" }; const float dt = 1 / 60f;
+        for (int g = 0; g < 6; g++)
+        {
+            rig.graze = g == 5 ? 1 : 0; for (int i = 0; i < 240; i++) { rig.Gait(sp[g], dt, o + Vector3.up * 900); if (i % 60 == 0) yield return null; }
+            float slip = 0, low = 9, high = 0; int n = 0, air = 0; var last = new Vector3[4]; var on = new bool[4]; int per = g == 0 || g == 5 ? 20 : Mathf.Max(1, Mathf.RoundToInt(rig.Period / 8 / dt)); int shots = 0;
+            for (int i = 0; i < Mathf.Max(per * 8, 150); i++)
+            {
+                rig.Gait(sp[g], dt, o + Vector3.up * 900); bool any = false; for (int k = 0; k < 4; k++) { var p = rig.Sole(k) - o; low = Mathf.Min(low, p.y); high = Mathf.Max(high, p.y); bool st = rig.Down(k); any |= st; if (st && on[k]) { float want = -sp[g] * dt; slip += Mathf.Abs(p.z - last[k].z - want); n++; } on[k] = st; last[k] = p; } if (!any) air++;
+                if (i % per == 0 && shots < 8) { cam.transform.position = o + new Vector3(g == 5 ? 6.5f : 8.2f, 1.5f, g == 5 ? 6.5f : 0); cam.transform.LookAt(o + new Vector3(0, 1.05f, .15f)); yield return new WaitForEndOfFrame(); cam.Render(); RenderTexture.active = rt; sheet.ReadPixels(new Rect(0, 0, W, H), shots * W, (5 - g) * H); RenderTexture.active = null; shots++; }
+            }
+            float ms = n > 0 ? slip / n / dt : 0; Check("馬步態：" + names[g], ms < .12f + sp[g] * .05f && low > -.05f && (g == 0 || g == 5 || high > .06f) && (g < 4 || air > 3), $"滑動 {ms:0.00} 公尺／秒 蹄高 {low:0.00}～{high:0.00} 騰空 {air}");
+        }
+        foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            var bm = new Mesh(); r.BakeMesh(bm); var bv = bm.vertices; var bn = bm.normals; var bt = bm.tangents; var tri = bm.triangles; int bad = 0, w = 0; float tn = 0; for (int i = 0; i < tri.Length; i += 3) { var gn = Vector3.Cross(bv[tri[i + 1]] - bv[tri[i]], bv[tri[i + 2]] - bv[tri[i]]); if (Vector3.Dot(gn, bn[tri[i]]) < 0) bad++; }
+            if (r.name == "Skin0") { var buv = bm.uv; var M = r.transform; int c = 0; for (int i = 0; i < bv.Length && c < 14; i += 7) { var q = M.TransformPoint(bv[i]) - o; if (buv[i].y > .79f || Mathf.Abs(q.x) > .06f || Mathf.Abs(q.z) > .3f) continue; c++; log.Add($"INFO  點 {q} 法 {bn[i].normalized} 切 {((Vector3)bt[i]).normalized} w {bt[i].w} uv {buv[i].x:0.000},{buv[i].y:0.000}"); } }
+            for (int i = 0; i < bt.Length; i++) { if (bt[i].w > 0) w++; tn += Mathf.Abs(Vector3.Dot(bt[i], bn[i])); } log.Add($"INFO {r.name} 面 {tri.Length / 3} 反 {bad} 切線正 {w}/{bt.Length} 斜 {tn / Mathf.Max(1, bt.Length):0.000} 法線長 {bn.Average(q => q.magnitude):0.00} 點0 {bn[0]} {r.sharedMaterial.GetTexture("_BumpMap")}");
+        }
+        // 近照：四種毛色
+        rig.graze = 0; var big = new RenderTexture(1200, 900, 24) { antiAliasing = 4 }; cam.targetTexture = big; var four = new Texture2D(2400, 1800, TextureFormat.RGB24, false);
+        for (int i = 0; i < 4; i++)
+        {
+            var b2 = Art.Spawn(Horse.Coats[i], o, 0, null).transform; foreach (var lg in b2.GetComponentsInChildren<LODGroup>()) lg.ForceLOD(0); if (i == 2) Kit.Tack(b2, false); var g2 = new HorseRig(b2); body.gameObject.SetActive(false); for (int k = 0; k < 200; k++) g2.Gait(i == 1 ? 11 : i == 3 ? 1.5f : 0, dt, o + Vector3.up * 900);
+            cam.fieldOfView = i == 0 ? 16 : 24; cam.transform.position = o + (i == 0 ? new Vector3(3.2f, 1.9f, 4) : i == 3 ? new Vector3(-5, 1.8f, -4) : new Vector3(5.6f, 1.6f, 3)); cam.transform.LookAt(o + (i == 0 ? new Vector3(0, 1.6f, .9f) : new Vector3(0, 1.05f, .15f))); yield return new WaitForEndOfFrame(); cam.Render(); RenderTexture.active = big; four.ReadPixels(new Rect(0, 0, 1200, 900), i % 2 * 1200, (1 - i / 2) * 900); RenderTexture.active = null; Destroy(b2.gameObject); yield return null;
+        }
+        four.Apply(); File.WriteAllBytes(Path.Combine(dir, "gait4.jpg"), four.EncodeToJPG(90)); body.gameObject.SetActive(true);
+        sheet.Apply(); File.WriteAllBytes(Path.Combine(dir, "gait.png"), sheet.EncodeToPNG()); Destroy(cam.gameObject); Destroy(body.gameObject); Destroy(floor);
+        var t0 = System.Diagnostics.Stopwatch.StartNew(); var many = Art.Spawn("Horse", o, 0, null).transform; var r2 = new HorseRig(many); for (int i = 0; i < 6000; i++) r2.Gait(8, dt, o + Vector3.up * 900); log.Add($"INFO 100 匹馬每格 {t0.Elapsed.TotalMilliseconds / 60:0.00} 毫秒"); Destroy(many.gameObject);
+    }
+
     IEnumerator PartStable()      // 馬廄：房間價格、買馬、死後復活、吹哨、撿來的馬、野馬登記、配種、存檔
     {
         yield return W(.5f); HUD.Close(); World.Hour = 9; P.maxHp = P.hp = 1e6f; Site Near(int k) => World.Sites.Where(x => x.kind == SiteKind.Town && !Game.AtWar(Fac.Player, x.owner)).OrderBy(x => Flat(x.Pos, P.transform.position)).Skip(k).First(); var s = Near(0); var s2 = Near(1); Npc Keep() { var q = Actor.All.OfType<Npc>().FirstOrDefault(n => n.role == Role.Stable && n.site == s && !n.dead); if (q) return q; if (s.live) G.Unload(s); return Role1(s, Role.Stable); }
@@ -949,6 +983,16 @@ public class AutoTest : MonoBehaviour
             if (name == "南京") { P.Place(s.Pos + new Vector3(30, 26, 40)); P.TestLook(225, 24); yield return Shot("u7_big"); }
         }
         { var s = G_Site("瀋陽"); var way = Game.StairWay(s, Vector3.forward, Game.StairAt[0]); P.Teleport(way[3]); P.Place(way[1]); yield return W(.6f); bool alive = !P.dead; P.TestLook(180, 8); P.testWalk = true; float t1 = Time.time; while (Time.time - t1 < 4 && !P.dead) yield return null; P.testWalk = false; Check("不走石階掉下城牆會摔死", alive && P.dead, $"站著{alive} 倒下{P.dead} 高 {P.transform.position.y - s.Pos.y:0.0}"); yield return WaitDown(100); HUD.Close(); }
+        // 從石階中間掉下來只扣血
+        { var s = G_Site("瀋陽"); var way = Game.StairWay(s, Vector3.forward, Game.StairAt[0]); P.maxHp = P.hp = 150; var mid = Vector3.Lerp(way[2], way[3], .42f); P.Teleport(way[3]); P.Place(mid + Vector3.up * .3f); yield return W(.5f); float y0 = P.transform.position.y - s.Pos.y, hp0 = P.hp; P.TestLook(180, 8); P.testWalk = true; float t1 = Time.time; while (Time.time - t1 < 3 && P.hp >= hp0) yield return null; P.testWalk = false; yield return W(.2f); Check("從石階中間掉下來只扣血", !P.dead && P.hp < hp0 - 5, $"高 {y0:0.0} 體力 {hp0:0}→{P.hp:0}"); P.maxHp = P.hp = 1e6f; }
+        // 弟兄跟著上城牆、跟著下來
+        {
+            var s = G_Site("瀋陽"); G.StopBattle(); var way = Game.StairWay(s, Vector3.forward, Game.StairAt[0]); P.Teleport(way[3]); for (int i = 0; i < 10; i++) G.Recruit(Fac.Zhi, i < 3 ? 1 : 0); G.money = 99999; int riders = G.party.Count(n => n.Mounted); World.Hour = 10; G.order = Game.Follow; foreach (var n in G.party) { n.JumpTo(P.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-6f, -2f))); n.hp = n.maxHp = 1e5f; } var guns = G.party.ToList(); yield return W(1); P.Place(Game.TopPoint(s, Vector3.forward, 17) - Vector3.forward * .8f); HUD.ClearLog();
+            Time.timeScale = 3; float t1 = Time.time; while (Time.time - t1 < 45 && guns.Count(n => n.onWall && !n.Climbing) < 10) yield return null; int up = guns.Count(n => n.onWall && !n.Climbing); Check("弟兄跟著上城牆", up >= 9, $"{up}/10 花 {Time.time - t1:0} 秒 " + string.Join("；", guns.Where(n => !n.onWall).Select(n => n.Doing))); Time.timeScale = 1; P.TestLook(60, 12); yield return Shot("v_wall");
+            var foe = Npc.Make("Bandit", Fac.Bandit, World.At(s.c.x + 17, s.c.y + s.half + 22), Weapon.Rifle); foe.hp = foe.maxHp = 3000; float t2 = Time.time; Time.timeScale = 2; while (Time.time - t2 < 14 && foe && !foe.dead) yield return null; Check("弟兄在城牆上往下打", !foe || foe.dead || foe.hp < 2900, foe ? $"剩 {foe.hp:0}" : ""); if (foe) Destroy(foe.gameObject);
+            P.Place(Game.TopPoint(s, Vector3.forward, 40) - Vector3.forward * .8f); t1 = Time.time; yield return W(16); float far = guns.Max(n => Flat(n.transform.position, P.transform.position)); Check("你沿著城牆走，弟兄也跟過來", far < 24, $"最遠 {far:0} 公尺");
+            P.Teleport(way[3] - Vector3.forward * 6); Time.timeScale = 3; t1 = Time.time; while (Time.time - t1 < 45 && guns.Any(n => n.onWall)) yield return null; yield return W(6); Check("騎兵下來又騎回馬上", guns.Count(n => n && n.Mounted) == riders, $"{guns.Count(n => n && n.Mounted)}/{riders}"); Check("你下來，弟兄也下來", guns.All(n => !n.onWall) && guns.Max(n => Flat(n.transform.position, P.transform.position)) < 30, $"還在牆上 {guns.Count(n => n.onWall)} 最遠 {guns.Max(n => Flat(n.transform.position, P.transform.position)):0}"); Time.timeScale = 1;
+        }
         for (int k = 0; k <= Game.SlotCount; k++) File.Delete(Game.SlotPath(k));
     }
 

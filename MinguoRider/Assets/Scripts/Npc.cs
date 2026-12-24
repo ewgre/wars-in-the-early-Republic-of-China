@@ -10,7 +10,7 @@ public partial class Npc : Actor
     public Role role; public Site site; public Vector3 home; public float wander = 8;
     public Vector3? march; public bool follower, squad, questTarget, angry, legend; public string title; public Site homeSite; public Hero hero;
     public Actor target;
-    NavMeshAgent ag; Rig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
+    NavMeshAgent ag; HorseRig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
     Renderer[] rends;
     public override bool Mounted => horse != null; protected override bool Reloading => reload > 0;
 
@@ -66,15 +66,15 @@ public partial class Npc : Actor
     {
         if (Mounted) { DestroyImmediate(horseBody.gameObject); horse = null; horseBody = null; seated = false; hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f; body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14; rends = GetComponentsInChildren<Renderer>(); }      // 馬留在城下
         if (w == null || w.kind != 2 || w.flame) { Equip(Weapon.Rifle); ammo = w.mag; rends = GetComponentsInChildren<Renderer>(); }
-        slot = k; march = null; target = null; postAt = p; postDir = face; if (!now) { posting = true; return; }
+        slot = k; march = null; target = null; wallSite = null; postAt = p; postDir = face; if (!now) { posting = true; return; }
         ag.baseOffset = 0; ag.enabled = false; transform.SetPositionAndRotation(p, Quaternion.LookRotation(face)); onWall = true; home = p;
     }
 
-    float Lateral(Vector3 p) => Vector3.Dot(p - Game.I.battleSite.Pos, Vector3.Cross(Vector3.up, postDir));
+    float Lateral(Vector3 p) => Vector3.Dot(p - PostSite.Pos, Vector3.Cross(Vector3.up, postDir));
     /// <summary>城門破了，走石階下來巷戰。</summary>
     public void Unpost(Vector3 dir, float delay)
     {
-        posting = false; target = null; if (!onWall) return; var way = Game.StairWay(Game.I.battleSite, postDir, Lateral(transform.position)); int from = climb.Count == 0 ? 0 : climb.Count > 3 ? 3 : climb.Count > 1 ? 1 : 0; climb.Clear(); for (int i = from; i < way.Length; i++) climb.Add(way[i]); climbWait = delay * 2; postAt = way[way.Length - 1]; home = postAt; down = true;
+        posting = false; target = null; if (!onWall) return; var way = Game.StairWay(PostSite, postDir, Lateral(transform.position)); int from = climb.Count == 0 ? 0 : climb.Count > 3 ? 3 : climb.Count > 1 ? 1 : 0; climb.Clear(); for (int i = from; i < way.Length; i++) climb.Add(way[i]); climbWait = delay * 2; postAt = way[way.Length - 1]; home = postAt; down = true;
     }
     bool down; public bool Climbing => climb.Count > 0;
 
@@ -83,15 +83,16 @@ public partial class Npc : Actor
         aiming = blocking = false; wind = -1; if ((climbWait -= dt) > 0) { Animate(0, dt); return; }
         var d = climb[0] - transform.position; float m = 3.8f * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
         if (climb.Count > 0) return; velocity = Vector3.zero;
-        if (down) { down = onWall = false; ag.enabled = true; if (World.OnNav(transform.position, 4, out var p)) ag.Warp(p); } else { home = postAt; transform.rotation = Quaternion.LookRotation(postDir); }
+        if (down) { down = onWall = false; wallSite = null; ag.enabled = true; if (World.OnNav(transform.position, 4, out var p)) ag.Warp(p); Saddle(); } else { home = postAt; transform.rotation = Quaternion.LookRotation(postDir); }
     }
 
     /// <summary>補上城牆：先跑到階底，再一級一級走上去。</summary>
     void GoPost()
     {
-        target = null; var s = Game.I.battleSite; if (s == null || !Game.I.Shut) { posting = false; return; } var way = Game.StairWay(s, postDir, Lateral(postAt)); var foot = way[way.Length - 1];
+        target = null; var s = PostSite; if (Crew ? !Game.I.WallSpot(this).HasValue || Game.I.rampSite != wallSite || Game.I.rampDir != postDir : s == null || !Game.I.Shut) { posting = false; wallSite = null; return; } if (Crew && Time.time - wallTry > 30) { posting = false; wallSite = null; wallBan = Time.time + 25; return; }      // 走不到石階就算了
+        var way = Game.StairWay(s, postDir, Lateral(postAt)); var foot = way[way.Length - 1];
         if (Flat2(foot - transform.position) > 2.2f) { Go(foot, 4.6f); return; }
-        posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); for (int i = way.Length - 1; i >= 0; i--) climb.Add(way[i]); climb.Add(postAt); climbWait = 0;
+        if (Crew && Mounted) Park(); posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); for (int i = way.Length - 1; i >= 0; i--) climb.Add(way[i]); climb.Add(postAt); climbWait = 0;
     }
     static float Flat2(Vector3 d) { d.y = 0; return d.magnitude; }
 
@@ -118,7 +119,7 @@ public partial class Npc : Actor
     {
         horseBody = Art.Spawn(coat, transform.position, transform.eulerAngles.y, transform).transform;
         Art.SetLayer(horseBody.gameObject, Art.ActorLayer);
-        horse = Rig.Horse(horseBody); horseHp = 130; seated = true;
+        horse = new HorseRig(horseBody); horseHp = 130; seated = true;
         hitbox.height = 2.7f; hitbox.center = Vector3.up * 1.35f; hitbox.radius = .5f;
         ag.radius = .7f; ag.acceleration = 7;
         body.localPosition = Vector3.up * .62f;
@@ -155,7 +156,7 @@ public partial class Npc : Actor
 
     protected override void Die(Actor from)
     {
-        if (Mounted) Unhorse(false);
+        if (Mounted) Unhorse(false); if (parked) { var q = parked.position; Destroy(parked.gameObject); parked = null; Horse.Make(q, 0, false).loose = true; }
         if (ag.enabled) ag.enabled = false;
         if (site != null) site.garrison.Remove(this);
         Game.I.OnKill(this, from);
@@ -197,7 +198,7 @@ public partial class Npc : Actor
 
     void Think()
     {
-        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; } if (SapperThink() || GunThink()) return;
+        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; } if (WallThink()) return; if (SapperThink() || GunThink()) return;
         var pl = Player.I;
         if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > (w != null && w.lob ? 170 : 110)) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
         if (captive > 0) { CaptiveThink(); return; }
@@ -231,6 +232,7 @@ public partial class Npc : Actor
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
         if (target) { errand = null; return; }
+        if (onWall && follower) return;
         if (errand)      // 清理戰場
         {
             var at = errand.transform.position; if (errand is Horse eh && (eh.owned || eh.rider || eh.dead || eh.led)) { errand = null; return; }
@@ -283,7 +285,7 @@ public partial class Npc : Actor
             Halt(); aiming = true;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= 1.7f; else if (High(target)) miss *= .6f;      // 居高臨下射得急，攻方有時間瞄準垛口
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f;      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload * reloadMul;
             return;
@@ -333,7 +335,7 @@ public partial class Npc : Actor
         if (Mounted)
         {
             bob = horse.Gait(spd, dt, transform.position);
-            horseBody.localPosition = Vector3.up * bob; body.localPosition = Vector3.up * (.62f + bob);
+            horseBody.localPosition = Vector3.zero; body.localPosition = Vector3.up * (.62f + bob);
         }
         Animate(Mounted ? 0 : spd, dt);
     }

@@ -120,6 +120,8 @@ public partial class Game
     /// <summary>城牆模型的 +x 在城內看是往左還是往右。</summary>
     public const int StairSide = -1;
 
+    /// <summary>在城牆頂上或石階上（離地兩公尺以上）。</summary>
+    public static bool ByRampart(Vector3 p) { foreach (var s in World.Sites) { if (s.kind != SiteKind.Town) continue; float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (Mathf.Abs(m - s.half) < 5.5f && p.y > s.Pos.y + 1.8f) return true; } return false; }
     /// <summary>站在城牆頂上（含垛口邊緣）。</summary>
     public static bool OnRampart(Vector3 p) { foreach (var s in World.Sites) { if (s.kind != SiteKind.Town) continue; float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (Mathf.Abs(m - s.half) < 4.5f && p.y > s.Pos.y + 3.2f) return true; } return false; }
 

@@ -276,12 +276,15 @@ public partial class Player : Actor
         CameraTick();
     }
 
-    Vector3 ledge; bool high;
-    /// <summary>沒走石階、直接從城牆上掉下來就摔死；騎著馬也一樣。</summary>
+    Vector3 ledge; bool high; float peak = -999; const float FallSafe = 2, FallDead = 5;
+    /// <summary>沒走石階、直接從城牆上掉下來：從牆頂掉到地上剛好摔死，從石階中間掉下來只扣血，兩公尺以內沒事；騎著馬也一樣。</summary>
     public void FallCheck(Vector3 p, bool ground)
     {
-        if (!ground) return; if (high && ledge.y - p.y > 3.2f && (ledge - p).magnitude < 25) { high = false; ledge = p; var h = horse; if (h) { Dismount(false); h.Damage(9999, null); } HUD.Toast("從城牆上摔了下來……"); hp = Mathf.Min(hp, 1); Damage(9999, null, Chest, Vector3.down); return; }
-        ledge = p; high = Game.OnRampart(p);
+        if (!ground) { peak = Mathf.Max(peak, p.y); return; }
+        float fall = Mathf.Max(peak, ledge.y) - p.y; bool hurt = high && fall > FallSafe && (ledge - p).magnitude < 25; peak = p.y; ledge = p; high = Game.ByRampart(p); if (!hurt) return;
+        float f = (fall - FallSafe) / (FallDead - FallSafe); var h = horse;
+        if (f >= 1) { if (h) { Dismount(false); h.Damage(9999, null); } HUD.Toast("從城牆上摔了下來……"); hp = Mathf.Min(hp, 1); Damage(9999, null, Chest, Vector3.down); return; }
+        hurtAt = Time.time; Sfx.Play("hit", p, .8f); if (h) h.Damage(h.maxHp * f, null); hp -= maxHp * f; HUD.Toast(hp > 0 ? "摔了一下，受了傷" : "從城牆上摔了下來……"); if (hp <= 0) { hp = 1; Damage(9999, null, Chest, Vector3.down); }
     }
 
     void Walk(float x, float z, bool shift, bool jump, float dt)

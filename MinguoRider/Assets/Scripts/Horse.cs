@@ -10,9 +10,9 @@ public class Horse : MonoBehaviour
     /// <summary>steed 是能力；登記過（id > 0）才是資產。lent：別人的馬，只能暫時騎。tamed：騎上過的野馬。young：還不能騎的小馬。</summary>
     public Steed steed; public bool lent, tamed, young; public int coat; public bool Wild => steed != null && steed.id == 0; public bool Mine => owned && !dead && (steed == null || steed.state == Steed.Out);
     float called = -1, fright, roam, calmTill, lag; Vector3 lastAt;
-    CharacterController cc; Rig rig; Transform body; float vy, deadT, bob;
+    CharacterController cc; HorseRig rig; Transform body; float vy, deadT, bob;
     public Vector3 Velocity => transform.forward * speed;
-    public Vector3 Seat => body.position + transform.up * .62f;
+    public Vector3 Seat => body.position + transform.up * (.62f + bob);
 
     public static readonly string[] Coats = { "Horse", "HorseBlack", "HorseGold", "HorseWhite" };
     public static string AnyCoat => Coats[Random.Range(0, 4)]; public Site site;
@@ -25,7 +25,7 @@ public class Horse : MonoBehaviour
         h.owned = owned; h.steed = steed; h.coat = steed?.coat ?? Random.Range(0, 4);
         h.body = Art.Spawn(Coats[h.coat], go.transform.position, yaw, go.transform).transform;
         Art.SetLayer(go, Art.VehicleLayer);
-        h.rig = Rig.Horse(h.body);
+        h.rig = new HorseRig(h.body);
         h.cc = go.AddComponent<CharacterController>();
         h.cc.radius = .55f; h.cc.height = 2.1f; h.cc.center = Vector3.up * 1.13f; h.cc.slopeLimit = 48; h.cc.stepOffset = .5f;
         h.Fit(); if (owned) h.hp = h.maxHp; All.Add(h);
@@ -140,10 +140,10 @@ public class Horse : MonoBehaviour
             if (m.magnitude / dt < Mathf.Abs(speed) * .35f) speed = Mathf.MoveTowards(speed, 0, dt * 30);
         }
         float b = rig.Gait(speed, dt, transform.position);
-        bob = Mathf.Lerp(bob, b, dt * 20);
+        bob = b;
         var f = transform.forward * 1.1f;
         float slope = Mathf.Atan2(World.Ground(transform.position - f) - World.Ground(transform.position + f), 2.2f) * Mathf.Rad2Deg;
         body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(cc.isGrounded ? Mathf.Clamp(slope, -30, 30) : -vy * 1.5f, 0, 0), dt * 8);
-        body.localPosition = Vector3.up * bob;
+        body.localPosition = Vector3.zero; rig.graze = Wild && speed < .1f && Time.time % 23 > 6 ? 1 : 0;
     }
 }

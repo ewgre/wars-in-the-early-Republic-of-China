@@ -39,11 +39,12 @@ public static class Kit
         }
         var n = Object.Instantiate(m); n.name = m.name + "Bare"; n.SetTriangles(keep, 0); n.UploadMeshData(true); return n;
     }
-    public static void Tack(Transform body, bool on) { foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true)) for (int i = 0; i < 3; i++) if (r.name == "Skin" + i) r.sharedMesh = on ? horse[i] : bare[i]; }
+    public static void Tack(Transform body, bool on) { if (Fine) { foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name.StartsWith("Tack")) r.gameObject.SetActive(on); return; } foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true)) for (int i = 0; i < 3; i++) if (r.name == "Skin" + i) r.sharedMesh = on ? horse[i] : bare[i]; }
     static readonly Mesh[] bare = new Mesh[3]; static Mesh[] horse; static readonly string[] HorseBone = { "Body", "Neck", "HeadH", "Tail", "LegFL", "CannonFL", "LegFR", "CannonFR", "LegHL", "CannonHL", "LegHR", "CannonHR" };
     /// <summary>高級的馬：骨架沿用原本的關節，外皮是一整張會跟著彎的網格；比重存在第二、三組 UV。</summary>
     public static GameObject Horse(string coat, Vector3 pos, float yaw, Transform parent)
     {
+        if (Fine) return FineHorse(coat, pos, yaw, parent);
         var w = new GameObject(coat); var old = Object.Instantiate(Resources.Load<GameObject>("Models/" + coat), w.transform); old.name = "Mesh"; var bones = HorseBone.Select(n => Art.Find(old.transform, n)).ToArray(); foreach (var r in old.GetComponentsInChildren<MeshRenderer>()) { Object.DestroyImmediate(r.GetComponent<MeshFilter>()); Object.DestroyImmediate(r); }
         if (horse == null)
         {
@@ -59,6 +60,37 @@ public static class Kit
             var g = new GameObject("Skin" + i); g.transform.SetParent(w.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = horse[i]; r.bones = bones; r.rootBone = bones[0]; r.sharedMaterial = mat; r.quality = i == 2 ? SkinQuality.Bone1 : SkinQuality.Bone2; r.updateWhenOffscreen = false;
             var inv = bones[0].worldToLocalMatrix; var bd = new Bounds(inv.MultiplyPoint3x4(new Vector3(0, 1.1f, .2f)), Vector3.zero); for (int k = 0; k < 8; k++) bd.Encapsulate(inv.MultiplyPoint3x4(new Vector3((k & 1) == 0 ? -.7f : .7f, (k & 2) == 0 ? -.1f : 2.6f, (k & 4) == 0 ? -1.5f : 2.1f))); r.localBounds = bd; lods[i] = new LOD(new[] { .28f, .09f, .006f }[i], new Renderer[] { r });
         }
+        var lg = w.AddComponent<LODGroup>(); lg.SetLODs(lods); lg.localReferencePoint = new Vector3(0, 1.1f, .2f); lg.size = 2.6f; w.transform.SetParent(parent, false); w.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return w;
+    }
+
+    // ---- 更高階的馬（blender/hd2_horse*.py）：檔案只放在電腦上，沒有的時候自動用上面那一匹
+    static GameObject finePrefab; static int fineState; static bool Fine { get { if (fineState == 0) { finePrefab = Web.On ? null : Resources.Load<GameObject>("HD2/Horse/HorseX"); fineState = finePrefab ? 1 : 2; } return fineState == 1; } }
+    static Mesh[] fine; static Vector3 J(float x, float y, float z) => new Vector3(-x, z, -y);      // Blender 的座標換成 Unity 的
+    static readonly (string n, Vector3 at)[] FineBone = FineBones();
+    static (string, Vector3)[] FineBones()
+    {
+        var l = new List<(string, Vector3)> { ("Body", J(0, 0, 1.2f)), ("Loin", J(0, .36f, 1.3f)), ("Neck", J(0, -.52f, 1.27f)), ("Neck2", J(0, -.8f, 1.6f)), ("HeadH", J(0, -1, 1.845f)), ("EarL", J(.04f, -1.1f, 1.94f)), ("EarR", J(-.04f, -1.1f, 1.94f)), ("Tail", J(0, .865f, 1.385f)), ("Tail2", J(0, 1, 1.1f)), ("Tail3", J(0, 1.01f, .8f)) };
+        foreach (var id in new[] { "FL", "FR", "HL", "HR" }) { float s = id[1] == 'L' ? 1 : -1; bool f = id[0] == 'F'; l.Add(("Upper" + id, f ? J(.14f * s, -.42f, 1.42f) : J(.13f * s, .5f, 1.32f))); l.Add(("Leg" + id, f ? J(.155f * s, -.44f, .93f) : J(.17f * s, .33f, .96f))); l.Add(("Cannon" + id, f ? J(.139f * s, -.474f, .5f) : J(.14f * s, .67f, .575f))); l.Add(("Hoof" + id, f ? J(.135f * s, -.47f, .165f) : J(.135f * s, .645f, .17f))); }
+        return l.ToArray();
+    }
+    static Material FineMat(string key, string h, string albedo) { if (mats.TryGetValue(key, out var m) && m) return m; m = mats[key] = new Material(Resources.Load<Shader>("Shaders/Uniform")) { name = key, enableInstancing = true, mainTexture = Resources.Load<Texture>(albedo) }; m.SetTexture("_BumpMap", Resources.Load<Texture>(h + "_N")); m.SetTexture("_Pbr", Resources.Load<Texture>(h + "_M")); return m; }
+    static GameObject FineHorse(string coat, Vector3 pos, float yaw, Transform parent)
+    {
+        var w = new GameObject(coat); var bones = FineBone.Select(b => { var t = new GameObject(b.n).transform; t.SetParent(w.transform, false); t.localPosition = b.at; return t; }).ToArray(); string[] part = { "Skin", "Tack" };
+        if (fine == null)
+        {
+            var src = Object.Instantiate(finePrefab, w.transform); var fs = src.GetComponentsInChildren<MeshFilter>(); fine = Enumerable.Range(0, 6).Select(i =>
+            {
+                var f = fs.First(x => x.name == part[i / 3] + i % 3); var m = Object.Instantiate(f.sharedMesh); m.name = "Horse" + part[i / 3] + i % 3; var u = new List<Vector2>[4]; for (int k = 0; k < 4; k++) m.GetUVs(k + 1, u[k] = new List<Vector2>()); int I(int k, int v) => Mathf.RoundToInt(u[k][v].x);
+                m.boneWeights = Enumerable.Range(0, m.vertexCount).Select(v => new BoneWeight { boneIndex0 = I(0, v), weight0 = u[0][v].y, boneIndex1 = I(1, v), weight1 = u[1][v].y, boneIndex2 = I(2, v), weight2 = u[2][v].y, boneIndex3 = I(3, v), weight3 = u[3][v].y }).ToArray();
+                m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); for (int k = 1; k < 5; k++) m.SetUVs(k, (List<Vector2>)null); m.UploadMeshData(true); return m;
+            }).ToArray(); Object.DestroyImmediate(src);
+        }
+        var hide = FineMat("HorseX" + coat, "HD2/Horse/HorseX", "HD2/Horse/HorseX" + coat.Substring(5) + "_A"); var lods = new LOD[3];
+        for (int i = 0; i < 3; i++) lods[i] = new LOD(new[] { .24f, .08f, .006f }[i], Enumerable.Range(0, 2).Select(k =>
+        {
+            var g = new GameObject(part[k] + i); g.transform.SetParent(w.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = fine[k * 3 + i]; r.bones = bones; r.rootBone = bones[0]; r.sharedMaterial = k == 0 ? hide : Mat("Horse"); r.quality = i == 0 ? SkinQuality.Bone4 : i == 1 ? SkinQuality.Bone2 : SkinQuality.Bone1; r.updateWhenOffscreen = false; r.localBounds = new Bounds(new Vector3(0, -.1f, .15f), new Vector3(1.6f, 2.9f, 3.8f)); return (Renderer)r;
+        }).ToArray());
         var lg = w.AddComponent<LODGroup>(); lg.SetLODs(lods); lg.localReferencePoint = new Vector3(0, 1.1f, .2f); lg.size = 2.6f; w.transform.SetParent(parent, false); w.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return w;
     }
 

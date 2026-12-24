@@ -20,3 +20,8 @@ __pycache__/
 /MinguoRider/Assets/Resources/Web/map.png*
 /MinguoRider/Assets/Resources/Web/shore.bytes*
 /MinguoRider/Assets/Resources/Web/prov.bytes*
+
+# 高階模型先只留在自己的電腦，不公開
+/MinguoRider/Assets/Resources/HD2/Horse/
+/MinguoRider/Assets/Resources/HD2/Horse.meta
+/blender/hd2_horse*.py
