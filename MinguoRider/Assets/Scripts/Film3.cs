@@ -15,8 +15,8 @@ public partial class Film
         void Bombs(float t, float every) { if (t > bang) { bang = t + Random.Range(every * .6f, every * 1.4f); Bang(G0(c + al * Random.Range(-24f, 24f) + ax * Random.Range(-9f, 9f), .3f), 4, 25); } }
         var s0 = d.slots[0].OrderBy(q => Mathf.Abs(Vector3.Dot(q - c, al) + 6)).First();
         yield return Roll("8d_trench", 6, t => { float k = S(-.5f, 6, t); g.whistle = 999; Look(s0 + al * (8 - k * 3) + ax * 2.6f + Up(2.5f), s0 - al * 7 - ax * 1 + Up(.9f), 50, Mathf.Sin(t * 8) * .2f); Bombs(t, 1.1f); });
-        G.Whistle(1); bang = .4f;
-        yield return Roll("8e_over", 6, t => { float k = S(0, 6, t); var fr = g.ub.Where(n => n && !n.dead && n.over).Select(n => n.transform.position).ToList(); var fc = fr.Count > 0 ? fr.Aggregate((x, y) => x + y) / fr.Count : c - ax * 12; if (t < .03f) z1 = fc; z1 = Vector3.Lerp(z1, fc, .05f); Look(H(z1 + al * (10 - k * 4) + ax * (8 - k * 2), 1.5f + k * .5f), H(z1, 1.1f), 48, Mathf.Sin(t * 9) * .3f); Bombs(t, .9f); });
+        G.Whistle(1); bang = .4f; Npc lead = null; z1 = default; yield return Wait(.5f);
+        yield return Roll("8e_over", 6, t => { float k = S(0, 6, t); if (!lead || lead.dead) lead = g.ub.Where(n => n && !n.dead && n.over && !n.Mounted).OrderBy(n => Mathf.Abs(Vector3.Dot(n.transform.position - c, al))).FirstOrDefault(); if (lead) z1 = t < .03f || z1 == default ? lead.transform.position : Vector3.Lerp(z1, lead.transform.position, .12f); Look(H(z1 + ax * (7.5f - k) + al * (3.5f - k * 2), 1.5f + k * .5f), H(z1, 1.1f), 50, Mathf.Sin(t * 9) * .3f); Bombs(t, .9f); });
         G.Whistle(0); bang = .2f;
         yield return Roll("8f_high", 6, t => { float k = S(-1, 6, t); Look(H(c + al * (34 - k * 14) + ax * (4 - k * 8), 17 - k * 5), H(c - al * 4, 0), 48); Bombs(t, .8f); });
     }
@@ -30,7 +30,7 @@ public partial class Film
     {
         World.Hour = 15.6f; var o = AutoTest.Wild(60, 200); Game.SetWarPublic(Fac.Player, Fac.Bandit); P.Teleport(o); yield return Wait(.5f); Drop(n => n.site == null); Dress(); P.TestLook(0, 5); Men(14, Fac.Zhi, o + new Vector3(0, 0, -4), 7); G.order = Game.Charge; for (int i = 0; i < 22; i++) { var n = Npc.Make("Bandit", Fac.Bandit, World.At(o.x + (i % 11 - 5) * 2.4f, o.z + 24 + i / 11 * 3), i % 2 == 0 ? Weapon.Rifle : Weapon.Dadao); n.maxHp = n.hp = 400; } yield return Wait(1.4f);
         bool fell = false; Vector3 eye = o + new Vector3(4, 0, 4.5f), aim = P.transform.position;
-        yield return Roll("1r_rescue", 7, t => { if (!fell && t > .8f) { fell = true; P.Unsafe(); P.maxHp = P.hp = 1; P.Damage(9999, Actor.All.OfType<Npc>().First(n => n.fac == Fac.Bandit && !n.dead), P.Chest, Vector3.forward); } var to = G.Carried ? G.carrier.transform.position : P.transform.position; aim = Vector3.Lerp(aim, to, .08f); eye = Vector3.Lerp(eye, aim + new Vector3(3.8f, 0, -3.8f), t > 1.5f ? .06f : 0); Look(H(eye, 1.7f), aim + Up(1.1f), 46, Mathf.Sin(t * 8) * .25f); });
+        yield return Roll("1r_rescue", 7, t => { if (!fell && t > .8f) { fell = true; P.Unsafe(); P.maxHp = P.hp = 1; P.Damage(9999, Actor.All.OfType<Npc>().First(n => n.fac == Fac.Bandit && !n.dead), P.Chest, Vector3.forward); } var to = G.Carried ? G.carrier.transform.position : P.transform.position; aim = Vector3.Lerp(aim, to, .08f); eye = Vector3.Lerp(eye, aim + new Vector3(5.2f, 0, -5.2f), t > 1.5f ? .06f : 0); Look(H(eye, 2.3f), aim + Up(1.1f), 46, Mathf.Sin(t * 8) * .25f); });
         G.Revive();
     }
 }

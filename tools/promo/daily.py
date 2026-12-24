@@ -3,9 +3,9 @@ import sys,os,glob,csv,json,subprocess as sp,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC,MUSIC,OUT=[os.path.abspath(x) for x in sys.argv[1:4]]; pick=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else range(1,11)
 s=open(f'{HERE}/edit.py',encoding='utf-8').read(); sys.argv=['edit','tall']; g=globals()
-exec(s[:s.index("F=r'C:")].split("SEG=[")[0].replace("SRC=os.path.join","_S=os.path.join").replace("os.makedirs(T,exist_ok=True);","")); exec(s[s.index("F=r'C:"):s.index("def cap(")]); GR=[l for l in s.split('\n') if l.startswith('GR=')][0]; exec(GR)
+exec(s[:s.index("\nF=r'C:")].split("SEG=[")[0].replace("SRC=os.path.join","_S=os.path.join").replace("os.makedirs(T,exist_ok=True);","")); exec(s[s.index("\nF=r'C:"):s.index("def cap(")]); GR=[l for l in s.split('\n') if l.startswith('GR=')][0]; exec(GR)
 snd=s[s.index("src=open("):s.index("t0=0; count={}")]
-SERIES='每天都發布一小段遊戲實機影片，直到 Steam 上架'
+SERIES='每天發布一點實機影片，直到上架 Steam'
 # 和遊戲同一套真實錄音（CC0，見 docs/素材來源.md）
 def sfx(ns):
     D=os.path.join(os.path.dirname(os.path.dirname(HERE)),'MinguoRider','Assets','Resources','Sfx',''); SR_=ns['SR']
@@ -18,10 +18,12 @@ def sfx(ns):
         while i<n: m=min(len(s),n-i); q[i:i+m]+=s[:m]; i+=int(len(s)*.8)
         return y+q
     ns['crowd']=crowd; ns['engine']=lambda d,f0=31: lv(np.resize(raw('engine',f0/31),int(d*SR_)),.09)
+# 介面畫面只留選單那一塊：(寬, 左邊起點)，占整個畫面的比例
+CROP={'4u_buy':(.52,.24),'4u_breed':(.52,.24),'5u_wanted':(.62,.19),'6u_trade':(.80,.09),'7u_party':(.76,.12),'7u_board':(.76,.12),'8u_talks':(.52,.24),'8u_works':(.52,.24),'0u_map':(.70,.15),'0u_face':(.86,.14)}
 # 小節數（一小節 2.4 秒）, 鏡頭, 從第幾秒開始, 字幕, 英文
 EP=json.load(open(f'{HERE}/daily.json',encoding='utf-8'))
 def tag(no):
-    def go(d): t=f'第 {no} 天　{SERIES}'; f=fit(t,38,W*.86,1,800); w=width(f,t,1); d.rounded_rectangle((W/2-w/2-26,150,W/2+w/2+26,222),8,fill=(150,24,22,225)); line(d,W/2,200,t,f,WHITE,1)
+    def go(d): t=f'{SERIES}　Day {no}'; f=fit(t,38,W*.86,1,800); w=width(f,t,1); d.rounded_rectangle((W/2-w/2-26,150,W/2+w/2+26,222),8,fill=(150,24,22,225)); line(d,W/2,200,t,f,WHITE,1)
     im=Image.new('RGBA',(W,H)); go(ImageDraw.Draw(im)); return im
 def cap(zh,en,hook):
     y=H*(.30 if hook else .775)
@@ -41,7 +43,7 @@ def make(e):
     def one(i):
         bars,clip,ss,zh,en=segs[i]; last=i==len(segs)-1; d=bars*BAR; fr=round(d*60); o=f'{T}/s{i:02}.mp4'; ui=clip[1]=='u'; caps=[]
         cmd=[FF,'-y','-loglevel','error','-ss',str(ss),'-t',str(d+.2),'-i',find(clip,'.mp4')]
-        fc=f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,split[a][b];[a]crop=ih*0.5625:ih,scale=270:480,boxblur=14:2,scale=1080:1920,eq=brightness=-.16[bg];[b]crop={'iw*%s:ih:iw*%s:0'%tuple(e['crop'][clip]) if clip in e.get('crop',{}) else 'iw:ih:0:0'},scale=1080:-2:flags=lanczos,unsharp=5:5:.4[fg];[bg][fg]overlay=0:(H-h)/2" if ui else f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,{GR}"
+        fc=f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,split[a][b];[a]crop=ih*0.5625:ih,scale=270:480,boxblur=14:2,scale=1080:1920,eq=brightness=-.16[bg];[b]crop={'iw*%s:ih:iw*%s:0'%CROP.get(clip,(1,0))},scale=1080:-2:flags=lanczos,unsharp=5:5:.4[fg];[bg][fg]overlay=0:(H-h)/2" if ui else f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,{GR}"
         fc+=(',fade=t=in:st=0:d=0.12:color=white' if i and e.get('hard') else '')+(f',fade=t=out:st={d-.7}:d=0.7' if last else '')+'[v]'
         if zh: caps.append((cap(zh,en,i==0),0 if i==0 else .1,d-.02))
         if last: caps=[(end(no,e['next']),.15,d+1)]
