@@ -1,4 +1,4 @@
-// 首頁和遊玩頁共用：語言、直接下載 Windows 版、贊助視窗。246012607 和 6 由 pack.ps1 填。
+// 首頁和遊玩頁共用：語言、直接下載 Windows 版、贊助視窗。246022531 和 6 由 pack.ps1 填。
 // 贊助：把自己的收款網址填在這裡（例如 Ko-fi、綠界、PayPal.Me），網站和網頁版遊戲裡就會出現贊助按鈕；空的就全部隱藏。
 const SUPPORT_URL='';
 const TEXT={
@@ -44,7 +44,7 @@ Object.assign(TEXT.cn,{name:'简体中文',title:'民国乱世',tag:'民国十�
  pc:'WASD 移动，鼠标转视角，左键攻击，F 互动，Esc 菜单。',ph:'左边拖动移动，右边滑动转视角，按钮攻击。',turn:'请把手机横过来玩',nogl:'这个浏览器不支持 WebGL 2，请更新浏览器，或改用 Chrome、Edge、Safari。',first:'第一次要下载约 {0} MB，之后再开会快很多。',wifi:'建议用 Wi-Fi。',load:'下载中 {0}%',map:'正在铺开中国大地图，大约十几秒……',again:'再试一次',fail:'没有顺利打开。请检查网络后再试一次。',
  sup:'赞助开发',sh:'让这片乱世，继续长大。',sp:'每一座城、每一次更新，都要花时间慢慢做。你的赞助会用在游戏开发。',sb:'前往赞助',sn:'自由金额・单次赞助・付款由外部平台处理',st:'谢谢你来玩。不赞助也能玩到全部内容。',close:'关闭'});
 
-const DL_SIZE=246012607,DL_COUNT=6,BASE=document.currentScript.src.replace(/site\.js.*$/,'');
+const DL_SIZE=246022531,DL_COUNT=6,BASE=document.currentScript.src.replace(/site\.js.*$/,'');
 let langId=(()=>{const w=(new URLSearchParams(location.search).get('lang')||(()=>{try{return localStorage.getItem('minguo-lang')}catch(e){}})()||navigator.language||'en').toLowerCase();
   if(TEXT[w])return w;if(w.startsWith('zh'))return /cn|hans|sg/.test(w)?'cn':'tw';return Object.keys(TEXT).find(k=>w.startsWith(k))||'en'})();
 const t=(k,...a)=>a.reduce((s,v,i)=>s.replace('{'+i+'}',v),TEXT[langId][k]||TEXT.en[k]);
