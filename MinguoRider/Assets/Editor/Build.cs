@@ -7,9 +7,10 @@ using UnityEngine;
 /// <summary>Blender 模型匯入設定。</summary>
 public class ModelImport : AssetPostprocessor
 {
+    bool Troop => assetPath.Contains("/HD2/Soldier/");
     void OnPreprocessTexture()
     {
-        if (assetPath.Contains("/Resources/HD2/")) { Modern(); return; }
+        if (assetPath.Contains("/Resources/HD2/")) { Modern(); if (Troop) { var q = (TextureImporter)assetImporter; if (assetPath.EndsWith("_N.png")) q.textureType = TextureImporterType.NormalMap; if (assetPath.EndsWith("_M.png") || assetPath.EndsWith("_C.png")) q.sRGBTexture = false; } return; }
         if (!assetPath.Contains("/Resources/HD/")) return;
         var t = (TextureImporter)assetImporter; bool web = context.selectedBuildTarget == BuildTarget.WebGL; t.maxTextureSize = web ? assetPath.Contains("/Kit/") ? 512 : 1024 : 2048; t.anisoLevel = web ? 2 : 8; t.mipmapEnabled = true;
         if (assetPath.EndsWith("_N.png")) t.textureType = TextureImporterType.NormalMap;
@@ -27,7 +28,7 @@ public class ModelImport : AssetPostprocessor
     }
     void OnPreprocessAnimation()
     {
-        if (!assetPath.Contains("/Resources/HD/")) return;
+        if (!assetPath.Contains("/Resources/HD/") && !Troop) return;
         var m = (ModelImporter)assetImporter; var cs = m.defaultClipAnimations;
         foreach (var c in cs)
         {
@@ -40,7 +41,7 @@ public class ModelImport : AssetPostprocessor
     void OnPreprocessModel()
     {
         if (context.selectedBuildTarget == BuildTarget.WebGL) { var wm = (ModelImporter)assetImporter; wm.meshCompression = ModelImporterMeshCompression.Medium; wm.importBlendShapeNormals = ModelImporterNormals.None; }
-        if (assetPath.Contains("/Resources/HD/"))
+        if (assetPath.Contains("/Resources/HD/") || Troop)
         {
             if (assetPath.Contains("/Kit/") || assetPath.EndsWith("Walls.fbx") || assetPath.EndsWith("Hats.fbx")) { var s = (ModelImporter)assetImporter; s.animationType = ModelImporterAnimationType.None; s.importAnimation = false; s.materialImportMode = ModelImporterMaterialImportMode.None; s.preserveHierarchy = true; s.isReadable = assetPath.EndsWith("Hats.fbx") || assetPath.Contains("/Kit/Horse"); s.importCameras = s.importLights = false; s.importTangents = ModelImporterTangents.CalculateMikk; return; }
             var h = (ModelImporter)assetImporter; h.animationType = ModelImporterAnimationType.Legacy; h.importAnimation = true; h.materialImportMode = ModelImporterMaterialImportMode.None; h.isReadable = true;

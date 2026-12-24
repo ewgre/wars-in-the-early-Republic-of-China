@@ -20,6 +20,12 @@ public partial class Film
         G.Whistle(0); bang = .2f;
         yield return Roll("8f_high", 6, t => { float k = S(-1, 6, t); Look(H(c + al * (34 - k * 14) + ax * (4 - k * 8), 17 - k * 5), H(c - al * 4, 0), 48); Bombs(t, .8f); });
     }
+    /// <summary>士兵定裝照：檢查模型用。</summary>
+    IEnumerator Model()
+    {
+        World.Hour = 9; var o = AutoTest.Wild(60, 200); P.Teleport(o - Vector3.forward * 15); yield return Wait(.6f); Drop(n => n.site == null); Hide(true); var fs = new[] { Fac.Zhi, Fac.Feng, Fac.Japan, Fac.Nra, Fac.Red, Fac.Wan, Fac.Yue }; for (int i = 0; i < 7; i++) { var tr = Trooper.Spawn(World.At(o.x + (i - 3) * .95f, o.z), i == 4 ? 150 : 0, (int)fs[i], fs[i]); tr.ShowRifle(true); tr.Freeze(i == 2 ? "Aim" : "Idle", .3f); } yield return Wait(.6f);
+        yield return Roll("m1", .4f, t => Look(H(o + new Vector3(0, 0, 5), 1.3f), H(o, .95f), 42)); yield return Roll("m2", .4f, t => Look(H(o + new Vector3(-.35f, 0, 1.1f), 1.62f), H(o, 1.5f), 34)); yield return Roll("m3", .4f, t => Look(H(o + new Vector3(2.3f, 0, 2.1f), 1.35f), H(o + new Vector3(.95f, 0, 0), 1.05f), 40)); yield return Roll("m4", .4f, t => Look(H(o + new Vector3(0, 0, -2.6f), 1.5f), H(o, 1), 44));
+    }
     IEnumerator E1r()
     {
         World.Hour = 15.6f; var o = AutoTest.Wild(60, 200); Game.SetWarPublic(Fac.Player, Fac.Bandit); P.Teleport(o); yield return Wait(.5f); Drop(n => n.site == null); Dress(); P.TestLook(0, 5); Men(14, Fac.Zhi, o + new Vector3(0, 0, -4), 7); G.order = Game.Charge; for (int i = 0; i < 22; i++) { var n = Npc.Make("Bandit", Fac.Bandit, World.At(o.x + (i % 11 - 5) * 2.4f, o.z + 24 + i / 11 * 3), i % 2 == 0 ? Weapon.Rifle : Weapon.Dadao); n.maxHp = n.hp = 400; } yield return Wait(1.4f);

@@ -73,7 +73,8 @@ public partial class Game
             if (Random.value < .45f) { if (g.rb > 0) g.rb = Mathf.Max(0, g.rb - hit); else if (g.site != null && (g.site.troops > 0 || !GuardHolds(g.site))) g.site.troops--; }
         }
         if (Mathf.Min(g.own ? 99 : g.Na, g.Nb) <= 3) g.tail++;      // 打到其中一邊輸光；殘兵卡在找不到的地方時，拖久了才判定
-        if (g.Nb <= 0 || g.tail > 90 && g.Nb <= 3) FinishBattle(g, 0); else if (g.Na <= 0 || !g.own && g.tail > 90 && g.Na <= 3) FinishBattle(g, 1); else if (g.t > (g.hard ? 1800 : 1400 + g.size * 500)) FinishBattle(g, g.Na > g.Nb ? 0 : 1);
+        int hold = Mathf.Max(g.Na, g.Nb) >= 8 ? 30 : 90;      // 人數懸殊就不必陪最後幾個人耗
+        if (g.Nb <= 0 || g.tail > hold && g.Nb <= 3) FinishBattle(g, 0); else if (g.Na <= 0 || !g.own && g.tail > hold && g.Na <= 3) FinishBattle(g, 1); else if (g.t > (g.hard ? 1800 : 1400 + g.size * 500)) FinishBattle(g, g.Na > g.Nb ? 0 : 1);
     }
 
     /// <summary>測試用：不等時間，馬上安排下一場。</summary>

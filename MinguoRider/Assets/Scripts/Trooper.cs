@@ -6,8 +6,9 @@ using UnityEngine;
 public class Trooper : MonoBehaviour
 {
     static GameObject prefab; static Material brow; static Mesh[] hats, far, badges; static readonly Dictionary<Mesh, Mesh> noGun = new Dictionary<Mesh, Mesh>();
+    static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
     static Quaternion longRot, shortRot; static Vector3 shortPos;
-    Animation anim; string now, up; readonly Dictionary<string, AnimationState> st = new Dictionary<string, AnimationState>(); SkinnedMeshRenderer[] skin; Mesh[] full; Transform head, spine; Renderer hatR, farR, badgeR; float pitch, shotT = -9;
+    int face; Animation anim; string now, up; readonly Dictionary<string, AnimationState> st = new Dictionary<string, AnimationState>(); SkinnedMeshRenderer[] skin; Mesh[] full; Transform head, spine; Renderer hatR, farR, badgeR; float pitch, shotT = -9;
     public Transform LongGrip, ShortGrip, Back; public int Kind { get; private set; }
 
     public static Trooper Spawn(Vector3 pos, float yaw, int uniform = 1, Fac? side = null, Transform parent = null)
@@ -20,11 +21,11 @@ public class Trooper : MonoBehaviour
     /// <summary>一次算好：帽子放進頭部座標、握把方向。用綁定姿勢算，不受預設動作影響。</summary>
     static void Prepare()
     {
-        prefab = Resources.Load<GameObject>("HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation;
-        var hp = Instantiate(Resources.Load<GameObject>("HD/Hats")); var mf = hp.GetComponentsInChildren<MeshFilter>();
+        prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation;
+        HeadUpPos = Rest(r, "head").GetColumn(3); var hp = Instantiate(Resources.Load<GameObject>("HD/Hats")); var mf = hp.GetComponentsInChildren<MeshFilter>();
         Mesh Bake(string n)
         {
-            var f = mf.First(x => x.name == n); var m = Instantiate(f.sharedMesh); m.name = n; var k = inv * f.transform.localToWorldMatrix; m.vertices = m.vertices.Select(v => k.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(v => k.MultiplyVector(v).normalized).ToArray();
+            var f = mf.First(x => x.name == n); var m = Instantiate(f.sharedMesh); m.name = n; var k = inv * (n == "Hat2" || n == "HatFar2" || n == "Badge2" ? Matrix4x4.TRS(HeadUpPos + Vector3.up * .011f, Quaternion.Euler(-7, 0, 0), Vector3.one) * Matrix4x4.Translate(-HeadUpPos) : Matrix4x4.identity) * f.transform.localToWorldMatrix; m.vertices = m.vertices.Select(v => k.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(v => k.MultiplyVector(v).normalized).ToArray();
             m.tangents = m.tangents.Select(v => { var q = k.MultiplyVector(v).normalized; return new Vector4(q.x, q.y, q.z, v.w); }).ToArray(); m.RecalculateBounds(); return m;
         }
         hats = Enumerable.Range(0, 13).Select(i => Bake("Hat" + i)).ToArray(); far = Enumerable.Range(0, 13).Select(i => Bake("HatFar" + i)).ToArray(); badges = Enumerable.Range(0, 13).Select(i => Bake("Badge" + i)).ToArray(); DestroyImmediate(hp);
@@ -40,7 +41,7 @@ public class Trooper : MonoBehaviour
         Transform Grip(string n, Transform b, Vector3 p, Quaternion q) { var t = new GameObject(n).transform; t.SetParent(b, false); t.localPosition = p; t.localRotation = q; return t; }
         LongGrip = Grip("LongGrip", B("weapon"), Vector3.zero, longRot); ShortGrip = Grip("ShortGrip", B("hand_r"), shortPos, shortRot);
         foreach (var n in Upper) { var s = st[n]; s.layer = 1; s.AddMixingTransform(spine); }
-        transform.localScale = Vector3.one * Random.Range(.965f, 1.035f);
+        transform.localScale = Vector3.one * Random.Range(.965f, 1.035f); face = Random.Range(0, 9);
     }
     static readonly string[] Upper = { "Aim", "Shoot", "Bolt", "Stab", "Hit", "Hit1", "Slash", "SlashB", "Over", "Block", "PAim", "PShoot", "PReload" };
 
@@ -51,7 +52,7 @@ public class Trooper : MonoBehaviour
     public Dictionary<string, Transform> Bones => skin.SelectMany(r => r.bones).Distinct().ToDictionary(b => b.name);
     /// <summary>只留骨架、動作和手上的步槍，外觀由 Hero 接手。</summary>
     void Bare() { bare = true; anim.cullingType = AnimationCullingType.AlwaysAnimate;      // 自己的外皮藏起來了，不能靠它判斷看不看得見
-        transform.localScale = Vector3.one; foreach (var r in skin) { r.gameObject.SetActive(r.name.EndsWith("LOD0")); r.updateWhenOffscreen = true; r.sharedMaterial = Uniform.Mats(1, Fac.Player).body; } }
+        transform.localScale = Vector3.one; foreach (var r in skin) { r.gameObject.SetActive(r.name.EndsWith("LOD0")); r.updateWhenOffscreen = true; r.sharedMaterial = Uniform.Body(1, Fac.Player, 0); } }
     void OnEnable() { now = up = null; }      // 上下車會關掉又打開，動作要重新播
 
     /// <summary>穿上這一派的顏色與帽徽；帽子款式跟著原本的部隊。</summary>
@@ -66,7 +67,7 @@ public class Trooper : MonoBehaviour
             foreach (var r in skin) { r.updateWhenOffscreen = false; r.quality = r.name.EndsWith("LOD1") ? SkinQuality.Bone2 : r.name.EndsWith("LOD2") ? SkinQuality.Bone1 : SkinQuality.Auto; if (r.name.StartsWith("Brow")) { r.sharedMaterial = brow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } }
             var g2 = gameObject.AddComponent<LODGroup>(); g2.SetLODs(new[] { new LOD(.30f, L(0)), new LOD(.09f, L(1)), new LOD(.006f, L(2)) }); g2.RecalculateBounds();
         }
-        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = m.body; hatR.sharedMaterial = farR.sharedMaterial = m.hat; badgeR.sharedMaterial = m.badge;
+        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = m.hat; badgeR.sharedMaterial = m.badge;
     }
 
     /// <summary>手上是不是模型自帶的步槍；拿別的武器時把那支槍的面拿掉。</summary>

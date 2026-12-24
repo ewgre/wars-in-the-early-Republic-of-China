@@ -34,6 +34,17 @@ public static class Uniform
         return mats[key] = (Make("Soldier", UnityEngine.Color.white), Make("Hats", Rest(u)), b);
     }
 
+    static int fine; /// <summary>高階士兵（只在電腦版、檔案在本機時才有）。</summary>
+    public static bool Fine { get { if (fine == 0) fine = !Web.On && Resources.Load<GameObject>("HD2/Soldier/Soldier") ? 1 : 2; return fine == 1; } }
+    static readonly Dictionary<int, Material> looks = new Dictionary<int, Material>();
+    /// <summary>同一派的兵也有三張臉、三種髒的程度。</summary>
+    public static Material Body(int u, Fac f, int face)
+    {
+        if (!Fine) return Mats(u, f).body; int key = (u * 100 + (int)f) * 9 + face; if (looks.TryGetValue(key, out var m) && m) return m; const string H = "HD2/Soldier/"; Texture T(string n) => Resources.Load<Texture>(H + n);
+        var a = Mats(u, f).body; m = new Material(Resources.Load<Shader>("Shaders/UniformFine")) { name = "Fine" + key, mainTexture = T(face % 3 == 0 ? "Soldier_A" : "Soldier_A" + (face % 3 + 1)), enableInstancing = true }; m.SetTexture("_BumpMap", T("Soldier_N")); m.SetTexture("_Pbr", T("Soldier_M")); m.SetTexture("_Mask", T("Soldier_C")); m.SetTexture("_Weave", T("Weave_N"));
+        float worn = .92f + face / 3 * .07f; var c = a.GetColor("_Cloth") * worn; c.a = 1; m.SetColor("_Cloth", c); m.SetColor("_Accent", a.GetColor("_Accent")); m.SetColor("_Dust", new Color(.36f, .29f, .20f, .30f + face / 3 * .22f)); return looks[key] = m;
+    }
+
     static float Star(float x, float y, float r, int n, float inner)
     {
         float a = Mathf.Atan2(x, y), s = Mathf.PI / n, d = Mathf.Sqrt(x * x + y * y); a = Mathf.Abs(Mathf.Repeat(a + s, 2 * s) - s); var p = new Vector2(Mathf.Sin(a) * d, Mathf.Cos(a) * d); Vector2 t = new Vector2(0, r), q = new Vector2(Mathf.Sin(s), Mathf.Cos(s)) * r * inner, e = q - t, g = new Vector2(e.y, -e.x).normalized;

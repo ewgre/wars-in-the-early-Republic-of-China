@@ -5,11 +5,23 @@ HERE=os.path.dirname(os.path.abspath(__file__)); SRC,MUSIC,OUT=[os.path.abspath(
 s=open(f'{HERE}/edit.py',encoding='utf-8').read(); sys.argv=['edit','tall']; g=globals()
 exec(s[:s.index("F=r'C:")].split("SEG=[")[0].replace("SRC=os.path.join","_S=os.path.join").replace("os.makedirs(T,exist_ok=True);","")); exec(s[s.index("F=r'C:"):s.index("def cap(")]); GR=[l for l in s.split('\n') if l.startswith('GR=')][0]; exec(GR)
 snd=s[s.index("src=open("):s.index("t0=0; count={}")]
-SERIES='每天一小段實機，直到 Steam 上架'
+SERIES='每天都發布一小段遊戲實機影片，直到 Steam 上架'
+# 和遊戲同一套真實錄音（CC0，見 docs/素材來源.md）
+def sfx(ns):
+    D=os.path.join(os.path.dirname(os.path.dirname(HERE)),'MinguoRider','Assets','Resources','Sfx',''); SR_=ns['SR']
+    def ogg(n): a=np.frombuffer(sp.run([FF,'-loglevel','error','-i',D+n,'-f','f32le','-ac','1','-ar',str(SR_),'-'],capture_output=True,check=True).stdout,'<f4').astype(float); return a/max(1e-4,np.abs(a).max())*.8
+    def raw(n,k=1): a=np.frombuffer(open(D+n+'.bytes','rb').read(),'<i2')/32768; m=int(len(a)*SR_/22050/k); return np.interp(np.linspace(0,len(a)-1,m),np.arange(len(a)),a)
+    for k,n in dict(boom=3,rifle=3,pistol=3,hoof=4,swing=3,clang=3,hit=3).items(): ns['bank'][k]=[ogg(f'{k}{i}.ogg') for i in range(n)]
+    lv=lambda a,v: a/max(1e-6,np.sqrt((a**2).mean()))*v
+    def crowd(d):
+        n=int(d*SR_); y=lv(np.resize(raw('war'),n),.05); s=lv(ogg('shout0.ogg'),.045); q=np.zeros(n); i=0
+        while i<n: m=min(len(s),n-i); q[i:i+m]+=s[:m]; i+=int(len(s)*.8)
+        return y+q
+    ns['crowd']=crowd; ns['engine']=lambda d,f0=31: lv(np.resize(raw('engine',f0/31),int(d*SR_)),.09)
 # 小節數（一小節 2.4 秒）, 鏡頭, 從第幾秒開始, 字幕, 英文
 EP=json.load(open(f'{HERE}/daily.json',encoding='utf-8'))
 def tag(no):
-    def go(d): f=font(38,800); t=f'第 {no} 天　{SERIES}'; w=width(f,t,1); d.rounded_rectangle((W/2-w/2-26,150,W/2+w/2+26,222),8,fill=(150,24,22,225)); line(d,W/2,200,t,f,WHITE,1)
+    def go(d): t=f'第 {no} 天　{SERIES}'; f=fit(t,38,W*.86,1,800); w=width(f,t,1); d.rounded_rectangle((W/2-w/2-26,150,W/2+w/2+26,222),8,fill=(150,24,22,225)); line(d,W/2,200,t,f,WHITE,1)
     im=Image.new('RGBA',(W,H)); go(ImageDraw.Draw(im)); return im
 def cap(zh,en,hook):
     y=H*(.30 if hook else .775)
@@ -46,7 +58,7 @@ def make(e):
     bars+=[(b,1) for b in tail]; m=np.zeros((2,int(total*SR)+SR*2)); p=0; x=480
     for b,q in bars: n=int(bl*q); a=mu[:,b*bl:b*bl+n+x].copy(); a[:,:x]*=np.linspace(0,1,x); a[:,-x:]*=np.linspace(1,0,x); m[:,p:p+a.shape[1]]+=a[:,:m.shape[1]-p]; p+=n
     w0=f'{T}/m0.wav'; wavfile_write(w0,SR,(m.T*32767).clip(-32767,32767).astype(np.int16)); sp.run([FF,'-y','-loglevel','error','-i',w0,'-af',f"rubberband=pitch={2**(e['key']/12):.5f}",'-ar',str(SR),f'{T}/m1.wav'],check=True); mu=wavfile_read(f'{T}/m1.wav')[1].T/32768
-    ns={'HERE':HERE,'np':np,'__name__':'x'}; exec(snd.replace("b=lambda')]","B=.6; BAR=2.4; BARS=18')]") if False else snd,ns); ns['N']=N=int((total+1.2)*SR); ns['dry']=np.zeros((2,N)); ns['wet']=np.zeros((2,N)); put,bank,vol,gap,rng=ns['put'],ns['bank'],ns['vol'],ns['gap'],ns['rng']; t0=0
+    ns={'HERE':HERE,'np':np,'__name__':'x'}; exec(snd,ns); sfx(ns); ns['N']=N=int((total+1.2)*SR); ns['dry']=np.zeros((2,N)); ns['wet']=np.zeros((2,N)); put,bank,vol,gap,rng=ns['put'],ns['bank'],ns['vol'],ns['gap'],ns['rng']; t0=0
     for i,(b,clip,ss,zh,en) in enumerate(segs):
         d=b*BAR; last={}
         for r in csv.reader(open(find(clip,'.csv'))):
