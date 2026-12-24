@@ -16,6 +16,7 @@ public static class Boom
             if (a.dead) continue; float d = Vector3.Distance(a.transform.position + Vector3.up * .8f, p); if (d > r || spare != null && spare(a)) continue;
             if (from != null && a != from && from.fac == Fac.Player && (a.fac == Fac.Player || a is Npc al && al.ally)) continue;      // 不會炸到自己的弟兄
             float k = dmg * Mathf.Clamp01(1.15f - d / r); if (a == from) k *= .5f; if (Physics.Linecast(p + Vector3.up * .4f, a.Chest, Art.StaticMask)) k *= .25f; a.Damage(k, from, a.Chest, (a.transform.position - p).normalized + Vector3.up);
+            if (a is Npc body) { var away = a.transform.position - p; away.y = 0; float f = Mathf.Clamp01(1.2f - d / r); if (a.dead) body.Fling(away.normalized * (2 + 6 * f) + Vector3.up * (3 + 5 * f)); else body.Shove(away.normalized * 7 * f, .5f * f); }      // 炸死的人會飛出去，沒死的被震開
         }
         foreach (var v in Vehicle.All.ToArray()) { float d = Vector3.Distance(v.transform.position + Vector3.up * .8f, p); if (d > r + 1.5f) continue; if (v.tank) v.Shelled(piercing * Mathf.Clamp01(1.25f - Mathf.Max(0, d - 2) / r), from); else v.Damage(dmg * (1 - d / (r + 1.6f)), from); }
         Bunker.Shock(p, r, piercing, from);
@@ -186,7 +187,7 @@ public partial class Game
     /// <summary>日軍參戰時帶戰車；對手則有反坦克砲和敢死隊。</summary>
     void ArmBattle(Battle g)
     {
-        if (g.armed || !g.live) return; g.armed = true; if (g.own || g.a != Fac.Japan && g.b != Fac.Japan || g.site != null && g.b == Fac.Japan || g.site == null && World.DigAt(g.pos) != null) return; int n = g.site != null ? 1 : Mathf.Min(3, g.size); if (Chronicle.JapanWar) n++; if (n == 0) return; bool A = g.a == Fac.Japan; g.tanks = n;
+        if (g.armed || !g.live) return; g.armed = true; Support(g); if (g.own || g.a != Fac.Japan && g.b != Fac.Japan || g.site != null && g.b == Fac.Japan || g.site == null && World.DigAt(g.pos) != null) return; int n = g.site != null ? 1 : Mathf.Min(3, g.size); if (Chronicle.JapanWar) n++; if (n == 0) return; bool A = g.a == Fac.Japan; g.tanks = n;
         var at = Base(g, A); var fwd = A ? -g.dir : g.dir; var right = Vector3.Cross(Vector3.up, fwd);
         for (int i = 0; i < n; i++) { var p = at + right * ((i % 2 == 0 ? 1 : -1) * (15 + i / 2 * 6)) - fwd * 6; if (!World.OnNav(World.At(p.x, p.z), 12, out p)) continue; Vehicle.Panzer(p, Quaternion.LookRotation(fwd).eulerAngles.y, true).battle = g; }
         var foe = A ? g.b : g.a; if (foe != Fac.Player && g.site == null) for (int i = 0; i < n; i++) { var p = Base(g, !A) + right * ((i % 2 == 0 ? -13 : 13) * (1 + i / 2)) - fwd * -4; if (World.OnNav(World.At(p.x, p.z), 8, out p)) AtGun.Place(p, -fwd, foe, g, null); }

@@ -128,6 +128,77 @@ def Spikes():
     return [p]
 
 @model
+def Ladder():
+    """攻城木梯：立著，梯腳在原點，長 8 公尺；兩根原木、一格一格的橫檔用麻繩綁住，頂端有鐵鉤"""
+    r = random.Random(71)
+    p = Part("Ladder")
+    for s in (-1, 1):
+        pts = [((s * (.34 - .04 * i / 8) + r.uniform(-.012, .012), r.uniform(-.012, .012), i), .058 - .002 * i, .058 - .002 * i) for i in range(9)]
+        p.tube(pts, WOOD, seg=10)
+        p.cyl((s * .3, 0, 7.85), (s * .3, .34, 7.95), .022, TIRON, seg=8)
+        p.cyl((s * .3, .34, 7.95), (s * .3, .36, 7.6), .02, TIRON, .008, seg=8)
+        p.cyl((s * .34, 0, -.02), (s * .34, 0, .14), .066, TIRON, seg=10)
+    for i in range(22):
+        z = .34 + i * .345
+        w = .43 - .04 * z / 8
+        p.cyl((-w, -.02, z + r.uniform(-.015, .015)), (w, -.02, z + r.uniform(-.015, .015)), .027, C("8f6a45"), seg=8)
+        for s in (-1, 1):
+            p.cyl((s * (w - .1), -.01, z - .035), (s * (w - .1), -.01, z + .035), .068, C("b9a47c"), seg=8)
+    return [p]
+
+
+@model
+def Mantlet():
+    """攻城用的活動木盾：厚木板拼成，中間有射口，後面兩根撐腳和一對木輪；正面朝 -Y"""
+    r = random.Random(72)
+    p = Part("Mantlet")
+    for i in range(9):
+        x = -1.2 + .3 * i
+        h = 1.75 + r.uniform(-.09, .07)
+        lo = .12 + r.uniform(0, .04)
+        col = C(r.choice(["6f4d31", "7a5637", "644429", "80603f"]))
+        if i in (3, 5):
+            p.box((x, -.02 - .1 * .5, (lo + 1.12) / 2), (.285, .09, 1.12 - lo), col, (-6, 0, 0))
+            p.box((x, -.1, (1.42 + h) / 2), (.285, .09, h - 1.42), col, (-6, 0, 0))
+        else:
+            p.box((x, -.06, (lo + h) / 2), (.285, .09, h - lo), col, (-6, 0, 0))
+    for z in (.42, 1.02, 1.58):
+        p.box((0, .02 - .1 * z * .4, z), (2.66, .07, .13), WOOD_D, (-6, 0, 0))
+    for s in (-1, 1):
+        p.cyl((s * .85, -.02, 1.5), (s * .85, 1.05, .05), .05, WOOD, seg=8)
+        p.cyl((s * .85, .0, .3), (s * .85, .92, .22), .04, WOOD_D, seg=8)
+        p.cyl((s * 1.36, .12, .3), (s * 1.46, .12, .3), .3, WOOD, seg=18)
+        p.cyl((s * 1.33, .12, .3), (s * 1.49, .12, .3), .07, TIRON, seg=10)
+    p.cyl((-1.5, .12, .3), (1.5, .12, .3), .035, TIRON, seg=8)
+    return [p]
+
+
+@model
+def Berm():
+    """臨時挖的土堆：人蹲在後面剛好擋住；正面朝 -Y"""
+    r = random.Random(73)
+    p = Part("Berm")
+    n, m = 18, 9
+    vs, fs = [], []
+    for i in range(n + 1):
+        for j in range(m + 1):
+            u, v = i / n * 2 - 1, j / m * 2 - 1
+            h = 1.28 * max(0, 1 - abs(u) ** 3.2) * max(0, 1 - v * v) ** .8 * (1 + r.uniform(-.09, .09))
+            vs.append((u * 2.6 + r.uniform(-.05, .05), v * 1.25 + r.uniform(-.04, .04), h - .06))
+    for i in range(n):
+        for j in range(m):
+            a = i * (m + 1) + j
+            fs.append((a, a + m + 1, a + m + 2, a + 1))
+    p.add(vs, fs, C("6b573d"))
+    for i in range(22):
+        x, y = r.uniform(-2.1, 2.1), r.uniform(-1.05, 1.0)
+        h = 1.28 * (1 - abs(x / 2.6) ** 3.2) * (1 - (y / 1.25) ** 2) ** .8 - .06
+        k = r.uniform(.05, .11)
+        p.box((x, y, h - k * .2), (k * 2.2, k * 1.7, k * 1.3), C(r.choice(["7b6748", "5d4b35", "75634a"])), (r.uniform(-40, 40), r.uniform(-40, 40), r.uniform(0, 180)), top=(.6, .7))
+    return [p]
+
+
+@model
 def Flamer():
     p = Part("Flamer")
     p.cyl((0, .22, -.02), (0, -.62, .02), .022, TIRON, seg=8)

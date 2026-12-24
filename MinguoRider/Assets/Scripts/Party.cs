@@ -10,7 +10,7 @@ public partial class Game
     // ============================================================ 士兵。unit：0 派系 1 兵種 2 階級 3 經驗 4 武器 5 騎馬
     public const int RankMax = 3, UnitLen = 6, StashMax = 20;
     static readonly int[] RankXp = { 50, 120, 260 }, RankCost = { 25, 60, 120 };
-    static readonly string[] RankName = { "新兵", "老兵", "精銳", "王牌" }, KindName = { "步兵", "騎兵", "黑衣傘騎", "精兵" };
+    static readonly string[] RankName = { "新兵", "老兵", "精銳", "王牌" }, KindName = { "步兵", "騎兵", "衛隊", "精兵" };
     public static int KeyOf(int[] u) => u[0] * 100 + u[1] * 10 + u[2];
     public static string UnitName(int key) => Factions.Name[key / 100] + KindName[key / 10 % 10] + "・" + (key % 10 > 0 && key % 10 >= Trait.TopRank(key / 100) ? Trait.Ace(key / 100) : RankName[key % 10]);
     public static bool CanUp(int[] u) => u[2] < Trait.TopRank(u[0]) && u[3] >= RankXp[u[2]];
@@ -101,7 +101,7 @@ public partial class Game
         var n = h.npc; if (!n || n.dead) return; float r = n.maxHp > 0 ? n.hp / n.maxHp : 1;
         n.maxHp = h.hp0 + h.extra + h.skill[0] * 20; n.armor = h.tough; n.meleeMul = h.melee; n.speedMul = h.speed; n.reloadMul = h.reload; n.aimMul = h.aim * Mathf.Pow(.94f, h.skill[2]); n.dmgMul = h.dmg * gear * (1 + h.skill[1] * .07f);
         foreach (int k in h.worn) { if (k < 0) continue; var g = Gear.All[k]; n.maxHp += g.hp; n.armor *= 1 - g.guard; n.meleeMul += g.melee; n.speedMul += g.speed; n.aimMul *= 1 - g.aim; n.reloadMul *= 1 - g.reload; }
-        n.hp = n.maxHp * r; if (n.w != h.Held) n.Arm(h.Held); n.Dress(h.worn, h.model == "CivWoman");
+        n.hp = n.maxHp * r; if (n.w != h.Held) n.Arm(h.Held); if (n.Known != h.name) n.Become(h.name); n.Dress(h.worn, h.model == "CivWoman");
     }
 
     public bool HeroLearn(Hero h, int i) { if (h.points <= 0 || h.skill[i] >= h.cap[i]) return false; h.points--; h.skill[i]++; Refit(h); Sfx.Play("coin", Player.I.transform.position); return true; }

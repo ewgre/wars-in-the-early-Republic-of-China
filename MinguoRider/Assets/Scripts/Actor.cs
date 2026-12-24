@@ -67,7 +67,7 @@ public abstract partial class Actor : MonoBehaviour
     public int atkDir; protected float wind = -1, strike = -1; bool struck; protected float nextAtk;
     public bool Attacking => wind >= 0 || strike >= 0;
     public virtual bool Mounted => false;
-    public Vector3 Chest => body.position + Vector3.up * 1.25f;
+    public Vector3 Chest => body.position + Vector3.up * (kneel ? .92f : 1.25f); protected bool kneel; public bool Kneeling => kneel;
 
     protected void Setup(string model, Fac f, Weapon wp, int uniform = -1)
     {
@@ -101,7 +101,7 @@ public abstract partial class Actor : MonoBehaviour
     {
         if (weaponGo) Destroy(weaponGo); weaponGo = null;
         w = wp; wind = strike = -1;
-        if (suit) { bool own = wp != null && wp.model == "Rifle"; suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : suit.ShortGrip; }
+        if (suit) { bool own = wp != null && wp.model == "Rifle"; suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : wp != null && wp.ranged && !wp.lob ? suit.PistolGrip : suit.ShortGrip; }
         if (wp == null) return;
         weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
         weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
@@ -191,7 +191,7 @@ public abstract partial class Actor : MonoBehaviour
     // ------------------------------------------------------------ 射擊
     protected void Fire(Vector3 target, float extraSpread)
     {
-        if (w.flame) { Flame(target); return; } if (w.lob) { Bomb.Shell(this, target, w.dmg * dmgMul); return; }
+        shots++; if (w.flame) { Flame(target); return; } if (w.lob) { Bomb.Shell(this, target, w.dmg * dmgMul); return; }
         var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
         for (int s = 0; s < w.pellets; s++)      // 獵槍一次打出多顆彈丸
         {
@@ -208,7 +208,7 @@ public abstract partial class Actor : MonoBehaviour
                 if (a)
                 {
                     if (a.dead || !(this is Player || CanHit(a))) continue;
-                    bool head = h.point.y > a.body.position.y + 1.5f;
+                    bool head = h.point.y > a.body.position.y + (a.kneel ? 1.12f : 1.5f);
                     a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir); if (s == 0 || a.dead) Landed(a, h.point, dir, true, head);
                     if (head && s == 0 && this is Player) HUD.Toast("爆頭！");
                 }

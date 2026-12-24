@@ -23,7 +23,7 @@ public class Battle
 
 public partial class Game
 {
-    public Battle battle; Site lastSiege; public Site battleSite => battle != null && battle.site != null ? lastSiege = battle.site : lastSiege; float battleCd = 100; const int SideTotal = 40; static int FieldMax => Web.Pick(24, 16, 9);
+    public Battle battle; Site lastSiege; public Site battleSite => battle != null && battle.site != null ? lastSiege = battle.site : lastSiege; float battleCd = 100; const int SideTotal = 40; static int FieldMax => Opt.Scale(Web.Pick(24, 16, 9));
 
     // ============================================================ 國力平衡：AI 之間會互有勝負，但不會滅國
     float fallCd = 120;
@@ -120,7 +120,7 @@ public partial class Game
     static Vector3 FieldFor(Vector3 a, Vector3 b) { var f = World.Fields.OrderBy(x => Flat(new Vector3(x.x, 0, x.y), (a + b) / 2)).First(); return World.At(f.x, f.y); }
 
     /// <summary>野戰時一邊最多同時上場幾人；其餘是後備，隨倒隨補。玩家帶的兵越多，兩軍上場的就少一點，畫面才順。</summary>
-    int Cap(Battle g) => g.site != null || g.size < 2 ? FieldMax : Mathf.Min(Web.On ? Web.Phone ? 12 : 26 : g.size == 2 ? 60 : 110, Mathf.Max(FieldMax, (300 - party.Count) / 2));
+    int Cap(Battle g) => g.site != null || g.size < 2 ? FieldMax : Mathf.Min(Opt.Scale(Web.On ? Web.Phone ? 12 : 26 : g.size == 2 ? 46 : 70), Mathf.Max(FieldMax, (300 - party.Count) / 2));
 
     /// <summary>自己帶兵攻城時，還站著的有幾人。</summary>
     public int Raiders(Battle g) => (Player.I.dead ? 0 : 1) + party.Count(n => n && !n.dead && Flat(n.transform.position, g.pos) < 260);
@@ -204,7 +204,7 @@ public partial class Game
             Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.own ? party.Where(n => n && !n.dead).ToList() : g.ua, g.own ? g.site.Pos : Base(g, true), g.site != null ? 60 : 999); if (g.hard) for (int i = 0; i < g.ua.Count; i += 2) if (!g.ua[i].target) g.ua[i].march = g.site.Pos; }      // 一半的人直取城中心
         }
         if (g.hard && !g.site.seized && (g.refill -= 1) <= 0) { g.refill = 8; int k = Mathf.Min(g.site.pool, g.site.Size == 2 ? 8 : 4); if (g.rb < 12) { g.rb += k; g.site.pool -= k; } }
-        if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f) / (g.size > 1 ? g.size : 1); var l = Random.value < .5f ? g.ua : g.ub; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
+        if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f) * (Hist ? .6f : 1) / (g.size > 1 ? g.size : 1); var l = Random.value < .5f ? g.ua : g.ub; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
     }
 
     static void Orders(List<Npc> l, List<Npc> foes, Vector3 fallback, float range)

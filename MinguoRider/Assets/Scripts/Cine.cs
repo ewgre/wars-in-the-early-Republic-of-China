@@ -5,7 +5,9 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(Camera))]
 public class Cine : MonoBehaviour
 {
-    public const float ShadowDist = 150, Far = 1150; const int MapSize = 4096;
+    public const float Far = 1150; public static float ShadowDist = 150; static int MapSize = 4096;
+    /// <summary>設定裡改陰影時重建陰影圖。</summary>
+    public static void Fit(float dist, int map) { if (dist == ShadowDist && map == MapSize) return; ShadowDist = dist; MapSize = map; QualitySettings.shadowDistance = dist; if (I) I.Drop(); }
     public static bool Off; public static float Expo = 1; public static Cine I;
     Camera cam; Material film, occ, sunM; Light sun; CommandBuffer ao, copy, mask; RenderTexture vol, casc, hist, luma; Mesh full; int frame; bool fresh = true; Vector2 jitter; int w, h;
 

@@ -11,6 +11,7 @@ public class Horse : MonoBehaviour
     public Steed steed; public bool lent, tamed, young; public int coat; public bool Wild => steed != null && steed.id == 0; public bool Mine => owned && !dead && (steed == null || steed.state == Steed.Out);
     float called = -1, fright, roam, calmTill, lag; Vector3 lastAt;
     CharacterController cc; HorseRig rig; Transform body; float vy, deadT, bob;
+    public float goredAt; public bool Grounded => cc.isGrounded;
     public Vector3 Velocity => transform.forward * speed;
     public Vector3 Seat => body.position + transform.up * (.62f + bob);
 

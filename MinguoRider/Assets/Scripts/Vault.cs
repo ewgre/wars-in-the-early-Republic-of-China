@@ -35,9 +35,9 @@ public partial class Game
 
     // ============================================================ 倒下：昏迷時弟兄們繼續打，打贏就被送到旅館，打輸才被俘
     public int downFriends, downFoes; public readonly List<Npc> downList = new List<Npc>(); float downFor, downCheck; int verdict, downQuiet, downSide = -1; const float DownR = 170;      // downSide：打倒你的那一派
-    public bool Down => downT > 0; public bool Waiting => downT > 0 && downFriends > 0;
+    public bool Down => downT > 0; public bool Waiting => downT > 0 && downFriends > 0; int downAlone;
 
-    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = downQuiet = 0; downSide = from is Npc c && !c.ally && c.fac != Fac.Player && (c.fac < Fac.Civil || c.fac == Fac.Police) ? (int)Side(c) : -1; downFriends = downFoes = 0; downList.Clear(); Shun(); CarryReset(); HUD.Toast("你倒下了……"); }
+    public void PlayerDown(Actor from) { captor = from; downT = 1; downFor = downCheck = 0; verdict = downQuiet = downAlone = 0; downSide = from is Npc c && !c.ally && c.fac != Fac.Player && (c.fac < Fac.Civil || c.fac == Fac.Police) ? (int)Side(c) : -1; downFriends = downFoes = 0; downList.Clear(); Shun(); CarryReset(); HUD.Toast("你倒下了……"); }
 
     void CountDown()
     {
@@ -53,9 +53,9 @@ public partial class Game
 
     void DownTick(float dt)
     {
-        downFor += dt; if ((swapT -= dt) <= 0) { swapT = .2f; if (!carrier || carrier.dead) CarryTick(); SmokeTick(); } bool skip = Waiting && Input.GetKeyDown(KeyCode.Space);
+        downFor += dt; if ((swapT -= dt) <= 0) { swapT = .2f; if (!carrier || carrier.dead) CarryTick(); SmokeTick(); } bool skip = downFor > 1 && Input.GetKeyDown(KeyCode.Space);
         if (!skip && (downCheck -= dt) > 0) return;
-        downCheck = 1; CountDown(); CarryTick(); downQuiet = downFoes == 0 ? downQuiet + 1 : 0;
+        downCheck = 1; CountDown(); CarryTick(); downQuiet = downFoes == 0 ? downQuiet + 1 : 0; downAlone = downFriends == 0 ? downAlone + 1 : 0;
         if (verdict > 0) { Rescue(); return; } if (verdict < 0 && !carrier) { Revive(); return; }
         if (downFor < 3.5f && !skip) return;
         if (Carried)      // 正被扛著逃：到了城裡，或甩掉所有追兵
@@ -65,7 +65,7 @@ public partial class Game
         }
         bool big = battle != null && battle.live && battle.side >= 0 && Flat(battle.pos, Player.I.transform.position) < 200;
         int us = big ? battle.side == 0 ? battle.Na : battle.Nb : downFriends, them = big ? battle.side == 0 ? battle.Nb : battle.Na : downFoes;
-        if (!big && downFriends == 0) Revive();
+        if (!big && downFriends == 0) Revive(); else if (downAlone >= 4) { if (us > them) Rescue(); else Revive(); }      // 大軍還在打，但身邊一個自己人都沒有：沒人可看，不要讓玩家對著畫面乾等
         else if (!big && downQuiet >= 4) Rescue();      // 連續幾秒都沒有敵人才算打贏
         else if (skip || downFor > (big ? 300 : 75)) { if (us > them) Rescue(); else Revive(); }
     }

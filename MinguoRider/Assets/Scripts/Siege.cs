@@ -71,10 +71,10 @@ public partial class Game
         OpenGates(); if (!Walled(g)) return;
         foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)))
             gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * g.site.half, g.pos.z + d.z * g.site.half), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full * GateMul(g.site)));
-        if (Shut) ManWall(g);
+        if (Shut) { ManWall(g); LayLadders(g); }
     }
 
-    void OpenGates() { foreach (var g in gates) if (g) Destroy(g.gameObject); gates.Clear(); }
+    void OpenGates() { ClearLadders(); foreach (var g in gates) if (g) Destroy(g.gameObject); gates.Clear(); }
 
     /// <summary>城牆頂上的位置；o 是離城門的橫向距離。</summary>
     public static bool WallTop(Site s, Vector3 dir, float o, out Vector3 p)
@@ -97,7 +97,8 @@ public partial class Game
     /// <summary>城門關著時的部署：攻方打門、壓制城牆；守方補滿城牆。</summary>
     void SiegeOrders(Battle g)
     {
-        int gun = 0, blade = 0; foreach (var n in g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && mode[u.squadId] == Charge && Flat(u.transform.position, MainGate.transform.position) < 140)) : g.ua) { n.gate = MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
+        int gun = 0, blade = 0; var men = (g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && mode[u.squadId] == Charge && Flat(u.transform.position, MainGate.transform.position) < 140)) : g.ua).Where(n => n && !n.dead).ToList(); LadderOrders(g, men); if (!Shut) return;
+        foreach (var n in men) { if (n.onWall || n.Climbing || Within(g.site, n.transform.position)) continue; n.gate = MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
         ManWall(g);
     }
 
@@ -188,6 +189,13 @@ public partial class Game
                     for (float o = 8 - w / 2; o + w / 2 > -2; o -= w) { var q = d * at + side * (o * sg); Block(m, q.x, q.z, yaw, false); }
                     var c = d * (at + 4.5f) - side * (sg * 5.6f); Block(row % 2 == 0 ? "Crate" : "Hay", c.x, c.z, F(0, 90), false);
                 }
+            }
+            // 城外的掩體：木盾、土堆、沙包，大路中間留空
+            if (battle != null && battle.site == s)
+            {
+                var d = battle.dir; var side = Vector3.Cross(Vector3.up, d); float yaw = Quaternion.LookRotation(-d).eulerAngles.y;
+                foreach (var (o, a, gap, k) in new[] { (14.5f, 9f, 9.5f, "Mantlet"), (26f, 19f, 9f, "Berm"), (38f, 7f, 10f, "Berm"), (39.5f, 12f, 10f, "Sandbag"), (55f, 8f, 11f, "Berm") })
+                    for (int i = 0; i < Web.Pick(3, 2, 1); i++) foreach (int q in new[] { -1, 1 }) { var c = d * (s.half + o + F(-1.2f, 1.2f)) + side * q * (a + i * gap + F(-1.2f, 1.2f)); var wp = s.Pos + c; if (World.RiverDist(wp.x, wp.z) > 14 && World.Shore(wp.x, wp.z) > 6) Block(k, c.x, c.z, yaw + F(-9, 9), false); }
             }
             // 街區裡的掩體；避開掌櫃、馬販子、警局與酒館門口
             var keep = new[] { new Vector2(22, -21), new Vector2(-21, -20), new Vector2(-21, 21), new Vector2(25, -6), new Vector2(-36, -42), new Vector2(9, -44) }; string[] kit = { "Sandbag", "Crate", "Fence", "Hay", "Sandbag", "Jar" };

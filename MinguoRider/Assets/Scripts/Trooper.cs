@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -7,9 +7,9 @@ public class Trooper : MonoBehaviour
 {
     static GameObject prefab; static Material brow; static Mesh[] hats, far, badges; static readonly Dictionary<Mesh, Mesh> noGun = new Dictionary<Mesh, Mesh>();
     static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
-    static Quaternion longRot, shortRot; static Vector3 shortPos;
+    static Quaternion longRot, shortRot, pistolRot; static Vector3 shortPos;
     int face; Animation anim; string now, up; readonly Dictionary<string, AnimationState> st = new Dictionary<string, AnimationState>(); SkinnedMeshRenderer[] skin; Mesh[] full; Transform head, spine; Renderer hatR, farR, badgeR; float pitch, shotT = -9;
-    public Transform LongGrip, ShortGrip, Back; public int Kind { get; private set; }
+    public Transform LongGrip, ShortGrip, PistolGrip, Back; public int Kind { get; private set; }
 
     public static Trooper Spawn(Vector3 pos, float yaw, int uniform = 1, Fac? side = null, Transform parent = null)
     {
@@ -30,7 +30,7 @@ public class Trooper : MonoBehaviour
         }
         hats = Enumerable.Range(0, 13).Select(i => Bake("Hat" + i)).ToArray(); far = Enumerable.Range(0, 13).Select(i => Bake("HatFar" + i)).ToArray(); badges = Enumerable.Range(0, 13).Select(i => Bake("Badge" + i)).ToArray(); DestroyImmediate(hp);
         longRot = Quaternion.Inverse(Rest(r, "weapon").rotation); var hand = Rest(r, "hand_r"); Vector3 P(string b) => Rest(r, b).GetColumn(3); var h = (Vector3)hand.GetColumn(3); var a = P("middle_01_r") - h; var across = (P("pinky_01_r") - P("index_01_r")).normalized; var palm = Vector3.Cross(a.normalized, across); if (palm.y > 0) palm = -palm;
-        shortPos = hand.inverse.MultiplyPoint3x4(h + a * .88f + palm * .032f); shortRot = Quaternion.Inverse(hand.rotation) * Quaternion.LookRotation(-across, -a); DestroyImmediate(p);
+        shortPos = hand.inverse.MultiplyPoint3x4(h + a * .88f + palm * .032f); shortRot = Quaternion.Inverse(hand.rotation) * Quaternion.LookRotation(-across, -a); { var f = (a.normalized + across * .23f).normalized; pistolRot = Quaternion.Inverse(hand.rotation) * Quaternion.LookRotation(f, -across); } DestroyImmediate(p);      // 刀順著虎口，手槍順著手指
     }
 
     void Awake()
@@ -39,7 +39,7 @@ public class Trooper : MonoBehaviour
         skin = GetComponentsInChildren<SkinnedMeshRenderer>(); var old = GetComponentInChildren<LODGroup>(); if (old) DestroyImmediate(old); full = skin.Select(r => r.sharedMesh).ToArray();
         Transform B(string n) => skin[0].bones.Concat(skin.SelectMany(r => r.bones)).First(b => b.name == n); head = B("head"); spine = B("spine_01"); Back = B("spine_03");
         Transform Grip(string n, Transform b, Vector3 p, Quaternion q) { var t = new GameObject(n).transform; t.SetParent(b, false); t.localPosition = p; t.localRotation = q; return t; }
-        LongGrip = Grip("LongGrip", B("weapon"), Vector3.zero, longRot); ShortGrip = Grip("ShortGrip", B("hand_r"), shortPos, shortRot);
+        LongGrip = Grip("LongGrip", B("weapon"), Vector3.zero, longRot); ShortGrip = Grip("ShortGrip", B("hand_r"), shortPos, shortRot); PistolGrip = Grip("PistolGrip", B("hand_r"), shortPos, pistolRot);
         foreach (var n in Upper) { var s = st[n]; s.layer = 1; s.AddMixingTransform(spine); }
         transform.localScale = Vector3.one * Random.Range(.965f, 1.035f); face = Random.Range(0, 9);
     }
@@ -78,6 +78,32 @@ public class Trooper : MonoBehaviour
     }
     static Mesh gun; static Mesh GunOnly(Mesh m, int bone) => gun ? gun : gun = Split(m, bone, true);
     static Mesh Without(Mesh m, int bone) => noGun.TryGetValue(m, out var x) && x ? x : noGun[m] = Split(m, bone, false);
+    /// <summary>首領：軍服不變，頭換成自己的。遠處用原本的簡化模型。</summary>
+    public bool Beheaded; static readonly Dictionary<Mesh, Mesh> heads = new Dictionary<Mesh, Mesh>();
+    public static Mesh HeadOnly(Mesh m, Transform[] b) { if (heads.TryGetValue(m, out var x) && x) return x; var set = new HashSet<int>(Enumerable.Range(0, b.Length).Where(i => b[i].name == "head" || b[i].name.StartsWith("neck"))); return heads[m] = Cut(m, set, true); }
+    static Mesh Cut(Mesh m, HashSet<int> set, bool only)
+    {
+        var x = Instantiate(m); x.name = m.name + (only ? "_Head" : "_NoHead"); var w = m.boneWeights; for (int s = 0; s < m.subMeshCount; s++) { var t = m.GetTriangles(s); var keep = new List<int>(t.Length); for (int i = 0; i < t.Length; i += 3) if ((set.Contains(w[t[i]].boneIndex0) && set.Contains(w[t[i + 1]].boneIndex0) && set.Contains(w[t[i + 2]].boneIndex0)) == only || only && (set.Contains(w[t[i]].boneIndex0) || set.Contains(w[t[i + 1]].boneIndex0) || set.Contains(w[t[i + 2]].boneIndex0))) { keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]); } x.SetTriangles(keep, s); } return x;
+    }
+    public void Portrait(HeroLook h)
+    {
+        var body = System.Array.Find(skin, r => r.name.EndsWith("LOD0") && !r.name.StartsWith("Brow")); int k = System.Array.IndexOf(skin, body); full[k] = Tidy(full[k], body.bones); int cap = Kind == (int)Fac.Feng || Kind == (int)Fac.Red || Kind == (int)Fac.Japan || Kind == (int)Fac.Ma ? Mathf.Max(0, Uniform.Hat[Kind]) : 0; hatR.GetComponent<MeshFilter>().sharedMesh = hats[cap]; farR.GetComponent<MeshFilter>().sharedMesh = far[cap]; badgeR.GetComponent<MeshFilter>().sharedMesh = badges[cap]; hatR.transform.localPosition = badgeR.transform.localPosition = Quaternion.Inverse(HeadUp) * Vector3.up * .017f;      // 帽簷抬高一點，看得到眼睛 body.sharedMesh = full[k]; foreach (var r in skin) if (r.name.StartsWith("Brow") || r.name.EndsWith("LOD1")) r.gameObject.SetActive(false); ShowRifle(false);
+        GetComponent<LODGroup>().SetLODs(new[] { new LOD(.06f, new Renderer[] { body, hatR, badgeR }.Concat(h.Parts).ToArray()), new LOD(.006f, skin.Where(r => r.name.EndsWith("LOD2")).Cast<Renderer>().Concat(new[] { farR }).ToArray()) });
+    }
+    static Mesh tidy;
+    /// <summary>軍官不背鋪蓋、水壺和子彈袋：把腰背上一塊塊獨立的裝備拿掉，只留衣服和皮帶。</summary>
+    static Mesh Tidy(Mesh m, Transform[] b)
+    {
+        if (tidy) return tidy; var v = m.vertices; var t = m.triangles; var bp = m.bindposes; Vector3 At(string n) => bp[System.Array.FindIndex(b, x => x.name == n)].inverse.GetColumn(3);
+        var root = At("pelvis"); var up = (At("head") - root).normalized; float unit = (At("head") - root).magnitude / .62f; var right = Vector3.ProjectOnPlane(At("hand_r") - At("hand_l"), up).normalized;      // 不管模型用什麼座標軸和單位
+        var weld = new Dictionary<Vector3Int, int>(); var id = new int[v.Length]; float g = 2000 / unit; for (int i = 0; i < v.Length; i++) { var k = Vector3Int.RoundToInt(v[i] * g); if (!weld.TryGetValue(k, out id[i])) weld[k] = id[i] = i; }
+        var p = Enumerable.Range(0, v.Length).ToArray(); int Find(int i) { while (p[i] != i) i = p[i] = p[p[i]]; return i; } for (int i = 0; i < t.Length; i += 3) { int a = Find(id[t[i]]); p[Find(id[t[i + 1]])] = a; p[Find(id[t[i + 2]])] = a; }
+        var box = new Dictionary<int, Bounds>(); for (int i = 0; i < v.Length; i++) { int r = Find(id[i]); var q = (v[i] - root) / unit; if (box.TryGetValue(r, out var x)) { x.Encapsulate(q); box[r] = x; } else box[r] = new Bounds(q, Vector3.zero); }
+        var front = Vector3.Cross(right, up); if (Vector3.Dot(At("ball_l") - At("foot_l"), front) < 0) front = -front; var w = m.boneWeights; int hb = System.Array.FindIndex(b, x => x.name == "head"); var skull = new HashSet<int>(); for (int i = 0; i < v.Length; i++) if (w[i].boneIndex0 == hb && w[i].weight0 > .95f) skull.Add(Find(id[i]));      // 原本的頭整塊拿掉，連脖子
+        var off = new HashSet<int>(box.Where(x => { float big = Mathf.Max(x.Value.size.x, x.Value.size.y, x.Value.size.z), h = Vector3.Dot(x.Value.center, up), s = Mathf.Abs(Vector3.Dot(x.Value.center, right)); float off2 = Vector3.ProjectOnPlane(x.Value.center, up).magnitude; bool ring = big > .22f && off2 < .075f, sleeve = s > .17f && h > .12f; if (skull.Contains(x.Key)) return true; return big > .02f && big < .47f && s < .34f && h > -.35f && h < .40f && !ring && !sleeve && Vector3.Dot(x.Value.center, front) < -.06f; }).Select(x => x.Key));
+        var keep = new List<int>(t.Length); for (int i = 0; i < t.Length; i += 3) if (!off.Contains(Find(id[t[i]]))) { keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]); }
+        tidy = Instantiate(m); tidy.name = m.name + "_Officer"; tidy.triangles = keep.ToArray(); return tidy;
+    }
     static Mesh Split(Mesh m, int bone, bool only)
     {
         var x = Instantiate(m); x.name = m.name + (only ? "_Gun" : "_NoGun"); var w = m.boneWeights; var t = m.triangles; var keep = new List<int>(t.Length);
@@ -95,7 +121,7 @@ public class Trooper : MonoBehaviour
         if (up != clip) { if (clip == null) anim.Blend(up, 0, .2f); else { st[clip].normalizedTime = 0; anim.CrossFade(clip, .1f, PlayMode.StopSameLayer); } up = clip; }
         if (clip == null) return; var s = st[clip]; if (at >= 0) { s.speed = 0; s.normalizedTime = at; } else s.speed = speed;
     }
-    public void Shot() => shotT = Time.time;
+    public void Shot() => shotT = Time.time; public bool Kneel, Low; public bool CanKneel => st.ContainsKey("CrouchAim") && st.ContainsKey("Crouch");      // Kneel：跪姿射擊；Low：壓低身子跑
     /// <summary>拿長傢伙的攻擊只有突刺；刀有三個方向。peak 是動作裡揮得最快的那一刻，對準判定時間。</summary>
     static float Swing(float wind, float strike, float peak) => strike < 0 ? Mathf.Clamp01(wind / .35f) * peak * .7f : strike < .4f ? Mathf.Lerp(peak * .7f, peak + .06f, strike / .4f) : Mathf.Lerp(peak + .06f, Mathf.Min(1, peak + .5f), (strike - .4f) / .6f);
 
@@ -104,6 +130,7 @@ public class Trooper : MonoBehaviour
         pitch = 0; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
         bool two = w != null && (w.kind == 1 || w.kind == 2), gun = w != null && w.ranged; string s = two ? "" : "1"; float sg = spd < 0 ? -1 : 1; spd = Mathf.Abs(spd);
         string c = seated ? two ? "RideC" : "Ride" : (spd < .25f ? "Idle" : spd < 2.3f ? "Walk" : spd < 5.6f ? "Run" : "Sprint") + s; if (now == null) Play(c, 0, Random.value); else Play(c, .2f);
+        if (Kneel && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
         st[c].speed = seated || spd < .25f ? 1 : sg * (spd < 2.3f ? Mathf.Max(.6f, spd / 1.4f) : spd < 5.6f ? spd / 3.6f : spd / 6.2f);
         if (gun && Time.time - shotT < .3f) { Over(two ? "Shoot" : "PShoot"); pitch = aimPitch; }
         else if (gun && reloading) Over(two ? "Bolt" : "PReload", -1, .65f);

@@ -25,9 +25,9 @@ public partial class Game
     public Letter LetterOffer(Site from)
     {
         int f = World.Sites.IndexOf(from);
-        if (offer.from == f && offer.day == day && offer.to != lastLetter && offer.to >= 0) return offer;
+        if (offer.from == f && offer.day == day && offer.to != lastLetter && offer.to >= 0 && SafeFor(World.Sites[offer.to], from.owner)) return offer;
         offer = new Letter { from = f, day = day };
-        foreach (int k in Enumerable.Range(0, World.Sites.Count).Where(i => i != f && i != lastLetter && Flat(World.Sites[i].Pos, from.Pos) < 1250).OrderBy(_ => Random.value))
+        foreach (int k in Enumerable.Range(0, World.Sites.Count).Where(i => i != f && i != lastLetter && Flat(World.Sites[i].Pos, from.Pos) < 1250).Where(i => SafeFor(World.Sites[i], from.owner)).OrderBy(_ => Random.value))
         {
             float d = WalkDist(from, World.Sites[k]); if (d < LetterMin) continue;
             offer.to = k; offer.dist = Mathf.RoundToInt(d / 10) * 10; offer.pay = Mathf.RoundToInt(LetterBase(d) * Random.Range(.85f, 1.15f)); break;
@@ -35,10 +35,15 @@ public partial class Game
         return offer;
     }
 
+    /// <summary>信只送往去得了的地方：不是土匪窩，也不跟你或託付的那一派打仗。</summary>
+    static bool SafeFor(Site s, Fac from) => s.owner != Fac.Bandit && !AtWar(Fac.Player, s.owner) && (s.owner == Fac.Player || from == Fac.Player || !AtWar(from, s.owner));
+    /// <summary>接下之後對方才變成敵人（或舊存檔就是敵營）：接頭的人改在外圍等，不必闖進去。</summary>
+    float LetterReach { get { var s = letterTo >= 0 ? World.Sites[letterTo] : null; return s != null && s.owner != Fac.Player && AtWar(Fac.Player, s.owner) ? s.r + 60 : 14; } }
+
     string LetterLabel(Letter l)
     {
-        var s = World.Sites[l.to]; bool risky = s.owner == Fac.Bandit || s.owner != Fac.Player && AtWar(Fac.Player, s.owner);
-        return $"任務：送密信到{s.name}（{Factions.Name[(int)s.owner]}{(risky ? "・危險" : "")}，約 {l.dist} 公尺，{l.pay} 大洋）";
+        var s = World.Sites[l.to];
+        return $"任務：送密信到{s.name}（{Factions.Name[(int)s.owner]}，約 {l.dist} 公尺，{l.pay} 大洋）";
     }
 
     void BeginLetter(Letter l)

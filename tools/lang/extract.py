@@ -5,7 +5,7 @@ import re, sys, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Scripts')
 OUT = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Resources', 'Lang')
-SKIP = {'AutoTest.cs', 'Film.cs', 'Film2.cs'}
+SKIP = {'AutoTest.cs', 'Film.cs', 'Film2.cs', 'Film3.cs'}
 ZH = re.compile('[\u4e00-\u9fff]')
 ESC = {'n': '\n', 't': '\t', '"': '"', '\\': '\\', "'": "'", '0': '\0'}
 

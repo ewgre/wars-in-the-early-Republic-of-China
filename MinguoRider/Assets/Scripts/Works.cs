@@ -135,16 +135,29 @@ public class Trap : MonoBehaviour
         {
             if (!t) continue; var p = t.transform.position;
             if (t.kind != Stake) foreach (var v in Vehicle.All) if (v.tank && !v.wreck && Flat(v.transform.position - p) < 1.9f && (t.kind == AntiTank ? Game.TankFoe(t.owner) || !v.mine : Game.I.AtArms(t.site) && t.site.owner != Fac.Japan)) { t.Blow(); break; }
+            if (t && t.kind == Stake) t.Gore();
             if (!t || t.kind == AntiTank || t.gone || !Game.I.AtArms(t.site)) continue;
             foreach (var a in Actor.All.ToArray())
             {
                 var d = a.transform.position - p; if (d.sqrMagnitude > 9 || a is Npc n && (n.onWall || n.aboard) || a is Player pl && pl.car || !Game.I.Raider(a, t.site)) continue;
                 if (t.kind == Buried) { if (Flat(d) < .95f) { t.Blow(); break; } continue; }
                 if (Mathf.Abs(Vector3.Dot(d, t.along)) > 2.1f || Flat(d - t.along * Vector3.Dot(d, t.along)) > .8f) continue;
-                a.snag = Time.time + .4f; if (a.velocity.sqrMagnitude > .3f) a.Damage(2.2f, null, a.transform.position + Vector3.up * .3f, Vector3.up);      // 站著不動就不會再受傷
+                a.snag = Time.time + .4f; if (a.velocity.sqrMagnitude > .3f) a.Damage(4, null, a.transform.position + Vector3.up * .3f, Vector3.up);      // 站著不動就不會再受傷
             }
         }
     }
+    bool On(Vector3 q) { var d = q - transform.position; return Mathf.Abs(d.y) < 1.6f && Mathf.Abs(Vector3.Dot(d, along)) < 2.5f && Flat(d - along * Vector3.Dot(d, along)) < 1.5f; }
+    /// <summary>馬衝上木刺：跑得越快扎得越深，馬會慢下來；全速撞上去還會把人摔下馬。跳過去就沒事。</summary>
+    void Gore()
+    {
+        var pl = Player.I; var h = pl.horse; if (h && !h.dead && Mathf.Abs(h.speed) > 2.5f && h.Grounded && Time.time > h.goredAt && On(h.transform.position + h.transform.forward * .7f * Mathf.Sign(h.speed)))
+        {
+            h.goredAt = Time.time + .9f; float v = Mathf.Abs(h.speed); h.speed *= .3f; pl.Unsafe(); bool thrown = v > 11; h.Damage(v * 5.5f, null); if (thrown && !h.dead && pl.horse == h) { pl.Dismount(true); HUD.Toast("馬被木刺扎傷，把你甩了下來"); }
+        }
+        foreach (var a in Actor.All) if (a is Npc n && !n.dead && n.Mounted && n.velocity.sqrMagnitude > 4 && Time.time > n.goredAt && On(n.transform.position)) { n.goredAt = Time.time + .9f; n.snag = Time.time + 1.2f; gored.Add(n); }
+        foreach (var n in gored) n.Damage(n.velocity.magnitude * 7, null, n.transform.position + Vector3.up * .8f, Vector3.up); gored.Clear();
+    }
+    static readonly System.Collections.Generic.List<Npc> gored = new System.Collections.Generic.List<Npc>();
     static float Flat(Vector3 d) { d.y = 0; return d.magnitude; }
     bool gone;
     void Blow() { if (gone) return; gone = true; Blown++; var s = site; Boom.Blast(transform.position + Vector3.up * .3f, 4.6f, 105, 480, null, a => s != null && !Game.I.Raider(a, s)); Destroy(gameObject); }

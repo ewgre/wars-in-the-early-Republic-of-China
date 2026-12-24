@@ -72,7 +72,7 @@ public partial class Player : Actor
     {
         if (horse) Dismount(true);
         if (car) ExitVehicle();
-        watch = null; watchPos = transform.position; aiming = false;
+        watch = null; watchPos = transform.position; aiming = false; if (Coop.Guest) { Coop.DownFor = 5; HUD.Toast("你倒下了，等一下就回到房主身邊"); return; }
         Game.I.PlayerDown(from);
     }
 
@@ -165,7 +165,7 @@ public partial class Player : Actor
             if (near) { prompt = "[F] 撿起 " + near.Name; use = () => Take(near); return; }
         }
         if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
-        float best = 3.2f; var me = transform.position;
+        float best = 3.2f; var me = transform.position; if (LadderUse(me)) return;
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
             {
@@ -196,11 +196,12 @@ public partial class Player : Actor
             { if (n.Broke) { prompt = "剛被搶過，身上沒錢了"; continue; } prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
     }
 
+    public void TestUse() => use?.Invoke();
     // ------------------------------------------------------------ 每幀
     void Update()
     {
         float dt = Time.deltaTime;
-        if (dead) { Spectate(); Animate(0, dt); return; }
+        if (dead) { rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
         if (!ui)
         {
@@ -208,8 +209,8 @@ public partial class Player : Actor
             yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
             for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i); if (!Driving && !HUD.Live) WheelTick();
-            FindUse();
-            if (Input.GetKeyDown(KeyCode.F)) use?.Invoke();
+            if (rung) prompt = null; else FindUse();
+            if (!rung && Input.GetKeyDown(KeyCode.F)) use?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
         }
         else prompt = null;
@@ -229,7 +230,7 @@ public partial class Player : Actor
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
             return;
         }
-        if (!ui && !HUD.Live) Fight(dt); else { aiming = blocking = false; wind = -1; }
+        if (!ui && !HUD.Live && !rung && !hauling) Fight(dt); else { aiming = blocking = false; wind = -1; }
         TickMelee(dt, MeleeAim); TrailTick();
         if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
         if (horse)
@@ -237,7 +238,7 @@ public partial class Player : Actor
             horse.Drive(testRide ? 1 : z, x, testRide || shift, jump, dt); velocity = horse.Velocity;
             transform.SetPositionAndRotation(horse.transform.position, horse.transform.rotation);
         }
-        else Walk(x, testWalk ? 1 : z, shift, jump, dt);
+        else if (rung) Climb(testWalk ? 1 : z, jump, dt); else Walk(x, testWalk ? 1 : z, shift && !hauling, jump, dt);
         aimPitch = pitch;
         Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude * (Vector3.Dot(velocity, transform.forward) < -.5f ? -1 : 1), dt);
     }

@@ -4,6 +4,8 @@ from mathutils import Vector, Matrix, Quaternion
 W, OUT = sys.argv[-2:]; os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=W + r'\soldier_baked.blend'); S = bpy.context.scene; S.render.fps = 30
 rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); TB = rig.data.bones
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hd_armfix
+for o_ in [o for o in bpy.data.objects if o.type == 'MESH']: hd_armfix.relax(o_, rig)
 order = []
 def walk(b): order.append(b.name); [walk(c) for c in b.children]
 [walk(b) for b in TB if not b.parent]
@@ -67,6 +69,10 @@ def below(n):
     return r
 def turn(D, n, q):
     for x in sub(n): D[x] = q @ D[x]
+def shrug(D, pv, s, target):
+    """手抬高或往前伸時，鎖骨跟著抬起、往前帶；肩膀才不會只靠上臂硬折"""
+    P = fk(D, pv); v = (target - P[f'upperarm_{s}']).normalized(); g = 1 if s == 'l' else -1; up = max(0, min(1, (v.z + .75) / 1.1)); fw = max(0, min(1, -v.y)); c = f'clavicle_{s}'
+    turn(D, c, Quaternion((0, 0, 1), math.radians(-8 * fw * g)) @ Quaternion((0, 1, 0), math.radians(-13 * up * g)))
 def ik(D, pv, s, target, pole):
     P = fk(D, pv); a, b, c = f'upperarm_{s}', f'lowerarm_{s}', f'hand_{s}'; L1 = (RP[b] - RP[a]).length; L2 = (RP[c] - RP[b]).length; v = target - P[a]; d = min(v.length, (L1 + L2) * .985); MISSD[s] = max(MISSD.get(s, 0), v.length - d); v.normalize()
     ca = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d); h = L1 * math.sqrt(max(0, 1 - ca * ca)); pl = pole - v * pole.dot(v); pl.normalize(); el = P[a] + v * L1 * ca + pl * h; tg = P[a] + v * d
@@ -90,10 +96,10 @@ MISSD = {}
 FORE = Vector((0, -.25, .003)); OFFR = RP['weapon'] - RP['hand_r']
 hl = (RP['middle_01_l'] - RP['hand_l']); acl = (RP['pinky_01_l'] - RP['index_01_l']).normalized(); pl_ = hl.normalized().cross(acl); pl_ = pl_ if pl_.z < 0 else -pl_; OFFL = hl * .86 + pl_ * .030
 def hold(D, pv, G, Q, left=True, pr=Vector((-.55, .5, -.8)), pl=Vector((.5, .1, -1)), grip=None):
-    hq = Q @ (grip or HR); ik(D, pv, 'r', G - hq @ OFFR, pr); D['hand_r'] = hq; untwist(D, 'r'); curl(D, 'r', 50)
+    hq = Q @ (grip or HR); shrug(D, pv, 'r', G - hq @ OFFR); ik(D, pv, 'r', G - hq @ OFFR, pr); D['hand_r'] = hq; untwist(D, 'r'); curl(D, 'r', 50)
     D['weapon'] = Q
     G = fk(D, pv)['weapon']      # 右手搆不到時槍會跟著手，左手以實際的槍為準
-    if left: lq = Q @ HL; ik(D, pv, 'l', G + Q @ FORE - lq @ OFFL, pl); D['hand_l'] = lq; untwist(D, 'l'); curl(D, 'l', 54)
+    if left: lq = Q @ HL; shrug(D, pv, 'l', G + Q @ FORE - lq @ OFFL); ik(D, pv, 'l', G + Q @ FORE - lq @ OFFL, pl); D['hand_l'] = lq; untwist(D, 'l'); curl(D, 'l', 54)
 def euler(yaw, pitch, roll=0): return Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(-pitch)) @ Quaternion((0, 1, 0), math.radians(roll))
 def carry(D, pv, t=0):
     q = D['spine_03'].slerp(Quaternion(), .72); D['head'] = D['head'].slerp(Quaternion((1, 0, 0), math.radians(4)), .8); P = fk(D, pv); hold(D, pv, P['spine_03'] + q @ Vector((-.150, -.235, -.185)), q @ euler(50, 27, -14), pl=Vector((1, .1, -.8)))

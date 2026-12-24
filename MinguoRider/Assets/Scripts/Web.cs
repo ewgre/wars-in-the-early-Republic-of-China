@@ -55,7 +55,8 @@ public static class Web
     }
     static void Apply()
     {
-        var cam = Camera.main; if (cam) { cam.farClipPlane = Far + 20; cam.allowMSAA = Level == 0; } int k = Level; QualitySettings.antiAliasing = k == 0 ? 2 : 0; QualitySettings.shadowDistance = k == 0 ? 65 : 28; QualitySettings.shadowCascades = k == 0 ? 2 : 0; QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadows = k == 2 ? ShadowQuality.Disable : k == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;      // 光影最吃效能（量過：關掉省兩成多），所以標準只算身邊的，流暢改成腳下一圈影子 QualitySettings.lodBias = k == 0 ? .8f : k == 1 ? .65f : .5f;
+        var cam = Camera.main; if (cam) { cam.farClipPlane = Far + 20; cam.allowMSAA = Level == 0; } int k = Level; QualitySettings.antiAliasing = k == 0 ? 2 : 0; QualitySettings.shadowDistance = k == 0 ? 65 : 28; QualitySettings.shadowCascades = k == 0 ? 2 : 0; QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadows = k == 2 ? ShadowQuality.Disable : k == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;      // 光影最吃效能（量過：關掉省兩成多），所以標準只算身邊的，流暢改成腳下一圈影子
+        QualitySettings.lodBias = k == 0 ? .8f : k == 1 ? .65f : .5f;
         Pixels(k == 0 ? 2.1f : lean ? .8f : 1.3f);
     }
     /// <summary>每五秒看一次平均張數；剛進遊戲、開著選單時不算。</summary>
@@ -212,7 +213,7 @@ public class Pad : MonoBehaviour
         if (g.title) return;
         if (p.dead)
         {
-            if (g.Waiting) { Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); Add(R - 200, VH - 70, 40, "加快", KeyCode.LeftShift, true); if (!g.Carried) Add(R - 300, VH - 70, 40, "不等", KeyCode.Space); } return;
+            if (g.Waiting) { Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); Add(R - 200, VH - 70, 40, "加快", KeyCode.LeftShift, true); } if (!g.Carried) Add(R - 300, VH - 70, 40, "不等", KeyCode.Space); return;
         }
         // 右上：選單列
         var m = new[] { ("選單", KeyCode.Escape), ("地圖", KeyCode.M), ("庫存", KeyCode.E), ("部隊", KeyCode.P), ("資料", KeyCode.I), ("指揮", KeyCode.F1), ("領地", KeyCode.L) };

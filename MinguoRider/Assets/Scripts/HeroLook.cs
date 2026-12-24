@@ -15,6 +15,10 @@ public class HeroLook : MonoBehaviour
         if (kits[s] != null) return kits[s]; var k = new Kit(); var p = Resources.Load<GameObject>("HD/Hero/Hero" + "mf"[s]); foreach (var r in p.GetComponentsInChildren<SkinnedMeshRenderer>(true)) k.part[r.name] = (r.sharedMesh, r.bones.Select(b => b.name).ToArray());
         var c = cloth[s] = new Material(Resources.Load<Shader>("Shaders/Uniform")) { name = "HeroCloth" + s }; string h = "HD/Hero/Hero" + "mf"[s]; c.mainTexture = Resources.Load<Texture>(h + "_A"); c.SetTexture("_BumpMap", Resources.Load<Texture>(h + "_N")); c.SetTexture("_Pbr", Resources.Load<Texture>(h + "_M")); return kits[s] = k;
     }
+    bool npc, only; Color coat = Color.white; float tall = 1; LODGroup group;      // npc：別人用的；only：只要頭，身體穿軍服
+    public static HeroLook On(Trooper t, bool head) { var h = On(t); h.npc = true; h.only = head; return h; }
+    public void Looks(Persona p) { coat = p.coat; tall = p.tall; Looks(p.face, p.shape, global::Face.SkinTone(p.face[1]), global::Face.HairTone(p.face[3])); }
+    public Renderer[] Parts => on.Values.Where(r => r && r.gameObject.activeSelf).Cast<Renderer>().Concat(hat && hat.gameObject.activeSelf ? new Renderer[] { hat } : new Renderer[0]).ToArray();
     public static HeroLook On(Trooper t)
     {
         var h = t.gameObject.AddComponent<HeroLook>(); h.body = t; var sh = Resources.Load<Shader>("Shaders/Skin"); Material M(string tex, float cut, float hair, float gloss) { var m = new Material(sh); if (tex != null) m.mainTexture = Resources.Load<Texture>("HD/Hero/" + tex); m.SetFloat("_Cut", cut); m.SetFloat("_Hair", hair); m.SetFloat("_Gloss", gloss); return m; }
@@ -24,25 +28,28 @@ public class HeroLook : MonoBehaviour
     /// <summary>容貌：0 性別 1 膚色 2 髮型 3 髮色 4 鬍子；shape 是五個臉型滑桿。</summary>
     public void Looks(int[] f, float[] s, Color skinTone, Color hairTone)
     {
-        face = (int[])f.Clone(); shape = (float[])s.Clone(); if (sex != f[0]) { foreach (var r in on.Values) if (r) Destroy(r.gameObject); on.Clear(); sex = f[0]; transform.localScale = Vector3.one * (sex == 1 ? .99f : 1.05f); skin.mainTexture = Resources.Load<Texture>("HD/Hero/Skin" + "mf"[sex]); }
+        face = (int[])f.Clone(); shape = (float[])s.Clone(); if (sex != f[0]) { foreach (var r in on.Values) if (r) Destroy(r.gameObject); on.Clear(); sex = f[0]; transform.localScale = Vector3.one * (sex == 1 ? .99f : 1.05f) * tall; skin.mainTexture = Resources.Load<Texture>("HD/Hero/Skin" + "mf"[sex]); }
         skin.color = skinTone; hair.color = brow.color = beard.color = hairTone; if (f[2] > 0) hair.mainTexture = Resources.Load<Texture>("HD/Hero/Hair" + f[2]); Refresh();
     }
     public void Wear(int[] w, bool usual) { worn = (int[])w.Clone(); plainHat = usual; Refresh(); }
 
     void Refresh()
     {
-        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; int top = Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" };
-        if (face[2] > 0) want.Add((hk >= 0 ? "HairH" : "Hair") + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (top != 3) want.Add("Coat"); if (foot != 11) want.Add("Wraps"); if (foot < 0) want.Add("Shoes"); foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
+        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; int top = Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" }; if (npc) want.Remove("Scarf"); if (only) { want = new List<string> { "Skin", "Eyes", "Brow" }; hk = 0; }
+        if (face[2] > 0) want.Add((hk >= 0 ? "HairH" : "Hair") + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (!only && top != 3) want.Add("Coat"); if (!only && foot != 11) want.Add("Wraps"); if (!only && foot < 0) want.Add("Shoes"); if (!only) foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
         foreach (var r in on) if (!want.Contains(r.Key)) r.Value.gameObject.SetActive(false);
         foreach (var n in want) { var r = Part(n); r.gameObject.SetActive(true); Bend(r); }
         if (top >= 0) on["G" + top].sharedMaterial = Dye(sex, Gear.All[worn[1]].tint);
-        if (hk < 0) { if (hat) hat.gameObject.SetActive(false); return; }
+        if (npc && on.TryGetValue("Coat", out var cr) && cr) cr.sharedMaterial = Dye(sex, coat, true); if (only) { var r = on["Skin"]; r.sharedMesh = Trooper.HeadOnly(Load(sex).part["Skin"].mesh, r.bones); Bend(r); return; }
+        if (hk < 0) { if (hat) hat.gameObject.SetActive(false); Far(); return; }
         if (!hat) { var g = new GameObject("Hat"); g.layer = gameObject.layer; g.transform.SetParent(bone["head"], false); g.AddComponent<MeshFilter>(); hat = g.AddComponent<MeshRenderer>(); }
-        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat;
+        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat; Far();
     }
+    /// <summary>別人：太遠就不畫。</summary>
+    void Far() { if (!npc) return; if (!group) { group = gameObject.AddComponent<LODGroup>(); group.localReferencePoint = Vector3.up * .9f; group.size = 1.9f; } group.SetLODs(new[] { new LOD(.012f, Parts) }); }
 
-    static readonly Dictionary<(int, Color), Material> dyed = new Dictionary<(int, Color), Material>();
-    static Material Dye(int s, Color c) { if (c == Color.white) return cloth[s]; if (!dyed.TryGetValue((s, c), out var m) || !m) { m = dyed[(s, c)] = new Material(cloth[s]); m.SetColor("_Rest", c); } return m; }
+    static readonly Dictionary<(int, Color, bool), Material> dyed = new Dictionary<(int, Color, bool), Material>();
+    static Material Dye(int s, Color c, bool full = false) { if (c == Color.white) return cloth[s]; if (!dyed.TryGetValue((s, c, full), out var m) || !m) { m = dyed[(s, c, full)] = new Material(cloth[s]); m.SetColor("_Rest", c); m.SetFloat("_Dye", full ? 1 : 0); } return m; }
     SkinnedMeshRenderer Part(string n)
     {
         if (on.TryGetValue(n, out var r) && r) return r; var (m, b) = Load(sex).part[n]; var g = new GameObject(n); g.layer = gameObject.layer; g.transform.SetParent(transform, false); r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = m; r.bones = b.Select(x => bone[x]).ToArray(); r.rootBone = bone["pelvis"]; r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f); r.quality = SkinQuality.Bone4;

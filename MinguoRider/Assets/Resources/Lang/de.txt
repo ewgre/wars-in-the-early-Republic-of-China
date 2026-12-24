@@ -1884,3 +1884,128 @@
 哨音響了，弟兄們衝出壕溝！	Der Pfiff ertönt. Deine Leute stürmen aus dem Graben!
 敵人衝出壕溝了，守住！	Der Feind stürmt aus dem Graben. Haltet stand!
 哨音響了，一隊人衝出壕溝	Ein Pfiff, und ein Trupp stürmt aus dem Graben
+招募{0}	{0} anwerben
+「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{0} 人　隊伍：{1}/{2}	„Unsere jungen Leute folgen Euch. Haltet nur diesen Ort sicher.“\nElite-Rekruten: {0}   Trupp: {1}/{2}
+{0}（關係需達 15）	{0} (Beziehung 15 nötig)
+\n關係：{0}　隊伍：{1}/{2}	\nBeziehung: {0}   Trupp: {1}/{2}
+打聽他的來歷	Nach seiner Vergangenheit fragen
+{0}成了敵營，接頭的人在外圍等你	{0} ist jetzt in Feindeshand. Der Kontaktmann wartet außerhalb
+民國初年，軍閥割據、列強環伺。\n你有一匹馬、一把大刀、一支駁殼槍。\n\n跟著黃色光柱走。	Frühe Republik China. Kriegsherren überall, fremde Mächte lauern.\nDu hast ein Pferd, ein Dadao und eine Mauserpistole.\n\nFolge dem gelben Lichtstrahl.
+{0} 公尺	{0} m
+大洋 {0}　　部隊 {1}/{2}	Silber {0}    Trupp {1}/{2}
+金創藥 {0} [T]　{1} {2} [Q]	Medizin {0} [T]   {1} {2} [Q]
+[空白鍵] 不等了	[Leertaste] Nicht warten
+賺錢	Verdienen
+花錢	Ausgeben
+其他	Sonstiges
+有人翻進城裡，正從裡面開城門！	Männer sind über die Mauer und öffnen das Tor von innen!
+[F] 架起梯子	[F] Leiter aufstellen
+[F] 放下梯子	[F] Leiter ablegen
+這裡架不上去，往旁邊一點	Hier hält sie nicht. Geh ein Stück weiter
+[F] 扛起梯子	[F] Leiter tragen
+[F] 爬上梯子	[F] Hochklettern
+[F] 爬下梯子	[F] Herunterklettern
+[F] 推倒梯子	[F] Leiter umstoßen
+前總理段祺瑞	Ex-Premier Duan Qirui
+總司令李宗仁	Oberbefehlshaber Li Zongren
+總司令劉湘	Oberbefehlshaber Liu Xiang
+總司令陳濟棠	Oberbefehlshaber Chen Jitang
+督辦張宗昌	Militärkommissar Zhang Zongchang
+山東蓬萊人，秀才出身，後投筆從戎，讀保定的陸軍學堂。人稱「玉帥」，坐鎮洛陽練兵。	Aus Penglai, Shandong. Ein Gelehrter, der zu den Waffen griff und die Heeresschule in Baoding besuchte. Der „Jademarschall“ drillt seine Truppen in Luoyang.
+奉天海城人，綠林出身，受招安後一路做到東三省巡閱使。自辦兵工廠，人稱「大帥」。	Aus Haicheng, Fengtian. Ein begnadigter Räuber, der zum Generalinspekteur der Drei Östlichen Provinzen aufstieg. Er hat ein eigenes Arsenal; man nennt ihn den Marschall.
+安徽合肥人，北洋武備學堂砲科畢業，留學德國學砲兵。三次組閣，借日本的錢編練參戰軍。	Aus Hefei, Anhui. Artillerist der Beiyang-Militärakademie, studierte in Deutschland. Bildete drei Kabinette und stellte mit japanischen Krediten eine Armee auf.
+廣西臨桂人，廣西陸軍速成學堂畢業，從排長打起，收服各路自治軍統一廣西。	Aus Lingui, Guangxi. An der Heeresschule Guangxi ausgebildet, begann er als Zugführer und einte die Provinz.
+雲南會澤人，日本陸軍士官學校畢業。護國討袁的發起人之一，長年主政雲南。	Aus Huize, Yunnan. Absolvent der japanischen Heeresakademie, einer der Führer im Krieg gegen Yuan Shikai und langjähriger Herrscher Yunnans.
+山西五台人，日本陸軍士官學校畢業。辛亥以來一直守著山西，會算帳，不輕易出兵。	Aus Wutai, Shanxi. Absolvent der japanischen Heeresakademie. Er hält Shanxi seit 1911, rechnet genau und zieht selten ins Feld.
+祖籍安徽巢縣，行伍出身，從小兵一級級升上來。治軍嚴，官兵同吃同住。	Familie aus Chaoxian, Anhui. Vom einfachen Soldaten aufgestiegen. Ein strenger Kommandeur, der mit seinen Leuten isst und schläft.
+四川大邑人，四川陸軍速成學堂畢業。在幾十個防區的混戰裡站穩重慶。	Aus Dayi, Sichuan. An der Heeresschule Sichuan ausgebildet. Er behauptete Chongqing im Kampf Dutzender Garnisonsgebiete.
+廣東防城人，廣東陸軍速成學校畢業，從粵軍排長做起，後來主政廣東。	Aus Fangcheng, Guangdong. An der Heeresschule Guangdong ausgebildet, begann er als Zugführer und regierte später die Provinz.
+山東掖縣人，少年闖關東，在海參崴當過工頭。部下收了一整隊白俄兵。	Aus Yexian, Shandong. Als Junge zog er in die Mandschurei und war Vorarbeiter in Wladiwostok. Eine ganze Einheit Weißrussen dient unter ihm.
+山東歷城人，日本陸軍士官學校畢業。據有東南五省，自任五省聯軍總司令。	Aus Licheng, Shandong. Absolvent der japanischen Heeresakademie. Er hält fünf Südostprovinzen und nennt sich ihr Oberbefehlshaber.
+湖南衡山人，日本陸軍士官學校砲科畢業。主張聯省自治，頒行了湖南省憲法。	Aus Hengshan, Hunan. Artillerist der japanischen Heeresakademie. Er wirbt für einen Bund der Provinzen und gab Hunan eine eigene Verfassung.
+貴州桐梓人，貴州講武學堂畢業。主政貴州時修了省裡第一條公路。	Aus Tongzi, Guizhou. An der Militärschule Guizhou ausgebildet. Als Gouverneur baute er die erste Autostraße der Provinz.
+甘肅臨夏人，出身馬家將門，任寧海鎮守使，開馬氏在青海的基業。	Aus Linxia, Gansu. Aus der Soldatenfamilie Ma. Als Verteidigungskommissar von Ninghai legte er den Grund für die Ma-Herrschaft in Qinghai.
+雲南蒙自人，前清進士，文官出身。主政新疆十七年，封關自守，不捲入關內的仗。	Aus Mengzi, Yunnan. Qing-Gelehrter und Zivilbeamter. Er regierte Xinjiang siebzehn Jahre, hielt die Pässe geschlossen und mied die Kriege im Kernland.
+浙江奉化人，保定陸軍學堂肄業，留日入振武學校。黃埔軍校校長，率軍北伐。	Aus Fenghua, Zhejiang. Er besuchte die Heeresschule in Baoding und die Shinbu Gakko in Tokio. Leiter der Whampoa-Akademie und Führer des Nordfeldzugs.
+四川儀隴人，雲南陸軍講武堂畢業，當過滇軍旅長，後赴德國留學。	Aus Yilong, Sichuan. Absolvent der Militärakademie Yunnan. Er führte eine Brigade und studierte später in Deutschland.
+關東軍的駐屯司令官。	Garnisonskommandant der Kwantung-Armee.
+村長	Dorfältester
+戰場人數	Schlachtgröße
+陰影	Schatten
+遠景細節	Ferndetails
+解析度	Auflösung
+畫面張數	Bildrate
+少	Klein
+多	Groß
+最多	Maximal
+低	Niedrig
+中	Mittel
+高	Hoch
+跟著螢幕	Wie Bildschirm
+最高 60	Bis 60
+最高 30	Bis 30
+不限	Unbegrenzt
+均衡	Ausgewogen
+精緻	Fein
+極致	Ultra
+自訂	Eigene
+整體　{0}	Gesamt   {0}
+設定	Einstellungen
+倒下的人會由後備補上，人數調少也打得完一場大戰。	Reserven ersetzen Gefallene. Große Schlachten laufen auch mit weniger Männern zu Ende.
+衛隊	Garde
+借款 {0} 大洋（每月利息 {1}，民心 -12）	{0} Silber leihen (Zins {1} im Monat, Loyalität -12)
+還款	Zurückzahlen
+大洋 {0}	Silber {0}
+　　欠款 {0}	    Schulden {0}
+標準：照平常的難度。	Standard: die übliche Schwierigkeit.
+史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。	Historisch: Essen und Munition kosten, ohne Sold gibt es Meuterei, Zinsen verdoppeln sich, der Feind hat mehr MGs und Geschütze.
+{0}\n選一個欄位開始。{1}	{0}\nWähle einen Platz.{1}
+模式　{0}	Modus   {0}
+史實（較難）	Historisch (schwerer)
+漢陽兵工廠	Arsenal Hanyang
+奉天兵工廠	Arsenal Fengtian
+太原兵工廠	Arsenal Taiyuan
+鞏縣兵工廠	Arsenal Gongxian
+兵工廠送來子彈 {0} 發	Das Arsenal liefert {0} Schuss
+關稅	Zoll
+鹽稅	Salzsteuer
+鐵路	Eisenbahn
+向{0}借到 {1} 大洋，消息傳開，民心下降	{1} Silber von {0} geliehen. Es spricht sich herum, die Loyalität sinkt
+還清了{0}的借款	Kredit abbezahlt: {0}
+還了 {0} 大洋，還欠 {1}	{0} zurückgezahlt, noch {1} offen
+欠餉兵變！{0} 人倒戈	Meuterei wegen Soldrückstand! {0} Mann wenden sich gegen dich
+一個排	Zug
+一個連	Kompanie
+一個營	Bataillon
+一個團	Regiment
+一個旅	Brigade
+手槍隊	Pistolengarde
+衛隊旅	Gardebrigade
+馬被木刺扎傷，把你甩了下來	Die Pfähle verletzen dein Pferd und es wirft dich ab
+朋友	Freund
+還沒有人加入	Noch niemand beigetreten
+已加入　{0}	Beigetreten: {0}
+你的位址　{0}\n同一個網路的朋友會自動找到你。\n\n{1}	Deine Adresse: {0}\nFreunde im selben Netzwerk finden dich automatisch.\n\n{1}
+複製位址	Adresse kopieren
+關閉房間	Raum schließen
+你在朋友的世界裡。	Du bist in der Welt eines Freundes.
+離開房間	Raum verlassen
+離開了房間	Raum verlassen
+開房的人帶著朋友打自己的天下，最多四人。	Die Welt des Gastgebers, mit Freunden. Bis zu vier Spieler.
+開房間	Raum öffnen
+開不了房間，連接埠 7777 被占用	Raum kann nicht geöffnet werden: Port 7777 ist belegt
+找附近的房間	Räume in der Nähe suchen
+加入剪貼簿裡的位址	Adresse aus der Zwischenablage beitreten
+剪貼簿裡不是位址	In der Zwischenablage ist keine Adresse
+一起玩	Zusammen spielen
+{0}的房間	Raum von {0}
+重新整理	Aktualisieren
+附近的房間	Räume in der Nähe
+正在找……按「重新整理」看結果。	Suche... Mit „Aktualisieren“ siehst du das Ergebnis.
+連不上這個房間	Keine Verbindung zu diesem Raum
+{0}離開了	{0} ist gegangen
+{0}加入了	{0} ist beigetreten
+和房主斷線了	Verbindung zum Gastgeber verloren
+房間滿了	Der Raum ist voll
+在朋友的世界不能存檔	In der Welt eines Freundes kannst du nicht speichern
+你倒下了，等一下就回到房主身邊	Du bist gefallen. Gleich bist du wieder beim Gastgeber

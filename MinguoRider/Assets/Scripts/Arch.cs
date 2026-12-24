@@ -58,7 +58,7 @@ public static class Arch
         for (int i = 0; i < 3; i++)
         {
             if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = flora.Contains(file.Split('_')[0]) ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
-            lods.Add(new LOD(Mathf.Min(.98f - i * .01f, size / (1.2f * far[i]) * QualitySettings.lodBias), new Renderer[] { r }));
+            lods.Add(new LOD(Mathf.Min(.98f - i * .01f, size / (1.2f * far[i]) * Opt.LodBase), new Renderer[] { r }));
         }
         for (int i = 1; i < lods.Count; i++) { var a = lods[i]; a.screenRelativeTransitionHeight = Mathf.Min(a.screenRelativeTransitionHeight, lods[i - 1].screenRelativeTransitionHeight - .005f); lods[i] = a; }
         var lg = go.AddComponent<LODGroup>(); lg.SetLODs(lods.ToArray()); lg.localReferencePoint = s.b.center; lg.size = size; return s.b;

@@ -7,10 +7,22 @@ public partial class Game
 {
     public Vector3? waypoint; public readonly List<Vector3> route = new List<Vector3>();
     public bool RouteIsQuest => !waypoint.HasValue && quest != Quest.None;
-    public Vector3? RouteTarget => waypoint ?? (quest != Quest.None ? questPos : (Vector3?)null);
+    public Vector3? RouteTarget => waypoint ?? (quest != Quest.None ? questPos : Guide);
     static readonly Color WayColor = new Color(.8f, .45f, 1), QuestColor = new Color(1, .85f, .2f);
-    public Color RouteColor => RouteIsQuest ? QuestColor : WayColor;
-    Vector2[] node; bool[] sail; List<int>[] link; LineRenderer beam; float routeT;
+    public Color RouteColor => RouteIsQuest || Guiding ? QuestColor : WayColor;
+    /// <summary>剛開始玩、手上沒有任務時，直接把下一步標在世界裡：先是馬，再來是村長。</summary>
+    public bool testGuide; Vector3? guide; float guideT = -9; public bool Guiding => !waypoint.HasValue && quest == Quest.None && Guide.HasValue;
+    public string GuideWord => step == 0 ? "你的馬" : "村長";
+    public Vector3? Guide
+    {
+        get
+        {
+            if (step > 3 || AutoTest.Running && !testGuide || Owned > 0) return null; if (Time.time - guideT < .5f && Time.time >= guideT) return guide; guideT = Time.time; guide = null; var p = Player.I.transform.position;
+            if (step == 0) { float d = 1e9f; foreach (var h in Horse.All) if (h && h.owned && !h.dead && !h.rider) { float q = Flat(h.transform.position, p); if (q < d) { d = q; guide = h.transform.position; } } return guide; }
+            var s = SiteOf("青石村"); guide = s.Pos; foreach (var a in Actor.All) if (a is Npc n && n.role == Role.Elder && n.site == s && !n.dead) guide = n.transform.position; return guide;
+        }
+    }
+    Vector2[] node; bool[] sail; List<int>[] link; MeshRenderer beam; float routeT;
 
     public void SetWaypoint(Vector3? p)
     {
@@ -113,14 +125,9 @@ public partial class Game
         if (waypoint.HasValue && Flat(p, waypoint.Value) < 14) { SetWaypoint(null); HUD.Toast("已到達標記地點"); }
         if ((routeT -= dt) <= 0) { routeT = 1.5f; PlanRoute(); }
         var t = RouteTarget;
-        if (!beam)
-        {
-            beam = new GameObject("RouteBeam").AddComponent<LineRenderer>(); beam.sharedMaterial = Art.Line; beam.positionCount = 2; beam.startWidth = 2.2f; beam.endWidth = 1.2f;
-            beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
-        beam.enabled = t.HasValue && Flat(p, t.Value) > 10; if (!beam.enabled) return;
-        beam.SetPosition(0, t.Value); beam.SetPosition(1, t.Value + Vector3.up * 70);
-        var c = RouteColor; c.a = .5f; beam.startColor = c; c.a = 0; beam.endColor = c;
+        if (!beam) { beam = new GameObject("RouteBeam").AddComponent<MeshRenderer>(); beam.gameObject.AddComponent<MeshFilter>(); beam.sharedMaterial = Art.Line; beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; beam.receiveShadows = false; }
+        beam.enabled = t.HasValue && Flat(p, t.Value) > (Guiding ? 5 : 10); if (!beam.enabled) return;
+        beam.GetComponent<MeshFilter>().sharedMesh = Glow.Shape(RouteColor); float wide = Mathf.Clamp(Flat(p, t.Value) / 40, 1.2f, 6); beam.transform.position = t.Value + Vector3.up * .1f; beam.transform.localScale = new Vector3(wide, 70, wide);
     }
 
     public Vector3? NearestTavern() => World.Sites.Where(s => s.tavern != null).OrderBy(Travel).Select(s => s.tavern).FirstOrDefault();

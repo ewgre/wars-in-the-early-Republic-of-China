@@ -23,7 +23,7 @@ public class Pickup : MonoBehaviour
     static Pickup MakeGear(int i, Vector3 p)
     {
         var go = Art.Spawn("Crate", new Vector3(p.x, World.Ground(p) + .1f, p.z), Random.value * 360); go.transform.localScale = Vector3.one * .45f; Art.Tint(go, new Color(1.2f, 1.05f, .6f));
-        var k = go.AddComponent<Pickup>(); k.gear = i; Register(k); return k;
+        Glow.Add(go, Gear.All[i].price >= 220 ? Glow.Fine : Glow.Gear, 2.1f); var k = go.AddComponent<Pickup>(); k.gear = i; Register(k); return k;
     }
 
     static void Register(Pickup k)
@@ -37,12 +37,10 @@ public class Pickup : MonoBehaviour
         var go = Art.Spawn(w.model, new Vector3(p.x, World.Ground(p) + .35f, p.z), Random.value * 360);
         var k = go.AddComponent<Pickup>(); k.w = w; Register(k);
         if (w.tier > 0) Art.Tint(go, w.tier == 2 ? new Color(1.6f, 1.25f, .5f) : new Color(.8f, 1.1f, 1.4f));
+        Glow.Add(go, w.tier == 2 ? Glow.Epic : w.tier == 1 ? Glow.Fine : Glow.Arms, w.tier == 2 ? 14 : 2.4f);
         if (w.tier == 2)
         {
             var l = go.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1, .75f, .25f); l.range = 9; l.intensity = 3;
-            var r = go.AddComponent<LineRenderer>(); r.sharedMaterial = Art.Line; r.positionCount = 2; r.useWorldSpace = true;
-            r.SetPosition(0, go.transform.position); r.SetPosition(1, go.transform.position + Vector3.up * 14); r.startWidth = .35f; r.endWidth = .1f;
-            r.startColor = new Color(1, .8f, .3f, .55f); r.endColor = new Color(1, .8f, .3f, 0);
         }
         return k;
     }

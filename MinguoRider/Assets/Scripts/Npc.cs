@@ -11,7 +11,7 @@ public partial class Npc : Actor
     public Vector3? march; public bool follower, squad, questTarget, angry, legend; public string title; public Site homeSite; public Hero hero;
     public Actor target;
     NavMeshAgent ag; HorseRig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
-    Renderer[] rends;
+    Renderer[] rends; public float goredAt;
     public override bool Mounted => horse != null; protected override bool Reloading => reload > 0;
 
     bool shaded = true; static int made; readonly int slotId = made++;
@@ -25,6 +25,7 @@ public partial class Npc : Actor
     /// <summary>夥伴穿戴的外觀；戴上帽子時換成沒有帽子的頭，兩頂才不會疊在一起。</summary>
     public void Dress(int[] worn, bool woman)
     {
+        if (look) { look.Wear(worn, false); Art.SetLayer(gameObject, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); return; }
         if (suit) return; foreach (var g in kit) Destroy(g); kit.Clear(); var head = rig.bone[Rig.Head].GetComponent<MeshFilter>(); if (!ownHead) ownHead = head.sharedMesh;
         foreach (int k in worn) if (k >= 0) kit.AddRange(Attach("Gear" + Gear.Shape(k)));
         bool hat = worn[0] >= 0; head.sharedMesh = hat ? global::Face.Source("HeadBald", "Head").sharedMesh : ownHead; if (hat) kit.AddRange(Attach(woman ? "Hair4" : "Hair1"));
@@ -36,7 +37,7 @@ public partial class Npc : Actor
         World.OnNav(pos, 12, out pos);
         var go = new GameObject(model); go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, Random.value * 360, 0));
         var n = go.AddComponent<Npc>();
-        n.Setup(model, f, w, own ? -1 : Uniform.Of(model, f));      // own：夥伴、商隊維持自己的樣子
+        n.Setup(model, f, w, own ? Web.Phone ? -1 : -2 : Uniform.Of(model, f)); if (own) n.Become(null);      // own：夥伴、高手、商隊有自己的臉
         n.home = pos; n.ammo = w != null ? w.mag : 0;
         n.ag = go.AddComponent<NavMeshAgent>();
         n.ag.radius = .4f; n.ag.height = 1.9f; n.ag.acceleration = 14; n.ag.angularSpeed = 400; n.ag.updateRotation = false; n.ag.stoppingDistance = .4f;
@@ -81,7 +82,7 @@ public partial class Npc : Actor
     void ClimbStep(float dt)
     {
         aiming = blocking = false; wind = -1; if ((climbWait -= dt) > 0) { Animate(0, dt); return; }
-        var d = climb[0] - transform.position; float m = 3.8f * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
+        var d = climb[0] - transform.position; float sp = Mathf.Abs(d.y) > new Vector2(d.x, d.z).magnitude * 1.5f ? 2.4f : 3.8f, m = sp * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
         if (climb.Count > 0) return; velocity = Vector3.zero;
         if (down) { down = onWall = false; wallSite = null; ag.enabled = true; if (World.OnNav(transform.position, 4, out var p)) ag.Warp(p); Saddle(); } else { home = postAt; transform.rotation = Quaternion.LookRotation(postDir); }
     }
@@ -117,6 +118,7 @@ public partial class Npc : Actor
 
     void Mount(string coat)
     {
+        Coat = coat;
         horseBody = Art.Spawn(coat, transform.position, transform.eulerAngles.y, transform).transform;
         Art.SetLayer(horseBody.gameObject, Art.ActorLayer);
         horse = new HorseRig(horseBody); horseHp = 130; seated = true;
@@ -138,6 +140,7 @@ public partial class Npc : Actor
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
+        if (net) { if (!dead) Coop.Hit(this, d, from, point, dir); return; }
         if (dead || ally && from is Player && !Game.I.Betray(this)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
         if (Game.I.IsCarrier(this)) d *= .3f;      // 救你的人咬著牙撐住，不會一碰就倒
@@ -157,6 +160,7 @@ public partial class Npc : Actor
 
     protected override void Die(Actor from)
     {
+        if (suit) SetKneel(false);
         if (Mounted) Unhorse(false); if (parked) { var q = parked.position; Destroy(parked.gameObject); parked = null; Horse.Make(q, 0, false).loose = true; }
         if (ag.enabled) ag.enabled = false;
         if (site != null) site.garrison.Remove(this);
@@ -199,7 +203,7 @@ public partial class Npc : Actor
 
     void Think()
     {
-        think = Random.Range(.3f, .5f); if (posting) { GoPost(); return; } if (WallThink()) return; if (SapperThink() || GunThink()) return;
+        think = Random.Range(.3f, .5f); if (StormThink()) return; if (posting) { GoPost(); return; } if (WallThink()) return; if (SapperThink() || GunThink()) return;
         var pl = Player.I;
         if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > (w != null && w.lob ? 170 : 110)) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
         if (captive > 0) { CaptiveThink(); return; }
@@ -271,6 +275,14 @@ public partial class Npc : Actor
         if (Random.value < .06f && World.OnNav(home + Random.insideUnitSphere * wander, 4, out var p)) Go(p, 1.5f);
     }
 
+    bool wantKneel; float standT;
+    /// <summary>跪姿：空地上停下來開槍、換彈時蹲低，目標變小。看不到敵人就站起來。</summary>
+    bool MayKneel => suit && suit.CanKneel && !Mounted && !dug.HasValue && !onWall && !posting && !High(target) && w.kind == 2 && !w.flame && !w.lob && !aboard && Time.time > standT && (w.Heavy || GetInstanceID() % 5 != 0);
+    void SetKneel(bool on)
+    {
+        if (on == kneel) return; kneel = on; suit.Kneel = on; hitbox.height = on ? 1.32f : 1.85f; hitbox.center = Vector3.up * (on ? .66f : .93f);
+    }
+
     void Combat(float dt)
     {
         var to = target.Chest - Chest; float d = new Vector2(to.x, to.z).magnitude;
@@ -280,11 +292,12 @@ public partial class Npc : Actor
         bool hold = dug.HasValue || follower && (Ord == Game.Hold || Ord == Game.GoTo);
         if (w.ranged)
         {
-            bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
+            bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) { Halt(); wantKneel = MayKneel; } return; } if (run) return;
             float best = w.flame ? 11 : w.lob ? 55 : onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
+            if (!see && kneel) { standT = Time.time + 5; return; }      // 蹲著看不到：先站起來再看一次
             if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target is Npc tb && tb.bunker ? tb.bunker.Near(transform.position) : target.transform.position, Mounted ? 9 : 4.6f); return; }
-            Halt(); aiming = true;
+            Halt(); aiming = true; wantKneel = d > 12 && MayKneel;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
             float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; if (Game.I.Smoked(target)) miss *= 2.6f;      // 居高臨下射得急，攻方有時間瞄準垛口
@@ -315,12 +328,14 @@ public partial class Npc : Actor
         bool vis = cd < 170 * 170 && !below;
         if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
         bool shade = cd < (All.Count > 120 ? 38 * 38 : 110 * 110); if (shade != shaded) { shaded = shade; foreach (var r in rends) if (r) r.shadowCastingMode = shade ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; }      // 人多時遠處的人不算影子
-        PushTick(dt); if (dead) { if (vis) Animate(0, dt); return; }
+        if (net) { NetTick(dt); return; }
+        PushTick(dt); if (dead) { FlyTick(dt); if (vis) Animate(0, dt); return; }
         if (aboard) { if (vis) Animate(0, dt); return; }
         if (climb.Count > 0) { ClimbStep(dt); return; }
         if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) { target = null; think = Mathf.Min(think, .12f); } else DashEnd();
-        velocity = ag.enabled ? ag.velocity : Vector3.zero;
-        if (!posting && target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
+        velocity = ag.enabled ? ag.velocity : Vector3.zero; wantKneel = false;
+        if (lad && LadWork(dt)) { }
+        else if (!posting && target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
         else if (gate && Game.I.Shut && w != null) GateWork(dt);
         else
         {
@@ -329,6 +344,7 @@ public partial class Npc : Actor
             else if (role != Role.None && Vector3.Distance(Player.I.transform.position, transform.position) < 5) Face(Player.I.transform.position - transform.position, dt);
             if (hp < maxHp) hp += dt * 1.5f;
         }
+        if (suit && !dead) { SetKneel(wantKneel && !Mounted && velocity.sqrMagnitude < .3f); suit.Low = target && !Mounted; }
         if (w != null) TickMelee(dt, transform.forward); HeroBomb(dt);
         if (!vis) return;
         // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面

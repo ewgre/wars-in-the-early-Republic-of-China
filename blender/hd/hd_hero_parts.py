@@ -231,6 +231,7 @@ for c in LOs:
         for v_ in c.data.vertices:
             if not v_.groups: c.vertex_groups['spine_03'].add([v_.index], 1, 'REPLACE')
         only(c); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+sys.path.insert(0, r'C:\ting\game_hd\blender\hd'); import hd_armfix
 OUTS = list(LOs); heads = {'Skin': b, **FO}
 def bind(o):
     for m in list(o.modifiers): o.modifiers.remove(m)
@@ -245,6 +246,7 @@ for o in beards: headw(o); morph(o, 'Skin'); OUTS.append(o)
 for o in OUTS:
     bind(o)
     for g in [g for g in o.vertex_groups if g.name not in rig.data.bones]: o.vertex_groups.remove(g)
+    if o in LOs and o.name != 'Scarf' or o is b: hd_armfix.relax(o, rig, smooth=False)
 def tex(o, name, z):
     for ms in o.data.materials:
         for n in ms.node_tree.nodes:

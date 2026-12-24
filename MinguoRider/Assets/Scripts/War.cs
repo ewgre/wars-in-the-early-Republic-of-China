@@ -47,7 +47,7 @@ public partial class Game
         var p = Player.I.transform.position;
         foreach (var s in World.Sites)
         {
-            float d = Flat(s.Pos, p);
+            float d = Flat(s.Pos, p); foreach (var q in Coop.Friends) d = Mathf.Min(d, Flat(s.Pos, q));      // 朋友在的地方也要有人
             if (!s.live && d < LoadR) Load(s, false); else if (s.live && d > DropR) Unload(s);
             if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; }
         }
@@ -124,7 +124,7 @@ public partial class Game
 
     void PlaceLegend(LegendInfo l)
     {
-        var n = Npc.Make(l.model, Fac.Civil, l.site.Pos + new Vector3(-9, 0, 4), Weapon.All[l.weapon]); l.npc = n; l.site.npcs.Add(n);
+        var n = Npc.Make(l.model, Fac.Civil, l.site.Pos + new Vector3(-9, 0, 4), Weapon.All[l.weapon], false, null, true); n.Become(l.name); l.npc = n; l.site.npcs.Add(n);
         n.legend = true; n.title = l.name; n.maxHp = n.hp = 1500; n.armor = .2f; n.dmgMul = n.w.ranged ? .6f : .8f; n.wander = 20; if (n.w.lob) MakeBoss(n);
     }
 

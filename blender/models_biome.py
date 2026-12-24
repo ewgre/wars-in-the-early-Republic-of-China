@@ -80,12 +80,12 @@ def Banyan():
     ps = broad("Banyan", 44, 7.2, 4.6, 2.2, [C("4f6a34"), C("5c783c"), C("466030")], 170)
     p, L = ps
     r = random.Random(45)
-    for i in range(7):
-        a = i * .9
-        p.poly([(math.cos(a) * .2, math.sin(a) * .2, 1.7), (math.cos(a) * 1.5, math.sin(a) * 1.5, -.15), (math.cos(a) * .2, math.sin(a) * .2, -.15)], (-math.sin(a) * .14, math.cos(a) * .14, 0), WOOD_D)
-    for i in range(18):
-        a, d = i * 2.4, r.uniform(1.2, 4)
-        p.cyl((math.cos(a) * d, math.sin(a) * d, r.uniform(5.6, 6.8)), (math.cos(a) * d * .95, math.sin(a) * d * .95, r.choice([-.1, -.1, r.uniform(1.5, 3)])), .03, TRUNK, .022, 5)
+    for i in range(5):
+        a = i * 1.26
+        p.poly([(math.cos(a) * .2, math.sin(a) * .2, .75), (math.cos(a) * .8, math.sin(a) * .8, -.15), (math.cos(a) * .2, math.sin(a) * .2, -.15)], (-math.sin(a) * .1, math.cos(a) * .1, 0), WOOD_D)
+    for i in range(9):                                                     # 氣根大多懸在半空，不會擋路
+        a, d = i * 2.4, r.uniform(.9, 2.2)
+        p.cyl((math.cos(a) * d, math.sin(a) * d, r.uniform(5.6, 6.8)), (math.cos(a) * d * .95, math.sin(a) * d * .95, r.choice([-.1, r.uniform(2.8, 4), r.uniform(2.8, 4)])), .03, TRUNK, .022, 5)
     for i in range(16):                                                    # 垂掛的藤
         a, d, ln = i * 2.4 + 1, r.uniform(1.5, 4.2), r.uniform(2, 3.6)
         L.card((math.cos(a) * d, math.sin(a) * d, 6.4 - ln / 2), (-math.sin(a) * .9, math.cos(a) * .9, 0), (0, 0, ln), shade(C("5c783c"), r.uniform(.7, 1)), 2)

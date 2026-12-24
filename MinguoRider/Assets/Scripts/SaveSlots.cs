@@ -72,19 +72,18 @@ public partial class Game
     // ============================================================ 選單
     public void Title()
     {
-        title = true; int last = Latest(); var o = new List<(string, Action)>();
+        Coop.Quit(); title = true; int last = Latest(); var o = new List<(string, Action)>();
         if (last >= 0) o.Add(("繼續　" + Describe(last), () => Load(last)));
         o.Add(("開新遊戲", NewMenu)); if (last >= 0) o.Add(("讀取存檔", LoadMenu));
-        o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title))); if (Web.On && !Web.Phone) o.Add(("下載 Windows 高畫質版", () => { Web.Download(); Title(); })); if (Web.HasSupport) o.Add(("贊助開發", () => { Web.Support(); Title(); })); if (!Web.On) o.Add(("離開遊戲", Application.Quit));
+        if (!Web.On) o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title))); if (Web.On && !Web.Phone) o.Add(("下載 Windows 高畫質版", () => { Web.Download(); Title(); })); if (Web.HasSupport) o.Add(("贊助開發", () => { Web.Support(); Title(); })); if (!Web.On) o.Add(("離開遊戲", Application.Quit));
         HUD.Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。", o.ToArray()); HUD.back = Title;
     }
 
     public void PauseMenu()
     {
-        var o = new List<(string, Action)> { ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
+        var o = new List<(string, Action)> { ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), (Web.On ? "操作說明" : "一起玩", () => { if (Web.On) HUD.ShowHelp(); else Coop.Menu(PauseMenu); }), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
             ("靈敏度 +", () => { HUD.sens = Mathf.Min(6, HUD.sens + .4f); PauseMenu(); }), ("靈敏度 -", () => { HUD.sens = Mathf.Max(.4f, HUD.sens - .4f); PauseMenu(); }),
             ("存檔並回到開始畫面", () => { if (Save()) Title(); }), (Web.On ? "不存檔，回到開始畫面" : "存檔並離開遊戲", () => { if (Web.On) Title(); else if (Save()) Application.Quit(); }), (Web.On ? "返回遊戲" : "不存檔，直接離開", () => { if (!Web.On) Application.Quit(); }) };
-        if (Web.On && !Web.Phone) o.Insert(8, ($"畫質　{Web.LevelName}", () => { Web.NextLevel(); PauseMenu(); }));
         if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助開發", () => { Web.Support(); PauseMenu(); }));
         HUD.Menu("暫停", $"目前使用：{SlotName(slot)}　　滑鼠靈敏度　{HUD.sens:0.0}", o.ToArray());
     }
@@ -92,16 +91,16 @@ public partial class Game
     void Root() { if (title) Title(); else PauseMenu(); }
     string Unsaved => title ? "" : "\n目前還沒存檔的進度會消失。";
 
-    void SlotMenu(string head, string text, bool auto, bool filled, Action<int> pick)
+    void SlotMenu(string head, string text, bool auto, bool filled, Action<int> pick, (string, Action)? first = null)
     {
-        var o = new List<(string, Action)>();
+        var o = new List<(string, Action)>(); if (first.HasValue) o.Add(first.Value);
         for (int i = auto ? 0 : 1; i <= SlotCount; i++) { int k = i; if (filled && ReadSlot(k) == null) continue; o.Add((Describe(k), () => pick(k))); }
         o.Add(("返回", Root)); HUD.Menu(head, text, o.ToArray()); HUD.back = Root;
     }
 
     public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }));
     public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k));
-    public void NewMenu() => SlotMenu("開新遊戲", "選一個欄位，從頭開始新的人生。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)));
+    public void NewMenu() => SlotMenu("開新遊戲", (newMode == 0 ? "標準：照平常的難度。" : "史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。") + "\n選一個欄位開始。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)), ("模式　" + ModeName[newMode], () => { newMode = 1 - newMode; NewMenu(); }));
 
     void Overwrite(int k, bool ask, Action go)
     {
@@ -111,8 +110,8 @@ public partial class Game
 
     public void NewGame(int k)
     {
-        slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); foreach (var h in Heroes) h.metBefore = false;
-        title = false; Write(k); EditFace(() => { Write(k); HUD.ShowHelp(); });
+        Coop.Quit(); slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); rule = newMode; foreach (var h in Heroes) h.metBefore = false;
+        title = false; Write(k); EditFace(() => { Write(k); HUD.Intro(); });
     }
 
     // ============================================================ 存與讀
@@ -124,7 +123,7 @@ public partial class Game
 
     public bool Save()
     {
-        if (Player.I.dead) { HUD.Toast("倒下時不能存檔"); return false; }
+        if (Coop.Guest) { HUD.Toast("在朋友的世界不能存檔"); return false; } if (Player.I.dead) { HUD.Toast("倒下時不能存檔"); return false; }
         try { Write(slot); } catch (Exception e) { HUD.Toast("存檔失敗：" + e.Message); return false; }
         HUD.Toast($"已存到{SlotName(slot)}（F9 讀取）"); return true;
     }
@@ -133,13 +132,13 @@ public partial class Game
     public void Load(int k)
     {
         var d = ReadSlot(k); if (d == null) { HUD.Toast(File.Exists(SlotPath(k)) ? "存檔版本不符或損壞，無法讀取" : "沒有存檔"); if (title) Title(); return; }
-        slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k)); if (d.moved) HUD.Menu("換到新地圖", "這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。", ("知道了", null));
+        if (Coop.Guest) Coop.Quit(); slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k)); if (d.moved) HUD.Menu("換到新地圖", "這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。", ("知道了", null));
     }
 
     /// <summary>每五分鐘與每天早上自動存一次；倒下或大會戰進行中先不存。</summary>
     void AutoSave()
     {
-        if (AutoTest.Running || (autoT += 1) < 300 || Player.I.dead || battle != null && battle.live) return;
+        if (AutoTest.Running || Coop.Guest || (autoT += 1) < 300 || Player.I.dead || battle != null && battle.live) return;
         autoT = 0; try { Write(0); HUD.Toast("已自動存檔"); } catch (Exception e) { HUD.Toast("自動存檔失敗：" + e.Message); }
     }
 

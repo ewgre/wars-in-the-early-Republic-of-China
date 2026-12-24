@@ -1884,3 +1884,128 @@
 哨音響了，弟兄們衝出壕溝！	O apito soou! Seus homens saem da trincheira!
 敵人衝出壕溝了，守住！	O inimigo saiu da trincheira! Aguentem!
 哨音響了，一隊人衝出壕溝	O apito soa e um pelotão sai da trincheira
+招募{0}	Recrutar {0}
+「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{0} 人　隊伍：{1}/{2}	"Senhor, nossos jovens o seguirão. Só mantenha a paz aqui."\nRecrutas de elite: {0}   Grupo: {1}/{2}
+{0}（關係需達 15）	{0} (requer relação 15)
+\n關係：{0}　隊伍：{1}/{2}	\nRelação: {0}   Grupo: {1}/{2}
+打聽他的來歷	Perguntar sobre seu passado
+{0}成了敵營，接頭的人在外圍等你	{0} agora é território inimigo. Seu contato espera do lado de fora
+民國初年，軍閥割據、列強環伺。\n你有一匹馬、一把大刀、一支駁殼槍。\n\n跟著黃色光柱走。	Início da República da China. Senhores da guerra e potências à espreita.\nVocê tem um cavalo, um dadao e uma Mauser.\n\nSiga o feixe amarelo.
+{0} 公尺	{0} m
+大洋 {0}　　部隊 {1}/{2}	Prata {0}    Grupo {1}/{2}
+金創藥 {0} [T]　{1} {2} [Q]	Remédio {0} [T]   {1} {2} [Q]
+[空白鍵] 不等了	[Espaço] Não esperar
+賺錢	Ganhar dinheiro
+花錢	Gastar
+其他	Outros
+有人翻進城裡，正從裡面開城門！	Homens pularam a muralha e abrem o portão por dentro!
+[F] 架起梯子	[F] Erguer a escada
+[F] 放下梯子	[F] Largar a escada
+這裡架不上去，往旁邊一點	Aqui não firma. Ande ao longo da muralha
+[F] 扛起梯子	[F] Carregar a escada
+[F] 爬上梯子	[F] Subir
+[F] 爬下梯子	[F] Descer
+[F] 推倒梯子	[F] Derrubar a escada
+前總理段祺瑞	Ex-premiê Duan Qirui
+總司令李宗仁	Comandante Li Zongren
+總司令劉湘	Comandante Liu Xiang
+總司令陳濟棠	Comandante Chen Jitang
+督辦張宗昌	Comissário Zhang Zongchang
+山東蓬萊人，秀才出身，後投筆從戎，讀保定的陸軍學堂。人稱「玉帥」，坐鎮洛陽練兵。	De Penglai, Shandong. Letrado que pegou em armas e estudou na escola militar de Baoding. Chamado de Marechal de Jade, treina suas tropas em Luoyang.
+奉天海城人，綠林出身，受招安後一路做到東三省巡閱使。自辦兵工廠，人稱「大帥」。	De Haicheng, Fengtian. Fora da lei anistiado que chegou a inspetor-geral das Três Províncias Orientais. Tem seu próprio arsenal. Chamam-no de Marechal.
+安徽合肥人，北洋武備學堂砲科畢業，留學德國學砲兵。三次組閣，借日本的錢編練參戰軍。	De Hefei, Anhui. Artilheiro da Academia Militar de Beiyang, estudou na Alemanha. Formou três gabinetes e criou um exército com empréstimos japoneses.
+廣西臨桂人，廣西陸軍速成學堂畢業，從排長打起，收服各路自治軍統一廣西。	De Lingui, Guangxi. Formado na escola militar de Guangxi, começou como chefe de pelotão e unificou a província.
+雲南會澤人，日本陸軍士官學校畢業。護國討袁的發起人之一，長年主政雲南。	De Huize, Yunnan. Formado na Academia Militar japonesa, líder da guerra contra Yuan Shikai e governante de Yunnan por anos.
+山西五台人，日本陸軍士官學校畢業。辛亥以來一直守著山西，會算帳，不輕易出兵。	De Wutai, Shanxi. Formado na Academia Militar japonesa. Domina Shanxi desde 1911, conta cada moeda e raramente marcha.
+祖籍安徽巢縣，行伍出身，從小兵一級級升上來。治軍嚴，官兵同吃同住。	Família de Chaoxian, Anhui. Subiu desde soldado raso. Comandante rígido que come e dorme com seus homens.
+四川大邑人，四川陸軍速成學堂畢業。在幾十個防區的混戰裡站穩重慶。	De Dayi, Sichuan. Formado na escola militar de Sichuan. Firmou-se em Chongqing entre dezenas de feudos em luta.
+廣東防城人，廣東陸軍速成學校畢業，從粵軍排長做起，後來主政廣東。	De Fangcheng, Guangdong. Formado na escola militar de Guangdong, começou como chefe de pelotão e depois governou a província.
+山東掖縣人，少年闖關東，在海參崴當過工頭。部下收了一整隊白俄兵。	De Yexian, Shandong. Jovem, foi à Manchúria e trabalhou como capataz em Vladivostok. Comanda uma unidade inteira de russos brancos.
+山東歷城人，日本陸軍士官學校畢業。據有東南五省，自任五省聯軍總司令。	De Licheng, Shandong. Formado na Academia Militar japonesa. Domina cinco províncias do sudeste e se diz seu comandante-chefe.
+湖南衡山人，日本陸軍士官學校砲科畢業。主張聯省自治，頒行了湖南省憲法。	De Hengshan, Hunan. Artilheiro da Academia Militar japonesa. Defende uma federação de províncias e deu a Hunan sua constituição.
+貴州桐梓人，貴州講武學堂畢業。主政貴州時修了省裡第一條公路。	De Tongzi, Guizhou. Formado na escola militar de Guizhou. Como governador, abriu a primeira estrada da província.
+甘肅臨夏人，出身馬家將門，任寧海鎮守使，開馬氏在青海的基業。	De Linxia, Gansu. Da família militar Ma. Como comissário de Ninghai, lançou as bases do poder dos Ma em Qinghai.
+雲南蒙自人，前清進士，文官出身。主政新疆十七年，封關自守，不捲入關內的仗。	De Mengzi, Yunnan. Doutor imperial Qing e funcionário civil. Governou Xinjiang por dezessete anos, fechou os passos e ficou fora das guerras.
+浙江奉化人，保定陸軍學堂肄業，留日入振武學校。黃埔軍校校長，率軍北伐。	De Fenghua, Zhejiang. Cursou a escola militar de Baoding e o Shinbu Gakko em Tóquio. Diretor da Academia de Whampoa e líder da Expedição do Norte.
+四川儀隴人，雲南陸軍講武堂畢業，當過滇軍旅長，後赴德國留學。	De Yilong, Sichuan. Formado na Academia Militar de Yunnan. Comandou uma brigada e depois estudou na Alemanha.
+關東軍的駐屯司令官。	Comandante de guarnição do Exército de Kwantung.
+村長	Chefe da aldeia
+戰場人數	Tamanho da batalha
+陰影	Sombras
+遠景細節	Detalhe distante
+解析度	Resolução
+畫面張數	Quadros
+少	Pequeno
+多	Grande
+最多	Máximo
+低	Baixo
+中	Médio
+高	Alto
+跟著螢幕	Conforme a tela
+最高 60	Até 60
+最高 30	Até 30
+不限	Sem limite
+均衡	Equilibrado
+精緻	Refinado
+極致	Ultra
+自訂	Personalizado
+整體　{0}	Geral   {0}
+設定	Ajustes
+倒下的人會由後備補上，人數調少也打得完一場大戰。	As reservas substituem os caídos: grandes batalhas continuam com menos homens.
+衛隊	Guarda
+借款 {0} 大洋（每月利息 {1}，民心 -12）	Tomar {0} de prata (juros {1} por mês, lealdade -12)
+還款	Pagar
+大洋 {0}	Prata {0}
+　　欠款 {0}	    Dívida {0}
+標準：照平常的難度。	Padrão: a dificuldade habitual.
+史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。	Histórico: comida e munição custam, sem soldo há motim, os juros dobram e o inimigo traz mais metralhadoras e canhões.
+{0}\n選一個欄位開始。{1}	{0}\nEscolha um espaço.{1}
+模式　{0}	Modo   {0}
+史實（較難）	Histórico (mais difícil)
+漢陽兵工廠	Arsenal de Hanyang
+奉天兵工廠	Arsenal de Fengtian
+太原兵工廠	Arsenal de Taiyuan
+鞏縣兵工廠	Arsenal de Gongxian
+兵工廠送來子彈 {0} 發	O arsenal envia {0} balas
+關稅	Alfândega
+鹽稅	Imposto do sal
+鐵路	Ferrovia
+向{0}借到 {1} 大洋，消息傳開，民心下降	{0} empresta {1} de prata. A notícia corre e a lealdade cai
+還清了{0}的借款	Empréstimo quitado: {0}
+還了 {0} 大洋，還欠 {1}	Pagos {0}, faltam {1}
+欠餉兵變！{0} 人倒戈	Motim por falta de soldo! {0} homens se voltam contra você
+一個排	Pelotão
+一個連	Companhia
+一個營	Batalhão
+一個團	Regimento
+一個旅	Brigada
+手槍隊	Guarda de pistolas
+衛隊旅	Brigada da guarda
+馬被木刺扎傷，把你甩了下來	As estacas ferem seu cavalo e ele o derruba
+朋友	Amigo
+還沒有人加入	Ninguém entrou ainda
+已加入　{0}	Entraram: {0}
+你的位址　{0}\n同一個網路的朋友會自動找到你。\n\n{1}	Seu endereço: {0}\nAmigos na mesma rede encontram você sozinhos.\n\n{1}
+複製位址	Copiar endereço
+關閉房間	Fechar sala
+你在朋友的世界裡。	Você está no mundo de um amigo.
+離開房間	Sair da sala
+離開了房間	Você saiu da sala
+開房的人帶著朋友打自己的天下，最多四人。	O mundo do anfitrião, com amigos. Até quatro jogadores.
+開房間	Criar sala
+開不了房間，連接埠 7777 被占用	Não foi possível criar a sala: a porta 7777 está em uso
+找附近的房間	Procurar salas próximas
+加入剪貼簿裡的位址	Entrar no endereço da área de transferência
+剪貼簿裡不是位址	A área de transferência não contém um endereço
+一起玩	Jogar juntos
+{0}的房間	Sala de {0}
+重新整理	Atualizar
+附近的房間	Salas próximas
+正在找……按「重新整理」看結果。	Procurando... Pressione Atualizar para ver os resultados.
+連不上這個房間	Não foi possível conectar a esta sala
+{0}離開了	{0} saiu
+{0}加入了	{0} entrou
+和房主斷線了	A conexão com o anfitrião caiu
+房間滿了	A sala está cheia
+在朋友的世界不能存檔	Não é possível salvar no mundo de um amigo
+你倒下了，等一下就回到房主身邊	Você caiu. Logo voltará para junto do anfitrião

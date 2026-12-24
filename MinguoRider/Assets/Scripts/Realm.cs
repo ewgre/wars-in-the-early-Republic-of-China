@@ -116,7 +116,7 @@ public partial class Game
     void LawTick()
     {
         var s = Local; var p = Player.I;
-        if (s != lastLocal) { if (lastLocal != null) LeaveArea(lastLocal); lastLocal = s; HUD.Toast($"進入{Factions.Name[(int)s.owner]}轄區（{s.Prov}・{s.name}）"); if (s.owner != Fac.Player) HUD.Toast("法令：" + LawText(s.owner)); }
+        if (s != lastLocal) { if (lastLocal != null) LeaveArea(lastLocal); lastLocal = s; HUD.Toast($"進入{Factions.Name[(int)s.owner]}轄區（{s.Prov}・{s.name}）"); }
         if (Stars > 0 || p.dead || s.owner == Fac.Player || !InSettlement(p.transform.position)) { lawT = 0; return; }
         var l = Laws[(int)s.owner]; string bad = null;
         if ((l & Law.Curfew) != 0 && (World.Hour >= 22 || World.Hour < 5)) bad = "違反宵禁";
@@ -196,7 +196,7 @@ public partial class Game
     void PlaceHero(Hero h)
     {
         var p = h.tavern.tavern.Value + new Vector3(Random.Range(-2.5f, 2.5f), 0, Random.Range(-2.5f, 2.5f));
-        h.npc = Npc.Make(h.model, Fac.Civil, p, h.Held); var n = h.npc;
+        h.npc = Npc.Make(h.model, Fac.Civil, p, h.Held, false, null, true); var n = h.npc;
         n.hero = h; n.role = Role.Hero; n.title = h.name; n.site = h.tavern; n.wander = 0; n.maxHp = n.hp = 260; h.tavern.npcs.Add(n); Refit(h);
     }
 
@@ -244,8 +244,8 @@ public partial class Game
     static readonly string[] TaxName = { "輕稅", "常稅", "重稅" }; static readonly float[] TaxMul = { .6f, 1, 1.6f };
     public string Rank => worldLeader ? "世界領導者" : unified ? "一方霸主" : beatWarlord ? "新軍閥" : Owned > 0 ? "領主" : vassal ? Factions.Name[(int)allegiance] + "領主" : allegiance != Fac.Player ? Factions.Name[(int)allegiance] + "軍官" : party.Count >= 5 ? "義軍首領" : "江湖遊俠";
     static int TaxOf(Site s) => Mathf.RoundToInt((s.Size == 2 ? 210 : s.Size == 1 ? 130 : s.Size == 0 ? 95 : 75) * TaxMul[s.tax] * (.35f + s.loyalty / 100));
-    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2) + WorksPay;      // 駐守的弟兄只領半餉
-    public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + Mathf.RoundToInt(World.Sites.Where(s => s.fief).Sum(TaxOf) * FiefShare) + deals.Count(d => d) * 45 + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
+    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2) + WorksPay + Supply + Interest;      // 駐守的弟兄只領半餉
+    public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + Mathf.RoundToInt(World.Sites.Where(s => s.fief).Sum(TaxOf) * FiefShare) + deals.Count(d => d) * 45 + DuesAll(0) + DuesAll(1) + DuesAll(2) + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
 
     void NewDay()
     {
@@ -264,6 +264,7 @@ public partial class Game
                 s.loyalty += 15;
             }
         }
+        ArsenalDay(); if (Hist && money < 0 && party.Any(n => n && n.hero == null)) { Mutiny(); money = 0; }
         RollPrices();
         for (int c = 0; c < 4; c++) for (int g = 0; g < 3; g++) price[c, g] = Random.Range(.75f, 1.75f);
         while (money < 0 && party.Count > 0)
@@ -291,7 +292,7 @@ public partial class Game
         var o = new List<(string, Action)>(); string t = "重稅收入高但失民心；民心低於 25 可能爆發民變。\n";
         foreach (var x in World.Sites.Where(s => s.Capturable && Mine(s)))
         {
-            var s = x; t += $"\n{s.name}　{TaxName[s.tax]}　每日 {TaxOf(s)}　民心 {s.loyalty:0}";
+            var s = x; t += $"\n{s.name}　{TaxName[s.tax]}　每日 {TaxOf(s)}　民心 {s.loyalty:0}{string.Concat(Enumerable.Range(0, 3).Where(k => Dues(s, k) > 0).Select(k => $"　{DueName[k]} {Dues(s, k)}"))}{(ArsenalAt(s) is string w ? "　" + w : "")}";
             o.Add(($"{s.name}：稅率改為{TaxName[(s.tax + 1) % 3]}", () => { s.tax = (s.tax + 1) % 3; TaxMenu(); }));
             if (!s.levied) o.Add(($"{s.name}：臨時徵稅（+{TaxOf(s) * 3 / 2}，民心 -20）", () => { Levy(s); TaxMenu(); }));
         }
@@ -325,7 +326,8 @@ public partial class Game
         if (c == 2) Pay("進口西藥 5 份", 70, () => p.meds += 5);
         if (c == 3) Pay("聘請軍事顧問（全隊體力 +30）", 200, () => { foreach (var n in party) { n.maxHp += 30; n.hp += 30; if (n.hero != null) n.hero.extra += 30; } HUD.Toast("部隊完成整訓"); });
         if (!deals[c]) Pay("簽訂通商條約（每日 +45）", 400, () => { deals[c] = true; HUD.Toast($"與{Country[c]}簽訂通商條約"); });
-        o.Add(("返回", TradeMenu)); HUD.Menu("與" + Country[c] + "交易", $"你有 {money} 塊大洋", o.ToArray());
+        if (debt[c] + LoanSize <= LoanMax) o.Add(($"借款 {LoanSize} 大洋（每月利息 {LoanSize * Rate:0}，民心 -12）", () => { Borrow(c); CountryMenu(c); })); if (debt[c] > 0) Pay("還款", Mathf.Min(LoanSize, debt[c]), () => { money += Mathf.Min(LoanSize, debt[c]); Repay(c); });
+        o.Add(("返回", TradeMenu)); HUD.Menu("與" + Country[c] + "交易", $"大洋 {money}" + (debt[c] > 0 ? $"　　欠款 {debt[c]}" : ""), o.ToArray());
     }
 
     public void Ship(int c, int g)

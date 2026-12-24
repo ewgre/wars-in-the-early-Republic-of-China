@@ -71,7 +71,7 @@ public class Trait
     public void Apply(Npc n, float baseHp, float baseDmg = 1)
     {
         // 歷史大勢會讓這一派變強或變弱
-        float e = Chronicle.Era((Fac)System.Array.IndexOf(All, this)); n.maxHp = n.hp = Mathf.Round(baseHp * hp * e); n.dmgMul = baseDmg * dmg * (1 + e) / 2; n.armor = armor; n.speedMul = speed; n.aimMul = aim; n.meleeMul = melee;
+        float e = Chronicle.Era((Fac)System.Array.IndexOf(All, this)); n.maxHp = n.hp = Mathf.Round(baseHp * hp * e); n.dmgMul = baseDmg * dmg * (1 + e) / 2 * Game.Forge((Fac)System.Array.IndexOf(All, this)); n.armor = armor; n.speedMul = speed; n.aimMul = aim; n.meleeMul = melee;
     }
 }
 
