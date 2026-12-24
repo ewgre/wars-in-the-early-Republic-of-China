@@ -8,6 +8,8 @@ public static class ChinaData
     static Place S(string n, float x, float z, SiteKind k, Fac f, int prov, float half = 0) => new Place { name = n, x = x, z = z, kind = k, fac = f, half = half, prov = prov };
     /// <summary>省份；Place.prov 是這裡的編號。</summary>
     public static readonly string[] Prov = { "直隸", "河南", "山西", "察哈爾", "綏遠", "熱河", "奉天", "吉林", "黑龍江", "關東州", "山東", "江蘇", "安徽", "浙江", "福建", "江西", "湖北", "湖南", "廣東", "廣西", "雲南", "貴州", "四川", "川邊", "陝西", "甘肅", "寧夏", "青海", "新疆", "台灣", "朝鮮", "日本" };
+    /// <summary>改成鋼筋混凝土碉堡的據點：關隘、要塞、江防與日軍據點。</summary>
+    public static readonly System.Collections.Generic.HashSet<string> Pill = new System.Collections.Generic.HashSet<string> { "雁門關", "娘子關", "九江", "鐘山", "山海關", "潼關", "虎門", "岳陽", "安東", "釜山", "平壤", "台南" };
     public static readonly Place[] Places =
     {
         S("北京", 675, 1050, SiteKind.Town, Fac.Zhi, 0, 90),

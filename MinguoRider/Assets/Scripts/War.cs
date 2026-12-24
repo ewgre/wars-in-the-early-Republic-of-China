@@ -101,7 +101,7 @@ public partial class Game
             yield break;
         }
         EnsureOfficer(s); FillGuard(s);
-        for (int i = 0; i < s.troops + (s.Size == 2 ? 8 : 0); i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; }
+        for (int i = 0; i < s.troops + (s.Size == 2 ? 8 : 0); i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; } if (s.Pill) Bunker.Garrison(s);
         float B = s.half; int cops = s.owner == Fac.Bandit ? 0 : s.kind == SiteKind.Town ? 4 + s.Size * 2 : 2;
         for (int i = 0; i < cops; i++) { if (!s.live) yield break; Cop(s, s.kind == SiteKind.Town ? (i % 2 == 0 ? Loc(s, Random.Range(15 - B, B - 15), 5) : Loc(s, 5, Random.Range(30 - B, B - 15))) : Near(s, 12), Weapon.Pistol); if (Step()) yield return null; }
         if (s.kind != SiteKind.Town) { AddHorse(s, 9, -12); yield break; }

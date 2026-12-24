@@ -458,7 +458,7 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 主迴圈
     void Update()
     {
-        NavTick(Time.deltaTime); RampTick(); FlagTick(); Trap.Tick();
+        NavTick(Time.deltaTime); RampTick(); FlagTick(); Trap.Tick(); Bunker.Tick();
         if (downT > 0) DownTick(Time.deltaTime);
         LootTick(); if (!HUD.Modal && !HUD.Live && !over && !Player.I.dead)
         {

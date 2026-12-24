@@ -7,7 +7,7 @@ public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero }
 /// <summary>NPC：平民、駐軍、行軍隊伍、巡警、玩家部下共用一套行為。</summary>
 public partial class Npc : Actor
 {
-    public Role role; public Site site; public Vector3 home; public float wander = 8;
+    public Role role; public Bunker bunker; public Site site; public Vector3 home; public float wander = 8;
     public Vector3? march; public bool follower, squad, questTarget, angry, legend; public string title; public Site homeSite; public Hero hero;
     public Actor target;
     NavMeshAgent ag; HorseRig horse; Transform horseBody; float horseHp, think, shot, reload, fleeUntil, bob, seen, talk; int ammo; Vector3 fleeFrom;
@@ -281,7 +281,7 @@ public partial class Npc : Actor
             bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) Halt(); return; } if (run) return;
             float best = w.flame ? 11 : w.lob ? 55 : onWall ? 46 : High(target) ? 34 : w.pellets > 1 ? 15 : w.auto && w.range < 100 ? 24 : w.kind == 2 ? 34 : 17;
             bool see = d < best && See(target);
-            if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target.transform.position, Mounted ? 9 : 4.6f); return; }
+            if (!see) { aiming = false; if (High(target)) { if (gate && Game.I.Shut) Go(gate.Spot(slot, w), Mounted ? 9 : 4.6f); else Halt(); } else if (!hold) Go(target is Npc tb && tb.bunker ? tb.bunker.Near(transform.position) : target.transform.position, Mounted ? 9 : 4.6f); return; }
             Halt(); aiming = true;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射

@@ -21,7 +21,7 @@ public static class Arch
         if (Web.On) return null;
         if (names == null)
         {
-            names = new Dictionary<string, List<string>>(); foreach (var f in new[] { "index", "flora" }) { var ix = Resources.Load<TextAsset>("HD2/Arch/" + f);
+            names = new Dictionary<string, List<string>>(); foreach (var f in new[] { "index", "flora", "forts" }) { var ix = Resources.Load<TextAsset>("HD2/Arch/" + f);
             if (ix) foreach (var n in ix.text.Split(new[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries)) { var k = n.Split('_')[0]; if (f == "flora") flora.Add(k); if (!names.TryGetValue(k, out var l)) names[k] = l = new List<string>(); l.Add(n); } }
         }
         return names.TryGetValue(model, out var r) ? r : null;

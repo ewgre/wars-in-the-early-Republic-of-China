@@ -25,3 +25,9 @@ __pycache__/
 /MinguoRider/Assets/Resources/HD2/Horse/
 /MinguoRider/Assets/Resources/HD2/Horse.meta
 /blender/hd2_horse*.py
+/blender/hd2_bunker.py
+/MinguoRider/Assets/Resources/HD2/Arch/Pillbox.bytes*
+/MinguoRider/Assets/Resources/HD2/Arch/Blockhouse.bytes*
+/MinguoRider/Assets/Resources/HD2/Arch/BunkerRuin.bytes*
+/MinguoRider/Assets/Resources/HD2/Arch/Wire.bytes*
+/MinguoRider/Assets/Resources/HD2/Arch/forts.txt*

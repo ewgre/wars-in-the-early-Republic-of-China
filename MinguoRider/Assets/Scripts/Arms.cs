@@ -18,6 +18,7 @@ public static class Boom
             float k = dmg * Mathf.Clamp01(1.15f - d / r); if (a == from) k *= .5f; if (Physics.Linecast(p + Vector3.up * .4f, a.Chest, Art.StaticMask)) k *= .25f; a.Damage(k, from, a.Chest, (a.transform.position - p).normalized + Vector3.up);
         }
         foreach (var v in Vehicle.All.ToArray()) { float d = Vector3.Distance(v.transform.position + Vector3.up * .8f, p); if (d > r + 1.5f) continue; if (v.tank) v.Shelled(piercing * Mathf.Clamp01(1.25f - Mathf.Max(0, d - 2) / r), from); else v.Damage(dmg * (1 - d / (r + 1.6f)), from); }
+        Bunker.Shock(p, r, piercing, from);
         foreach (var g in Game.I.gates) if (g && !g.Broken && (from == null || Game.I.MayBreach(from)) && Vector3.Distance(g.transform.position + Vector3.up * 1.5f, p) < r) g.Hit(dmg + piercing, p);
     }
 }
@@ -230,7 +231,11 @@ public partial class Npc
     /// <summary>夥伴會看時機丟手榴彈，看到戰車就用反坦克手雷。</summary>
     void HeroBomb(float dt)
     {
-        if (hero == null || (bombCd -= dt) > 0 || onWall) return; var t = Game.I.EnemyTank(this, 22); if (t) { bombCd = 11; Bomb.Throw(this, t.transform.position + Vector3.up, true); return; }
+        bombCd -= dt; if (bombCd <= 0 && !onWall && target is Npc tb && tb.bunker && !tb.bunker.Broken && w != null && !w.flame)      // 槍打不穿碉堡：靠近了就往射口丟手榴彈
+        {
+            var away = transform.position - tb.bunker.transform.position; away.y = 0; if (away.magnitude < 24 && away.magnitude > 7) { bombCd = Random.Range(8, 14f); Bomb.Throw(this, tb.bunker.transform.position + away.normalized * (tb.bunker.big ? 4.3f : 3.1f) + Vector3.up * .5f, false); return; }
+        }
+        if (hero == null || bombCd > 0 || onWall) return; var t = Game.I.EnemyTank(this, 22); if (t) { bombCd = 11; Bomb.Throw(this, t.transform.position + Vector3.up, true); return; }
         if (!target) return; float d = Vector3.Distance(target.transform.position, transform.position); if (d < 9 || d > 26) return; bombCd = Random.Range(12, 18f); Bomb.Throw(this, target.transform.position, false);
     }
 

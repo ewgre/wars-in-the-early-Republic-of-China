@@ -512,6 +512,7 @@ def awning(p, x0, x1, y, z, out, drop, c1, c2, n=None):
 
 
 exec(open(os.path.join(HERE, 'hd2_town.py'), encoding='utf-8-sig').read())
+if os.path.exists(os.path.join(HERE, 'hd2_bunker.py')): exec(open(os.path.join(HERE, 'hd2_bunker.py'), encoding='utf-8-sig').read())
 
 
 # ---------------------------------------------------------------- 明暗與存檔

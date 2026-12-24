@@ -20,7 +20,7 @@ public partial class Game
     }
     static int DefSum(Site s) => Enumerable.Range(0, WorkKinds).Sum(k => Def(s, k));
     /// <summary>不在場時最多屯多少守軍。</summary>
-    static int TroopCap(Site s) => Web.Pick(12, 12, 8) + (Mine(s) ? s.def[Barrack] * 10 : 0);
+    static int TroopCap(Site s) => Web.Pick(12, 12, 8) + (s.Pill ? Web.Pick(6, 4, 3) : 0) + (Mine(s) ? s.def[Barrack] * 10 : 0);
     public int WorksPay => World.Sites.Where(Mine).Sum(s => s.def[Barrack] * 15 + s.def[Mine0] * 8 + s.def[Gun] * 8);
 
     public void WorksMenu()

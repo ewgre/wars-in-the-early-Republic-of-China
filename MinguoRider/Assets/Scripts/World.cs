@@ -19,7 +19,7 @@ public class Site
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
     public bool filling, vault, fief; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
     public bool live; public int troops = 10; public float fight, wave, seize; public int pool; public bool seized, pal; public Transform works; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
-    public bool Capturable => kind != SiteKind.Village;
+    public bool Capturable => kind != SiteKind.Village; public bool Pill => kind == SiteKind.Fort && ChinaData.Pill.Contains(name);      // 有碉堡的據點
 }
 
 /// <summary>地形、道路、河流、城鎮配置、導航網格、日夜。</summary>
@@ -207,12 +207,29 @@ public partial class World : MonoBehaviour
             float a = i / 24f * Mathf.PI * 2;
             P(s.owner == Fac.Red || s.owner == Fac.Bandit ? "Fence" : "Sandbag", Mathf.Cos(a) * 31, Mathf.Sin(a) * 31, 90 - a * Mathf.Rad2Deg);
         }
+        if (s.Pill) { BunkerFort(s, P); return; }
         bool rough = s.owner == Fac.Red || s.owner == Fac.Bandit;
         P(rough ? "House" : "Barracks", 0, 20, 180); P(rough ? "Hut" : "Barracks", -21, -4, 90); P(rough ? "Hut" : "Tent", 21, 6, -90);
         P("Tent", 14, -16, -30); P("Tent", -13, -18, 25); P("Tent", 20, -7, -80);
         string tw = s.owner == Fac.Japan ? "Bunker" : s.owner == Fac.Gui ? "Diaolou" : "Tower"; P(tw, 25, 21, 225); P(tw, -25, -22, 45);
         P(s.owner == Fac.Japan ? "Tower" : "Hay", -24, 21, 135);
         for (int i = 0; i < 6; i++) P("Crate", -10 + i % 3 * 1.1f, 11 + i / 3 * 1.1f, i * 7);
+    }
+
+    /// <summary>碉堡據點：正面一座大碉堡，四角四座機槍堡，外面拉鐵絲網。碰到路就沿著圈子挪開。</summary>
+    void BunkerFort(Site s, System.Action<string, float, float, float> P)
+    {
+        void B(string m, float a0, float r, bool big)
+        {
+            foreach (float da in new[] { 0f, 12, -12, 24, -24, 36, -36 })
+            {
+                float a = (a0 + da) * Mathf.Deg2Rad, x = s.c.x + Mathf.Sin(a) * r, z = s.c.y + Mathf.Cos(a) * r; if (RoadDist(x, z) < (big ? 9.5f : 7.5f) || Shore(x, z) < 12 || Bunker.All.Exists(b => b.site == s && (V(b.transform.position.x, b.transform.position.z) - V(x, z)).magnitude < 10)) continue;
+                Bunker.Make(Put(m, x, z, a0 + da, 0), s, big); for (int k = -1; k <= 1; k++) { float w = a + k * .17f, wx = s.c.x + Mathf.Sin(w) * 36, wz = s.c.y + Mathf.Cos(w) * 36; if (RoadDist(wx, wz) < 6) continue; var g = Put("Wire", wx, wz, w * Mathf.Rad2Deg, 0, false); Trap.Lay(g, s, Trap.Stake, g.transform.right); }
+                return;
+            }
+        }
+        s.troops = Web.Pick(16, 14, 10); B("Blockhouse", 0, 19, true); foreach (float a in new[] { 72f, -72, 144, -144 }) B("Pillbox", a, 26, false);
+        P("Barracks", -20, -4, 90); P("Tent", 12, -13, -30); P("Tent", -11, -15, 25); P("Tent", 19, -5, -80); for (int i = 0; i < 6; i++) P("Crate", 9 + i % 3 * 1.1f, 7 + i / 3 * 1.1f, i * 7);
     }
 
     void MakeFlag(Site s)
