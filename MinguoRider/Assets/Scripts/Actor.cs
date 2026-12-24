@@ -135,15 +135,15 @@ public abstract partial class Actor : MonoBehaviour
 
     // ------------------------------------------------------------ 近戰
     protected void StartWind(int dir) { if (Time.time < nextAtk || Attacking) return; atkDir = dir; wind = 0; blocking = false; }
-    protected void Release() { if (wind < 0) return; wind = -1; strike = 0; struck = false; Sfx.Play("swing", Chest, .5f); }
+    protected void Release() { if (wind < 0) return; power = 1; OnSwing(); wind = -1; strike = 0; struck = false; stick = 0; Sfx.Play("swing", Chest, this is Player ? .75f : .5f, this is Player); }
 
     protected void TickMelee(float dt, Vector3 aim)
     {
         if (wind >= 0) wind += dt;
-        if (strike < 0) return;
-        strike += dt / .32f;
+        if (strike < 0) return; if (stick > 0) { stick -= dt; return; }      // 砍進去的那一下刀會頓住
+        strike += dt / SwingTime;
         if (!struck && strike > .4f) { struck = true; HitArc(aim); }
-        if (strike >= 1) { strike = -1; nextAtk = Time.time + w.rate; }
+        if (strike >= 1) { strike = -1; nextAtk = Mathf.Max(nextAtk, Time.time + Recover); }
     }
 
     void HitArc(Vector3 aim)
@@ -159,16 +159,16 @@ public abstract partial class Actor : MonoBehaviour
             if (d.magnitude > reach + (a.Mounted ? .6f : 0) || Mathf.Abs(dy) > 2.6f || (d.magnitude > .5f && Vector3.Dot(d.normalized, aim) < cos)) continue;
             // 騎砍式速度加成：相對速度越快傷害越高
             float rel = Mathf.Max(0, Vector3.Dot(velocity - a.velocity, d.normalized));
-            float dmg = w.dmg * dmgMul * meleeMul * Random.Range(.85f, 1.15f) * (1 + rel * (w.pole && atkDir == 3 ? .17f : .08f)) * (atkDir == 2 ? 1.15f : 1);
+            float dmg = w.dmg * dmgMul * meleeMul * Random.Range(.85f, 1.15f) * (1 + rel * (w.pole && atkDir == 3 ? .17f : .08f)) * (atkDir == 2 ? 1.15f : 1) * power;
             var pt = a.Chest - d.normalized * .2f;
             if (a.blocking && Vector3.Dot(a.body.forward, -d.normalized) > .3f)
             {
                 Sfx.Play("clang", pt); Art.Puff(pt, new Color(1, .85f, .4f, 1), 6, .06f, 3, .2f);
-                nextAtk = Time.time + .9f; left = 0;
+                nextAtk = Time.time + .9f; left = 0; Parried(a, pt); if (a.Guard(this, pt)) continue;
                 if (rel > 7) a.Damage(dmg * .3f, this, pt, d);
                 continue;
             }
-            a.Damage(dmg, this, pt, d.normalized);
+            float was = a.hp; a.Damage(dmg, this, pt, d.normalized); if (a.hp < was || a.dead) Landed(a, pt, d.normalized, false, false);
             if (this is Player && rel > 5) HUD.Toast($"速度加成！傷害 {dmg:0}");
             left--;
         }
@@ -208,7 +208,7 @@ public abstract partial class Actor : MonoBehaviour
                 {
                     if (a.dead || !(this is Player || CanHit(a))) continue;
                     bool head = h.point.y > a.body.position.y + 1.5f;
-                    a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir);
+                    a.Damage(w.dmg * dmgMul * Random.Range(.85f, 1.15f) * (head ? 2.2f : 1), this, h.point, dir); if (s == 0 || a.dead) Landed(a, h.point, dir, true, head);
                     if (head && s == 0 && this is Player) HUD.Toast("爆頭！");
                 }
                 else if (hr) hr.Damage(w.dmg, this);

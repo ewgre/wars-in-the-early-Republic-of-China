@@ -49,6 +49,9 @@ public static class Sfx
         Make("swing", .25f, t => { lp = Mathf.Lerp(lp, N(), .25f); return lp * Mathf.Sin(t / .25f * Mathf.PI) * .5f; });
         Make("clang", .5f, t => (Mathf.Sin(t * 13800) + Mathf.Sin(t * 20900) * .7f + Mathf.Sin(t * 8700) * .5f) * Mathf.Exp(-t * 11) * .3f);
         Make("hit", .2f, t => { lp = Mathf.Lerp(lp, N(), .12f); return (lp * 2 + Mathf.Sin(t * 500) * .4f) * Mathf.Exp(-t * 24); });
+        { float a = 0, b = 0, was = 0; Make("slash", .26f, t => { float x = N(), hi = x - was; was = x; a += (x - a) * .38f; b += (a - b) * .1f; return (float)Math.Tanh(hi * .5f * Mathf.Exp(-t * 70) + a * 1.5f * Mathf.Exp(-t * 30) + b * 5 * Mathf.Exp(-t * 17)) * .8f * Mathf.Min(1, t * 900); }); }
+        { float a = 0; Make("thud", .34f, t => { a += (N() - a) * .05f; return (float)Math.Tanh(Mathf.Sin(t * 2 * Mathf.PI * (52 + 60 * Mathf.Exp(-t * 26))) * 1.3f * Mathf.Exp(-t * 11) + a * 4 * Mathf.Exp(-t * 16)) * .8f * Mathf.Min(1, t * 700); }); }
+        Make("parry", .7f, t => (Mathf.Sin(t * 15200) + Mathf.Sin(t * 22800) * .5f + Mathf.Sin(t * 9900) * .7f) * Mathf.Exp(-t * 7) * .24f + N() * Mathf.Exp(-t * 90) * .35f);
         Make("hoof", .12f, t => { lp = Mathf.Lerp(lp, N(), .16f); return (lp * 1.5f + Mathf.Sin(t * 620) * .5f) * Mathf.Exp(-t * 45) * .7f; });
         Make("step", .09f, t => { lp = Mathf.Lerp(lp, N(), .2f); return lp * Mathf.Exp(-t * 45) * .6f; });
         Make("coin", .4f, t => (Mathf.Sin(t * 15700) + Mathf.Sin(t * 23500 + 1) * .6f) * Mathf.Exp(-(t % .13f) * 26) * .25f);

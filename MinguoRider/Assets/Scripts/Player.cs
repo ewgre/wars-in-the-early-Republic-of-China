@@ -10,7 +10,7 @@ public partial class Player : Actor
     public readonly Weapon[] slots = { Weapon.Dadao, null, null, Weapon.Pistol };
     public readonly int[] worn = { -1, -1, -1, -1, -1 }; public float moveMul = 1, reloadMul = 1;
     public int slot; public float reloadT; public string prompt;
-    CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil;
+    CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil, fov = 62;
     System.Action use;
     public override bool Mounted => horse; protected override bool Reloading => reloadT > 0; HeroLook hero; public HeroLook Look => hero;
     public bool Driving => car || boat;
@@ -63,7 +63,7 @@ public partial class Player : Actor
         if (dead || Game.I.over || from != null && d < 9000 && Safe) return;
         if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
         if (from is Npc dn && dn.duel && d >= hp - 15) { hp = 15; Game.I.DuelOver(false, "你被打趴了"); return; }
-        hurtAt = Time.time; HUD.hurt = 1;
+        hurtAt = Time.time; HUD.hurt = 1; if (from != null) Struck(d, dir);
         if (from != null && from.fac == Fac.Japan) d *= 1.7f;      // 日軍對玩家特別致命
         base.Damage(d * (Driving ? .4f : 1), from, point, dir);
     }
@@ -229,7 +229,7 @@ public partial class Player : Actor
             return;
         }
         if (!ui && !HUD.Live) Fight(dt); else { aiming = blocking = false; wind = -1; }
-        TickMelee(dt, CamForward);
+        TickMelee(dt, MeleeAim); TrailTick();
         if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
         if (horse)
         {
@@ -295,14 +295,14 @@ public partial class Player : Actor
             var d = transform.position - a.transform.position; d.y = 0;
             if (a != this && !a.dead && d.sqrMagnitude < .45f && d.sqrMagnitude > .001f) dir += d.normalized * .5f;
         }
-        var want = dir * sp; float k = 1 - Mathf.Exp(-12 * dt);
+        var want = dir * sp; float k = 1 - Mathf.Exp(-(dir == Vector3.zero ? 22 : 17) * dt);      // 起步和停下都要俐落
         var flat = Vector3.Lerp(new Vector3(velocity.x, 0, velocity.z), want, k);
         if (cc.isGrounded) { vy = -3; if (jump) vy = 6; } else vy -= 17 * dt;
-        velocity = flat; cc.Move((flat + Vector3.up * vy) * dt); FallCheck(transform.position, cc.isGrounded);
+        velocity = flat; cc.Move((flat + Vector3.up * vy) * dt + LungeStep(dt)); FallCheck(transform.position, cc.isGrounded);
         if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
         if (World.Drown(transform.position)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
-        var face = aiming || Attacking || blocking ? CamForward : flat;
-        if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), dt * 13);
+        var face = Attacking && strike >= 0 ? MeleeAim : aiming || Attacking || blocking ? CamForward : flat;
+        if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), 1 - Mathf.Exp(-(Attacking ? 26 : 18) * dt));
     }
 
     void Fight(float dt)
@@ -318,19 +318,13 @@ public partial class Player : Actor
                 aiming = true; ammo[slot]--; nextAtk = Time.time + w.rate;
                 float move = velocity.magnitude * (Mounted ? .16f : .25f);
                 Fire(AimPoint(), (Input.GetMouseButton(1) ? 0 : 1.5f) + move);
-                recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f;
+                recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f; shake = Mathf.Max(shake, w.auto ? .2f : w.kind == 2 ? .34f : .24f);
             }
             return;
         }
         aiming = false;
         blocking = Input.GetMouseButton(1) && strike < 0 && wind < 0;
-        if (Input.GetMouseButtonDown(0))
-        {
-            int d = Mathf.Abs(mouseAcc.x) > Mathf.Abs(mouseAcc.y) ? (mouseAcc.x > 0 ? 0 : 1) : mouseAcc.y >= 0 ? 2 : 3;
-            if (mouseAcc.magnitude < .25f) d = w.pole ? 3 : Random.Range(0, 3);
-            StartWind(d);
-        }
-        if (wind > .16f && !Input.GetMouseButton(0)) Release();
+        Melee();
     }
 
     void Reload()
@@ -373,13 +367,13 @@ public partial class Player : Actor
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
         float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7);
+        fov = Mathf.Lerp(fov, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
         camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
-        var dir = rot * new Vector3(Driving ? 0 : aiming ? .3f : .12f, 0, -1);
+        var dir = rot * new Vector3(Driving ? 0 : Mathf.Lerp(aiming ? .3f : .12f, .8f, Mathf.InverseLerp(-12, -40, pitch)), 0, -1);      // 抬頭時鏡頭會貼近地面，往旁邊讓開才不會被自己的腿擋住
         float dist = camDist;
         if (Physics.SphereCast(focus, .22f, dir.normalized, out var h, camDist, Art.StaticMask)) dist = Mathf.Max(.5f, h.distance);
-        cam.transform.SetPositionAndRotation(camPos + dir.normalized * dist, rot);
+        cam.transform.SetPositionAndRotation(camPos + dir.normalized * dist, rot * jolt);
     }
 
     // 自動測試用

@@ -6,7 +6,15 @@ using UnityEngine;
 /// <summary>介面：狀態列、通緝星、小地圖、對話選單、大地圖、說明。</summary>
 public partial class HUD : MonoBehaviour
 {
-    public static float sens = 2.2f, hurt;
+    public static float sens = 2.2f, hurt; static float markT; static int mark;
+    /// <summary>打中的記號：0 打中 1 爆頭 2 打倒 3 被擋 4 完美格擋。</summary>
+    public static void Mark(int kind) { if (Time.unscaledTime - markT < .12f && kind < mark) return; mark = kind; markT = Time.unscaledTime; }
+    public static int LastMark => mark;
+    void DrawMark(float cx, float cy)
+    {
+        float t = (Time.unscaledTime - markT) / (mark == 2 || mark == 4 ? .42f : .24f); if (markT <= 0 || t >= 1) return; float a = 1 - t * t, r = (mark == 2 || mark == 4 ? 15 : 11) + (1 - t) * 7; int n = mark == 2 || mark == 4 ? 7 : 5;
+        var c = mark == 2 ? new Color(1, .22f, .14f, a) : mark == 1 ? new Color(1, .62f, .2f, a) : mark >= 3 ? new Color(1, .86f, .35f, a) : new Color(1, 1, 1, a); for (int i = 0; i < n; i++) { float d = r + i * 2; foreach (int x in new[] { -1, 1 }) foreach (int y in new[] { -1, 1 }) { Box(cx + x * d - 2, cy + y * d - 2, 4, 4, new Color(0, 0, 0, a * .4f)); Box(cx + x * d - 1.5f, cy + y * d - 1.5f, 3, 3, c); } }
+    }
     static HUD I;
     string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
@@ -46,7 +54,7 @@ public partial class HUD : MonoBehaviour
     static string K(KeyCode k) => Keys.Of(k);
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
         $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　喇叭　{K(KeyCode.H)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
-        $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
+        $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
     void Update()
@@ -179,7 +187,7 @@ public partial class HUD : MonoBehaviour
         // 準心
         if (!p.dead && !p.Driving)
         {
-            float cx = W / 2, cy = H / 2;
+            float cx = W / 2, cy = H / 2; if (Event.current.type == EventType.Repaint) DrawMark(cx, cy); if (!p.w.ranged && p.Charge > 0) { Box(cx - 41, cy + 62, 82, 7, new Color(0, 0, 0, .5f)); Bar(cx - 40, cy + 63, 80, 5, p.Charge, p.Charge >= 1 ? new Color(1, .5f, .15f) : Gold); }
             if (p.w.ranged) { float r = p.Aiming ? 7 : 16; foreach (int q in new[] { -1, 1 }) { Box(cx + q * r - (q < 0 ? 9 : 0), cy - 1, 9, 2, Paper); Box(cx - 1, cy + q * r - (q < 0 ? 9 : 0), 2, 9, Paper); } }
             else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
         }

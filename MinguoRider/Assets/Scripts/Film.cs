@@ -61,7 +61,7 @@ public class Film : MonoBehaviour
         o.Close(); p.WaitForExit(); rolling = false; Destroy(tx); File.WriteAllLines(Path.Combine(dir, n + ".csv"), heard); view = null; Time.timeScale = 1;
     }
 
-    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : Play();
+    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : c == 'o' ? Blade() : c == 'p' ? Horses() : c == 'q' ? Volley() : c == 'r' ? Grow() : Play();
 
     static Vector3 Side(Vector3 d) => Vector3.Cross(Vector3.up, d).normalized;
     IEnumerator Fight(Fac a, Fac b, int size, Vector3 at, float gap)
@@ -193,6 +193,48 @@ public class Film : MonoBehaviour
         P.testWalk = false; Input.FakeHeld.Clear(); for (int i = 0; i < G.heat.Length; i++) G.heat[i] = 0;
     }
 
+    /// <summary>近戰：真的用攻擊鍵打，看得到連招、卡刀和把人砍退。</summary>
+    IEnumerator Blade()
+    {
+        World.Hour = 16.2f; var o = AutoTest.Wild(); Game.SetWarPublic(Fac.Player, Fac.Feng); P.Teleport(o); P.slots[0] = Weapon.All[20]; P.SetSlot(0); P.TestLook(0, 9); yield return Wait(.6f); var l = new List<Npc>();
+        for (int i = 0; i < 12; i++) { float g = (i % 6 - 2.5f) * 15; var q = o + Quaternion.Euler(0, g, 0) * Vector3.forward * (i < 6 ? 3.2f + i % 3 * 1.2f : 8 + i % 3 * 1.5f); var n = Npc.Make("Warlord", Fac.Feng, World.At(q.x, q.z), Weapon.Dadao); n.JumpTo(World.At(q.x, q.z)); n.maxHp = n.hp = 62; n.target = P; l.Add(n); }
+        yield return null; OnFoot(); float next = .25f, yaw = 0;
+        yield return Roll("o_blade", 7, t =>
+        {
+            Input.FakeDown.Clear(); var foe = l.Where(n => n && !n.dead).OrderBy(n => Vector3.Distance(n.transform.position, P.transform.position) + Mathf.Abs(Vector3.SignedAngle(P.CamForward, n.transform.position - P.transform.position, Vector3.up)) * .02f).FirstOrDefault();
+            if (foe) { var d = foe.transform.position - P.transform.position; yaw = Mathf.LerpAngle(yaw, Quaternion.LookRotation(d).eulerAngles.y, .07f); P.TestLook(yaw, 9); if (t > next && d.magnitude < 3.6f) { next = t + .3f; Input.FakeDown.Add(KeyCode.Mouse0); } } if (Tall) cam.fieldOfView *= 1.12f;
+        }); Input.FakeDown.Clear();
+    }
+
+    /// <summary>買馬：四種毛色的馬排開，鏡頭從馬頭前面滑過去，主角站在旁邊。</summary>
+    IEnumerator Horses()
+    {
+        World.Hour = 8.6f; var v = World.Sites.Where(s => s.kind == SiteKind.Village).OrderBy(s => (s.Pos - World.Sites[0].Pos).sqrMagnitude).First(); P.Teleport(v.Pos + new Vector3(0, 0, -30)); G.Load(v, true); while (v.filling) yield return null; var o = G0(v.Pos + new Vector3(0, 0, -34)); P.Teleport(o + new Vector3(-1.2f, 0, -1.9f)); yield return Wait(.5f); OnFoot();
+        for (int i = 0; i < 9; i++) Horse.Make(World.At(o.x + (i - 3) * 1.75f, o.z + i % 2 * .5f), 180 + Random.Range(-9f, 9f), true); yield return Wait(1.2f); P.TestLook(20, 0); P.transform.rotation = Quaternion.Euler(0, 40, 0);
+        yield return Roll("p_horses", 5, t => { P.transform.rotation = Quaternion.Euler(0, 40, 0); float k = S(-.6f, 5, t); var from = o + new Vector3(Mathf.Lerp(-3.6f, 4.6f, k), 0, Mathf.Lerp(-5.2f, -4.6f, k)); from.y = World.H(from.x, from.z) + 1.5f; Look(from, o + new Vector3(Mathf.Lerp(.2f, 5.6f, k), 1.35f, 0), 46, 0, 1.1f); });
+    }
+
+    /// <summary>配槍：一排兵舉槍齊射。</summary>
+    IEnumerator Volley()
+    {
+        World.Hour = 9.6f; var o = AutoTest.Wild(); Game.SetWarPublic(Fac.Player, Fac.Feng); Hide(true); P.Teleport(o + new Vector3(0, 0, -14)); G.skill[2] = 30; for (int i = 0; i < 26; i++) G.Recruit(Fac.Zhi, 0); yield return null; OnFoot(); int j = 0; foreach (var n in G.party.ToArray()) { if (!n) continue; n.Arm(Weapon.All[33]); n.JumpTo(World.At(o.x + (j % 13 - 6) * 1.35f, o.z - j / 13 * 1.7f)); n.transform.rotation = Quaternion.identity; j++; } G.Command(7, Game.Hold);
+        for (int i = 0; i < 14; i++) { var n = Npc.Make("Japan", Fac.Japan, World.At(o.x + (i - 6.5f) * 1.9f, o.z + 26), Weapon.Dadao); n.JumpTo(World.At(o.x + (i - 6.5f) * 1.9f, o.z + 26)); n.maxHp = n.hp = 9999; n.enabled = false; } yield return Wait(1.6f);
+        yield return Roll("q_volley", 5, t => { float k = S(-.5f, 5, t); var from = o + new Vector3(Mathf.Lerp(-10.2f, -7.6f, k), 0, Mathf.Lerp(3.4f, 4.6f, k)); from.y = World.H(from.x, from.z) + 1.45f; Look(from, o + new Vector3(Mathf.Lerp(-3, 0, k), 1.35f, 0), 40, 0, 1.12f); });
+    }
+
+    /// <summary>部隊越來越大：先是一個人，再十個、三十個、一百多個。</summary>
+    IEnumerator Grow()
+    {
+        World.Hour = 16.8f; var o = AutoTest.Wild(); P.Teleport(o); G.skill[2] = 30; yield return Wait(.3f); var fs = new[] { Fac.Zhi, Fac.Feng, Fac.Jin, Fac.Gui, Fac.Yue }; for (int i = 0; i < 170; i++) G.Recruit(fs[i / 17 % 5], 0); yield return null; foreach (var n in G.party.Where(n => n.Mounted).ToArray()) { G.party.Remove(n); Destroy(n.gameObject); } yield return null; OnFoot(); yield return Wait(.4f);
+        var step = new[] { 2.4f, 3.6f, 4.8f, 6 }; var size = new[] { 9, 35, 85, 999 }; var rs = new List<Renderer[]>(); var at0 = new List<Vector3>(); int j = 0;
+        foreach (var n in G.party.ToArray()) { int row = 0, k = j; for (; ; row++) { int wide = 9 + row * 2; if (k < wide) { var q = World.At(o.x + (k - (wide - 1) / 2f) * 1.4f, o.z - 2.6f - row * 2); n.JumpTo(q); n.enabled = false; n.transform.position = q; n.transform.rotation = Quaternion.identity; at0.Add(q); break; } k -= wide; } var r = n.GetComponentsInChildren<Renderer>(); foreach (var x in r) x.enabled = false; rs.Add(r); j++; }
+        P.TestLook(0, 5); P.transform.rotation = Quaternion.identity; yield return Wait(.6f); int shown = 0, st = 0;
+        yield return Roll("r_grow", 7.6f, t =>
+        {
+            P.transform.rotation = Quaternion.identity; if (st < 4 && t >= step[st]) { int to = Mathf.Min(size[st], rs.Count); for (; shown < to; shown++) { foreach (var x in rs[shown]) if (x) x.enabled = true; if (shown % 3 == 0) Art.Puff(at0[shown] + Up(.3f), new Color(.5f, .42f, .3f, .5f), 2, .8f, 1.2f, .7f); } st++; }
+            float k = S(2.2f, 7.2f, t); var from = o + Quaternion.Euler(0, Mathf.Lerp(-16, 10, S(0, 7.6f, t)), 0) * Vector3.forward * (Mathf.Lerp(5.6f, 4.6f, S(0, 2.4f, t)) + k * 8.5f); from.y = World.H(from.x, from.z) + Mathf.Lerp(1.1f, 6.2f, k); Look(from, o + Up(Mathf.Lerp(1.25f, .2f, k)) + Vector3.back * k * 5, Mathf.Lerp(38, 52, k), 0, 1.15f);
+        });
+    }
     /// <summary>不拍，只把地圖和各據點的位置、顏色存出來，剪接時做「地圖變成自己的顏色」。</summary>
     IEnumerator Chart()
     {

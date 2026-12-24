@@ -22,13 +22,13 @@ public static class Web
     public static string Ask(string title, string now) => MinguoAsk(title, now);
     [DllImport("__Internal")] static extern void MinguoPixels(float millions); [DllImport("__Internal")] static extern string MinguoLang(); /// <summary>瀏覽器的語言；網址寫了 ?lang= 就是「!en」這種樣子。</summary>
     public static string Wish => MinguoLang(); [DllImport("__Internal")] static extern void MinguoSetLang(string id); public static void Tell(string lang) => MinguoSetLang(lang);
-    [DllImport("__Internal")] static extern int MinguoSupport(int open); [DllImport("__Internal")] static extern void MinguoDownload();
+    [DllImport("__Internal")] static extern int MinguoSupport(int open); [DllImport("__Internal")] static extern void MinguoDownload(); [DllImport("__Internal")] static extern void MinguoBuzz(int ms); public static void Buzz(int ms) { if (Phone) MinguoBuzz(ms); }
     /// <summary>網頁有設定收款網址時才會出現贊助選項；電腦版不放，因為 Steam 不允許外部收款。</summary>
     public static bool HasSupport => MinguoSupport(0) != 0; public static void Support() => MinguoSupport(1); public static void Download() => MinguoDownload();
     [DllImport("__Internal")] static extern string MinguoTest(); static string[] args; public static string[] Args { get { if (args == null) { string t = MinguoTest(); args = t == "" ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }      // 只有在本機網址才會收到測試參數
 #else
     public static TimeSpan Zone => TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow); public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
-    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Download() { } public static string[] Args => Environment.GetCommandLineArgs();
+    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Buzz(int ms) { } public static void Download() { } public static string[] Args => Environment.GetCommandLineArgs();
 #endif
     static Web()
     {
@@ -280,7 +280,7 @@ public partial class HUD
     /// <summary>手機上把一塊狀態列放大並搬到別的地方：原本的 (x, y) 搬到 (tx, ty)。</summary>
     static Matrix4x4 Move(float x, float y, float tx, float ty) { var keep = GUI.matrix; if (Web.Phone) GUI.matrix = keep * Matrix4x4.TRS(new Vector3(tx, ty), Quaternion.identity, new Vector3(Web.Big, Web.Big, 1)) * Matrix4x4.Translate(new Vector3(-x, -y)); return keep; }
 
-    public static readonly string TouchHelp = "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。";
+    public static readonly string TouchHelp = "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。";
 }
 
 public partial class World

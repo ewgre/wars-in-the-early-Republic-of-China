@@ -310,7 +310,7 @@ public partial class Npc : Actor
         bool vis = cd < 170 * 170 && !below;
         if (vis != visible) { visible = vis; foreach (var r in rends) if (r) r.enabled = vis; }
         bool shade = cd < (All.Count > 120 ? 38 * 38 : 110 * 110); if (shade != shaded) { shaded = shade; foreach (var r in rends) if (r) r.shadowCastingMode = shade ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; }      // 人多時遠處的人不算影子
-        if (dead) { if (vis) Animate(0, dt); return; }
+        PushTick(dt); if (dead) { if (vis) Animate(0, dt); return; }
         if (aboard) { if (vis) Animate(0, dt); return; }
         if (climb.Count > 0) { ClimbStep(dt); return; }
         if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) target = null;

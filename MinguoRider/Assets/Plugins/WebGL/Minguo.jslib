@@ -8,6 +8,7 @@ mergeInto(LibraryManager.library, {
   MinguoSupport: function (open) { if (open) { if (typeof support === "function") support(); return 1; } return typeof SUPPORT_URL === "string" && SUPPORT_URL ? 1 : 0; },
   MinguoSetLang: function (id) { try { localStorage.setItem("minguo-lang", UTF8ToString(id)); } catch (e) {} },
   MinguoDownload: function () { window.open("../#download", "_blank"); },
+  MinguoBuzz: function (ms) { if (navigator.vibrate) navigator.vibrate(ms); },
   MinguoReady: function () { if (window.minguoReady) window.minguoReady(); },
   MinguoAsk: function (title, now) {
     var old = UTF8ToString(now), r = window.prompt(UTF8ToString(title), old); if (r === null) r = old;
