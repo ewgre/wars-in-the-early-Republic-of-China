@@ -83,7 +83,7 @@ public partial class World : MonoBehaviour
         if (collide)
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
-        if (!Web.On) { placed.Add((model, go.transform.position, yaw)); if (scale == 1) Arch.Dress(go, model); }
+        if (!Web.On) { placed.Add((model, go.transform.position, yaw)); if (scale == 1 || Arch.Flora(model)) Arch.Dress(go, model); }
         return go;
     }
 

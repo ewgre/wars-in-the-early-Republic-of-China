@@ -8,19 +8,21 @@ using UnityEngine.Rendering;
 public static class Arch
 {
     public class Set { public Mesh[] lod; public Bounds b; }
-    static readonly Dictionary<string, Set> cache = new Dictionary<string, Set>(); static Dictionary<string, List<string>> names; static Material mat; public static int Dressed;
+    static readonly Dictionary<string, Set> cache = new Dictionary<string, Set>(); static Dictionary<string, List<string>> names; static Material mat, plant; static readonly HashSet<string> flora = new HashSet<string>(); public static int Dressed; public static Material Plant { get { if (!plant) { plant = new Material(Resources.Load<Shader>("Shaders/Flora")) { enableInstancing = true }; plant.SetTexture("_LeafA", Resources.Load<Texture>("HD2/Leaf_A")); } return plant; } }
+    /// <summary>樹、灌木、石頭：可以放大縮小。</summary>
+    public static bool Flora(string model) => Has(model) && flora.Contains(model);
     static readonly VertexAttributeDescriptor[] Layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2), new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm8, 4) };
     const int Stride = 36;
 
-    public static void Reset() { cache.Clear(); Folk.Reset(); names = null; mat = null; Dressed = 0; }
+    public static void Reset() { cache.Clear(); Folk.Reset(); names = null; mat = plant = null; flora.Clear(); Dressed = 0; }
     /// <summary>這個模型有哪幾種樣子；null 表示沒有新版。</summary>
     public static List<string> Looks(string model)
     {
         if (Web.On) return null;
         if (names == null)
         {
-            names = new Dictionary<string, List<string>>(); var ix = Resources.Load<TextAsset>("HD2/Arch/index");
-            if (ix) foreach (var n in ix.text.Split(new[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries)) { var k = n.Split('_')[0]; if (!names.TryGetValue(k, out var l)) names[k] = l = new List<string>(); l.Add(n); }
+            names = new Dictionary<string, List<string>>(); foreach (var f in new[] { "index", "flora" }) { var ix = Resources.Load<TextAsset>("HD2/Arch/" + f);
+            if (ix) foreach (var n in ix.text.Split(new[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries)) { var k = n.Split('_')[0]; if (f == "flora") flora.Add(k); if (!names.TryGetValue(k, out var l)) names[k] = l = new List<string>(); l.Add(n); } }
         }
         return names.TryGetValue(model, out var r) ? r : null;
     }
@@ -55,7 +57,7 @@ public static class Arch
         var s = Load(file); var lods = new List<LOD>(); float size = Mathf.Max(s.b.size.x, Mathf.Max(s.b.size.y, s.b.size.z)), k = Mathf.InverseLerp(1.5f, 12, size); var far = new[] { Mathf.Lerp(16, 34, k), Mathf.Lerp(48, 120, k), size < 4 ? 130f : 520f };      // 大房子遠一點才換簡單版
         for (int i = 0; i < 3; i++)
         {
-            if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = flora.Contains(file.Split('_')[0]) ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
             lods.Add(new LOD(Mathf.Min(.98f - i * .01f, size / (1.2f * far[i]) * QualitySettings.lodBias), new Renderer[] { r }));
         }
         for (int i = 1; i < lods.Count; i++) { var a = lods[i]; a.screenRelativeTransitionHeight = Mathf.Min(a.screenRelativeTransitionHeight, lods[i - 1].screenRelativeTransitionHeight - .005f); lods[i] = a; }

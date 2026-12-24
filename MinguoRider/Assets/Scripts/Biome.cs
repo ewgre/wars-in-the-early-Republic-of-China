@@ -87,10 +87,20 @@ public partial class World
     }
     GameObject Plant(string k, float x, float z, float yaw, float scale)
     {
-        bool rock = k == "Rock" || k == "Yardang"; var go = Put(k, x, z, yaw, .1f, rock, null, scale); if (rock || k == "Banana") return go;
+        if (!Web.On && k != "Yardang" && k != "Banana") Undergrowth(k, x, z, yaw, scale); bool rock = k == "Rock" || k == "Yardang"; var go = Put(k, x, z, yaw, .1f, rock, null, scale); if (rock || k == "Banana") return go;
         var c = go.AddComponent<CapsuleCollider>(); c.radius = k == "Bamboo" ? .7f : k == "Banyan" ? .5f : .3f; c.height = 5; c.center = Vector3.up * 2; return go;
     }
 
+    /// <summary>樹腳邊的灌木、蕨叢，石頭旁的小石頭；純裝飾，不擋路。位置由樹的角度決定，不動用共用的亂數。</summary>
+    void Undergrowth(string k, float x, float z, float yaw, float scale)
+    {
+        int h = Mathf.Abs(Mathf.RoundToInt(yaw * 37 + x * 3 + z * 7)); if (h % 10 > 4) return; var cl = Climate(x, z); bool wet = Jungle(x, z) > .25f;
+        for (int i = 0, n = 1 + h % 3; i < n; i++)
+        {
+            float a = yaw + i * 2.3f, d = (k == "Rock" ? 1.9f : 1.1f) + (h >> i & 3) * .5f, px = x + Mathf.Cos(a) * d, pz = z + Mathf.Sin(a) * d; if (RoadDist(px, pz) < 5 || RiverDist(px, pz) < 13) continue;
+            bool stone = k == "Rock" && i > 0; Arch.Prop(stone ? "Rock" : "Shrub", At(px, pz) - Vector3.up * (stone ? .1f : .04f), yaw + i * 77, root, false, stone ? h + i : wet ? 1 : cl.x > .35f || cl.y > .45f ? 3 : (h + i) % 3 == 1 ? 2 : (h + i) % 3, stone ? .22f + (h % 7) * .03f : (.75f + (h % 5) * .12f) * Mathf.Clamp(scale, .8f, 1.3f));
+        }
+    }
     void JungleTrees()
     {
         var r = new System.Random(88); float F(float a, float b) => a + (float)r.NextDouble() * (b - a); int made = 0;

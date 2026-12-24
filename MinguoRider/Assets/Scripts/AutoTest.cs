@@ -526,7 +526,7 @@ public class AutoTest : MonoBehaviour
         yield return W(.5f); HUD.Close(); P.maxHp = P.hp = 1e6f; var a = Web.Args; int i = Array.IndexOf(a, "-spots"); var cam = Camera.main; var hud = FindFirstObjectByType<HUD>(); if (hud) hud.enabled = false;
         foreach (var sp in a[i + 1].Split((char)59))
         {
-            var q = sp.Split((char)58); float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture); int si = (int)F(1); var c = si < 0 ? Vector2.zero : World.Sites[si].c; float x = c.x + F(2), z = c.y + F(3), h = q.Length > 8 ? F(8) : 1.7f; World.Hour = F(7);
+            var q = sp.Split((char)58); float F(int k) => float.Parse(q[k], System.Globalization.CultureInfo.InvariantCulture); int si = (int)F(1); var c = si < 0 ? World.Fields[-1 - si] : World.Sites[si].c; float x = c.x + F(2), z = c.y + F(3), h = q.Length > 8 ? F(8) : 1.7f; World.Hour = F(7);
             P.enabled = true; P.Teleport(World.At(x, z)); yield return W(1f); P.enabled = false; foreach (var r in P.GetComponentsInChildren<Renderer>()) r.enabled = false;
             var at = World.At(x, z) + Vector3.up * h; var rot = Quaternion.Euler(F(6), Quaternion.LookRotation(World.At(c.x + F(4), c.y + F(5)) - World.At(x, z)).eulerAngles.y, 0); float t = 0, t0 = Time.realtimeSinceStartup; int n = 0;
             while (Time.realtimeSinceStartup - t0 < 2.6f) { cam.transform.SetPositionAndRotation(at, rot); yield return null; if (Time.realtimeSinceStartup - t0 > 1.4f) { t += Time.unscaledDeltaTime; n++; } }

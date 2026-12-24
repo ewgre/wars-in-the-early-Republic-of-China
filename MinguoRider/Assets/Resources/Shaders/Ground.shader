@@ -40,7 +40,7 @@
             }
             tot = max(tot, 1e-5); col /= tot; nn /= tot;
             float3 tint = GammaToLinearSpace(IN.color.rgb); tint = lerp(tint, dot(tint, float3(.3, .6, .1)) * float3(.92, .80, .64), saturate(a.x) * .72 * (1 - b.x * .75));      // 泥土不要那麼黃
-            tint = lerp(tint, float3(.72, .76, .83), w[5]) * lerp(.74, 1.2, big);
+            tint = lerp(dot(tint, float3(.3, .6, .1)) * float3(1.04, 1, .84), tint, .66); tint = lerp(tint, float3(.72, .76, .83), w[5]) * lerp(.74, 1.2, big);
             tint *= lerp(1, lerp(float3(1.12, .97, .76), float3(.9, 1.02, .88), saturate(big * 2.4 - .7)), rest * .8 * (1 - w[5]));
             tint *= lerp(1, float3(1.28, 1.05, .8), saturate(w[7])); tint *= lerp(1, float3(.86, .74, .62), saturate(w[6]));
             o.Albedo = col * tint; o.Normal = normalize(float3(nn.xy, 1));
