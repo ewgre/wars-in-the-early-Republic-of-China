@@ -88,6 +88,7 @@ public partial class Game
                 if (stage > 0) questText = $"賽馬：第 {stage}/{gates2.Count} 站　剩 {until - Time.time:0} 秒";
                 if (!p.horse || Flat(at, questPos) > 17) break; if (stage == 0) { float len = 0; for (int i = 1; i < gates2.Count; i++) len += Flat(gates2[i - 1], gates2[i]); until = Time.time + len / 6 + 14; HUD.Toast("開跑！"); }
                 Sfx.Play("coin", at); if (++stage >= gates2.Count) QuestDone(); else questPos = gates2[stage]; break;
+            case Quest.Stand: StandTick(); break;
             case Quest.Duel: if (!rival || rival.dead) QuestDone(); else if (Flat(at, rival.transform.position) > 90) Fail("你離開了擂台"); break;
             case Quest.Waves: if (Flat(at, questSite.Pos) > 230) Fail("你丟下村子跑了"); else if (cast.All(c => !c || c.dead)) { if (stage >= 3) QuestDone(); else NextWave(); } break;
             case Quest.Stray: if (!stray || stray.dead) Fail("馬死了"); else if (p.horse == stray) { questPos = questSite.Pos; if (home) { var h = stray; p.Dismount(false); QuestDone(); Destroy(h.gameObject); } } else questPos = stray.transform.position; break;

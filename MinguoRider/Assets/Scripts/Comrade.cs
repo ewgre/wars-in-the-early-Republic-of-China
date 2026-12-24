@@ -14,7 +14,7 @@ public partial class Game
     /// <summary>仗打完：你那一邊活著的人和他們占著的據點都認得你。</summary>
     void Comrades(Battle g)
     {
-        var f = Backed(g);
+        var f = Backed(g); if (g.side >= 0) Served();
         foreach (var n in g.ua.Concat(g.ub)) if (n) { n.battle = null; n.angry = n.ally = false; if (f.HasValue && n.fac == f.Value) Befriend(n); }
         if (g.site == null) return; foreach (var n in g.site.garrison) if (n) n.ally = n.angry = false;
         g.site.pal = f.HasValue && g.site.owner == f.Value; Greet(g.site);

@@ -25,7 +25,7 @@ public partial class Game
     {
         var f = (Fac)u[0]; Npc n;
         if (u[1] == 2) { n = GuardRider(f, p); n.Arm(Weapon.All[u[4]]); } else { n = Npc.Make(Factions.Model[u[0]], f, p, Weapon.All[u[4]], u[5] == 1); var (bh, bd) = Trait.Base(u[1] == 0 && u[5] == 1 ? 1 : u[1]); Trait.Of(f).Apply(n, bh, bd); }
-        for (int i = 0; i < u[2]; i++) RankStats(n, u[0]); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; return n;
+        for (int i = 0; i < u[2]; i++) RankStats(n, u[0]); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; if (mates.ContainsKey(u)) { if (IsCaptain(n)) Boost(n); Nameplate(n); } return n;
     }
 
     /// <summary>人越多排得越寬：十幾人四人一排，兩百人二十人一排。</summary>
@@ -81,7 +81,7 @@ public partial class Game
         if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}歸隊"); return k;
     }
 
-    public void Dismiss(int key) { var n = Men(key).OrderBy(x => x.unit[3]).FirstOrDefault(); if (!n) return; party.Remove(n); Destroy(n.gameObject); HUD.Toast($"一名{UnitName(key)}領了路費回鄉"); }
+    public void Dismiss(int key) { var n = Men(key).OrderBy(x => x.unit[3]).FirstOrDefault(); if (!n) return; party.Remove(n); mates.Remove(n.unit); Destroy(n.gameObject); HUD.Toast($"一名{UnitName(key)}領了路費回鄉"); }
 
     /// <summary>據點載入時，讓駐守的弟兄出現在村裡。</summary>
     void FillStash(Site s) { foreach (var u in s.stash) if (!s.npcs.Any(x => x && x.unit == u)) { var n = Raise(u, Near(s, 10)); Settle(n, s); n.dmgMul *= gear; n.Band(); } }
@@ -185,7 +185,7 @@ public partial class HUD
             if (key % 10 < Game.RankMax) { int c = Game.UpCost(key); B($"升級一人　{c} 大洋", 220, () => { if (g.Upgrade(key) > 0 && !g.Men(key).Any()) selKey = key + 1; }); B("能升的全升", 160, () => { if (g.Upgrade(key, 99) > 0 && !g.Men(key).Any()) selKey = key + 1; }); }
             if (camp != null) { B("留守一人", 140, () => g.Leave(key)); B("全部留守", 140, () => g.Leave(key, 99)); } B("解散一人", 140, () => g.Dismiss(key));
         }
-        bx = x + w - 130; B("關閉", 100, Close);
+        bx = x + w - 268; B("名冊", 130, () => g.Roster()); B("關閉", 100, Close);
     }
 
     // ------------------------------------------------------------ 幫夥伴換裝：物品欄左邊換成他的裝備

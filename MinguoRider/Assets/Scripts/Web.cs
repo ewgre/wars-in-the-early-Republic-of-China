@@ -220,7 +220,7 @@ public class Pad : MonoBehaviour
         if (!HUD.Live) for (int i = 0; i < m.Length; i++) if (i < 6 || g.Lord) Add(R - 38 - i * 58, 152, 25, m[i].Item1, m[i].Item2);
         if (HUD.Live)
         {
-            float k = 1 / 1.8f, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * 142 * k * HUD.RingBig, cy - Mathf.Cos(a) * 142 * k * HUD.RingBig, 26, "", KeyCode.F1 + i, false, false, false); }
+            float k = 1 / 1.8f, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < HUD.LiveKey.Length; i++) { float a = i * 360f / HUD.LiveKey.Length * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * HUD.RingR * k, cy - Mathf.Cos(a) * HUD.RingR * k, 26, "", HUD.LiveKey[i], false, false, false); }
             for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "×", KeyCode.Escape); return;
         }
         if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }

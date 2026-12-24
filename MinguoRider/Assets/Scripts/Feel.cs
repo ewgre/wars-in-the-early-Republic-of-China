@@ -27,6 +27,8 @@ public partial class Npc
         v.y = 0; push = v; flinch = Mathf.Max(flinch, 1 + stun); if (dead) return;
         if (stun > .2f) { wind = strike = -1; blocking = aiming = false; } shot = Mathf.Max(shot, stun);
     }
+    /// <summary>別人打死人也有倒下的樣子：被槍打中往後仰，被刀砍翻的飛得遠一點。</summary>
+    protected override void Landed(Actor a, Vector3 pt, Vector3 dir, bool gun, bool head) { if (!a.dead || !(a is Npc)) return; a.Shove(dir * (gun ? 2 : 3.6f), 0); if (!gun) Sfx.Play("thud", pt, .5f); }
     void PushTick(float dt)
     {
         if (push.sqrMagnitude < .05f) return; if (dead) { if (!Physics.Raycast(transform.position + Vector3.up * .5f, push.normalized, .6f, Art.StaticMask)) { var p = transform.position + push * dt; p.y = World.H(p.x, p.z) > transform.position.y - .3f && World.H(p.x, p.z) < transform.position.y + .3f ? World.H(p.x, p.z) : transform.position.y; transform.position = p; } } else if (ag.enabled && ag.isOnNavMesh) ag.Move(push * dt);
@@ -74,12 +76,12 @@ public partial class Player
     // ------------------------------------------------------------ 打中、被擋、擋下
     protected override void Landed(Actor a, Vector3 pt, Vector3 dir, bool gun, bool head)
     {
-        HUD.Mark(a.dead ? 2 : head ? 1 : 0); if (gun) { if (a.dead) Sfx.Play("thud", pt, .5f, true); return; }
+        HUD.Mark(a.dead ? 2 : head ? 1 : 0); if (gun) { if (a.dead) { Sfx.Play("thud", pt, .5f, true); a.Shove(dir * (w.pellets > 1 ? 6 : 3), 0); } return; }
         bool big = a.dead || power > 1.3f || chain == 2; stick = big ? .1f : .06f; shake = Mathf.Max(shake, big ? .55f : .32f); punch = big ? 4.5f : 2.5f;
         kick += atkDir == 0 ? new Vector2(.4f, 2) : atkDir == 1 ? new Vector2(.4f, -2) : atkDir == 2 ? new Vector2(2.2f, 0) : new Vector2(-1, 0);
         var side = Vector3.Cross(Vector3.up, dir) * (atkDir == 0 ? -1 : atkDir == 1 ? 1 : 0);
         for (int i = 0; i < 4; i++) Art.Puff(pt + (side * .22f + dir * .1f) * i, new Color(.5f, .05f, .04f, .9f), big ? 5 : 3, .07f + i * .015f, 2.6f, .38f);
-        Sfx.Play("slash", pt, big ? 1 : .8f, true); if (big) Sfx.Play("thud", pt, .8f, true); Web.Buzz(big ? 35 : 18);
+        Sfx.Play("slash", pt, big ? 1 : .8f, true); if (big) Sfx.Play("thud", pt, 1, true); if (a.dead) HUD.Freeze(big && Charge > .5f ? .11f : .075f); Web.Buzz(big ? 35 : 18);
         a.Shove(dir * (big ? 5.5f : 3), big ? .75f : .42f);
     }
     protected override void Parried(Actor by, Vector3 pt)

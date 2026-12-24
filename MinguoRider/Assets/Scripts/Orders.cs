@@ -55,7 +55,7 @@ public partial class HUD
     /// <summary>指揮介面開著（剛關掉的那一格也算，免得同一下按鍵又觸發別的功能）。</summary>
     public static bool Live => I && (I.live || I.liveEnd == Time.frameCount);
     public static int PinCount => I.pins.Count;
-    static readonly string[] LiveName = { "就位", "隨我來", "衝鋒", "前進", "後退", "立定", "撤退", "走前面", "棋盤" }, LiveChar = { "旗", "隨", "衝", "進", "退", "停", "撤", "前", "盤" };
+    static readonly string[] LiveName = { "就位", "隨我來", "衝鋒", "前進", "後退", "立定", "撤退", "走前面", "棋盤", "繞後", "佔高地" }, LiveChar = { "旗", "隨", "衝", "進", "退", "停", "撤", "前", "盤", "繞", "高" };
 
     public static void OpenLive() { if (!Game.I.party.Any(n => n && !n.dead)) { Toast("你還沒有部下可以指揮"); return; } Game.I.Regroup(true); I.live = true; I.pinT = 0; if (I.cmdPick == 0) I.cmdPick = 7; }
     void EndLive() { if (live) liveEnd = Time.frameCount; live = false; pins.Clear(); foreach (var f in aimFlag) if (f) f.gameObject.SetActive(false); }
@@ -64,7 +64,7 @@ public partial class HUD
     public static void Order(int k)
     {
         var g = Game.I; int m = I.cmdPick; if (k == 0) { if (!I.aimOk) { Toast("那裡走不過去"); return; } g.Command(m, Game.GoTo, I.aimAt); }
-        else if (k == 1) g.Command(m, Game.Follow); else if (k == 2) g.Command(m, Game.Charge); else if (k == 3) g.Maneuver(m, 0); else if (k == 4) g.Maneuver(m, 1); else if (k == 5) g.Command(m, Game.Hold); else if (k == 6) g.Maneuver(m, 2); else if (k == 7) g.Command(m, Game.Front);
+        else if (k == 1) g.Command(m, Game.Follow); else if (k == 2) g.Command(m, Game.Charge); else if (k == 3) g.Maneuver(m, 0); else if (k == 4) g.Maneuver(m, 1); else if (k == 5) g.Command(m, Game.Hold); else if (k == 6) g.Maneuver(m, 2); else if (k == 7) g.Command(m, Game.Front); else if (k == 9) g.Flank(m); else if (k == 10) g.HighGround(m);
         I.EndLive(); if (k == 8) OpenCommand();
     }
     public static void Reform(int by) { var g = Game.I; for (int i = 0; i < 3; i++) if ((I.cmdPick >> i & 1) != 0) g.form[i] = (g.form[i] + by) % 3; I.pinT = 0; }
@@ -75,7 +75,7 @@ public partial class HUD
         var g = Game.I; if (Modal || Player.I.dead || g.over || g.title || !g.party.Any(n => n && !n.dead)) { EndLive(); return; }
         g.Regroup(); for (int i = 0; i < 4; i++) if (Input.RawDown(KeyCode.Alpha1 + i)) { cmdPick = i == 3 ? 7 : Input.GetKey(KeyCode.LeftControl) && cmdPick != 7 ? cmdPick ^ 1 << i : 1 << i; if (cmdPick == 0) cmdPick = 7; pinT = 0; }
         if (Input.RawDown(KeyCode.V)) Reform(1); float w = Input.mouseScrollDelta.y; if (w != 0) Widen(w > 0 ? 2 : -2);
-        for (int k = 0; k < 9; k++) if (Input.RawDown(KeyCode.F1 + k)) { Order(k); return; } if (Input.GetMouseButtonDown(0)) { Order(0); return; }
+        for (int k = 0; k < LiveKey.Length; k++) if (Input.RawDown(LiveKey[k])) { Order(k); return; } if (Input.GetMouseButtonDown(0)) { Order(0); return; }
         if ((pinT -= Time.unscaledDeltaTime) <= 0) { pinT = .08f; aimOk = Game.AimSpot(out aimAt); if (aimOk) g.Preview(cmdPick, aimAt, pins); else pins.Clear(); }
         int top = Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0 && g.squadN[i] > 0); for (int i = 0; i < 3; i++) { bool on = aimOk && i == top; if (on && !aimFlag[i]) aimFlag[i] = SquadFlag.Make(i); if (aimFlag[i]) { aimFlag[i].gameObject.SetActive(on); if (on) aimFlag[i].Hover(aimAt); } }
         if (!pin) MakePin(); foreach (var p in pins) Graphics.DrawMesh(pin, Matrix4x4.TRS(p, Quaternion.Euler(0, 25, 0), Vector3.one), pinMat, 0, null, 0, null, false, false);
@@ -102,14 +102,14 @@ public partial class HUD
         float x0 = W / 2 - 222, y0 = 150; for (int i = 0; i < 3; i++)
         {
             float x = x0 + i * 152; bool on = (cmdPick >> i & 1) != 0 && g.squadN[i] > 0; Box(x - 4, y0 - 4, 148, 148, on ? Gold : new Color(0, 0, 0, .6f)); Box(x, y0, 140, 140, on ? new Color(.36f, .33f, .29f, .97f) : new Color(.15f, .14f, .13f, .92f)); Box(x + 112, y0, 28, 28, Paper); Label(x + 112, y0 - 2, 28, 28, (i + 1).ToString(), center, Ink);
-            center.fontSize = 40; Label(x, y0 + 14, 140, 54, Lang.Squad(i), center, g.squadN[i] > 0 ? SquadC[i] : new Color(1, 1, 1, .3f)); center.fontSize = 28; Label(x, y0 + 64, 140, 38, g.squadN[i].ToString(), center, Paper); center.fontSize = 17; Label(x, y0 + 104, 140, 30, g.squadN[i] > 0 ? Game.OrderName[g.mode[i]] : "沒有人", center, new Color(1, .96f, .87f, .8f)); center.fontSize = 22;
+            center.fontSize = 40; Label(x, y0 + 14, 140, 54, Lang.Squad(i), center, g.squadN[i] > 0 ? SquadC[i] : new Color(1, 1, 1, .3f)); center.fontSize = 28; Label(x, y0 + 64, 140, 38, g.squadN[i].ToString(), center, Paper); center.fontSize = 17; Label(x, y0 + 104, 140, 30, g.squadN[i] > 0 ? Game.OrderName[g.mode[i]] : "沒有人", center, new Color(1, .96f, .87f, .8f)); center.fontSize = 22; if (g.squadN[i] > 0) { Box(x + 8, y0 + 132, 124, 5, new Color(0, 0, 0, .6f)); Box(x + 8, y0 + 132, 124 * Mathf.Clamp01(g.squadNerve[i] / 85), 5, Game.NerveColor(g.squadNerve[i])); }
         }
         // 左下：一圈命令
-        float cx = Web.Phone ? W / 2 : 640, cy = H - 270, R = Web.Phone ? 142 * RingBig : 142; Disc(cx, cy, R + 52, new Color(0, 0, 0, .42f)); Label(cx - 70, cy - 18, 140, 36, Game.FormName[g.form[Mathf.Max(0, Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0))]], center, Gold);
-        for (int k = 0; k < 9; k++)
+        float cx = Web.Phone ? W / 2 : 640, cy = H - 270, R = RingR; Disc(cx, cy, R + 52, new Color(0, 0, 0, .42f)); Label(cx - 70, cy - 18, 140, 36, Game.FormName[g.form[Mathf.Max(0, Enumerable.Range(0, 3).FirstOrDefault(i => (cmdPick >> i & 1) != 0))]], center, Gold);
+        for (int k = 0; k < LiveKey.Length; k++)
         {
-            float a = k * 40 * Mathf.Deg2Rad, x = cx + Mathf.Sin(a) * R, y = cy - Mathf.Cos(a) * R; Disc(x, y, 33, new Color(.95f, .9f, .8f, .9f)); Disc(x, y, 30, new Color(.1f, .09f, .08f, .97f)); center.fontSize = 26; Label(x - 33, y - 22, 66, 42, LiveChar[k], center, Paper); center.fontSize = 22;
-            small.alignment = TextAnchor.MiddleCenter; Box(x - 16, y - 47, 32, 21, Paper); small.normal.textColor = Ink; GUI.Label(new Rect(x - 20, y - 49, 40, 24), "F" + (k + 1), small); Label(x - 50, y + 27, 100, 26, LiveName[k], small, Paper); small.alignment = TextAnchor.UpperLeft;
+            float a = k * 360f / LiveKey.Length * Mathf.Deg2Rad, x = cx + Mathf.Sin(a) * R, y = cy - Mathf.Cos(a) * R; Disc(x, y, 33, new Color(.95f, .9f, .8f, .9f)); Disc(x, y, 30, new Color(.1f, .09f, .08f, .97f)); center.fontSize = 26; Label(x - 33, y - 22, 66, 42, LiveChar[k], center, Paper); center.fontSize = 22;
+            small.alignment = TextAnchor.MiddleCenter; Box(x - 16, y - 47, 32, 21, Paper); small.normal.textColor = Ink; GUI.Label(new Rect(x - 20, y - 49, 40, 24), k < 9 ? "F" + (k + 1) : LiveKey[k].ToString(), small); Label(x - 50, y + 27, 100, 26, LiveName[k], small, Paper); small.alignment = TextAnchor.UpperLeft;
         }
         // 下方：說明
         string tip = "[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起"; float tw = txt.CalcSize(new GUIContent(tip)).x + 40; if (!Web.Phone) Box(W / 2 - tw / 2 + 130, H - 60, tw, 42, new Color(0, 0, 0, .55f)); if (!Web.Phone) Label(W / 2 - tw / 2 + 130, H - 60, tw, 40, tip, center, Paper);

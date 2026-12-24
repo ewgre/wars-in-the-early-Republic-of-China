@@ -33,7 +33,7 @@ public partial class Game
             if ((mask >> i & 1) == 0) continue; mode[i] = m;
         }
         if (m == GoTo && at.HasValue) Layout(mask, at.Value, spot, spotDir);
-        foreach (var n in party) if (n) n.Rethink(); HUD.Toast($"{Who(mask)}：{OrderName[m]}！"); Sfx.Play("whistle", pl, .4f);
+        if (m == Follow || m == Hold) Rally(); foreach (var n in party) if (n) n.Rethink(); HUD.Toast($"{Who(mask)}：{OrderName[m]}！"); Sfx.Play("whistle", pl, .4f); if (m == Charge) Shouts(0);
     }
 
     /// <summary>這名部下現在該站的位置；衝鋒是朝敵人推進，固守沒有位置。</summary>

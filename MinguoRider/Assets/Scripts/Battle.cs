@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -16,7 +16,7 @@ public class Battle
     /// <summary>一方出多少人：同一場的兩邊差不多，國勢強的多一點。</summary>
     public static int RollMen(int size, float k, float era) => Mathf.Max(8, Mathf.RoundToInt(Mathf.Lerp(MenMin[size], MenMax[size], k) * Random.Range(.85f, 1.15f) * Mathf.Sqrt(era)));
     public readonly List<Npc> ua = new List<Npc>(), ub = new List<Npc>();
-    static int Alive(List<Npc> l) => l.Count(n => n && !n.dead);
+    static int Alive(List<Npc> l) => l.Count(n => n && !n.dead && !n.routed);
     public int Garrison => site == null ? 0 : Game.I.GuardMen(site) + Posted; int Posted => site.live ? Alive(site.garrison) : site.troops;
     public int Na => own ? Game.I.Raiders(this) : ra + Alive(ua); public int Nb => rb + Alive(ub) + Garrison;
 }
@@ -187,7 +187,7 @@ public partial class Game
         {
             if ((A ? g.ra : g.rb) <= 0) return; if (A) g.ra--; else g.rb--;
             var p = at + right * (((i + off) % wide - (wide - 1) / 2f) * 2.4f) - fwd * ((i + off) / wide * 2.6f); p.y = World.H(p.x, p.z);
-            var u = i + off == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); u.squad = true; u.battle = g; u.wander = 3; Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
+            var u = i + off == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); u.squad = true; u.battle = g; u.wander = 3; if (i + off == 0) { u.chief = true; u.title = "帶隊官"; } Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
         }
     }
 
@@ -195,7 +195,7 @@ public partial class Game
 
     void LiveBattle(Battle g)
     {
-        g.ua.RemoveAll(n => !n || n.dead); g.ub.RemoveAll(n => !n || n.dead);
+        g.ua.RemoveAll(n => !n || n.dead || n.routed); g.ub.RemoveAll(n => !n || n.dead || n.routed);
         if (g.site != null) foreach (var n in g.site.garrison) Flag(g, n, 1);
         if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
         {

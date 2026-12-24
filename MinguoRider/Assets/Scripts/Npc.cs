@@ -146,7 +146,7 @@ public partial class Npc : Actor
         if (Game.I.IsCarrier(this)) d *= .3f;      // 救你的人咬著牙撐住，不會一碰就倒
         if (duel && from is Player dp) { if (dp.w != null && dp.w.ranged) { Game.I.DuelOver(false, "比武不能開槍"); return; } if (d >= hp - maxHp * .2f) { Game.I.DuelOver(true, ""); return; } }
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);
-        if (from != null && from != this && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
+        if (from != null) Flanked(from); if (from != null && from != this && !Fleeing && Game.Hostile(this, from) && (w != null && w.ranged || !High(from))) target = from;
         if (fac == Fac.Civil && !legend) Flee(from ? from.transform.position : point);
         if (FuelHit(from, point, dir)) d = 9999;
         if (Mounted && point.y < transform.position.y + 1.45f)
@@ -203,7 +203,7 @@ public partial class Npc : Actor
 
     void Think()
     {
-        think = Random.Range(.3f, .5f); if (StormThink()) return; if (posting) { GoPost(); return; } if (WallThink()) return; if (SapperThink() || GunThink()) return;
+        think = Random.Range(.3f, .5f); if (StormThink()) return; if (posting) { GoPost(); return; } if (RoutThink()) return; if (WallThink()) return; if (SapperThink() || GunThink()) return;
         var pl = Player.I;
         if (legend && angry && Vector3.Distance(pl.transform.position, transform.position) > (w != null && w.lob ? 170 : 110)) { angry = false; target = null; hp = maxHp; }   // 跑遠了就不追究
         if (captive > 0) { CaptiveThink(); return; }
@@ -300,7 +300,7 @@ public partial class Npc : Actor
             Halt(); aiming = true; wantKneel = d > 12 && MayKneel;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; if (Game.I.Smoked(target)) miss *= 2.6f; if (target is Npc up && up.storm && up.Climbing) miss *= 1.8f;      // 爬梯的人有城下的弟兄壓著對面打      // 居高臨下射得急，攻方有時間瞄準垛口
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; miss *= AimMood; if (Game.I.Smoked(target)) miss *= 2.6f; if (target is Npc up && up.storm && up.Climbing) miss *= 1.8f;      // 爬梯的人有城下的弟兄壓著對面打      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload * reloadMul;
             return;

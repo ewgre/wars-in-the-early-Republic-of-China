@@ -18,7 +18,7 @@ public partial class Game : MonoBehaviour
     public readonly List<Npc> party = new List<Npc>();
     public int Owned => World.Sites.Count(s => s.Capturable && s.owner == Fac.Player);
 
-    public enum Quest { None, Letter, Bandits, Truck, Raid, Campaign, Caravan, Hunt, Hostage, Scout, Supply, Race, Duel, Waves, Stray }
+    public enum Quest { None, Letter, Bandits, Truck, Raid, Campaign, Caravan, Hunt, Hostage, Scout, Supply, Race, Duel, Waves, Stray, Stand }
     public Quest quest; public Vector3 questPos; public int questCount, questReward; public string questText = ""; Fac questFac; Vehicle questTruck; Site questSite;
     public int step;
     readonly List<Npc> raiders = new List<Npc>();
@@ -118,11 +118,11 @@ public partial class Game : MonoBehaviour
 
     public void OnKill(Npc n, Actor from)
     {
-        SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
+        Shock(n); if (from is Npc fk && fk.unit != null && fk.fac == Fac.Player && n.fac != Fac.Civil) Merit(fk); SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
         if (n.ward != null && n.lead != null) n.lead.squad.Remove(n.unit); if (n.hero != null) { HUD.Toast($"{n.hero.name}被打暈了，會流落到某間酒館，身上的裝備都還在"); Scatter(n.hero); }
         if (raiders.Remove(n) && quest == Quest.Raid) { questText = $"擊退掃蕩隊：剩 {raiders.Count} 人"; if (raiders.Count == 0) QuestDone(); }
         if (from != null && from.fac == Fac.Player) Rouse(n); LordDown(n, from); if (from != null && from.fac == Fac.Player && n.fac != Fac.Player) KillXp(n, from);
-        var lg = legends.Find(l => l.npc == n); if (lg != null) lg.dead = true;
+        if (n.unit != null) Lost(n); var lg = legends.Find(l => l.npc == n); if (lg != null) lg.dead = true;
         if (from == null || from.fac != Fac.Player)      // 別人打仗留下的東西，玩家也可以撿
         {
             if (n.w != null && !n.legend && n.fac < Fac.Civil && n.fac != Fac.Player) { if (Random.value < .4f) Spoil(Pickup.Drop(LootOf(n), n.transform.position)); if (Random.value < .12f) Spoil(Pickup.DropGear(n.transform.position + Vector3.right * .8f, n.fac)); }
@@ -265,7 +265,7 @@ public partial class Game : MonoBehaviour
         if (allegiance != Fac.Player && !granting && (f == Fac.Player || f == allegiance && battle != null && battle.site == s && battle.side == 0)) { Grant(s); return; }
         var old = s.owner; s.fief = false; s.owner = f; s.hold = Random.Range(240, 480); if (f != Fac.Player && old != Fac.Player) fallCd = 150; if (f == Fac.Player) declared[(int)old] = true; foreach (var v in World.Sites) if (v.parent == s) v.owner = f;
         void Say(string x) { if (f == Fac.Player || old == Fac.Player || s.live) HUD.Toast(x); else HUD.News(x); } s.progress = 0; s.nextSpawn = 8; s.loyalty = 50; s.tax = 1; World.SetFlag(s); if (s.live || f == Fac.Player) Sfx.Play("gong", Player.I.transform.position, .8f);
-        if (f != Fac.Player) GuardsLost(s); if (!granting && old != f) Wreck(s); s.alert = 0; Unfortify(s); s.fight = s.seize = 0; s.seized = false; foreach (var n in s.garrison) n.site = null;
+        if (f != Fac.Player && !s.fief) { GuardsLost(s); if (!granting) GovLost(s); } if (!granting && old != f) Wreck(s); s.alert = 0; Unfortify(s); s.fight = s.seize = 0; s.seized = false; foreach (var n in s.garrison) n.site = null;
         s.garrison.Clear();
         foreach (var a in Actor.All.ToArray())
         {
@@ -330,11 +330,11 @@ public partial class Game : MonoBehaviour
             case Role.Hero: HeroTalk(n); return;
             case Role.Elder:
                 var lf = LocalTroops(s); string ln = lf == Fac.Player ? "" : Factions.Name[(int)lf];
-                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{s.recruits} 人　隊伍：{party.Count}/{PartyMax}";
-                if (lf == Fac.Japan && !JapanFriend) text += $"\n日軍只跟著信得過的人：好感要到 {FriendRel}（目前 {rel[(int)lf]:0}）"; else if (s.recruits > 0 && party.Count < PartyMax) Buy($"招募{ln}精兵", Mathf.RoundToInt(40 * Trait.Of(lf).cost), () => { s.recruits--; Recruit(lf, 3); });
+                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{s.recruits} 人　隊伍：{party.Count}/{PartyMax}"; if (Regard(s) >= 10) text = $"「您是咱們村的恩人，有什麼用得著的儘管說。」\n本村可招精兵：{s.recruits} 人　隊伍：{party.Count}/{PartyMax}";
+                if (lf == Fac.Japan && !JapanFriend) text += $"\n日軍只跟著信得過的人：好感要到 {FriendRel}（目前 {rel[(int)lf]:0}）"; else if (Regard(s) <= -10) { text += "\n村民還記得你做過的事，沒有人願意跟你走。"; Buy("向村民賠禮", 80, () => Atone(s)); } else if (s.recruits > 0 && party.Count < PartyMax) Buy($"招募{ln}精兵", Mathf.RoundToInt(40 * Trait.Of(lf).cost), () => { s.recruits--; Recruit(lf, 3); });
                 if (Factions.Warlord(lf) && party.Count < PartyMax) { if (s.owner == Fac.Player || rel[(int)s.owner] >= 15) Buy("招募" + GuardName(lf), 160, () => Recruit(lf, 2)); else o.Add((GuardName(lf) + "（關係需達 15）", () => Talk(n))); }
                 if (party.Count < PartyMax) { Buy("招募鄉勇（普通）", 18, () => Recruit(Fac.Player)); Ten(Buy, "招募鄉勇（普通）", 18, () => Recruit(Fac.Player)); }
-                o.Add(("把部隊留下當守軍、領回守軍", HUD.OpenParty)); AddQuests(n, o); VaultOption(n, o); break;
+                o.Add(("把部隊留下當守軍、領回守軍", HUD.OpenParty)); KnotOption(n, o); AddQuests(n, o); VaultOption(n, o); break;
             case Role.Officer: if (n.fac == Fac.Player) StewardTalk(n, o, ref text, Buy); else OfficerTalk(n, o, ref text, Buy); VaultOption(n, o); break;
         }
         o.Add(("告辭", null)); o = o.OrderBy(q => Sort(q.Item1)).ToList();
@@ -481,7 +481,7 @@ public partial class Game : MonoBehaviour
         lastHour = World.Hour;
         if ((tick -= Time.deltaTime) > 0) return;
         tick = 1;
-        StreamTick(); ArmyTick(); TrafficTick(); WildTick(); AssaultTick(); BattleTick(); TankTick(); SpoilTick(); SteedTick(); BoatTick(); BrandTick(); AutoSave();
+        StreamTick(); ArmyTick(); TrafficTick(); WildTick(); AssaultTick(); BattleTick(); TankTick(); SpoilTick(); SteedTick(); BoatTick(); BrandTick(); MoraleTick(); FlankTick(); VoiceTick(); EchoTick(); AutoSave();
         foreach (var s in World.Sites) SiteTick(s, 1);
         QuestTick(); JobTick(); PoliceTick(); LawTick(); ShipTick();
         if (step == 0 && Player.I.horse) step = 1;
@@ -496,7 +496,7 @@ public partial class Game : MonoBehaviour
     {
         public int[] events, works, bombs; public bool tank;
         public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear;
-        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms; public int rode, marked; public bool lent; [NonSerialized] public bool moved;
+        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms; public int rode, marked; public bool lent; [NonSerialized] public bool moved; public int[] mates, stashMates, guardMates, fallen, hurt, hurtMates, hurtBack, kin; public int karma, mood, fates; public int[] deeds, gov, plot, govUnits, govMates, rails;
     }
     SaveData Snapshot()
     {
@@ -509,7 +509,7 @@ public partial class Game : MonoBehaviour
             powers = Powers.Select(x => x.state).ToArray(), heroes = Heroes.Select(h => h.joined).ToArray(), defeated = defeated, deals = deals, troops = World.Sites.Select(s => s.live && !s.filling ? s.garrison.Count(n => n && !n.dead) : s.troops).ToArray(), legends = legends.Select(l => l.dead).ToArray(), wars = war.Cast<bool>().ToArray(), worn = p.worn, vaultAt = World.Sites.Select(s => s.vault).ToArray(), bag = p.bag.ToArray(), saddle = Horse.All.Where(h => h && h.owned && !h.dead).SelectMany(h => h.bag).ToArray(), declared = declared, vassal = vassal, fief = World.Sites.Select(s => s.fief).ToArray(), troopFac = party.Where(n => n.hero == null).Select(n => (int)n.origin).ToArray(), troopKind = party.Where(n => n.hero == null).Select(n => n.kind).ToArray(), recruits = World.Sites.Select(s => s.recruits).ToArray(), armyN = armies.Select(a => a.n).ToArray(), armyPos = armies.Select(a => a.pos).ToArray(),
             rule = rule, debt = debt, cargo = cargo, service = service, truce = truce, horse = p.horse, beat = beatWarlord, unified = unified, leader = worldLeader, ownHorse = Horse.All.Any(h => h && h.owned && h.steed == null && !h.dead), steeds = steeds.SelectMany(k => k.Pack()).ToArray(), rooms = RoomState(), marked = marked, rode = p.horse && p.horse.owned && p.horse.steed != null ? p.horse.steed.id : 0, lent = p.horse && !p.horse.owned, slot = slot, letter = LetterState(), skills = SkillState(), events = (int[])Chronicle.Began.Clone(), ver = 5, hero = heroName, clan = Factions.Name[0], flag = Banner.Data(0)
         };
-        SaveParty(d); return d;
+        SaveParty(d); SaveMates(d); SaveDeeds(d); SaveReign(d); return d;
     }
 
     void Apply(SaveData d)
@@ -546,6 +546,6 @@ public partial class Game : MonoBehaviour
         LoadSteeds(d); StreamTick();
         LoadMounts(d);
         if (d.saddle != null && d.saddle.Length > 0) { var h = p.horse && p.horse.Mine ? p.horse : Horse.All.LastOrDefault(x => x && x.Mine); (h ? h.bag : p.bag).AddRange(d.saddle); }
-        LoadGuards(d); LoadLetter(d.letter);
+        LoadGuards(d); LoadLetter(d.letter); LoadMates(d); LoadDeeds(d); LoadReign(d);
     }
 }
