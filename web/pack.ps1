@@ -10,4 +10,6 @@ foreach ($t in $Tex) {
     }
     $all += "`"$t`":{$($set -join ',')}"
 }
-$h = [IO.File]::ReadAllText("$PSScriptRoot\play.html").Replace('__VERSION__', $v).Replace('__FILES__', "{$($all -join ',')}"); [IO.File]::WriteAllText("$play\index.html", $h, $enc)
+$dl = @(Get-ChildItem "$Site\dl\win*.bin"); $size = ($dl | Measure-Object Length -Sum).Sum; $mb = [Math]::Round($size / 1MB); $webmb = [Math]::Round((Get-ChildItem "$play\dxt\*.bin" | Measure-Object Length -Sum).Sum / 1e6)
+function Put-Page($from, $to) { $x = [IO.File]::ReadAllText("$PSScriptRoot\$from").Replace("__VERSION__", $v).Replace("__FILES__", "{$($all -join ",")}").Replace("__SIZE__", "$size").Replace("__COUNT__", "$($dl.Count)").Replace("__MB__", "$mb").Replace("__WEBMB__", "$webmb"); [IO.File]::WriteAllText("$Site\$to", $x, $enc) }
+Put-Page "play.html" "play\index.html"; Put-Page "home.html" "index.html"; Put-Page "site.js" "site.js"

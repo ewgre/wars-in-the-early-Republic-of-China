@@ -38,7 +38,7 @@ public static class Banner
     /// <summary>把一個字畫成黑底白字的遮罩。</summary>
     public static Color[] Glyph(char ch, float cx, float cy, float size)
     {
-        if (!font) font = Web.Font(true, 96, "DFKai-SB", "KaiTi", "Microsoft JhengHei", "Noto Serif CJK TC", "Noto Sans CJK TC");
+        if (!font) font = Web.Flag(96, "DFKai-SB", "KaiTi", "Microsoft JhengHei", "Noto Serif CJK TC", "Noto Sans CJK TC");
         font.RequestCharactersInTexture(ch.ToString(), 96); font.GetCharacterInfo(ch, out var c, 96);
         var rt = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); var old = RenderTexture.active; RenderTexture.active = rt;
         GL.PushMatrix(); GL.LoadPixelMatrix(0, W, 0, H); GL.Clear(true, true, Color.black); font.material.SetPass(0); GL.Begin(GL.QUADS); GL.Color(Color.white);
@@ -108,7 +108,7 @@ public partial class Game
         var d = Banner.Data(0); var from = flag != null && flag.Length == 4 ? flag : new[] { 0, 9, 2, 1 }; int[] max = { Banner.Pattern.Length, Banner.Colors.Length, Banner.Colors.Length, 2 }; for (int i = 0; i < 4; i++) d[i] = Mathf.Clamp(from[i], 0, max[i] - 1);
         Factions.Color[0] = Named ? Banner.Colors[d[1]] : new Color(.95f, .65f, .15f); Banner.Redraw();
     }
-    public static string Clean(string s, string other) { s = new string((s ?? "").Where(c => !char.IsControl(c) && c != '<' && c != '>').ToArray()).Trim(); if (s.Length > 8) s = s.Substring(0, 8); return s == "" ? other : s; }
+    public static int NameMax => Lang.Zh || Lang.Id == "ja" ? 8 : 24; public static string Clean(string s, string other) { s = new string((s ?? "").Where(c => !char.IsControl(c) && c != '<' && c != '>').ToArray()).Trim(); if (s.Length > NameMax) s = s.Substring(0, NameMax); return s == "" ? other : s; }
 
     /// <summary>打下第一座城後，等戰鬥畫面收掉再請玩家取名。</summary>
     void BrandTick() { if (brandT >= 0 && !HUD.Modal && !over && !Player.I.dead && (brandT -= 1) < 0) HUD.OpenBrand(true); }
@@ -123,7 +123,7 @@ public partial class HUD
     public static void SetBadge(int f, string s) { BadgeChar[f] = s; if (I && I.badge[f]) { Destroy(I.badge[f]); I.badge[f] = null; } }
     public static void OpenBrand(bool first)
     {
-        Shut(); var g = Game.I; I.brandOn = true; I.brandFirst = first; I.bFlag = (int[])Banner.Data(0).Clone(); I.bName = g.Named ? g.heroName : Pick1(Sur) + Pick1(Giv); I.bClan = g.Named ? Factions.Name[0] : Pick1(Clans); Input.imeCompositionMode = IMECompositionMode.On; I.Preview();
+        Shut(); var g = Game.I; I.brandOn = true; I.brandFirst = first; I.bFlag = (int[])Banner.Data(0).Clone(); I.bName = g.Named ? g.heroName : Lang.T(Pick1(Sur) + Pick1(Giv)); I.bClan = g.Named ? Factions.Name[0] : Lang.T(Pick1(Clans)); Input.imeCompositionMode = IMECompositionMode.On; I.Preview();
     }
     static string Pick1(string[] a) => a[UnityEngine.Random.Range(0, a.Length)];
     static readonly int[] tryFlag = new int[4];
@@ -143,9 +143,9 @@ public partial class HUD
         if (field == null) { field = new GUIStyle(btn) { alignment = TextAnchor.MiddleLeft, fontSize = 26 }; var n = new Texture2D(1, 1); n.SetPixel(0, 0, new Color(.93f, .88f, .77f)); n.Apply(); field.normal.background = field.hover.background = field.focused.background = n; field.normal.textColor = field.hover.textColor = field.focused.textColor = new Color(.12f, .08f, .05f); }
         const float w = 1180, h = 820; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(0, 0, W, H, new Color(0, 0, 0, .5f)); Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .97f)); Box(x, y, 6, h, Red);
         Label(x + 36, y + 20, 900, 60, brandFirst ? "自立旗號" : "名號與旗幟", big, Gold); Label(x + 36, y + 84, 1080, 34, brandFirst ? "你打下了第一座城。給自己、給這支隊伍取個響亮的名字，再立一面旗。" : "改好之後，所有城樓上的旗會一起更換。", txt, Paper);
-        Label(x + 36, y + 150, 120, 40, "名字", txt, Gold); GUI.SetNextControlName("bn"); string a = GUI.TextField(new Rect(x + 150, y + 142, 330, 50), bName, 8, field);
-        Label(x + 36, y + 218, 120, 40, "系名", txt, Gold); GUI.SetNextControlName("bc"); string b = GUI.TextField(new Rect(x + 150, y + 210, 330, 50), bClan, 8, field); if (Web.On) { if (GUI.Button(new Rect(x + 494, y + 270, 110, 44), "打名字", btn)) { a = Web.Ask("你的名字（最多八個字）", a); b = Web.Ask("你的系名、軍名（最多八個字）", b); GUI.FocusControl(null); } } if (b != bClan) bDirty = true; bName = a; bClan = b;
-        if (GUI.Button(new Rect(x + 494, y + 142, 110, 50), "換一個", btn)) { bName = Pick1(Sur) + Pick1(Giv); GUI.FocusControl(null); } if (GUI.Button(new Rect(x + 494, y + 210, 110, 50), "換一個", btn)) { bClan = Pick1(Clans); bDirty = true; GUI.FocusControl(null); }
+        Label(x + 36, y + 150, 120, 40, "名字", txt, Gold); GUI.SetNextControlName("bn"); string a = GUI.TextField(new Rect(x + 150, y + 142, 330, 50), bName, Game.NameMax, field);
+        Label(x + 36, y + 218, 120, 40, "系名", txt, Gold); GUI.SetNextControlName("bc"); string b = GUI.TextField(new Rect(x + 150, y + 210, 330, 50), bClan, Game.NameMax, field); if (Web.On) { if (GUI.Button(new Rect(x + 494, y + 270, 110, 44), "打名字", btn)) { a = Web.Ask(Lang.T("你的名字（最多八個字）"), a); b = Web.Ask(Lang.T("你的系名、軍名（最多八個字）"), b); GUI.FocusControl(null); } } if (b != bClan) bDirty = true; bName = a; bClan = b;
+        if (GUI.Button(new Rect(x + 494, y + 142, 110, 50), "換一個", btn)) { bName = Lang.T(Pick1(Sur) + Pick1(Giv)); GUI.FocusControl(null); } if (GUI.Button(new Rect(x + 494, y + 210, 110, 50), "換一個", btn)) { bClan = Lang.T(Pick1(Clans)); bDirty = true; GUI.FocusControl(null); }
         Box(x + 640, y + 142, 12, 440, new Color(.42f, .3f, .2f)); GUI.DrawTexture(new Rect(x + 652, y + 150, 470, 294), Banner.Tex(0)); Label(x + 652, y + 456, 470, 40, Game.Clean(bClan, Game.DefaultClan) + "　" + Game.Clean(bName, "無名氏"), Center(txt), Gold); txt.alignment = TextAnchor.UpperLeft;
         Label(x + 36, y + 290, 200, 34, "旗面樣式", txt, Gold);
         for (int i = 0; i < Banner.Pattern.Length; i++) { var r = new Rect(x + 36 + i % 4 * 138, y + 330 + i / 4 * 56, 130, 48); if (GUI.Button(r, Banner.Pattern[i], btn)) { bFlag[0] = i; bDirty = true; } if (bFlag[0] == i) Box(r.x, r.y, 5, r.height, Gold); }

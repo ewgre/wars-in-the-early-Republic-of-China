@@ -1,0 +1,47 @@
+聲音|Sound|音量|소리|Звук|Sonido|Som|Ton|Son
+語言|Language|言語|언어|Язык|Idioma|Idioma|Sprache|Langue
+選擇遊戲文字的語言，馬上生效。|Choose the language of the game text. It changes at once.|ゲームの表示言語を選ぶ。すぐに反映される。|게임 언어를 고르세요. 바로 바뀝니다.|Выберите язык игры. Меняется сразу.|Elige el idioma del juego. Cambia al instante.|Escolha o idioma do jogo. Muda na hora.|Wähle die Sprache. Sie wechselt sofort.|Choisissez la langue du jeu. Effet immédiat.
+盟友|Ally|盟友|맹우|Союзник|Aliado|Aliado|Verbündeter|Allié
+部屬|Subordinate|部下|부하|Подчинённый|Subordinado|Subordinado|Untergebener|Subordonné
+宿敵|Rival|宿敵|숙적|Враг|Rival|Rival|Erzfeind|Rival
+倒戈|Turncoat|寝返り|배반|Перебежчик|Desertor|Vira-casaca|Überläufer|Transfuge
+親族|Kin|親族|친족|Родня|Pariente|Parente|Verwandter|Parent
+語言　Language|Language|言語　Language|언어　Language|Язык  Language|Idioma  Language|Idioma  Language|Sprache  Language|Langue  Language
+總音量　{0}%　　槍聲與爆炸　{1}%\n遠處的槍聲會自動變小、變悶；你自己開的槍永遠聽得清楚。|Volume  {0}%    Gunfire and explosions  {1}%\nDistant gunfire is softened automatically; your own shots are always clear.|音量　{0}%　　銃声と爆発　{1}%\n遠くの銃声は自動で小さくこもる。自分の銃声は常にはっきり聞こえる。|음량  {0}%    총성과 폭발  {1}%\n먼 총소리는 자동으로 작아지고 자신의 총소리는 항상 또렷합니다.|Громкость  {0}%    Стрельба и взрывы  {1}%\nДальняя стрельба приглушается, ваши выстрелы слышны всегда.|Volumen  {0}%    Disparos y explosiones  {1}%\nLos disparos lejanos se atenúan; los tuyos siempre se oyen claros.|Volume  {0}%    Tiros e explosões  {1}%\nTiros distantes são abafados; os seus são sempre nítidos.|Lautstärke  {0} %    Schüsse und Explosionen  {1} %\nFerne Schüsse werden gedämpft, deine eigenen bleiben klar.|Volume  {0} %    Tirs et explosions  {1} %\nLes tirs lointains sont étouffés ; les vôtres restent nets.
+聲音大一點|Volume up|音量を上げる|소리 크게|Громче|Subir volumen|Aumentar volume|Lauter|Monter le son
+聲音小一點|Volume down|音量を下げる|소리 작게|Тише|Bajar volumen|Diminuir volume|Leiser|Baisser le son
+關閉聲音|Mute all sound|消音|소리 끄기|Выключить звук|Silenciar|Silenciar|Ton aus|Couper le son
+打開聲音|Turn sound on|消音を解除|소리 켜기|Включить звук|Activar sonido|Ativar som|Ton an|Activer le son
+槍聲大一點|Louder gunfire|銃声を大きく|총성 크게|Стрельба громче|Disparos más fuertes|Tiros mais altos|Schüsse lauter|Tirs plus forts
+槍聲小一點|Quieter gunfire|銃声を小さく|총성 작게|Стрельба тише|Disparos más suaves|Tiros mais baixos|Schüsse leiser|Tirs plus faibles
+{0}擺開陣勢，{1} 人對 {2} 人，地形是{3}|{0} (lines drawn: {1} against {2}, terrain: {3})|{0}（布陣完了、{1} 人対 {2} 人、地形は{3}）|{0} (진형 완료, {1}명 대 {2}명, 지형: {3})|{0} (построение: {1} против {2}, местность: {3})|{0} (filas formadas: {1} contra {2}, terreno: {3})|{0} (linhas formadas: {1} contra {2}, terreno: {3})|{0} (Aufstellung: {1} gegen {2}, Gelände: {3})|{0} (en ligne : {1} contre {2}, terrain : {3})
+{0}調集兵馬|{0} (armies gathering)|{0}（兵を集結中）|{0} (병력 집결 중)|{0} (войска собираются)|{0} (reuniendo tropas)|{0} (reunindo tropas)|{0} (Truppen sammeln sich)|{0} (troupes en marche)
+稅收與貿易 +{0}|Taxes and trade +{0}|税と交易 +{0}|세금과 무역 +{0}|Налоги и торговля +{0}|Impuestos y comercio +{0}|Impostos e comércio +{0}|Steuern und Handel +{0}|Impôts et commerce +{0}
+軍餉 -{0}|Pay -{0}|給金 -{0}|급료 -{0}|Жалованье -{0}|Paga -{0}|Soldo -{0}|Sold -{0}|Soldes -{0}
+畫質　{0}|Graphics  {0}|画質　{0}|그래픽  {0}|Графика  {0}|Gráficos  {0}|Gráficos  {0}|Grafik  {0}|Graphismes  {0}
+自動|Auto|自動|자동|Авто|Automático|Automático|Automatisch|Auto
+精細|High|高|높음|Высокая|Alta|Alta|Hoch|Élevés
+標準|Standard|標準|보통|Средняя|Normal|Normal|Standard|Standard
+流暢|Smooth|軽快|낮음|Быстрая|Fluida|Fluida|Flüssig|Fluides
+斬馬|Horsecleaver|斬馬|참마|«Рассекатель коней»|Tajacaballos|Corta-Cavalos|Pferdespalter|Fend-cheval
+龍膽|Dragon's Courage|竜胆|용담|«Отвага дракона»|Valor del Dragón|Coragem do Dragão|Drachenmut|Courage du Dragon
+百步穿楊|Hundred Paces|百歩穿楊|백보천양|«Сто шагов»|Cien Pasos|Cem Passos|Hundert Schritte|Cent Pas
+雙喜|Double Joy|双喜|쌍희|«Двойная радость»|Doble Dicha|Dupla Alegria|Doppelglück|Double Bonheur
+鬼頭|Ghosthead|鬼頭|귀두|«Голова демона»|Cabeza de Demonio|Cabeça de Demônio|Geisterkopf|Tête de Démon
+瀝泉|Liquan Spear|瀝泉|역천|Копьё Лицюань|Lanza Liquan|Lança Liquan|Liquan-Speer|Lance Liquan
+火蓮|Fire Lotus|火蓮|화련|«Огненный лотос»|Loto de Fuego|Lótus de Fogo|Feuerlotus|Lotus de Feu
+龍雀|Dragonbird|竜雀|용작|«Птица-дракон»|Ave Dragón|Ave-Dragão|Drachenvogel|Oiseau-Dragon
+丈八|Serpent Spear|丈八|장팔|«Змеиное копьё»|Lanza Serpiente|Lança Serpente|Schlangenspeer|Lance Serpent
+驚雷|Thunderclap|驚雷|경뢰|«Раскат грома»|Trueno|Trovão|Donnerschlag|Coup de Tonnerre
+追魂|Soulchaser|追魂|추혼|«Ловец душ»|Cazaalmas|Caça-Almas|Seelenjäger|Chasse-âme
+破軍榴彈槍|Armybreaker Grenade Launcher|破軍榴弾銃|파군 유탄총|Гранатомёт «Крушитель армий»|Lanzagranadas Rompeejércitos|Lança-granadas Quebra-Exércitos|Granatwerfer Heeresbrecher|Lance-grenades Brise-armées
+贊助開發|Support the game|開発を支援|개발 후원|Поддержать игру|Apoyar el juego|Apoiar o jogo|Spiel unterstützen|Soutenir le jeu
+下載 Windows 高畫質版|Download the HD Windows version|Windows 高画質版をダウンロード|Windows 고화질판 다운로드|Скачать HD-версию для Windows|Descargar la versión HD para Windows|Baixar a versão HD para Windows|HD-Version für Windows herunterladen|Télécharger la version HD Windows
+你的 {0} 件武器裝備流落到{1}的雜貨鋪，可以花錢贖回|{0} of your weapons and items ended up in the general store in {1}. You can buy them back|武器・装備 {0} 点が{1}の雑貨店に流れた。買い戻せる|무기와 장비 {0}점이 {1} 잡화점으로 흘러갔습니다. 돈을 내고 되찾을 수 있습니다|Ваше оружие и снаряжение ({0} шт.) оказалось в лавке ({1}). Его можно выкупить|{0} de tus armas y objetos acabaron en la tienda de {1}. Puedes recuperarlos pagando|{0} das suas armas e itens foram parar na loja de {1}. Você pode comprá-los de volta|{0} deiner Waffen und Gegenstände landeten im Laden von {1}. Du kannst sie zurückkaufen|{0} de vos armes et objets se retrouvent à l'épicerie de {1}. Vous pouvez les racheter
+長度 {0}|Length {0}|長さ {0}|길이 {0}|Длина {0}|Longitud {0}|Comprimento {0}|Länge {0}|Longueur {0}
+射程 {0}|Range {0}|射程 {0}|사거리 {0}|Дальность {0}|Alcance {0}|Alcance {0}|Reichweite {0}|Portée {0}
+彈匣 {0} 發|Magazine {0}|弾倉 {0} 発|탄창 {0}발|Магазин {0}|Cargador {0}|Carregador {0}|Magazin {0}|Chargeur {0}
+獲得精良{0}|Got a fine {0}|上質な{0}を入手|정교한 {0} 획득|Получено (отличное качество): {0}|Conseguiste: {0} de calidad|Você conseguiu: {0} de qualidade|Erhalten (hochwertig): {0}|Obtenu (de qualité) : {0}
+含{0} {1} 發×{2}|incl. {0}, {1} rounds ×{2}|{0} {1} 発×{2} を含む|{0} {1}발×{2} 포함|включая {0}, {1} шт. ×{2}|incl. {0}, {1} uds. ×{2}|incl. {0}, {1} un. ×{2}|inkl. {0}, {1} Stück ×{2}|dont {0}, {1} cartouches ×{2}
+步槍子彈|rifle rounds|小銃弾|소총탄|винтовочные патроны|balas de fusil|balas de fuzil|Gewehrpatronen|balles de fusil
+手槍子彈|pistol rounds|拳銃弾|권총탄|пистолетные патроны|balas de pistola|balas de pistola|Pistolenpatronen|balles de pistolet

@@ -103,7 +103,7 @@ public partial class HUD
         {
             if (g.squadN[i] == 0) continue; var a = chip[i];
             if (g.mode[i] == Game.GoTo) { var b = To(g.spot[i]); for (float t = 0; t < 1; t += .05f) { var q = Vector2.Lerp(a, b, t); if (In(q)) Box(q.x - 2, q.y - 2, 4, 4, SquadC[i]); } if (In(b)) { FlagIcon(b, i); } }
-            if (!In(a)) continue; bool on = (cmdPick >> i & 1) != 0; Box(a.x - 27, a.y - 27, 54, 54, on ? Gold : Ink); Box(a.x - 23, a.y - 23, 46, 46, new Color(.16f, .1f, .07f)); center.fontSize = 28; Label(a.x - 27, a.y - 24, 54, 40, "步槍騎"[i].ToString(), center, SquadC[i]); center.fontSize = 22; Label(a.x - 40, a.y + 25, 80, 28, g.squadN[i].ToString(), center, Paper);
+            if (!In(a)) continue; bool on = (cmdPick >> i & 1) != 0; Box(a.x - 27, a.y - 27, 54, 54, on ? Gold : Ink); Box(a.x - 23, a.y - 23, 46, 46, new Color(.16f, .1f, .07f)); center.fontSize = 28; Label(a.x - 27, a.y - 24, 54, 40, Lang.Squad(i), center, SquadC[i]); center.fontSize = 22; Label(a.x - 40, a.y + 25, 80, 28, g.squadN[i].ToString(), center, Paper);
         }
         var me = To(p.transform.position); if (In(me)) Arrow(me, 34, p.transform.eulerAngles.y - cmdYaw);
         // 右側：選隊伍、下命令
@@ -132,7 +132,7 @@ public partial class HUD
     }
     void DropFlag(Vector2 at) { int i = dragSq; dragSq = -1; if ((at - flagFrom).magnitude < 18) return; float x0 = W / 2 - 690, cs = CmdS / CmdN; int x = Mathf.FloorToInt((at.x - x0) / cs), y = CmdN - 1 - Mathf.FloorToInt((at.y - 130) / cs); if (x < 0 || y < 0 || x >= CmdN || y >= CmdN) return; cmdPick = 1 << i; SendTo(x, y); }
     /// <summary>棋盤上的小木旗：木桿、隊伍顏色的旗面和隊名。b 是桿腳。</summary>
-    void FlagIcon(Vector2 b, int i) { Box(b.x - 4, b.y - 46, 8, 48, Ink); Box(b.x - 2, b.y - 45, 4, 46, new Color(.62f, .41f, .22f)); Box(b.x + 2, b.y - 46, 38, 29, Ink); Box(b.x + 3, b.y - 45, 35, 27, Color.Lerp(SquadC[i], Color.black, .4f)); small.alignment = TextAnchor.MiddleCenter; Label(b.x + 3, b.y - 46, 35, 28, SquadChar[i].ToString(), small, Paper); small.alignment = TextAnchor.UpperLeft; }
+    void FlagIcon(Vector2 b, int i) { Box(b.x - 4, b.y - 46, 8, 48, Ink); Box(b.x - 2, b.y - 45, 4, 46, new Color(.62f, .41f, .22f)); Box(b.x + 2, b.y - 46, 38, 29, Ink); Box(b.x + 3, b.y - 45, 35, 27, Color.Lerp(SquadC[i], Color.black, .4f)); small.alignment = TextAnchor.MiddleCenter; Label(b.x + 3, b.y - 46, 35, 28, Lang.Squad(i), small, Paper); small.alignment = TextAnchor.UpperLeft; }
     /// <summary>測試用：模擬把第 i 隊的旗拖到某一格。</summary>
     public static void TestDrag(int i, int x, int y) { float cs = CmdS / CmdN; I.dragSq = i; I.flagFrom = Vector2.zero; I.DropFlag(new Vector2(I.W / 2 - 690 + (x + .5f) * cs, 130 + (CmdN - .5f - y) * cs)); }
     public static void PickSquad(int mask) => I.cmdPick = mask;

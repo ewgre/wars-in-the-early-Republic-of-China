@@ -110,61 +110,6 @@ public static class Art
     }
 }
 
-/// <summary>程式合成音效，不需要外部音檔。</summary>
-public static class Sfx
-{
-    static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
-    const int SR = 22050;
-
-    static void Make(string n, float len, Func<float, float> f)
-    {
-        var d = new float[(int)(len * SR)];
-        for (int i = 0; i < d.Length; i++) d[i] = Mathf.Clamp(f(i / (float)SR), -1, 1);
-        var c = AudioClip.Create(n, d.Length, 1, SR, false);
-        c.SetData(d, 0);
-        clips[n] = c;
-    }
-
-    public static void Init()
-    {
-        clips.Clear();
-        var r = new System.Random(5);
-        Func<float> N = () => (float)r.NextDouble() * 2 - 1;
-        float lp = 0;
-        Make("rifle", .7f, t => { lp = Mathf.Lerp(lp, N(), t < .03f ? .9f : .22f); return lp * (Mathf.Exp(-t * 28) * 1.6f + Mathf.Exp(-t * 6) * .5f); });
-        Make("flame", .3f, t => { lp = Mathf.Lerp(lp, N(), .3f); return lp * Mathf.Sin(t / .3f * Mathf.PI) * .8f; });
-        Make("pistol", .35f, t => { lp = Mathf.Lerp(lp, N(), .55f); return lp * Mathf.Exp(-t * 18) * 1.3f; });
-        Make("boom", 1.6f, t => { lp = Mathf.Lerp(lp, N(), .06f); return lp * Mathf.Exp(-t * 2.6f) * 5; });
-        Make("swing", .25f, t => { lp = Mathf.Lerp(lp, N(), .25f); return lp * Mathf.Sin(t / .25f * Mathf.PI) * .5f; });
-        Make("clang", .5f, t => (Mathf.Sin(t * 13800) + Mathf.Sin(t * 20900) * .7f + Mathf.Sin(t * 8700) * .5f) * Mathf.Exp(-t * 11) * .3f);
-        Make("hit", .2f, t => { lp = Mathf.Lerp(lp, N(), .12f); return (lp * 2 + Mathf.Sin(t * 500) * .4f) * Mathf.Exp(-t * 24); });
-        Make("hoof", .12f, t => { lp = Mathf.Lerp(lp, N(), .16f); return (lp * 1.5f + Mathf.Sin(t * 620) * .5f) * Mathf.Exp(-t * 45) * .7f; });
-        Make("step", .09f, t => { lp = Mathf.Lerp(lp, N(), .2f); return lp * Mathf.Exp(-t * 45) * .6f; });
-        Make("coin", .4f, t => (Mathf.Sin(t * 15700) + Mathf.Sin(t * 23500 + 1) * .6f) * Mathf.Exp(-(t % .13f) * 26) * .25f);
-        Make("whistle", .9f, t => Mathf.Sin(t * 15400 + Mathf.Sin(t * 150) * 3) * Mathf.Min(1, (.9f - t) * 6) * .22f);
-        Make("horn", .6f, t => (Mathf.Sin(t * 2300) + Mathf.Sin(t * 2900) * .7f + Mathf.Sin(t * 4600) * .4f) * Mathf.Min(1, (.6f - t) * 12) * .25f);
-        Make("gong", 2.2f, t => (Mathf.Sin(t * 900) + Mathf.Sin(t * 1370) * .6f + Mathf.Sin(t * 2110) * .4f) * Mathf.Exp(-t * 2.2f) * .35f);
-        Make("engine", 1f, t => (Mathf.Sin(t * Mathf.PI * 2 * 40) + Mathf.Sin(t * Mathf.PI * 2 * 80) * .6f + Mathf.Sin(t * Mathf.PI * 2 * 20) * .7f) * .22f);
-    }
-
-    public static AudioClip Get(string n) => clips[n];
-
-    /// <summary>拍片時記下哪一刻響了什麼。</summary>
-    public static Action<string, Vector3, float> Heard;
-    public static void Play(string n, Vector3 p, float vol = 1)
-    {
-        Heard?.Invoke(n, p, vol); var cam = Camera.main;
-        if (!cam || (cam.transform.position - p).sqrMagnitude > 160 * 160) return;
-        var go = new GameObject("Sfx");
-        go.transform.position = p;
-        var s = go.AddComponent<AudioSource>();
-        s.clip = clips[n]; s.volume = vol; s.pitch = UnityEngine.Random.Range(.93f, 1.08f);
-        s.spatialBlend = 1; s.minDistance = 6; s.maxDistance = 160; s.rolloffMode = AudioRolloffMode.Logarithmic;
-        s.Play();
-        UnityEngine.Object.Destroy(go, clips[n].length + .1f);
-    }
-}
-
 /// <summary>剛性關節骨架。角度以角色座標表示（+Z 前、+Y 上），所以不受 FBX 軸向影響。</summary>
 public class Rig
 {

@@ -61,7 +61,7 @@ public class Film : MonoBehaviour
         o.Close(); p.WaitForExit(); rolling = false; Destroy(tx); File.WriteAllLines(Path.Combine(dir, n + ".csv"), heard); view = null; Time.timeScale = 1;
     }
 
-    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : Play();
+    IEnumerator Shot(char c) => c == 'a' ? Charge() : c == 'b' ? City() : c == 'c' ? Ride() : c == 'd' ? Drive() : c == 'e' ? Wall() : c == 'f' ? Siege() : c == 'g' ? Tanks() : c == 'h' ? Sea() : c == 'i' ? Hero() : c == 'k' ? Enlist() : c == 'l' ? Conquer() : c == 'm' ? Chart() : c == 'n' ? Chase() : Play();
 
     static Vector3 Side(Vector3 d) => Vector3.Cross(Vector3.up, d).normalized;
     IEnumerator Fight(Fac a, Fac b, int size, Vector3 at, float gap)
@@ -162,6 +162,43 @@ public class Film : MonoBehaviour
         yield return Roll("i_hero", 7, t => { float k = S(-1, 7, t); var from = o + Quaternion.Euler(0, Mathf.Lerp(-38, 14, k), 0) * Vector3.forward * Mathf.Lerp(4.4f, 7.5f, k); from.y = World.H(from.x, from.z) + Mathf.Lerp(.9f, 1.5f, k); Look(from, h.transform.position + Up(2.1f), Mathf.Lerp(40, 46, k), 0, 1.12f); });
     }
 
+    /// <summary>招兵：主角站在村口，新兵一批批跑來排成隊。</summary>
+    IEnumerator Enlist()
+    {
+        World.Hour = 9.4f; var v = World.Sites.Where(s => s.kind == SiteKind.Village).OrderBy(s => (s.Pos - World.Sites[0].Pos).sqrMagnitude).First(); P.Teleport(v.Pos + new Vector3(0, 0, -30)); G.Load(v, true); while (v.filling) yield return null; yield return Wait(1); var o = G0(v.Pos + new Vector3(0, 0, -30)); P.Teleport(o); P.TestLook(180, 0); P.transform.rotation = Quaternion.Euler(0, 180, 0); G.skill[2] = 30;
+        var l = new List<Npc>(); var a = new List<Vector3>(); var b = new List<Vector3>(); for (int i = 0; i < 40; i++) { var n = G.Recruit(Fac.Zhi, 0); if (!n) continue; int c = i % 8, r = i / 8; b.Add(World.At(o.x + (c - 3.5f) * 1.5f, o.z + 3.2f + r * 1.9f)); a.Add(World.At(o.x + (c - 3.5f) * 1.9f + Random.Range(-.5f, .5f), o.z + 17 + r * 3 + Random.Range(-.8f, .8f))); n.JumpTo(a[a.Count - 1]); l.Add(n); }
+        yield return null; OnFoot(); yield return Wait(.6f); for (int i = 0; i < l.Count; i++) if (l[i]) { l[i].JumpTo(a[i]); l[i].follower = false; l[i].wander = 0; l[i].home = b[i]; l[i].march = b[i]; l[i].speedMul = 1.7f; }
+        yield return Roll("k_enlist", 6, t => { P.transform.rotation = Quaternion.Euler(0, 180, 0); for (int i = 0; i < l.Count; i++) if (l[i] && Vector3.Distance(l[i].transform.position, b[i]) < .8f) { l[i].march = null; l[i].transform.rotation = Quaternion.Euler(0, 180, 0); } float k = S(0, 6, t); var from = o + new Vector3(Mathf.Lerp(-1.9f, 1.8f, k), 0, Mathf.Lerp(-4.4f, -7.5f, k)); from.y = World.H(from.x, from.z) + Mathf.Lerp(1.1f, 3.4f, k); Look(from, o + Up(Mathf.Lerp(1.5f, 1.1f, k)) + Vector3.forward * 3, Mathf.Lerp(42, 50, k), 0, 1.15f); });
+    }
+
+    /// <summary>佔領城池：城裡的旗子換成自己的，士兵圍在旗下。</summary>
+    IEnumerator Conquer()
+    {
+        World.Hour = 16.4f; var s = Game.SiteOf("瀋陽"); s.owner = Fac.Feng; World.SetFlag(s); Hide(true); var p = s.FlagPos; P.Teleport(p + Vector3.back * 16); G.Load(s, true); while (s.filling) yield return null; yield return Wait(1); foreach (var n in Actor.All.OfType<Npc>().Where(n => Vector3.Distance(n.transform.position, p) < 45).ToArray()) Destroy(n.gameObject); G.skill[2] = 30; yield return null;
+        for (int i = 0; i < 44; i++) G.Recruit(Fac.Zhi, 0); yield return null; OnFoot(); int j = 0; foreach (var n in G.party.ToArray()) { if (!n) continue; int ring = j < 16 ? 0 : 1; float g = (j - ring * 16) / (ring == 0 ? 16f : 28f) * 360; var q = p + Quaternion.Euler(0, g, 0) * Vector3.forward * (3.4f + ring * 2.2f); q = World.At(q.x, q.z); n.JumpTo(q); n.enabled = false; n.transform.position = q; n.transform.rotation = Quaternion.LookRotation(new Vector3(p.x - q.x, 0, p.z - q.z)); j++; }
+        bool done = false; yield return Wait(.6f); yield return Roll("l_flag", 6.5f, t =>
+        {
+            if (!done && t > 1.25f) { done = true; s.owner = Fac.Player; World.SetFlag(s); Sfx.Play("gong", p, .9f); Art.Puff(p + Up(5), new Color(1, .85f, .45f, .8f), 26, 1.2f, 6, .6f); }
+            float k = S(.4f, 6.5f, t); var from = p + Quaternion.Euler(0, Mathf.Lerp(155, 215, k), 0) * Vector3.forward * Mathf.Lerp(8f, 17, k) + Up(Mathf.Lerp(4.2f, 10.5f, k)); Look(from, p + Up(Mathf.Lerp(5.7f, 2.9f, k)), Mathf.Lerp(50, 50, k), 0, 1.1f);
+        });
+    }
+
+    /// <summary>被通緝：主角在街上跑，巡警在後面追。</summary>
+    IEnumerator Chase()
+    {
+        World.Hour = 10.2f; var s = Game.SiteOf("北京"); var o = World.At(s.c.x, s.c.y + s.half * .72f); P.Teleport(o); G.Load(s, true); while (s.filling) yield return null; yield return Wait(1); P.Teleport(o); P.TestLook(180, 4); P.transform.rotation = Quaternion.Euler(0, 180, 0); var l = new List<Npc>();
+        for (int i = 0; i < 12; i++) { var n = Npc.Make("Police", Fac.Police, World.At(o.x + (i % 4 - 1.5f) * 2.1f + Random.Range(-.4f, .4f), o.z + 7 + i / 4 * 2.6f), Weapon.All[0]); n.homeSite = s; n.speedMul = 1.6f; l.Add(n); }
+        G.Crime(300, "搶劫"); P.testWalk = true; Input.FakeHeld.Add(KeyCode.LeftShift); foreach (var n in l) { n.target = P; } yield return Wait(.8f);
+        yield return Roll("n_chase", 5.5f, t => { foreach (var n in l) if (n && !n.dead) { n.target = P; var d = P.transform.position - n.transform.position; if (d.magnitude < 4.5f) n.speedMul = 1; else n.speedMul = 1.7f; } P.TestLook(180, 4); var p = P.transform.position; float k = S(0, 5.5f, t); var from = p + new Vector3(Mathf.Lerp(-1.8f, 2.2f, k), Mathf.Lerp(.7f, 1.9f, k), Mathf.Lerp(-4.6f, -6.2f, k)); Look(from, p + new Vector3(0, 1.25f, 2), Mathf.Lerp(44, 50, k), Mathf.Sin(t * 10) * .4f, 1.15f); });
+        P.testWalk = false; Input.FakeHeld.Clear(); for (int i = 0; i < G.heat.Length; i++) G.heat[i] = 0;
+    }
+
+    /// <summary>不拍，只把地圖和各據點的位置、顏色存出來，剪接時做「地圖變成自己的顏色」。</summary>
+    IEnumerator Chart()
+    {
+        var m = World.MapTex; var r = RenderTexture.GetTemporary(m.width, m.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); Graphics.Blit(m, r); RenderTexture.active = r; var t = new Texture2D(m.width, m.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, m.width, m.height), 0, 0); RenderTexture.active = null; File.WriteAllBytes(Path.Combine(dir, "m_map.png"), t.EncodeToPNG());
+        string C(Fac f) => ColorUtility.ToHtmlStringRGB(Factions.Color[(int)f]); File.WriteAllLines(Path.Combine(dir, "m_sites.csv"), World.Sites.Select(s => FormattableString.Invariant($"{s.name},{(int)s.kind},{(s.Pos.x - World.MidX) / World.HalfX / 2 + .5f:0.0000},{.5f - s.Pos.z / World.HalfZ / 2:0.0000},{C(s.owner)},{Factions.Name[(int)s.owner]}")).Append("me,-1,0,0," + C(Fac.Player) + ",")); yield return null;
+    }
     /// <summary>真正的遊玩畫面：玩家視角射擊，旁邊有部隊。</summary>
     IEnumerator Play()
     {

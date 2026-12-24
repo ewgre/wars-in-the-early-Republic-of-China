@@ -62,15 +62,16 @@ public static class Keys
         }
         return real.ToString().Replace("Keypad", "數字盤 ");
     }
+    static int turn; static string Say(KeyCode k) => Lang.T(Name(k));
     /// <summary>這個功能現在要按什麼。</summary>
     public static string Of(KeyCode what) => Name(At(what));
 
     /// <summary>把提示文字裡的 [F]、「按 F」換成玩家自己的鍵。沒改過按鍵時原封不動。</summary>
     public static string Text(string s)
     {
-        if (s == null || Map.Count == 0) return s; if (said.TryGetValue(s, out var o)) return o;
-        if (find == null) find = new Regex(@"(?<=\[|按 |按住 )(" + string.Join("|", All.Where(x => x.key < KeyCode.Alpha1 || x.key > KeyCode.Alpha4).Select(x => Name(x.key)).OrderByDescending(x => x.Length)) + @")(?=\]|[^A-Za-z0-9\]]|$)");
-        o = find.Replace(s, m => Of(All.First(x => Name(x.key) == m.Value).key)); if (said.Count > 400) said.Clear(); return said[s] = o;
+        if (s == null || Map.Count == 0) return s; if (turn != Lang.Turn) { turn = Lang.Turn; find = null; said.Clear(); } if (said.TryGetValue(s, out var o)) return o;
+        if (find == null) find = new Regex((Lang.At == 0 ? @"(?<=\[|按 |按住 )" : @"(?<=\[|/ ?|按 |按住 )") + "(" + string.Join("|", All.Where(x => x.key < KeyCode.Alpha1 || x.key > KeyCode.Alpha4).Select(x => Regex.Escape(Say(x.key))).OrderByDescending(x => x.Length)) + (Lang.Zh ? @")(?=\]|[^A-Za-z0-9\]]|$)" : @")(?=\]| ?/)"));
+        o = find.Replace(s, m => Lang.T(Of(All.First(x => Say(x.key) == m.Value).key))); if (said.Count > 400) said.Clear(); return said[s] = o;
     }
 
     // ------------------------------------------------------------ 選單

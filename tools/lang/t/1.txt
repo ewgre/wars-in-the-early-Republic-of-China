@@ -1,0 +1,286 @@
+2|Broadsword|大刀|대도|Дадао|Sable dadao|Sabre dadao|Dadao-Säbel|Sabre dadao
+3|Spear|長槍|장창|Копьё|Lanza|Lança|Speer|Lance
+4|Rifle|小銃|소총|Винтовка|Fusil|Fuzil|Gewehr|Fusil
+5|Mauser pistol|モーゼル拳銃|모제르 권총|Маузер|Pistola Mauser|Pistola Mauser|Mauser-Pistole|Pistolet Mauser
+6|Fine {0}|上質な{0}|정교한 {0}|{0} (отличн.)|{0} de calidad|{0} de qualidade|{0} (Meisterarbeit)|{0} de qualité
+7|Legendary Armybreaker Grenade Launcher|伝説・破軍榴弾銃|전설・파군 유탄총|Легендарный гранатомёт «Крушитель армий»|Lanzagranadas legendario Rompeejércitos|Lança-granadas lendário Quebra-Exércitos|Legendärer Granatwerfer Heeresbrecher|Lance-grenades légendaire Brise-armées
+8|Legendary Horsecleaver|伝説・斬馬|전설・참마|Легендарный «Рассекатель коней»|Tajacaballos legendario|Corta-Cavalos lendário|Legendärer Pferdespalter|Fend-cheval légendaire
+9|Legendary Dragon's Courage|伝説・竜胆|전설・용담|Легендарная «Отвага дракона»|Valor del Dragón legendario|Coragem do Dragão lendária|Legendärer Drachenmut|Courage du Dragon légendaire
+10|Legendary Hundred Paces|伝説・百歩穿楊|전설・백보천양|Легендарная «Сто шагов»|Cien Pasos legendario|Cem Passos lendário|Legendäre Hundert Schritte|Cent Pas légendaire
+11|Legendary Double Joy|伝説・双喜|전설・쌍희|Легендарная «Двойная радость»|Doble Dicha legendaria|Dupla Alegria lendária|Legendäres Doppelglück|Double Bonheur légendaire
+12|Legendary Ghosthead|伝説・鬼頭|전설・귀두|Легендарная «Голова демона»|Cabeza de Demonio legendaria|Cabeça de Demônio lendária|Legendärer Geisterkopf|Tête de Démon légendaire
+13|Legendary Liquan Spear|伝説・瀝泉|전설・역천|Легендарное копьё Лицюань|Lanza Liquan legendaria|Lança Liquan lendária|Legendärer Liquan-Speer|Lance Liquan légendaire
+14|Legendary Fire Lotus|伝説・火蓮|전설・화련|Легендарный «Огненный лотос»|Loto de Fuego legendario|Lótus de Fogo lendário|Legendärer Feuerlotus|Lotus de Feu légendaire
+15|Legendary Dragonbird|伝説・竜雀|전설・용작|Легендарная «Птица-дракон»|Ave Dragón legendaria|Ave-Dragão lendária|Legendärer Drachenvogel|Oiseau-Dragon légendaire
+16|Legendary Serpent Spear|伝説・丈八|전설・장팔|Легендарное «Змеиное копьё»|Lanza Serpiente legendaria|Lança Serpente lendária|Legendärer Schlangenspeer|Lance Serpent légendaire
+17|Legendary Thunderclap|伝説・驚雷|전설・경뢰|Легендарный «Раскат грома»|Trueno legendario|Trovão lendário|Legendärer Donnerschlag|Coup de Tonnerre légendaire
+18|Legendary Soulchaser|伝説・追魂|전설・추혼|Легендарный «Ловец душ»|Cazaalmas legendario|Caça-Almas lendário|Legendärer Seelenjäger|Chasse-âme légendaire
+19|Tachi|太刀|타치|Тати|Tachi|Tachi|Tachi|Tachi
+20|Great axe|大斧|대부|Большой топор|Gran hacha|Machado grande|Große Axt|Grande hache
+21|Iron-tipped staff|鉄頭棍|철두곤|Окованный шест|Bastón herrado|Bastão ferrado|Eisenbeschlagener Stab|Bâton ferré
+22|Guandao|関刀|관도|Гуань дао|Guandao|Guandao|Guandao|Guandao
+23|Type 38 rifle|三八式歩兵銃|38식 소총|Винтовка тип 38|Fusil Tipo 38|Fuzil Tipo 38|Typ-38-Gewehr|Fusil Type 38
+24|Double-barrel shotgun|二連散弾銃|쌍발 산탄총|Двустволка|Escopeta de dos cañones|Espingarda de cano duplo|Doppelflinte|Fusil à double canon
+25|Bergmann SMG|ベルクマン短機関銃|베르크만 기관단총|Пистолет-пулемёт Бергмана|Subfusil Bergmann|Submetralhadora Bergmann|Bergmann-MP|Mitraillette Bergmann
+26|ZB vz. 26 machine gun|チェコ機銃ZB26|체코식 기관총|Пулемёт ZB-26|Ametralladora ZB-26|Metralhadora ZB-26|ZB-26-Maschinengewehr|Mitrailleuse ZB-26
+27|Revolver|リボルバー|리볼버|Револьвер|Revólver|Revólver|Revolver|Revolver
+28|Nambu pistol|南部拳銃|남부 권총|Пистолет Намбу|Pistola Nambu|Pistola Nambu|Nambu-Pistole|Pistolet Nambu
+29|Flamethrower|火炎放射器|화염방사기|Огнемёт|Lanzallamas|Lança-chamas|Flammenwerfer|Lance-flammes
+30|Mosin rifle|モシン小銃|모신 소총|Винтовка Мосина|Fusil Mosin|Fuzil Mosin|Mosin-Gewehr|Fusil Mosin
+31|Liao 13 rifle|遼十三式小銃|요13식 소총|Винтовка Ляо-13|Fusil Liao 13|Fuzil Liao 13|Liao-13-Gewehr|Fusil Liao 13
+32|Chiang Kai-shek rifle|中正式小銃|중정식 소총|Винтовка Чан Кайши|Fusil Chiang Kai-shek|Fuzil Chiang Kai-shek|Chiang-Kai-shek-Gewehr|Fusil Chiang Kaï-chek
+33|French rifle|フランス製小銃|프랑스제 소총|Французская винтовка|Fusil francés|Fuzil francês|Französisches Gewehr|Fusil français
+34|Shanxi Thompson|山西製トンプソン|산시제 톰슨|Шаньсийский «Томпсон»|Thompson de Shanxi|Thompson de Shanxi|Shanxi-Thompson|Thompson du Shanxi
+35|Wall gun|抬槍|대총|Крепостное ружьё|Mosquete de muralla|Mosquete de muralha|Wallbüchse|Fusil de rempart
+36|Cavalry sabre|騎兵刀|기병도|Кавалерийская шашка|Sable de caballería|Sabre de cavalaria|Kavalleriesäbel|Sabre de cavalerie
+37|Type 11 machine gun|十一年式軽機関銃|11년식 기관총|Пулемёт тип 11|Ametralladora Tipo 11|Metralhadora Tipo 11|Typ-11-Maschinengewehr|Mitrailleuse Type 11
+38|Browning M1900|ブローニングM1900|브라우닝 M1900|Браунинг M1900|Browning M1900|Browning M1900|Browning M1900|Browning M1900
+39|Miao dao|苗刀|묘도|Мяо дао|Miao dao|Miao dao|Miao Dao|Miao dao
+40|Lee-Enfield rifle|リー・エンフィールド小銃|리엔필드 소총|Винтовка Ли-Энфилд|Fusil Lee-Enfield|Fuzil Lee-Enfield|Lee-Enfield-Gewehr|Fusil Lee-Enfield
+41|Speed bonus! Damage {0}|速度ボーナス！ ダメージ {0}|속도 보너스! 피해 {0}|Бонус скорости! Урон {0}|¡Bono de velocidad! Daño {0}|Bônus de velocidade! Dano {0}|Tempobonus! Schaden {0}|Bonus de vitesse ! Dégâts {0}
+42|Headshot!|ヘッドショット！|헤드샷!|В голову!|¡Tiro a la cabeza!|Tiro na cabeça!|Kopfschuss!|Tir à la tête !
+44|Japanese tank destroyed!|日本軍の戦車を撃破！|일본군 전차 격파!|Японский танк уничтожен!|¡Tanque japonés destruido!|Tanque japonês destruído!|Japanischer Panzer zerstört!|Char japonais détruit !
+45|Tank hit, {0}% left|戦車に命中、残り {0}%|전차 명중, {0}% 남음|Танк подбит, осталось {0}%|Tanque alcanzado, queda {0}%|Tanque atingido, resta {0}%|Panzer getroffen, noch {0}%|Char touché, reste {0}%
+46|Hand grenade|手榴弾|수류탄|Граната|Granada de mano|Granada de mão|Handgranate|Grenade
+47|Anti-tank grenade|対戦車手榴弾|대전차 수류탄|Противотанковая граната|Granada antitanque|Granada antitanque|Panzerhandgranate|Grenade antichar
+48|Anti-tank mine|対戦車地雷|대전차 지뢰|Противотанковая мина|Mina antitanque|Mina antitanque|Panzermine|Mine antichar
+49|Satchel charge|爆薬包|폭약 가방|Подрывной заряд|Carga explosiva|Carga explosiva|Sprengladung|Charge explosive
+50|Switched to {0} ({1})|{0}に切り替え（{1}）|{0}(으)로 변경 ({1})|Выбрано: {0} ({1})|Cambiado a {0} ({1})|Trocado para {0} ({1})|Gewechselt zu {0} ({1})|Passage à {0} ({1})
+51|Out of {0}. City general stores sell them ([Z] to switch)|{0}がない。町の雑貨屋で買える（[Z] で切り替え）|{0} 없음. 도시 잡화점에서 판매 ([Z] 변경)|Закончилось: {0}. Продаётся в городских лавках ([Z] — сменить)|Sin {0}. Se vende en las tiendas de la ciudad ([Z] para cambiar)|Sem {0}. À venda nas lojas da cidade ([Z] para trocar)|Kein(e) {0} mehr. Im Stadtladen erhältlich ([Z] wechselt)|Plus de {0}. En vente dans les magasins en ville ([Z] pour changer)
+52|Anti-tank mine laid. Only a tank will set it off|対戦車地雷を設置。戦車が踏んだときだけ爆発する|대전차 지뢰 매설 완료. 전차가 밟아야만 폭발합니다|Противотанковая мина установлена. Взорвётся только под танком|Mina antitanque colocada. Solo la activa un tanque|Mina antitanque armada. Só um tanque a detona|Panzermine gelegt. Nur ein Panzer löst sie aus|Mine antichar posée. Seul un char la déclenche
+53|No enemy tanks nearby|近くに敵戦車はいない|근처에 적 전차가 없습니다|Поблизости нет вражеских танков|No hay tanques enemigos cerca|Não há tanques inimigos por perto|Keine feindlichen Panzer in der Nähe|Aucun char ennemi à proximité
+54|No infantry nearby to send|近くに送り出せる歩兵がいない|근처에 보낼 보병이 없습니다|Рядом нет пехотинцев для задания|No hay infantería cerca para enviar|Não há infantaria por perto para enviar|Keine Infanterie in der Nähe|Aucun fantassin à envoyer à proximité
+55|One of your men shoulders the charge and runs at the tank!|仲間が爆薬包を背負い、戦車へ突っ込んだ！|병사 한 명이 폭약을 메고 전차로 돌격합니다!|Боец взвалил заряд на спину и бросился к танку!|¡Uno de los tuyos carga el explosivo y corre hacia el tanque!|Um dos seus homens leva a carga e corre até o tanque!|Einer deiner Männer schultert die Ladung und stürmt auf den Panzer zu!|Un de vos hommes prend la charge et fonce sur le char !
+56|The Japanese are sending {0} tanks! Bullets won't pierce them. Use anti-tank grenades, mines, satchel charges or anti-tank guns|日本軍が戦車 {0} 両を投入！ 銃弾は効かない。手榴弾、地雷、爆薬包、対戦車砲を使え|일본군이 전차 {0}대를 투입했습니다! 총알은 통하지 않으니 수류탄, 지뢰, 폭약, 대전차포를 쓰세요|Японцы бросили в бой танки: {0}! Пули их не берут — нужны гранаты, мины, заряды или противотанковые пушки|¡Los japoneses envían {0} tanques! Las balas no los atraviesan: usa granadas, minas, cargas o cañones antitanque|Os japoneses enviaram {0} tanques! Balas não os perfuram: use granadas, minas, cargas ou canhões antitanque|Die Japaner schicken {0} Panzer! Kugeln helfen nicht: Nutze Granaten, Minen, Sprengladungen oder Pak|Les Japonais envoient {0} chars ! Les balles ne percent pas : grenades, mines, charges ou canons antichars
+57|You no longer serve the Japanese. The tank was taken back|日本軍を離れたため、戦車は回収された|일본군을 떠나 전차가 회수되었습니다|Вы больше не служите японцам. Танк забрали|Ya no sirves a los japoneses. Retiraron el tanque|Você não serve mais aos japoneses. O tanque foi recolhido|Du dienst nicht mehr den Japanern. Der Panzer wurde eingezogen|Vous ne servez plus les Japonais. Le char a été repris
+58|{0} ×{1}  ${2}|{0} ×{1}　{2} 銀元|{0} ×{1}  {2} 은화|{0} ×{1}  ${2}|{0} ×{1}  ${2}|{0} ×{1}  ${2}|{0} ×{1}  ${2}|{0} ×{1}  ${2}
+59|Back|戻る|뒤로|Назад|Volver|Voltar|Zurück|Retour
+60|Explosives|爆発物|폭발물|Взрывчатка|Explosivos|Explosivos|Sprengmittel|Explosifs
+61|Money ${0}\n\nHand grenade (have {1})  Explodes after 3 seconds. Best against men, weak against tanks\nAnti-tank grenade (have {2})  Explodes on contact. About three destroy a tank\nAnti-tank mine (have {3})  Buried; goes off under a tank\nSatchel charge (have {4})  Sends one of your men to blow up a tank. He won't return\n\n[Q] to use, [Z] to switch.|銀元 {0}\n\n手榴弾（所持 {1}）　3秒で爆発。対人用、戦車には弱い\n対戦車手榴弾（所持 {2}）　当たると爆発。3発ほどで戦車を破壊\n対戦車地雷（所持 {3}）　地中に埋め、戦車が踏むと爆発\n爆薬包（所持 {4}）　仲間1人が戦車を爆破しに行く。戻ってこない\n\n[Q] で使用、[Z] で切り替え。|은화 {0}\n\n수류탄 (보유 {1})  3초 후 폭발. 병사에게 효과적, 전차에는 약함\n대전차 수류탄 (보유 {2})  닿으면 폭발. 3발 정도면 전차 파괴\n대전차 지뢰 (보유 {3})  땅에 묻으면 전차가 밟을 때 폭발\n폭약 가방 (보유 {4})  병사 한 명을 보내 전차를 폭파. 돌아오지 못함\n\n[Q] 사용, [Z] 변경.|Деньги ${0}\n\nГраната (есть {1})  Взрыв через 3 секунды. Хороша против людей, слаба против танков\nПротивотанковая граната (есть {2})  Взрыв при ударе. На танк нужно около трёх\nПротивотанковая мина (есть {3})  Закапывается, срабатывает под танком\nПодрывной заряд (есть {4})  Боец идёт взрывать танк и не вернётся\n\n[Q] — применить, [Z] — сменить.|Dinero ${0}\n\nGranada de mano (tienes {1})  Explota a los 3 segundos. Buena contra hombres, débil contra tanques\nGranada antitanque (tienes {2})  Explota al contacto. Unas tres destruyen un tanque\nMina antitanque (tienes {3})  Se entierra y explota bajo un tanque\nCarga explosiva (tienes {4})  Envía a uno de los tuyos contra un tanque. No volverá\n\n[Q] para usar, [Z] para cambiar.|Dinheiro ${0}\n\nGranada de mão (tem {1})  Explode em 3 segundos. Boa contra homens, fraca contra tanques\nGranada antitanque (tem {2})  Explode no impacto. Cerca de três destroem um tanque\nMina antitanque (tem {3})  Enterrada, explode sob um tanque\nCarga explosiva (tem {4})  Envia um homem para explodir um tanque. Ele não volta\n\n[Q] para usar, [Z] para trocar.|Geld ${0}\n\nHandgranate (hast {1})  Explodiert nach 3 Sekunden. Gut gegen Soldaten, schwach gegen Panzer\nPanzerhandgranate (hast {2})  Explodiert beim Aufprall. Etwa drei zerstören einen Panzer\nPanzermine (hast {3})  Wird vergraben, zündet unter einem Panzer\nSprengladung (hast {4})  Ein Mann sprengt damit einen Panzer. Er kehrt nicht zurück\n\n[Q] benutzen, [Z] wechseln.|Argent ${0}\n\nGrenade (en stock : {1})  Explose après 3 secondes. Efficace contre les hommes, faible contre les chars\nGrenade antichar (en stock : {2})  Explose à l'impact. Trois environ détruisent un char\nMine antichar (en stock : {3})  Enterrée, explose sous un char\nCharge explosive (en stock : {4})  Un de vos hommes va détruire un char. Il ne reviendra pas\n\n[Q] pour utiliser, [Z] pour changer.
+62|Fuel tank ruptured!|燃料タンクを撃ち抜いた！|연료통 폭발!|Топливный бак пробит!|¡Tanque de combustible reventado!|Tanque de combustível perfurado!|Tank getroffen!|Réservoir percé !
+67|Fishing village|漁村|어촌|Рыбацкая деревня|Pueblo pesquero|Vila de pescadores|Fischerdorf|Village de pêcheurs
+68|Fishing port|漁港|어항|Рыбацкий порт|Puerto pesquero|Porto pesqueiro|Fischerhafen|Port de pêche
+70|Seoul|京城|경성|Сеул
+71|Korea|朝鮮|조선|Корея|Corea|Coreia|Korea|Corée
+73|Firearms|銃器|총기|Огнестрел|Armas de fuego|Armas de fogo|Feuerwaffen|Armes à feu
+74|Blades|刀と槍|도검|Холодное оружие|Armas blancas|Armas brancas|Nahkampfwaffen|Armes blanches
+75|  Automatic|　連射|  연발|  Автомат.|  Automática|  Automática|  Automatisch|  Automatique
+76|{0}  Damage {1}|{0}　威力 {1}|{0}  공격력 {1}|{0}  Урон {1}|{0}  Daño {1}|{0}  Dano {1}|{0}  Schaden {1}|{0}  Dégâts {1}
+77|  Magazine {0}  Range {1} m|　弾倉 {0} 発　射程 {1} m|  탄창 {0}발  사거리 {1}m|  Магазин {0}  Дальность {1} м|  Cargador {0}  Alcance {1} m|  Carregador {0}  Alcance {1} m|  Magazin {0}  Reichweite {1} m|  Chargeur {0}  Portée {1} m
+78|  Length {0} m|　長さ {0} m|  길이 {0}m|  Длина {0} м|  Longitud {0} m|  Comprimento {0} m|  Länge {0} m|  Longueur {0} m
+79|Saddlebag|鞍袋|안장 가방|Седельная сумка|Alforja|Alforje|Satteltasche|Sacoche de selle
+80|Backpack|背嚢|배낭|Рюкзак|Mochila|Mochila|Rucksack|Sac à dos
+81|Backpack full. {0} left on the ground|背嚢がいっぱい。{0}は地面に置いた|배낭이 가득 차 {0}을(를) 땅에 두었습니다|Рюкзак полон. {0} — на земле|Mochila llena. {0} queda en el suelo|Mochila cheia. {0} ficou no chão|Rucksack voll. {0} bleibt am Boden|Sac plein. {0} laissé au sol
+82|Picked up and equipped {0} ({1})|{0}を拾って装備した（{1}）|{0} 획득 및 착용 ({1})|Найдено и надето: {0} ({1})|Recogido y equipado: {0} ({1})|Pego e equipado: {0} ({1})|Aufgehoben und angelegt: {0} ({1})|Ramassé et équipé : {0} ({1})
+83|Backpack and saddlebag are full|背嚢も鞍袋もいっぱい|배낭과 안장 가방이 모두 가득 찼습니다|Рюкзак и седельная сумка полны|Mochila y alforja llenas|Mochila e alforje cheios|Rucksack und Satteltasche sind voll|Sac et sacoche pleins
+84|{0} put in {1}|{0}を{1}に入れた|{0} → {1}에 보관|{0} → {1}|{0} guardado en: {1}|{0} guardado em: {1}|{0} → {1}|{0} rangé dans : {1}
+85|{0} put in {1} (worth ${2})|{0}を{1}に入れた（売値 {2} 銀元）|{0} → {1}에 보관 (판매가 {2} 은화)|{0} → {1} (цена ${2})|{0} guardado en: {1} (vale ${2})|{0} guardado em: {1} (vale ${2})|{0} → {1} (Wert ${2})|{0} rangé dans : {1} (vaut ${2})
+86|Legendary weapon found! |伝説の武器を入手！|전설 무기 획득! |Легендарное оружие! |¡Arma legendaria! |Arma lendária! |Legendäre Waffe! |Arme légendaire !
+87|Got |入手：|획득: |Получено: |Obtenido: |Obtido: |Erhalten: |Obtenu :
+88|{0} ({1} to use)|{0}（{1} で使用）|{0} ({1} 키로 사용)|{0} ({1} — использовать)|{0} ({1} para usar)|{0} ({1} para usar)|{0} ({1} zum Benutzen)|{0} ({1} pour utiliser)
+89|A companion needs at least one weapon. Give another from your backpack to swap|仲間には最低1つ武器が必要。背嚢から別の武器を渡せば交換できる|동료는 무기가 최소 하나 필요합니다. 배낭의 다른 무기를 주면 교환됩니다|Спутнику нужно хотя бы одно оружие. Дайте другое из рюкзака, чтобы обменять|Un compañero necesita al menos un arma. Dale otra de la mochila para cambiarla|Um companheiro precisa de ao menos uma arma. Dê outra da mochila para trocar|Ein Gefährte braucht mindestens eine Waffe. Gib ihm eine andere zum Tausch|Un compagnon a besoin d'au moins une arme. Donnez-en une autre pour échanger
+90|Keep at least one weapon on you|武器は最低1つ身に着けておくこと|무기를 최소 하나는 지녀야 합니다|Оставьте при себе хотя бы одно оружие|Conserva al menos un arma|Mantenha ao menos uma arma|Behalte mindestens eine Waffe|Gardez au moins une arme
+91|Storehouse|倉庫|창고|Склад|Almacén|Depósito|Lager|Entrepôt
+92|{0} is full|{0}がいっぱい|{0} 가득 참|{0}: нет места|{0}: lleno|{0}: cheio|{0} ist voll|{0} : plein
+93|The storehouse is full|倉庫がいっぱい|창고가 가득 찼습니다|Склад полон|El almacén está lleno|O depósito está cheio|Das Lager ist voll|L'entrepôt est plein
+94|Finish or undo the trade before changing gear|取引を成立させるか取り消してから装備を替えること|거래를 끝내거나 취소한 뒤 장비를 바꾸세요|Завершите или отмените сделку, прежде чем менять снаряжение|Cierra o anula el trato antes de cambiar el equipo|Conclua ou desfaça a troca antes de mudar o equipamento|Schließe den Handel ab oder brich ihn ab, bevor du Ausrüstung wechselst|Concluez ou annulez l'échange avant de changer d'équipement
+95|To avoid mistakes, legendary weapons must be dragged across or sold with the Give button|誤売防止のため、伝説の武器は直接ドラッグするか下の「渡す」で売ること|실수 방지: 전설 무기는 직접 끌어다 놓거나 아래 '주기' 버튼으로만 팔 수 있습니다|Чтобы не продать по ошибке: легендарное оружие перетащите вручную или нажмите «Отдать»|Para evitar errores, arrastra las armas legendarias o usa el botón Dar|Para evitar enganos, arraste as armas lendárias ou use o botão Dar|Zum Schutz: Legendäre Waffen hinüberziehen oder mit „Geben“ verkaufen|Pour éviter les erreurs, glissez les armes légendaires ou utilisez « Donner »
+96|Trade|売買|거래|Торговля|Comercio|Comércio|Handel|Commerce
+97|Companion gear|仲間の装備|동료 장비|Снаряжение спутника|Equipo del compañero|Equipamento do companheiro|Gefährtenausrüstung|Équipement du compagnon
+98|Inventory|持ち物|소지품|Инвентарь|Inventario|Inventário|Inventar|Inventaire
+99|On you ${0}    Stored ${1}    Only accessible in {2}; never lost on defeat|所持 {0} 銀元　　保管 {1} 銀元　　{2}でのみ出し入れ可。倒れても失わない|소지 {0} 은화    보관 {1} 은화    {2}에서만 이용 가능, 쓰러져도 잃지 않음|С собой ${0}    На складе ${1}    Доступ только здесь: {2}; при гибели не пропадёт|Llevas ${0}    Guardado ${1}    Solo accesible en {2}; no se pierde al caer|Com você ${0}    Guardado ${1}    Acesso só em {2}; não se perde ao cair|Bei dir ${0}    Gelagert ${1}    Nur in {2} zugänglich; geht nie verloren|Sur vous ${0}    Stocké ${1}    Accessible seulement à {2} ; jamais perdu
+100|Money ${0}    {1}|銀元 {0}　　{1}|은화 {0}    {1}|Деньги ${0}    {1}|Dinero ${0}    {1}|Dinheiro ${0}    {1}|Geld ${0}    {1}|Argent ${0}    {1}
+101|Storehouse  {0}/{1} (page {2}/2)|倉庫　{0}/{1}（{2}/2 ページ）|창고  {0}/{1} ({2}/2쪽)|Склад  {0}/{1} (стр. {2}/2)|Almacén  {0}/{1} (pág. {2}/2)|Depósito  {0}/{1} (pág. {2}/2)|Lager  {0}/{1} (Seite {2}/2)|Entrepôt  {0}/{1} (page {2}/2)
+102|{0}: goods (page {1}/{2})|{0}の品物（{1}/{2} ページ）|{0}의 상품 ({1}/{2}쪽)|{0}: товары (стр. {1}/{2})|{0}: mercancía (pág. {1}/{2})|{0}: mercadorias (pág. {1}/{2})|{0}: Waren (Seite {1}/{2})|{0} : marchandises (page {1}/{2})
+103|{0}: gear|{0}の装備|{0}의 장비|{0}: снаряжение|{0}: equipo|{0}: equipamento|{0}: Ausrüstung|{0} : équipement
+104|Equipped|装備中|착용 장비|Надето|Equipado|Equipado|Angelegt|Équipé
+105|Backpack  {0}/{1}|背嚢　{0}/{1}|배낭  {0}/{1}|Рюкзак  {0}/{1}|Mochila  {0}/{1}|Mochila  {0}/{1}|Rucksack  {0}/{1}|Sac à dos  {0}/{1}
+106|Saddlebag  {0}/{1}|鞍袋　{0}/{1}|안장 가방  {0}/{1}|Седельная сумка  {0}/{1}|Alforja  {0}/{1}|Alforje  {0}/{1}|Satteltasche  {0}/{1}|Sacoche  {0}/{1}
+107|Saddlebag (stand next to your horse)|鞍袋（自分の馬のそばで）|안장 가방 (자기 말 옆에서)|Седельная сумка (подойдите к своей лошади)|Alforja (junto a tu caballo)|Alforje (perto do seu cavalo)|Satteltasche (neben deinem Pferd)|Sacoche (près de votre cheval)
+108|Cargo  {0}/{1}|積荷　{0}/{1}|화물  {0}/{1}|Груз  {0}/{1}|Carga  {0}/{1}|Carga  {0}/{1}|Fracht  {0}/{1}|Cargaison  {0}/{1}
+109|Drag across, or hold Ctrl and click, to store or take items.|ドラッグするか、Ctrl を押しながらクリックで出し入れ。|끌어다 놓거나 Ctrl+클릭으로 넣고 뺄 수 있습니다.|Перетащите или Ctrl+щелчок, чтобы положить или взять.|Arrastra o pulsa Ctrl y clic para guardar o sacar.|Arraste ou use Ctrl+clique para guardar ou retirar.|Ziehen oder Strg+Klick zum Einlagern und Entnehmen.|Glissez ou Ctrl+clic pour ranger ou prendre.
+110|His goods are on the left, yours on the right. Drag across or Ctrl+click, then press Deal to settle everything at once. Close without a deal and everything goes back.|左が相手、右があなた。ドラッグか Ctrl+クリックで移し、最後に「成立」で一括清算。成立前に閉じると元に戻る。|왼쪽은 상대, 오른쪽은 당신의 물건입니다. 끌거나 Ctrl+클릭한 뒤 '성사'로 한 번에 정산하세요. 그냥 닫으면 모두 원위치됩니다.|Слева его вещи, справа ваши. Перетащите или Ctrl+щелчок, затем «По рукам». Если закрыть без сделки, всё вернётся на место.|A la izquierda lo suyo, a la derecha lo tuyo. Arrastra o Ctrl+clic y pulsa Trato para saldar todo. Si cierras sin trato, todo vuelve a su sitio.|À esquerda o dele, à direita o seu. Arraste ou Ctrl+clique e aperte Fechar para acertar tudo. Se sair sem fechar, tudo volta ao lugar.|Links seine, rechts deine Sachen. Ziehen oder Strg+Klick, dann „Handel“ zum Abrechnen. Ohne Abschluss kommt alles zurück.|À gauche ses biens, à droite les vôtres. Glissez ou Ctrl+clic, puis « Conclure » pour tout régler. Sans accord, tout revient en place.
+111|Drag onto the body, or Ctrl+click, to equip or remove. Right-click moves items between backpack and saddlebag. [E] Close|体へドラッグするか Ctrl+クリックで着脱。右クリックで背嚢と鞍袋の間を移動。[E] 閉じる|몸으로 끌거나 Ctrl+클릭으로 착용/해제. 우클릭으로 배낭과 안장 가방 사이 이동. [E] 닫기|Перетащите на себя или Ctrl+щелчок, чтобы надеть или снять. Правый щелчок — между рюкзаком и сумкой. [E] Закрыть|Arrastra al cuerpo o Ctrl+clic para equipar o quitar. Clic derecho mueve entre mochila y alforja. [E] Cerrar|Arraste para o corpo ou Ctrl+clique para vestir ou tirar. Clique direito move entre mochila e alforje. [E] Fechar|Auf den Körper ziehen oder Strg+Klick zum An- und Ablegen. Rechtsklick verschiebt zwischen Rucksack und Satteltasche. [E] Schließen|Glissez sur le corps ou Ctrl+clic pour équiper ou retirer. Clic droit : entre sac et sacoche. [E] Fermer
+112|Redeem|請け戻し|되찾기|Выкуп|Rescatar|Resgatar|Auslösen|Racheter
+113|Buy back|買い戻し|재구매|Выкупить|Recomprar|Recomprar|Zurückkaufen|Reprendre
+114|Price|売値|판매가|Цена|Precio|Preço|Preis|Prix
+115|Buys for {0}|買取価格 {0}|매입가 {0}|Купит за {0}|Compra por {0}|Compra por {0}|Kauft für {0}|Achète à {0}
+116|{0}    {1}    ${2}|{0}　　{1}　　{2} 銀元|{0}    {1}    {2} 은화|{0}    {1}    ${2}
+117|Store $100|100 銀元を預ける|100 은화 맡기기|Положить $100|Guardar $100|Guardar $100|$100 einlagern|Déposer $100
+118|Store all|全額預ける|전액 맡기기|Положить всё|Guardar todo|Guardar tudo|Alles einlagern|Tout déposer
+119|Take $100|100 銀元を引き出す|100 은화 찾기|Взять $100|Sacar $100|Retirar $100|$100 entnehmen|Prendre $100
+120|Take all|全額引き出す|전액 찾기|Взять всё|Sacar todo|Retirar tudo|Alles entnehmen|Tout prendre
+121|Store all items|品物をすべて預ける|물건 전부 보관|Сдать все вещи|Guardar todo el equipo|Guardar todos os itens|Alle Sachen einlagern|Tout entreposer
+122|Next page|次のページ|다음 쪽|След. стр.|Otra página|Outra página|Blättern|Page suiv.
+123|To backpack|背嚢へ|배낭으로|В рюкзак|A la mochila|Para a mochila|In den Rucksack|Vers le sac
+124|To storehouse|倉庫へ|창고로|На склад|Al almacén|Para o depósito|Ins Lager|À l'entrepôt
+125|Fill up|満杯まで|가득 채우기|Заполнить|Llenar|Encher|Auffüllen|Remplir
+126|Take {0}|{0} 個取る|{0}개 받기|Взять {0}|Tomar {0}|Pegar {0}|{0} nehmen|Prendre {0}
+127|Take  ${0}|もらう　{0} 銀元|받기  {0} 은화|Взять  ${0}|Tomar  ${0}|Pegar  ${0}|Nehmen  ${0}|Prendre  ${0}
+128|Give all|全部渡す|모두 주기|Отдать всё|Dar todo|Dar tudo|Alles geben|Tout donner
+129|Give {0}|{0} 個渡す|{0}개 주기|Отдать {0}|Dar {0}|Dar {0}|{0} geben|Donner {0}
+130|Give  ${0}|渡す　{0} 銀元|주기  {0} 은화|Отдать  ${0}|Dar  ${0}|Dar  ${0}|Geben  ${0}|Donner  ${0}
+131|Wear|着る|착용|Надеть|Vestir|Vestir|Anlegen|Porter
+132|Wield|使う|사용|Взять в руки|Empuñar|Empunhar|Führen|Manier
+133|To backpack|背嚢にしまう|배낭에 넣기|Убрать в рюкзак|A la mochila|Guardar na mochila|In den Rucksack|Ranger dans le sac
+134|Move to backpack|背嚢へ移す|배낭으로 이동|Переложить в рюкзак|Mover a la mochila|Mover para a mochila|In den Rucksack|Vers le sac
+135|To saddlebag|鞍袋へ|안장 가방으로|В седельную сумку|A la alforja|Para o alforje|In die Satteltasche|Vers la sacoche
+136|Drop|捨てる|버리기|Выбросить|Tirar|Largar|Wegwerfen|Jeter
+137|Give all common weapons|普通の武器を全部渡す|일반 무기 모두 주기|Отдать всё обычное оружие|Dar armas comunes|Dar armas comuns|Alle einfachen Waffen geben|Donner les armes communes
+138|Close|閉じる|닫기|Закрыть|Cerrar|Fechar|Schließen|Fermer
+139|Weapon|武器|무기|Оружие|Arma|Arma|Waffe|Arme
+140|Blade|刀|도검|Клинок|Espada|Espada|Klinge|Lame
+141|Pistol|拳銃|권총|Пистолет|Pistola|Pistola|Pistole|Pistolet
+142|Legendary |伝説・|전설・|Легендарное: |Legendario: |Lendário: |Legendär: |Légendaire :
+143|Yours|あなたの|당신의 것|Ваше|Tuyo|Seu|Deins|À vous
+145|Plain|無地|단색|Гладкий|Liso|Liso|Einfarbig|Uni
+146|Three bars|横三本|가로 삼선|Три полосы|Tres franjas|Três faixas|Drei Streifen|Trois bandes
+147|Five colours|五色|오색|Пять цветов|Cinco colores|Cinco cores|Fünf Farben|Cinq couleurs
+148|Cross|十字|십자|Крест|Cruz|Cruz|Kreuz|Croix
+149|Sun disc|日輪|원형|Диск|Disco|Disco|Scheibe|Disque
+150|Diagonal|斜め|사선|Диагональ|Diagonal|Diagonal|Diagonal|Diagonale
+151|Canton|左上|좌상단|Угол|Cantón|Cantão|Oberecke|Canton
+152|Border|縁取り|테두리|Кайма|Borde|Borda|Rand|Bordure
+153|Red|赤|빨강|Красный|Rojo|Vermelho|Rot|Rouge
+154|Blue|青|파랑|Синий|Azul|Azul|Blau|Bleu
+155|White|白|하양|Белый|Blanco|Branco|Weiß|Blanc
+156|Yellow|黄|노랑|Жёлтый|Amarillo|Amarelo|Gelb|Jaune
+157|Black|黒|검정|Чёрный|Negro|Preto|Schwarz|Noir
+158|Green|緑|초록|Зелёный|Verde|Verde|Grün|Vert
+159|Cyan|青緑|청록|Голубой|Cian|Ciano|Cyan|Cyan
+160|Purple|紫|보라|Фиолетовый|Morado|Roxo|Lila|Violet
+161|Brown|茶|갈색|Коричневый|Marrón|Marrom|Braun|Marron
+162|Orange|橙|주황|Оранжевый|Naranja|Laranja|Orange|Orange
+163|Volunteers|義勇軍|의용군|Ополчение|Voluntarios|Voluntários|Freischar|Volontaires
+164|Zhao|趙|자오|Чжао
+165|Lu|陸|루|Лу
+166|Shen|沈|선|Шэнь
+167|Gu|顧|구|Гу
+168|Qin|秦|친|Цинь
+169|Han|韓|한|Хань
+170|Jiang|江|장|Цзян
+171|Song|宋|쑹|Сун
+172|Huo|霍|훠|Хо
+173|Fang|方|팡|Фан
+174|Xiao|蕭|샤오|Сяо
+175|Ye|葉|예|Е
+176|Zhenbang|振邦|전방|Чжэньбан
+177|Dingshan|定山|딩산|Диншань
+178|Yunqi|雲起|윈치|Юньци
+179|Changfeng|長風|창펑|Чанфэн
+180|Wangbei|望北|왕베이|Ванбэй
+181|Pingchuan|平川|핑촨|Пинчуань
+182|Jing'an|靖安|징안|Цзинъань
+183|Huaiyuan|懐遠|화이위안|Хуайюань
+184|Zhenhai|鎮海|전하이|Чжэньхай
+185|Qingye|青野|칭예|Цинъе
+186|Realm Guard|定国軍|정국군|Армия Умиротворения|Guardia del Reino|Guarda do Reino|Reichsgarde|Garde du Royaume
+187|Pacifier Army|靖難軍|정난군|Армия Усмирения|Ejército Pacificador|Exército Pacificador|Befriedungsarmee|Armée pacificatrice
+188|New People's Clique|新民系|신민계|Клика Нового народа|Camarilla del Pueblo Nuevo|Camarilha do Novo Povo|Neuvolk-Clique|Clique du Peuple nouveau
+189|Blood and Iron Army|鉄血軍|철혈군|Армия Железа и крови|Ejército de Hierro y Sangre|Exército de Ferro e Sangue|Blut-und-Eisen-Armee|Armée de Fer et de Sang
+190|Rivers and Hills Army|山河軍|산하군|Армия Гор и рек|Ejército de Ríos y Montes|Exército dos Rios e Montes|Berg-und-Strom-Armee|Armée des Monts et Fleuves
+191|Revival Clique|復興系|부흥계|Клика Возрождения|Camarilla del Renacer|Camarilha do Renascer|Erneuerungsclique|Clique du Renouveau
+192|Longwind Army|長風軍|장풍군|Армия Дальнего ветра|Ejército Viento Largo|Exército Vento Longo|Weitwind-Armee|Armée du Grand Vent
+193|People's Guard|護民軍|호민군|Народная гвардия|Guardia del Pueblo|Guarda do Povo|Volksgarde|Garde du Peuple
+194|Nameless|名無し|무명씨|Безымянный|Sin nombre|Sem nome|Namenlos|Sans-nom
+195|{0} raises a banner. From today, the {1}!|{0}が旗揚げ。今日から「{1}」を名乗る|{0}이(가) 깃발을 올렸다. 오늘부터 "{1}"!|{0} поднимает знамя. Отныне — «{1}»!|{0} alza su bandera. ¡Desde hoy: {1}!|{0} ergue sua bandeira. A partir de hoje: {1}!|{0} hisst die Fahne. Von heute an: {1}!|{0} lève l'étendard. Dès ce jour : {1} !
+196|Name and banner updated|名と旗を更新した|이름과 깃발을 변경했습니다|Имя и знамя обновлены|Nombre y bandera actualizados|Nome e bandeira atualizados|Name und Banner geändert|Nom et bannière mis à jour
+197|Raise your banner|旗揚げ|깃발 올리기|Поднять знамя|Alza tu bandera|Erga sua bandeira|Hisse dein Banner|Levez votre bannière
+198|Name and banner|名と旗|이름과 깃발|Имя и знамя|Nombre y bandera|Nome e bandeira|Name und Banner|Nom et bannière
+199|You have taken your first city. Give yourself and your army a name, then choose a banner.|最初の城を手に入れた。自分と軍に名を付け、旗を掲げよう。|첫 도시를 점령했습니다. 자신과 군대의 이름을 짓고 깃발을 고르세요.|Вы взяли первый город. Назовите себя и своё войско и выберите знамя.|Has tomado tu primera ciudad. Ponte nombre, nombra a tu ejército y elige bandera.|Você tomou sua primeira cidade. Dê nome a si e ao exército e escolha a bandeira.|Du hast deine erste Stadt erobert. Gib dir und deiner Armee einen Namen und wähle ein Banner.|Vous avez pris votre première ville. Nommez-vous, nommez votre armée et choisissez une bannière.
+200|The flags on all your walls will change too.|変更すると、すべての城の旗も変わる。|변경하면 모든 성루의 깃발도 바뀝니다.|Флаги на всех ваших стенах тоже сменятся.|También cambiarán las banderas de tus murallas.|As bandeiras das suas muralhas também mudarão.|Auch die Fahnen auf deinen Mauern ändern sich.|Les drapeaux de vos remparts changeront aussi.
+201|Name|名前|이름|Имя|Nombre|Nome|Name|Nom
+202|Army|軍名|군대|Армия|Ejército|Exército|Armee|Armée
+203|Type|入力|입력|Ввести|Escribir|Digitar|Tippen|Saisir
+204|Your name (up to 8 characters)|あなたの名前（8文字まで）|이름 (최대 8자)|Ваше имя (до 8 знаков)|Tu nombre (máx. 8 caracteres)|Seu nome (até 8 caracteres)|Dein Name (max. 8 Zeichen)|Votre nom (8 caractères max.)
+205|Your army's name (up to 8 characters)|軍の名前（8文字まで）|군대 이름 (최대 8자)|Название армии (до 8 знаков)|Nombre del ejército (máx. 8)|Nome do exército (até 8)|Name der Armee (max. 8 Zeichen)|Nom de l'armée (8 caractères max.)
+206|Random|別の名前|다른 이름|Другое|Otro|Outro|Neu|Autre
+207|Pattern|旗の柄|무늬|Узор|Diseño|Padrão|Muster|Motif
+208|Main|主色|주색|Осн.|Principal|Principal|Haupt|Principal
+209|Accent|副色|보조색|Доп.|Secundario|Secundária|Zweit|Second
+210|Letter on flag: Yes|旗に一文字：あり|깃발 글자: 예|Знак на флаге: да|Letra en bandera: sí|Letra na bandeira: sim|Zeichen auf Fahne: ja|Lettre sur drapeau : oui
+211|Letter on flag: No|旗に一文字：なし|깃발 글자: 아니요|Знак на флаге: нет|Letra en bandera: no|Letra na bandeira: não|Zeichen auf Fahne: nein|Lettre sur drapeau : non
+212|Random flag|ランダム|무작위 깃발|Случайный флаг|Al azar|Aleatória|Zufall|Au hasard
+213|Use this flag|この旗にする|이 깃발로 결정|Выбрать этот флаг|Usar esta bandera|Usar esta bandeira|Diese Fahne nehmen|Choisir ce drapeau
+214|Later|あとで|나중에|Позже|Más tarde|Depois|Später|Plus tard
+215|Cancel|キャンセル|취소|Отмена|Cancelar|Cancelar|Abbrechen|Annuler
+216|You can change this later: press [I], then choose Name and banner|あとで [I] の資料から「名と旗」で変更できる|나중에 [I] 자료실의 '이름과 깃발'에서 바꿀 수 있습니다|Позже можно изменить: [I], «Имя и знамя»|Puedes cambiarlo luego: [I] y Nombre y bandera|Pode mudar depois: [I] e Nome e bandeira|Später änderbar: [I], dann „Name und Banner“|Modifiable plus tard : [I], puis « Nom et bannière »
+218|Skirmish|遭遇戦|조우전|Стычка|Escaramuza|Escaramuça|Gefecht|Escarmouche
+219|Battle|会戦|회전|Сражение|Batalla|Batalha|Schlacht|Bataille
+220|Great battle|大会戦|대회전|Большое сражение|Gran batalla|Grande batalha|Große Schlacht|Grande bataille
+221|Decisive battle|決戦|결전|Решающая битва|Batalla decisiva|Batalha decisiva|Entscheidungsschlacht|Bataille décisive
+222|{0} retook {1}|{0}が{1}を奪還|{0}, {1} 탈환|{0}: возвращён пункт {1}|{0} recupera {1}|{0} retomou {1}|{0} erobert {1} zurück|{0} reprend {1}
+223|The gates of {0} are shut! Break them down to get in|{0}の城門が閉ざされた！ 門を破らねば入れない|{0}의 성문이 닫혔습니다! 성문을 부숴야 들어갈 수 있습니다|Ворота закрыты: {0}! Чтобы войти, их нужно выбить|¡Las puertas de {0} están cerradas! Derríbalas para entrar|Os portões de {0} estão fechados! Derrube-os para entrar|Die Tore von {0} sind zu! Brich sie auf|Les portes de {0} sont fermées ! Enfoncez-les pour entrer
+224|You left {0}. The garrison has reopened the gates|{0}を離れた。守備隊は再び門を開いた|{0}을(를) 떠나자 수비대가 성문을 다시 열었습니다|Вы ушли: {0}. Гарнизон снова открыл ворота|Dejaste {0}. La guarnición reabrió las puertas|Você deixou {0}. A guarnição reabriu os portões|Du hast {0} verlassen. Die Garnison öffnet die Tore wieder|Vous avez quitté {0}. La garnison a rouvert les portes
+225|the attackers|攻城側|공성|осада|asedio|cerco|Belagerung|siège
+226|vs|対|대|против|contra|contra|gegen|contre
+227|{0} begins! {1}|{0}開始！{1}|{0} 시작! {1}|{0}: началось! {1}|¡Comienza: {0}! {1}|Começou: {0}! {1}|{0} beginnt! {1}|{0} : c'est parti ! {1}
+228|EXTRA: {0} has declared war on {1}!|号外：{0}が{1}に宣戦！|호외: {0}, {1}에 선전포고!|ЭКСТРЕННО: {0} объявляет войну: {1}!|EXTRA: ¡{0} declara la guerra a {1}!|EXTRA: {0} declarou guerra a {1}!|EXTRABLATT: {0} erklärt {1} den Krieg!|ÉDITION SPÉCIALE : {0} déclare la guerre à {1} !
+229|Siege of {0}|{0}攻城戦|{0} 공성전|Осада: {0}|Asedio de {0}|Cerco de {0}|Belagerung von {0}|Siège de {0}
+230|Armies are gathering|兵馬を集結中|병력 집결 중|Войска собираются|Se reúnen las tropas|As tropas se reúnem|Truppen sammeln sich|Les troupes se rassemblent
+231|Lines are drawn: {0} against {1}. Terrain: {2}|布陣完了。{0} 人対 {1} 人、地形は{2}|진형 완료: {0}명 대 {1}명, 지형: {2}|Построение: {0} против {1}. Местность: {2}|Filas formadas: {0} contra {1}. Terreno: {2}|Linhas formadas: {0} contra {1}. Terreno: {2}|Aufstellung: {0} gegen {1}. Gelände: {2}|En ligne : {0} contre {1}. Terrain : {2}
+232|EXTRA: {0}! {1} and {2} will fight in about two minutes ([M] for the location)|号外：{0}！{1}と{2}、約2分後に開戦（[M] で場所を確認）|호외: {0}! {1} 대 {2}, 약 2분 후 개전 ([M] 위치 확인)|ЭКСТРЕННО: {0}! {1} и {2} сойдутся примерно через две минуты ([M] — место)|EXTRA: ¡{0}! {1} y {2} lucharán en unos dos minutos ([M] para ver el lugar)|EXTRA: {0}! {1} e {2} lutarão em cerca de dois minutos ([M] para ver o local)|EXTRABLATT: {0}! {1} und {2} kämpfen in etwa zwei Minuten ([M] zeigt den Ort)|ÉDITION SPÉCIALE : {0} ! {1} et {2} s'affronteront dans deux minutes environ ([M] pour le lieu)
+233|ORDERS: all of {0} assemble at {1}. Join the battle at once!|軍令：{0}全軍は{1}に集結、直ちに参戦せよ！|군령: {0} 전군은 {1}(으)로 집결, 즉시 참전하라!|ПРИКАЗ: {0}, всем собраться — {1}. Немедленно в бой!|ÓRDENES: {0}, todos a {1}. ¡A la batalla ya!|ORDENS: {0}, todos para {1}. À batalha já!|BEFEHL: {0}, alle nach {1}. Sofort in die Schlacht!|ORDRES : {0}, tous à {1}. Au combat, vite !
+234|Declare war on a faction first|先にどこかの勢力へ宣戦すること|먼저 한 세력에 선전포고해야 합니다|Сначала объявите кому-нибудь войну|Primero declara la guerra a una facción|Primeiro declare guerra a uma facção|Erkläre zuerst einer Fraktion den Krieg|Déclarez d'abord la guerre à une faction
+235|A great battle is already under way. Wait until it ends|すでに大会戦の最中。終わるまで待つこと|이미 큰 전투가 진행 중입니다. 끝난 뒤 출병하세요|Уже идёт большое сражение. Дождитесь его конца|Ya hay una gran batalla en curso. Espera a que acabe|Já há uma grande batalha em curso. Espere terminar|Es tobt bereits eine große Schlacht. Warte ihr Ende ab|Une grande bataille est déjà en cours. Attendez la fin
+236|attack|攻撃|공격|атаковать|atacar|atacar|angreifen|attaquer
+237|meet|迎撃|요격|встретить|enfrentar|enfrentar|stellen|affronter
+238|The battlefield: {0}.|戦場は{0}。|전장: {0}.|Поле боя: {0}.|Campo de batalla: {0}.|Campo de batalha: {0}.|Schlachtfeld: {0}.|Champ de bataille : {0}.
+239|{0} ({1} men) is about to {2} ({3} men). {4}\n\nJoin a side with your troops. Victory pays ${5}, plus $8 for every enemy you down.\nShells don't pick sides. Watch the sky.|{0}（{1} 人）まもなく開戦：{2}（{3} 人）。{4}\n\n部隊を率いてどちらかに加わろう。勝てば {5} 銀元、敵を1人倒すごとに 8 銀元。\n砲弾は敵味方を選ばない。頭上に注意。|{0}({1}명), 곧 개전: {2}({3}명). {4}\n\n부대를 이끌고 한쪽에 가담하세요. 승리하면 {5} 은화, 적 한 명당 8 은화.\n포탄에는 눈이 없습니다. 머리 위를 조심하세요.|{0} ({1} чел.) готовится: {2} ({3} чел.). {4}\n\nПримкните со своим отрядом к одной из сторон. За победу — ${5}, за каждого врага — ещё $8.\nСнаряды не разбирают своих и чужих. Берегите голову.|{0} ({1} hombres) está a punto de {2} ({3} hombres). {4}\n\nÚnete a un bando con tus tropas. La victoria paga ${5}, más $8 por enemigo abatido.\nLos obuses no distinguen bandos. Cuidado con la cabeza.|{0} ({1} homens) está prestes a {2} ({3} homens). {4}\n\nJunte-se a um lado com suas tropas. A vitória paga ${5}, mais $8 por inimigo abatido.\nAs granadas não escolhem lado. Cuidado com a cabeça.|{0} ({1} Mann) steht vor dem Kampf: {2} ({3} Mann). {4}\n\nSchließ dich mit deinen Truppen einer Seite an. Der Sieg bringt ${5}, jeder besiegte Feind $8.\nGranaten kennen keine Seiten. Achte auf den Himmel.|{0} ({1} hommes) s'apprête à {2} ({3} hommes). {4}\n\nRejoignez un camp avec vos troupes. La victoire rapporte ${5}, plus $8 par ennemi abattu.\nLes obus ne choisissent pas leur camp. Gare à votre tête.
+240|Help {0}|{0}に加勢|{0} 돕기|Помочь: {0}|Ayudar a {0}|Ajudar {0}|{0} helfen|Aider {0}
+241|Watch from the side|傍観する|옆에서 관전|Наблюдать|Observar|Assistir|Zusehen|Observer
+242|open ground|平地|평지|открытое поле|campo abierto|campo aberto|offenes Feld|terrain découvert
+243| (same as leaving your army)|（自軍を離れることになる）| (소속 부대를 떠나는 것과 같음)| (это значит покинуть свою армию)| (equivale a dejar tu ejército)| (equivale a deixar seu exército)| (heißt: deine Armee verlassen)| (revient à quitter votre armée)
+244|You joined {0}|{0}の陣営に加わった|{0} 진영에 가담했습니다|Вы на стороне: {0}|Te uniste a {0}|Você se juntou a {0}|Du kämpfst für {0}|Vous avez rejoint {0}
+245|{0} is over: {1} defeated {2}|{0}終結：{1}が{2}を破った|{0} 종료: {1}, {2} 격파|{0} окончена. Победа: {1}; поражение: {2}|{0} terminó: {1} venció a {2}|{0} acabou: {1} derrotou {2}|{0} ist vorbei: {1} besiegt {2}|{0} terminé : {1} a vaincu {2}
+246|{0}: {1} defeated {2}|{0}：{1}が{2}を破った|{0}: {1}, {2} 격파|{0}. Победа: {1}; поражение: {2}|{0}: {1} venció a {2}|{0}: {1} derrotou {2}|{0}: {1} besiegt {2}|{0} : {1} a vaincu {2}
+247|Battle honours: ${0} ({1} downed)|戦功の褒賞 {0} 銀元（撃破 {1} 人）|전공 포상 {0} 은화 (처치 {1}명)|Награда за бой: ${0} (повержено: {1})|Honores de guerra: ${0} ({1} abatidos)|Honras de guerra: ${0} ({1} abatidos)|Kriegslohn: ${0} ({1} besiegt)|Honneurs de guerre : ${0} ({1} abattus)
+248|{0} broke through at {1}, looted and withdrew|{0}が{1}の外郭を破り、略奪して撤退|{0}, {1} 외곽을 돌파해 약탈 후 철수|{0}: прорыв и грабёж — {1}; затем отход|{0} irrumpió en {1}, saqueó y se retiró|{0} rompeu as defesas de {1}, saqueou e recuou|{0} durchbrach {1}, plünderte und zog ab|{0} a percé à {1}, pillé puis s'est retiré
+250|Dense forest|密林|밀림|Густой лес|Bosque denso|Mata fechada|Dichter Wald|Forêt dense
+251|Streets|市街戦|시가전|Улицы|Calles|Ruas|Straßen|Rues
+252|Ruins|遺跡|유적|Руины|Ruinas|Ruínas|Ruinen|Ruines
+253|Jungle|ジャングル|정글|Джунгли|Selva|Selva|Dschungel|Jungle
+254|Desert fort|砂漠の土城|사막 토성|Глиняный форт|Fuerte del desierto|Forte do deserto|Wüstenfestung|Fort du désert
+257|Set sail before the pursuers arrive|追手が来る前に船を出せ|추격대가 오기 전에 출항하세요|Отплывайте, пока погоня не подошла|Zarpa antes de que lleguen los perseguidores|Zarpe antes que os perseguidores cheguem|Leg ab, bevor die Verfolger da sind|Levez l'ancre avant l'arrivée des poursuivants
+258|All {0} aboard. Movement keys steer, hold [Shift] for full sail, [F] to land near shore|総勢 {0} 人が乗船。移動キーで操船、[Shift] 長押しで全帆、岸で [F] 上陸|전원 {0}명 승선. 이동 키로 조종, [Shift] 유지로 전속, 해안에서 [F] 상륙|На борту: {0}. Клавиши движения — руль, [Shift] — все паруса, у берега [F] — высадка|{0} a bordo. Las teclas de movimiento gobiernan, [Shift] a toda vela, [F] para desembarcar|{0} a bordo. Teclas de movimento pilotam, [Shift] a toda vela, [F] para desembarcar|Alle {0} an Bord. Bewegungstasten steuern, [Shift] für volle Segel, am Ufer [F]|{0} à bord. Touches de déplacement pour barrer, [Shift] toutes voiles, [F] pour débarquer
+259|Aboard. Movement keys steer, hold [Shift] for full sail, [F] to land near shore|乗船した。移動キーで操船、[Shift] 長押しで全帆、岸で [F] 上陸|승선했습니다. 이동 키로 조종, [Shift] 유지로 전속, 해안에서 [F] 상륙|Вы на борту. Клавиши движения — руль, [Shift] — все паруса, у берега [F] — высадка|A bordo. Las teclas de movimiento gobiernan, [Shift] a toda vela, [F] para desembarcar|A bordo. Teclas de movimento pilotam, [Shift] a toda vela, [F] para desembarcar|An Bord. Bewegungstasten steuern, [Shift] für volle Segel, am Ufer [F]|À bord. Touches de déplacement pour barrer, [Shift] toutes voiles, [F] pour débarquer
+261|Leadership must reach {0} first (now {1})|先に統率を {0} まで上げること（現在 {1}）|먼저 통솔 {0}이(가) 필요합니다 (현재 {1})|Сначала нужно лидерство {0} (сейчас {1})|Primero necesitas mando {0} (ahora {1})|Primeiro é preciso liderança {0} (agora {1})|Erst Führung {0} nötig (jetzt {1})|Il faut d'abord commandement {0} (actuel : {1})
+262|Not enough skill points; {0} needed|スキルポイント不足。{0} 必要|스킬 포인트 부족, {0} 필요|Не хватает очков навыков, нужно {0}|Faltan puntos de habilidad: {0}|Faltam pontos de habilidade: {0}|Zu wenig Fertigkeitspunkte, nötig: {0}|Points de compétence insuffisants : {0} requis
+263|Auto-loot learned! Walk over items to grab them. [N] toggles it|自動拾得を習得！ 近づくだけで拾う。[N] で切り替え|자동 줍기 습득! 지나가면 줍습니다. [N] 전환|Автосбор изучен! Проходите рядом, чтобы подбирать. [N] — вкл/выкл|¡Recogida automática aprendida! Pasa por encima para recoger. [N] la activa|Coleta automática aprendida! Passe por cima para pegar. [N] liga/desliga|Auto-Beute gelernt! Einfach darüberlaufen. [N] schaltet um|Ramassage auto appris ! Marchez dessus pour ramasser. [N] pour basculer
+264|Auto-loot not learned yet: at Leadership {0}, learn it under [I] Skills|自動拾得は未習得。統率 {0} で [I] のスキルから習得|자동 줍기 미습득: 통솔 {0} 이후 [I] 스킬에서 배우세요|Автосбор не изучен: при лидерстве {0} выучите его в навыках [I]|Recogida automática sin aprender: con mando {0}, en [I] Habilidades|Coleta automática não aprendida: com liderança {0}, em [I] Habilidades|Auto-Beute fehlt noch: ab Führung {0} unter [I] Fertigkeiten|Ramassage auto non appris : au commandement {0}, via [I] Compétences
+265|Auto-loot: on|自動拾得：オン|자동 줍기: 켬|Автосбор: вкл.|Recogida automática: sí|Coleta automática: ligada|Auto-Beute: an|Ramassage auto : activé
+266|Auto-loot: off|自動拾得：オフ|자동 줍기: 끔|Автосбор: выкл.|Recogida automática: no|Coleta automática: desligada|Auto-Beute: aus|Ramassage auto : désactivé
+267|Backpack full. Auto-loot paused|背嚢がいっぱい。自動拾得を一時停止|배낭이 가득 차 자동 줍기를 멈춥니다|Рюкзак полон. Автосбор приостановлен|Mochila llena. Recogida en pausa|Mochila cheia. Coleta em pausa|Rucksack voll. Auto-Beute pausiert|Sac plein. Ramassage auto en pause
+268|Slow (1 day = 1 month)|遅い（1日＝1か月）|느림 (하루=한 달)|Медленно (день = месяц)|Lento (1 día = 1 mes)|Lento (1 dia = 1 mês)|Langsam (1 Tag = 1 Monat)|Lent (1 jour = 1 mois)
+269|Normal (1 day = 3 months)|標準（1日＝3か月）|보통 (하루=석 달)|Обычно (день = 3 месяца)|Normal (1 día = 3 meses)|Normal (1 dia = 3 meses)|Normal (1 Tag = 3 Monate)|Normal (1 jour = 3 mois)
+270|Fast (1 day = 6 months)|速い（1日＝半年）|빠름 (하루=반년)|Быстро (день = полгода)|Rápido (1 día = 6 meses)|Rápido (1 dia = 6 meses)|Schnell (1 Tag = 6 Monate)|Rapide (1 jour = 6 mois)
+272|{0} {1} assigned to {2}|{1} {0} 人を{2}に預けた|{1} {0}명을 {2}에게 배속|{2} получает: {1}, {0} чел.|{0} {1} asignados a {2}|{0} {1} designados para {2}|{0} {1} an {2} übergeben|{0} {1} confiés à {2}
+273|{0} can't lead any more. More kills will level him up|{0}はこれ以上率いられない。敵を倒させてレベルを上げよう|{0}은(는) 더 이끌 수 없습니다. 전투로 레벨을 올리세요|{0}: больше бойцов не потянуть. Нужен опыт в бою|{0} no puede dirigir a más. Subirá de nivel con más bajas|{0} não pode liderar mais. Precisa de mais abates|{0} kann nicht mehr führen. Mehr Siege bringen Stufen|{0} ne peut pas mener plus d'hommes. Il lui faut plus de victoires
+274|Give him 5 {0} (you have {1})|{0}を5人預ける（手持ち {1} 人）|{0} 5명 배속 (보유 {1}명)|Передать 5: {0} (у вас {1})|Darle 5 {0} (tienes {1})|Dar 5 {0} (você tem {1})|Ihm 5 {0} geben (du hast {1})|Lui confier 5 {0} (vous en avez {1})
+275|Take all his soldiers back|兵をすべて引き取る|병사 모두 회수|Забрать всех бойцов|Recuperar todos los soldados|Retomar todos os soldados|Alle Soldaten zurücknehmen|Reprendre tous ses soldats
+276|Troops of {0}|{0}の部隊|{0}의 부대|Отряд: {0}|Tropas de {0}|Tropas de {0}|Truppe von {0}|Troupe de {0}
+277|Leading {0}/{1}    You still have {2}\nHis men follow him and don't count toward your limit. Higher Leadership means more men; each person has a different cap.|兵 {0}/{1}　　自分の手元に {2} 人\n彼の兵は彼に従い、あなたの統率枠を使わない。統率が高いほど多く率いられ、上限は人により異なる。|병력 {0}/{1}    당신에게 {2}명\n그의 병사는 그를 따르며 당신의 통솔 한도에 포함되지 않습니다. 통솔이 높을수록 많이 이끌며 상한은 사람마다 다릅니다.|Под началом {0}/{1}    У вас ещё {2}\nЕго бойцы следуют за ним и не занимают ваши места. Чем выше лидерство, тем больше людей; предел у каждого свой.|Dirige {0}/{1}    Te quedan {2}\nSus hombres lo siguen y no cuentan en tu límite. Más mando, más hombres; cada uno tiene su tope.|Lidera {0}/{1}    Você ainda tem {2}\nOs homens dele o seguem e não contam no seu limite. Mais liderança, mais homens; cada um tem seu teto.|Führt {0}/{1}    Du hast noch {2}\nSeine Männer folgen ihm und zählen nicht zu deinem Limit. Mehr Führung, mehr Männer; jeder hat eine andere Grenze.|Mène {0}/{1}    Il vous reste {2}\nSes hommes le suivent et ne comptent pas dans votre limite. Plus de commandement, plus d'hommes ; chacun a son plafond.
+278|Give him soldiers  {0}/{1}|兵を率いさせる　{0}/{1}|병사 맡기기  {0}/{1}|Дать бойцов  {0}/{1}|Darle soldados  {0}/{1}|Dar soldados  {0}/{1}|Soldaten geben  {0}/{1}|Lui confier des soldats  {0}/{1}
+279|Tactics: seeks enemies on his own  (switch to following orders)|戦い方：自分で敵を探す　（命令に従わせる）|전투 방식: 스스로 적을 찾음  (명령을 따르게 변경)|Тактика: сам ищет врага  (сменить: слушать приказы)|Táctica: busca enemigos solo  (cambiar a seguir órdenes)|Tática: busca inimigos sozinho  (mudar para seguir ordens)|Taktik: sucht selbst Feinde  (auf Befehle umstellen)|Tactique : cherche l'ennemi seul  (passer aux ordres)
+280|Tactics: follows your orders  (switch to seeking enemies)|戦い方：命令に従う　（自分で敵を探させる）|전투 방식: 명령에 따름  (스스로 적을 찾게 변경)|Тактика: слушает приказы  (сменить: сам ищет врага)|Táctica: sigue tus órdenes  (cambiar a buscar enemigos)|Tática: segue suas ordens  (mudar para buscar inimigos)|Taktik: folgt deinen Befehlen  (auf Feindsuche umstellen)|Tactique : suit vos ordres  (passer à la recherche)
+281|Send him to guard a town|町の守りに派遣|도시 수비로 파견|Отправить охранять город|Enviarlo a defender una ciudad|Enviá-lo para guardar uma cidade|Als Stadtwache schicken|L'envoyer garder une ville
+282|You don't own any towns yet|まだ自分の町がない|아직 소유한 도시가 없습니다|У вас ещё нет городов|Aún no tienes ciudades|Você ainda não tem cidades|Du besitzt noch keine Stadt|Vous n'avez pas encore de ville
+283|  (guarded by {0})|　{0}が駐留中|  {0} 주둔 중|  (охраняет {0})|  (la guarda {0})|  (guardada por {0})|  (bewacht von {0})|  (gardée par {0})
+284|{0}  {1} m away{2}|{0}　距離 {1} m{2}|{0}  거리 {1}m{2}|{0}  {1} м{2}|{0}  a {1} m{2}|{0}  a {1} m{2}|{0}  {1} m entfernt{2}|{0}  à {1} m{2}
+285|Which place should he guard?|どこを守らせる？|어디를 지키게 할까요?|Что охранять?|¿Qué lugar defenderá?|Que lugar ele guardará?|Welchen Ort soll er bewachen?|Quel lieu doit-il garder ?
+286|{0} will garrison it with {1} soldiers and help defend it.\nTo get him back, visit that town in person.|{0}が兵 {1} 人を連れて駐留し、敵が来れば守備に加わる。\n呼び戻すには、その町へ行くこと。|{0}이(가) 병사 {1}명을 데리고 주둔하며 수비를 돕습니다.\n복귀시키려면 직접 그곳에 가야 합니다.|{0} займёт пост. С ним бойцов: {1}. Они помогут при осаде.\nЧтобы вернуть его, приезжайте туда лично.|{0} se instalará con {1} soldados y ayudará a defenderla.\nPara recuperarlo, ve allí en persona.|{0} ficará de guarnição com {1} soldados e ajudará na defesa.\nPara tê-lo de volta, vá até lá.|{0} zieht mit {1} Soldaten ein und hilft bei der Verteidigung.\nHol ihn persönlich dort ab.|{0} s'y installera avec {1} soldats et aidera à la défendre.\nPour le rappeler, allez-y en personne.
+287|{0} leaves with {1} soldiers to guard {2}|{0}が兵 {1} 人を連れて{2}の守りに就いた|{0}이(가) 병사 {1}명과 {2} 수비를 떠났습니다|{0} уходит охранять: {2}. Бойцов: {1}|{0} parte con {1} soldados a defender {2}|{0} parte com {1} soldados para guardar {2}|{0} zieht mit {1} Soldaten zur Wache nach {2}|{0} part avec {1} soldats garder {2}
+288|{0} is guarding {1}. Go there to call him back|{0}は{1}を守備中。呼び戻すには現地へ|{0}은(는) {1} 수비 중입니다. 직접 가야 부를 수 있습니다|{0} на посту: {1}. Вернуть можно только там|{0} defiende {1}. Ve allí para llamarlo|{0} guarda {1}. Vá até lá para chamá-lo|{0} bewacht {1}. Ruf ihn dort zurück|{0} garde {1}. Allez-y pour le rappeler
+289|{0} is back with his men|{0}が兵を連れて戻った|{0}이(가) 병사와 함께 복귀|{0} снова с вами, вместе с бойцами|{0} vuelve con sus hombres|{0} voltou com seus homens|{0} ist mit seinen Männern zurück|{0} est de retour avec ses hommes
+290|Level {0}    Weapon  {1}\nGuarding {2} with {3} soldiers.|レベル {0}　　武器　{1}\n{2}を守備中、兵 {3} 人。|레벨 {0}    무기  {1}\n{2} 수비 중, 병사 {3}명.|Уровень {0}    Оружие  {1}\nНа посту: {2}. Бойцов: {3}.|Nivel {0}    Arma  {1}\nDefiende {2} con {3} soldados.|Nível {0}    Arma  {1}\nGuarda {2} com {3} soldados.|Stufe {0}    Waffe  {1}\nBewacht {2} mit {3} Soldaten.|Niveau {0}    Arme  {1}\nGarde {2} avec {3} soldats.
+291|Call him back (in person)|呼び戻す（現地で）|복귀시키기 (현지에서)|Вернуть (на месте)|Llamarlo (en persona)|Chamá-lo (no local)|Zurückrufen (vor Ort)|Le rappeler (sur place)
+292|Mark on the map|地図に印を付ける|지도에 표시|Отметить на карте|Marcar en el mapa|Marcar no mapa|Auf der Karte markieren|Marquer sur la carte
+293|{0} marked|{0}に印を付けた|{0} 표시 완료|Отмечено: {0}|{0} marcado|{0} marcado|{0} markiert|{0} marqué
+294|Back to troops|部隊へ戻る|부대로 돌아가기|К отряду|Volver a la tropa|Voltar às tropas|Zurück zur Truppe|Retour aux troupes
+295|{0} has fallen. {1} broke out and is missing; ask in the taverns|{0}が陥落。{1}は包囲を破ったが行方不明。酒場で聞いてみよう|{0} 함락. {1}은(는) 포위를 뚫었으나 행방불명, 주점에서 수소문하세요|{0} — пункт пал. {1} прорывается и пропадает без вести; спросите в тавернах|{0} ha caído. {1} escapó y está desaparecido; pregunta en las tabernas|{0} caiu. {1} escapou e sumiu; pergunte nas tavernas|{0} ist gefallen. {1} brach aus und ist vermisst; frag in den Tavernen|{0} est tombé. {1} s'est échappé et a disparu ; demandez dans les tavernes
+297|{0} takes over and carries you|{0}が代わってあなたを担いだ|{0}이(가) 이어받아 당신을 업었습니다|{0} подхватывает вас|{0} toma el relevo y te carga|{0} assume e carrega você|{0} übernimmt und trägt dich|{0} prend le relais et vous porte
+298|One of your men|仲間の一人|병사 한 명|Один из бойцов|Uno de los tuyos|Um dos seus|Einer deiner Männer|Un de vos hommes
+299|{0} picks you up{1}|{0}があなたを担ぎ上げた{1}|{0}이(가) 당신을 업었습니다{1}|{0} взваливает вас на плечи{1}|{0} te carga{1}|{0} carrega você{1}|{0} hebt dich auf{1}|{0} vous porte{1}
+300| and heads for {0}!|、{0}へ撤退！|, {0}(으)로 후퇴!| — отход: {0}!| y se retira a {0}!| e recua para {0}!| und zieht sich nach {0} zurück!| et se replie vers {0} !
+301| and falls back!|、撤退！|, 후퇴!| — отступаем!| y se retira!| e recua!| und zieht sich zurück!| et bat en retraite !
+302|Your men|仲間たち|병사들|Бойцы|Tus hombres|Seus homens|Deine Männer|Vos hommes

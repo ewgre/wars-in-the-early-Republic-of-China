@@ -1,0 +1,296 @@
+226| vs |対| 대 | против | contra | contra | gegen | contre
+225| storms |攻撃→| → 공격 | штурмует: | asalta | ataca | stürmt | assaille
+239|{0} ({1} men) is about to {2} ({3} men). {4}\n\nJoin a side with your troops. Victory pays ${5}, plus $8 for every enemy you down.\nShells don't pick sides. Watch the sky.|{0}（{1} 人）がまもなく{2}（{3} 人）。{4}\n\n部隊を率いてどちらかに加わろう。勝てば {5} 銀元、敵を1人倒すごとに 8 銀元。\n砲弾は敵味方を選ばない。頭上に注意。|{0}({1}명), 곧 {2}({3}명). {4}\n\n부대를 이끌고 한쪽에 가담하세요. 승리하면 {5} 은화, 적 한 명당 8 은화.\n포탄에는 눈이 없습니다. 머리 위를 조심하세요.|{0} ({1} чел.) готовится {2} ({3} чел.). {4}\n\nПримкните со своим отрядом к одной из сторон. За победу — ${5}, за каждого врага — ещё $8.\nСнаряды не разбирают своих и чужих. Берегите голову.|{0} ({1} hombres) está a punto de {2} ({3} hombres). {4}\n\nÚnete a un bando con tus tropas. La victoria paga ${5}, más $8 por enemigo abatido.\nLos obuses no distinguen bandos. Cuidado con la cabeza.|{0} ({1} homens) está prestes a {2} ({3} homens). {4}\n\nJunte-se a um lado com suas tropas. A vitória paga ${5}, mais $8 por inimigo abatido.\nAs granadas não escolhem lado. Cuidado com a cabeça.|{0} ({1} Mann) wird gleich {2} ({3} Mann). {4}\n\nSchließ dich mit deinen Truppen einer Seite an. Der Sieg bringt ${5}, jeder besiegte Feind $8.\nGranaten kennen keine Seiten. Achte auf den Himmel.|{0} ({1} hommes) s'apprête à {2} ({3} hommes). {4}\n\nRejoignez un camp avec vos troupes. La victoire rapporte ${5}, plus $8 par ennemi abattu.\nLes obus ne choisissent pas leur camp. Gare à votre tête.
+304|Zhili|直隷|즈리|Чжили
+305|Henan|河南|허난|Хэнань
+306|Shanxi|山西|산시|Шаньси
+307|Chahar|チャハル|차하얼|Чахар
+308|Suiyuan|綏遠|쑤이위안|Суйюань
+309|Jehol|熱河|러허|Жэхэ
+310|Fengtian|奉天|펑톈|Фэнтянь
+311|Jilin|吉林|지린|Гирин
+312|Heilongjiang|黒竜江|헤이룽장|Хэйлунцзян
+313|Kwantung|関東州|관동주|Квантун
+314|Shandong|山東|산둥|Шаньдун
+315|Jiangsu|江蘇|장쑤|Цзянсу
+316|Anhui|安徽|안후이|Аньхой
+317|Zhejiang|浙江|저장|Чжэцзян
+318|Fujian|福建|푸젠|Фуцзянь
+319|Jiangxi|江西|장시|Цзянси
+320|Hubei|湖北|후베이|Хубэй
+321|Hunan|湖南|후난|Хунань
+322|Guangdong|広東|광둥|Гуандун
+323|Guangxi|広西|광시|Гуанси
+324|Yunnan|雲南|윈난|Юньнань
+325|Guizhou|貴州|구이저우|Гуйчжоу
+326|Sichuan|四川|쓰촨|Сычуань
+327|Chuanbian|川辺|촨볜|Чуаньбянь
+328|Shaanxi|陝西|산시(섬서)|Шэньси
+329|Gansu|甘粛|간쑤|Ганьсу
+330|Ningxia|寧夏|닝샤|Нинся
+331|Qinghai|青海|칭하이|Цинхай
+332|Xinjiang|新疆|신장|Синьцзян
+333|Taiwan|台湾|대만|Тайвань
+334|Japan|日本|일본|Япония|Japón|Japão|Japan|Japon
+335|Beijing|北京|베이징|Пекин|Pekín|Pequim|Peking|Pékin
+336|Luoyang|洛陽|뤄양|Лоян
+337|Juyong Pass|居庸関|거용관|Застава Цзюйюн|Paso Juyong|Passo Juyong|Juyong-Pass|Passe de Juyong
+338|Hulao Pass|虎牢関|호뢰관|Застава Хулао|Paso Hulao|Passo Hulao|Hulao-Pass|Passe de Hulao
+339|Qingshi Village|青石村|칭스촌|Деревня Цинши|Aldea Qingshi|Aldeia Qingshi|Dorf Qingshi|Village de Qingshi
+340|Baimasi Village|白馬寺村|바이마쓰촌|Деревня Баймасы|Aldea Baimasi|Aldeia Baimasi|Dorf Baimasi|Village de Baimasi
+341|Shenyang|瀋陽|선양|Шэньян
+342|Changchun|長春|창춘|Чанчунь
+343|Harbin|ハルビン|하얼빈|Харбин
+344|Shanhai Pass|山海関|산해관|Шаньхайгуань|Paso Shanhai|Passo Shanhai|Shanhai-Pass|Passe de Shanhai
+345|Yushu Hamlet|楡樹屯|위수둔|Селение Юйшу|Caserío Yushu|Vilarejo Yushu|Weiler Yushu|Hameau de Yushu
+346|Songhua Hamlet|松花屯|쑹화둔|Селение Сунхуа|Caserío Songhua|Vilarejo Songhua|Weiler Songhua|Hameau de Songhua
+347|Hefei|合肥|허페이|Хэфэй
+348|Xuzhou|徐州|쉬저우|Сюйчжоу
+349|Bengbu|蚌埠|벙부|Бэнбу
+350|Liu Family Village|柳家荘|류자좡|Деревня Люцзя|Aldea Liujia|Aldeia Liujia|Dorf Liujia|Village de Liujia
+351|Guilin|桂林|구이린|Гуйлинь
+352|Nanning|南寧|난닝|Наньнин
+353|Zhennan Pass|鎮南関|진남관|Застава Чжэньнань|Paso Zhennan|Passo Zhennan|Zhennan-Pass|Passe de Zhennan
+354|Shiqiao Village|石橋村|스차오촌|Деревня Шицяо|Aldea Shiqiao|Aldeia Shiqiao|Dorf Shiqiao|Village de Shiqiao
+355|Kunming|昆明|쿤밍|Куньмин
+356|Dali|大理|다리|Дали
+357|Tengchong|騰衝|텅충|Тэнчун
+358|Chahua Stockade|茶花寨|차화채|Острог Чахуа|Empalizada Chahua|Paliçada Chahua|Wehrdorf Chahua|Fortin de Chahua
+359|Taiyuan|太原|타이위안|Тайюань
+360|Datong|大同|다퉁|Датун
+361|Yanmen Pass|雁門関|안문관|Застава Яньмэнь|Paso Yanmen|Passo Yanmen|Yanmen-Pass|Passe de Yanmen
+362|Xinghua Village|杏花村|싱화촌|Деревня Синхуа|Aldea Xinghua|Aldeia Xinghua|Dorf Xinghua|Village de Xinghua
+363|Xi'an|西安|시안|Сиань
+364|Lanzhou|蘭州|란저우|Ланьчжоу
+365|Yinchuan|銀川|인촨|Иньчуань
+366|Tong Pass|潼関|동관|Тунгуань|Paso Tong|Passo Tong|Tong-Pass|Passe de Tong
+367|Shazao Village|沙棗村|사짜오촌|Деревня Шацзао|Aldea Shazao|Aldeia Shazao|Dorf Shazao|Village de Shazao
+368|Chengdu|成都|청두|Чэнду
+369|Chongqing|重慶|충칭|Чунцин
+370|Jianmen Pass|剣門関|검문관|Застава Цзяньмэнь|Paso Jianmen|Passo Jianmen|Jianmen-Pass|Passe de Jianmen
+371|Dajianlu|打箭炉|다젠루|Дацзяньлу
+372|Zhuxi Village|竹渓村|주시촌|Деревня Чжуси|Aldea Zhuxi|Aldeia Zhuxi|Dorf Zhuxi|Village de Zhuxi
+373|Bashan Village|巴山村|바산촌|Деревня Башань|Aldea Bashan|Aldeia Bashan|Dorf Bashan|Village de Bashan
+374|Guangzhou|広州|광저우|Гуанчжоу|Cantón|Cantão|Kanton|Canton
+375|Shantou|汕頭|산터우|Шаньтоу
+376|Humen|虎門|후먼|Хумэнь
+377|Liwan Village|荔湾村|리완촌|Деревня Ливань|Aldea Liwan|Aldeia Liwan|Dorf Liwan|Village de Liwan
+378|Meixian Village|梅県村|메이셴촌|Деревня Мэйсянь|Aldea Meixian|Aldeia Meixian|Dorf Meixian|Village de Meixian
+379|Jinan|済南|지난|Цзинань
+380|Qingdao|青島|칭다오|Циндао
+381|Mount Tai|泰山|타이산|Гора Тайшань|Monte Tai|Monte Tai|Berg Tai|Mont Tai
+382|Liangshan Hamlet|梁山屯|량산둔|Селение Ляншань|Caserío Liangshan|Vilarejo Liangshan|Weiler Liangshan|Hameau de Liangshan
+383|Hangzhou|杭州|항저우|Ханчжоу
+384|Fuzhou|福州|푸저우|Фучжоу
+385|Xianxia Pass|仙霞関|선하관|Застава Сянься|Paso Xianxia|Passo Xianxia|Xianxia-Pass|Passe de Xianxia
+386|Fuchun Village|富春村|푸춘촌|Деревня Фучунь|Aldea Fuchun|Aldeia Fuchun|Dorf Fuchun|Village de Fuchun
+387|Changsha|長沙|창사|Чанша
+388|Yueyang|岳陽|웨양|Юэян
+389|Xiangtan Village|湘潭村|샹탄촌|Деревня Сянтань|Aldea Xiangtan|Aldeia Xiangtan|Dorf Xiangtan|Village de Xiangtan
+390|Guiyang|貴陽|구이양|Гуйян
+391|Loushan Pass|婁山関|누산관|Застава Лоушань|Paso Loushan|Passo Loushan|Loushan-Pass|Passe de Loushan
+392|Miaoling Stockade|苗嶺寨|먀오링채|Острог Мяолин|Empalizada Miaoling|Paliçada Miaoling|Wehrdorf Miaoling|Fortin de Miaoling
+393|Xining|西寧|시닝|Синин
+394|Liangzhou|涼州|량저우|Лянчжоу
+395|Jiayu Pass|嘉峪関|자위관|Застава Цзяюй|Paso Jiayu|Passo Jiayu|Jiayu-Pass|Passe de Jiayu
+396|Huangshui Village|湟水村|황수이촌|Деревня Хуаншуй|Aldea Huangshui|Aldeia Huangshui|Dorf Huangshui|Village de Huangshui
+397|Dihua (Urumqi)|迪化|디화|Дихуа (Урумчи)
+398|Kashgar|カシュガル|카슈가르|Кашгар
+399|Hami|ハミ|하미|Хами
+400|Turpan Village|トルファン村|투루판촌|Деревня Турфан|Aldea Turpan|Aldeia Turpan|Dorf Turpan|Village de Turpan
+401|Nanjing|南京|난징|Нанкин|Nankín|Nanquim|Nanking|Nankin
+402|Shanghai|上海|상하이|Шанхай|Shanghái|Xangai|Shanghai|Shanghai
+403|Wuhan|武漢|우한|Ухань
+404|Nanchang|南昌|난창|Наньчан
+405|Zhong Mountain|鐘山|중산|Гора Чжуншань|Monte Zhong|Monte Zhong|Berg Zhong|Mont Zhong
+406|Hekou Village|河口村|허커우촌|Деревня Хэкоу|Aldea Hekou|Aldeia Hekou|Dorf Hekou|Village de Hekou
+407|Chibi Village|赤壁村|츠비촌|Деревня Чиби|Aldea Chibi|Aldeia Chibi|Dorf Chibi|Village de Chibi
+408|Ruijin|瑞金|루이진|Жуйцзинь
+409|Jinggangshan|井岡山|징강산|Цзинганшань
+410|Yan'an|延安|옌안|Яньань
+411|Lishuping|梨樹坪|리수핑|Лишупин
+412|Port Arthur|旅順|뤼순|Порт-Артур|Port Arthur|Port Arthur|Port Arthur|Port-Arthur
+413|Andong|安東|안둥|Аньдун
+414|Yugang Village|漁港村|위강촌|Деревня Юйган|Aldea Yugang|Aldeia Yugang|Dorf Yugang|Village de Yugang
+415|Black Wind Stockade|黒風寨|흑풍채|Острог Чёрного ветра|Guarida Viento Negro|Covil Vento Negro|Schwarzwindlager|Repaire du Vent noir
+416|Wolf's Den|野狼窩|늑대굴|Волчье логово|Guarida del Lobo|Toca do Lobo|Wolfsbau|Antre du Loup
+417|Broken Soul Valley|断魂谷|단혼곡|Долина Сгинувших душ|Valle del Alma Rota|Vale da Alma Partida|Tal der gebrochenen Seelen|Vallée des Âmes brisées
+418|Rubble Ridge|乱石崗|난석강|Каменный гребень|Loma de Piedras|Serra das Pedras|Trümmerkamm|Crête des Éboulis
+419|Desert Stockade|大漠寨|대막채|Острог пустыни|Guarida del Desierto|Covil do Deserto|Wüstenlager|Repaire du Désert
+420|Tanggu Harbour|塘沽漁村|탕구 어촌|Гавань Тангу|Puerto Tanggu|Porto Tanggu|Hafen Tanggu|Port de Tanggu
+421|Huludao Harbour|葫芦島漁村|후루다오 어촌|Гавань Хулудао|Puerto Huludao|Porto Huludao|Hafen Huludao|Port de Huludao
+422|Shidao Harbour|石島漁村|스다오 어촌|Гавань Шидао|Puerto Shidao|Porto Shidao|Hafen Shidao|Port de Shidao
+423|Lianyungang Harbour|連雲港漁村|롄윈강 어촌|Гавань Ляньюньган|Puerto Lianyungang|Porto Lianyungang|Hafen Lianyungang|Port de Lianyungang
+424|Ningbo Harbour|寧波漁村|닝보 어촌|Гавань Нинбо|Puerto Ningbo|Porto Ningbo|Hafen Ningbo|Port de Ningbo
+425|Quanzhou Harbour|泉州漁村|취안저우 어촌|Гавань Цюаньчжоу|Puerto Quanzhou|Porto Quanzhou|Hafen Quanzhou|Port de Quanzhou
+426|Zhanjiang Harbour|湛江漁村|잔장 어촌|Гавань Чжаньцзян|Puerto Zhanjiang|Porto Zhanjiang|Hafen Zhanjiang|Port de Zhanjiang
+427|Taipei|台北|타이베이|Тайбэй
+428|Tainan|台南|타이난|Тайнань
+429|Lukang Harbour|鹿港漁村|루강 어촌|Гавань Луган|Puerto Lukang|Porto Lukang|Hafen Lukang|Port de Lukang
+430|Anping Harbour|安平漁村|안핑 어촌|Гавань Аньпин|Puerto Anping|Porto Anping|Hafen Anping|Port d'Anping
+431|Fukuoka|福岡|후쿠오카|Фукуока
+432|Kagoshima|鹿児島|가고시마|Кагосима
+433|Nagasaki Harbour|長崎漁港|나가사키 어항|Гавань Нагасаки|Puerto Nagasaki|Porto Nagasaki|Hafen Nagasaki|Port de Nagasaki
+434|Hiroshima|広島|히로시마|Хиросима
+435|Osaka|大阪|오사카|Осака
+436|Tokyo|東京|도쿄|Токио|Tokio|Tóquio|Tokio|Tokyo
+437|Sendai|仙台|센다이|Сэндай
+438|Yokohama Harbour|横浜漁港|요코하마 어항|Гавань Иокогама|Puerto Yokohama|Porto Yokohama|Hafen Yokohama|Port de Yokohama
+439|Niigata Harbour|新潟漁港|니가타 어항|Гавань Ниигата|Puerto Niigata|Porto Niigata|Hafen Niigata|Port de Niigata
+440|Kochi Harbour|高知漁港|고치 어항|Гавань Коти|Puerto Kochi|Porto Kochi|Hafen Kochi|Port de Kochi
+441|Sapporo|札幌|삿포로|Саппоро
+442|Hakodate Harbour|函館漁港|하코다테 어항|Гавань Хакодате|Puerto Hakodate|Porto Hakodate|Hafen Hakodate|Port de Hakodate
+443|Tianjin|天津|톈진|Тяньцзинь
+444|Baoding|保定|바오딩|Баодин
+445|Kaifeng|開封|카이펑|Кайфэн
+446|Yichang|宜昌|이창|Ичан
+447|Xiangyang|襄陽|샹양|Сянъян
+448|Zhangjiakou|張家口|장자커우|Чжанцзякоу
+449|Guisui|帰綏|구이쑤이|Гуйсуй
+450|Baotou|包頭|바오터우|Баотоу
+451|Niangzi Pass|娘子関|낭자관|Застава Нянцзы|Paso Niangzi|Passo Niangzi|Niangzi-Pass|Passe de Niangzi
+452|Chengde|承徳|청더|Чэндэ
+453|Qiqihar|チチハル|치치하얼|Цицикар
+454|Jinzhou|錦州|진저우|Цзиньчжоу
+455|Yangzhou|揚州|양저우|Янчжоу
+456|Linyi|臨沂|린이|Линьи
+457|Xiamen|厦門|샤먼|Сямынь
+458|Yanping|延平|옌핑|Яньпин
+459|Anqing|安慶|안칭|Аньцин
+460|Jiujiang|九江|주장|Цзюцзян
+461|Hengyang|衡陽|헝양|Хэнъян
+462|Changde|常徳|창더|Чандэ
+463|Liuzhou|柳州|류저우|Лючжоу
+464|Shaoguan|韶関|사오관|Шаогуань
+465|Qujing|曲靖|취징|Цюйцзин
+466|Mengzi|蒙自|멍쯔|Мэнцзы
+467|Lijiang|麗江|리장|Лицзян
+468|Zunyi|遵義|쭌이|Цзуньи
+469|Wanxian|万県|완셴|Ваньсянь
+470|Luzhou|瀘州|루저우|Лучжоу
+471|Batang|巴塘|바탕|Батан
+472|Hanzhong|漢中|한중|Ханьчжун
+473|Tianshui|天水|톈수이|Тяньшуй
+474|Ganzhou|甘州|간저우|Ганьчжоу
+475|Yushu|玉樹|위수|Юйшу
+476|Dunhuang Village|敦煌村|둔황촌|Деревня Дуньхуан|Aldea Dunhuang|Aldeia Dunhuang|Dorf Dunhuang|Village de Dunhuang
+477|Ili|イリ|이리|Или
+478|Hotan|ホータン|호탄|Хотан
+479|Tacheng|塔城|타청|Тачэн
+480|Busan|釜山|부산|Пусан
+481|Pyongyang|平壌|평양|Пхеньян|Pionyang|Pyongyang|Pjöngjang|Pyongyang
+482|Changxindian|長辛店|창신뎬|Чансиньдянь
+483|Nankou|南口|난커우|Нанькоу
+484|Sipingjie|四平街|쓰핑제|Сыпинцзе
+485|Nenjiang Bridge|嫩江橋|넌장교|Мост Нэньцзян|Puente Nenjiang|Ponte Nenjiang|Nenjiang-Brücke|Pont de Nenjiang
+486|Lanfeng|蘭封|란펑|Ланьфэн
+487|Tingsi Bridge|汀泗橋|팅쓰교|Мост Тинсы|Puente Tingsi|Ponte Tingsi|Tingsi-Brücke|Pont de Tingsi
+488|Hesheng Bridge|賀勝橋|허성교|Мост Хэшэн|Puente Hesheng|Ponte Hesheng|Hesheng-Brücke|Pont de Hesheng
+489|Songkan|松坎|쑹칸|Сункань
+490|Hengbao|衡宝|헝바오|Хэнбао
+491|Huizhou|恵州|후이저우|Хойчжоу
+492|Snow Gap|雪山口|설산 고개|Снежный перевал|Paso Nevado|Passo Nevado|Schneepass|Col des Neiges
+493|Gu Pass|固関|고관|Застава Гу|Paso Gu|Passo Gu|Gu-Pass|Passe de Gu
+494|Dasan Pass|大散関|대산관|Застава Дасань|Paso Dasan|Passo Dasan|Dasan-Pass|Passe de Dasan
+495|Wuyuan|五原|우위안|Уюань
+496|Xingxing Gorge|星星峡|싱싱샤|Ущелье Синсин|Garganta Xingxing|Garganta Xingxing|Xingxing-Schlucht|Gorge de Xingxing
+497|Gobi Flats|ゴビ灘|고비 벌판|Гобийская пустошь|Llano de Gobi|Planície de Gobi|Gobi-Ebene|Plaine de Gobi
+498|Jian'ou|建甌|젠어우|Цзяньоу
+499|Green Pine Ridge|青松嶺|청송령|Хребет Зелёных сосен|Loma Pinos Verdes|Serra dos Pinheiros|Grünkieferkamm|Crête des Pins verts
+501|Zhili–Fengtian War|直奉戦争|즈리·펑톈 전쟁|Чжили-Фэнтяньская война|Guerra Zhili-Fengtian|Guerra Zhili-Fengtian|Zhili-Fengtian-Krieg|Guerre Zhili-Fengtian
+502|Jiangsu–Zhejiang War|江浙戦争|장쑤·저장 전쟁|Цзянсу-Чжэцзянская война|Guerra Jiangsu-Zhejiang|Guerra Jiangsu-Zhejiang|Jiangsu-Zhejiang-Krieg|Guerre Jiangsu-Zhejiang
+503|Second Zhili–Fengtian War|第二次直奉戦争|제2차 즈리·펑톈 전쟁|Вторая Чжили-Фэнтяньская война|Segunda Guerra Zhili-Fengtian|Segunda Guerra Zhili-Fengtian|Zweiter Zhili-Fengtian-Krieg|Seconde guerre Zhili-Fengtian
+504|Zhejiang–Fengtian War|浙奉戦争|저장·펑톈 전쟁|Чжэцзян-Фэнтяньская война|Guerra Zhejiang-Fengtian|Guerra Zhejiang-Fengtian|Zhejiang-Fengtian-Krieg|Guerre Zhejiang-Fengtian
+505|Northern Expedition|北伐|북벌|Северный поход|Expedición del Norte|Expedição do Norte|Nordfeldzug|Expédition du Nord
+506|Nationalist–Communist War|国共内戦|국공 전쟁|Война Гоминьдана и КПК|Guerra Nacionalista-Comunista|Guerra Nacionalista-Comunista|Krieg der Nationalisten und Kommunisten|Guerre nationaliste-communiste
+507|Second Northern Expedition|第二次北伐|제2차 북벌|Второй Северный поход|Segunda Expedición del Norte|Segunda Expedição do Norte|Zweiter Nordfeldzug|Seconde expédition du Nord
+508|Jinan Campaign|済南の戦い|지난 전투|Цзинаньская кампания|Campaña de Jinan|Campanha de Jinan|Jinan-Feldzug|Campagne de Jinan
+509|Chiang–Guangxi War|蔣桂戦争|장제스·광시 전쟁|Война Чана с Гуанси|Guerra Chiang-Guangxi|Guerra Chiang-Guangxi|Chiang-Guangxi-Krieg|Guerre Chiang-Guangxi
+510|Yunnan–Guizhou War|滇黔戦争|윈난·구이저우 전쟁|Юньнань-Гуйчжоуская война|Guerra Yunnan-Guizhou|Guerra Yunnan-Guizhou|Yunnan-Guizhou-Krieg|Guerre Yunnan-Guizhou
+511|Central Plains War|中原大戦|중원대전|Война Центральных равнин|Guerra de las Llanuras Centrales|Guerra das Planícies Centrais|Zentralebenen-Krieg|Guerre des Plaines centrales
+512|Manchurian Campaign|東北の戦い|동북 전투|Маньчжурская кампания|Campaña de Manchuria|Campanha da Manchúria|Mandschurei-Feldzug|Campagne de Mandchourie
+513|Shanghai Campaign|上海の戦い|상하이 전투|Шанхайская кампания|Campaña de Shanghái|Campanha de Xangai|Shanghai-Feldzug|Campagne de Shanghai
+514|Jiangxi Campaign|江西の戦い|장시 전투|Цзянсийская кампания|Campaña de Jiangxi|Campanha de Jiangxi|Jiangxi-Feldzug|Campagne du Jiangxi
+515|Guangdong–Guangxi Campaign|両広の戦い|양광 전투|Кампания двух Гуанов|Campaña de los dos Guang|Campanha dos dois Guang|Liangguang-Feldzug|Campagne des deux Guang
+516|End of the civil war|内戦停止|내전 중지|Конец гражданской войны|Fin de la guerra civil|Fim da guerra civil|Ende des Bürgerkriegs|Fin de la guerre civile
+517|War of Resistance|抗日戦争|항일전쟁|Война сопротивления Японии|Guerra de Resistencia|Guerra de Resistência|Widerstandskrieg|Guerre de Résistance
+518|Battle of Xuzhou|徐州会戦|쉬저우 회전|Битва за Сюйчжоу|Batalla de Xuzhou|Batalha de Xuzhou|Schlacht um Xuzhou|Bataille de Xuzhou
+519|North China Campaign|華北の戦い|화북 전투|Северокитайская кампания|Campaña del norte de China|Campanha do Norte da China|Nordchina-Feldzug|Campagne de Chine du Nord
+520|Operation Ichi-Go|大陸打通作戦|대륙타통작전|Операция «Ити-Го»|Operación Ichi-Go|Operação Ichi-Go|Operation Ichi-gō|Opération Ichi-Go
+521|Great Counteroffensive|全面反攻|전면 반격|Общее контрнаступление|Gran contraofensiva|Grande contraofensiva|Große Gegenoffensive|Grande contre-offensive
+533|Nationalists and Communists halt the civil war to resist Japan|国共が内戦を停止、一致抗日へ|국공 내전 중지, 함께 항일|Гоминьдан и КПК прекращают войну, чтобы вместе бить японцев|Nacionalistas y comunistas detienen la guerra civil para resistir a Japón|Nacionalistas e comunistas suspendem a guerra civil para resistir ao Japão|Nationalisten und Kommunisten beenden den Bürgerkrieg, um Japan zu widerstehen|Nationalistes et communistes cessent la guerre civile pour résister au Japon
+534|EXTRA! Full civil war between Nationalists and Communists|号外！国共内戦が全面勃発|호외! 국공 내전 전면 발발|ЭКСТРЕННО! Полномасштабная гражданская война|¡EXTRA! Guerra civil total entre nacionalistas y comunistas|EXTRA! Guerra civil total entre nacionalistas e comunistas|EXTRABLATT! Offener Bürgerkrieg zwischen Nationalisten und Kommunisten|ÉDITION SPÉCIALE ! Guerre civile totale entre nationalistes et communistes
+535|Full civil war between Nationalists and Communists|国共内戦が全面勃発|국공 내전 전면 발발|Полномасштабная гражданская война|Guerra civil total entre nacionalistas y comunistas|Guerra civil total entre nacionalistas e comunistas|Offener Bürgerkrieg zwischen Nationalisten und Kommunisten|Guerre civile totale entre nationalistes et communistes
+536|Northern Column|北路軍|북로군|Северная колонна|Columna Norte|Coluna Norte|Nordkolonne|Colonne nord
+537|Central Column|中路軍|중로군|Центральная колонна|Columna Central|Coluna Central|Zentralkolonne|Colonne centrale
+538|Southern Column|南路軍|남로군|Южная колонна|Columna Sur|Coluna Sul|Südkolonne|Colonne sud
+539|Mobile Force|機動部隊|기동부대|Мобильный отряд|Fuerza Móvil|Força Móvel|Schnelle Truppe|Force mobile
+540|Ceasefire: {0} and {1}|{0}と{1}が停戦|{0}, {1} 정전|Перемирие: {0} и {1}|Alto el fuego: {0} y {1}|Cessar-fogo: {0} e {1}|Waffenruhe: {0} und {1}|Cessez-le-feu : {0} et {1}
+541|{0}: war between {1} and {2}; both sides reinforce|{0}：{1}と{2}が開戦、双方増兵|{0}: {1} 대 {2} 개전, 양측 증병|{0}: {1} против {2}; обе стороны подтягивают войска|{0}: guerra entre {1} y {2}; ambos se refuerzan|{0}: guerra entre {1} e {2}; ambos se reforçam|{0}: Krieg zwischen {1} und {2}; beide verstärken sich|{0} : guerre entre {1} et {2} ; renforts des deux côtés
+542|EXTRA! {0}|号外！{0}|호외! {0}|ЭКСТРЕННО! {0}|¡EXTRA! {0}|EXTRA! {0}|EXTRABLATT! {0}|ÉDITION SPÉCIALE ! {0}
+543|Full offensive, strength +{0}%|全面攻勢中、兵力 +{0}%|전면 공세 중, 병력 +{0}%|Общее наступление, силы +{0}%|Ofensiva total, fuerza +{0}%|Ofensiva total, força +{0}%|Großoffensive, Stärke +{0}%|Offensive générale, forces +{0}%
+544|Holding still for now: only defending and patrolling|今は動かず、防御と巡回のみ|현재 움직임 없음, 방어와 순찰만|Пока стоят: только оборона и патрули|Quietos por ahora: solo defienden y patrullan|Parados por ora: só defendem e patrulham|Hält still: nur Verteidigung und Patrouillen|À l'arrêt : défense et patrouilles seulement
+545|{0} in progress, strength +{1}%|{0}に出兵中、兵力 +{1}%|{0} 진행 중, 병력 +{1}%|{0}: идёт кампания, силы +{1}%|{0} en curso, fuerza +{1}%|{0} em curso, força +{1}%|{0} im Gange, Stärke +{1}%|{0} en cours, forces +{1}%
+547|Follow me|私に続け|나를 따르라|За мной|Seguidme|Sigam-me|Folgt mir|Suivez-moi
+548|Hold position|その場を守れ|위치 사수|Держать позицию|Mantener posición|Manter posição|Stellung halten|Tenir la position
+549|Charge|突撃|돌격|В атаку|Cargad|Atacar|Angriff|Chargez
+550|Go to location|指定地点へ|지정 위치로|Идти к месту|Ir al punto|Ir ao ponto|Zum Ziel gehen|Aller au point
+551|Guard around me|私を囲んで守れ|나를 에워싸 보호|Круговая охрана|Rodeadme|Cerquem-me|Um mich schützen|Autour de moi
+552|Walk ahead of me|私の前を歩け|내 앞으로|Впереди меня|Delante de mí|À minha frente|Vor mir gehen|Devant moi
+553|Guard my left|左翼を守れ|좌익 수비|Прикрыть слева|Cubrid mi izquierda|Cubram a esquerda|Linke Flanke decken|Couvrez ma gauche
+554|Guard my right|右翼を守れ|우익 수비|Прикрыть справа|Cubrid mi derecha|Cubram a direita|Rechte Flanke decken|Couvrez ma droite
+555|Infantry|歩兵|보병|Пехота|Infantería|Infantaria|Infanterie|Infanterie
+556|Spearmen|槍兵|창병|Копейщики|Lanceros|Lanceiros|Speerträger|Lanciers
+557|Cavalry|騎兵|기병|Кавалерия|Caballería|Cavalaria|Kavallerie|Cavalerie
+558|You have no troops to command|指揮する部下がいない|지휘할 부하가 없습니다|Вам пока некем командовать|No tienes tropas que mandar|Você não tem tropas para comandar|Du hast keine Truppen|Vous n'avez pas de troupes à commander
+559|Battle command|戦場指揮|전장 지휘|Командование|Mando de batalla|Comando de batalha|Schlachtkommando|Commandement
+560|Drag a piece or flag onto a square to send them there    Wheel to zoom  [F1] or [Esc] Close|駒か旗を升目へドラッグすると、旗を立てて向かわせる　　ホイールで拡大縮小　[F1] か [Esc] 閉じる|말이나 깃발을 칸으로 끌면 그곳으로 보냅니다    휠 확대/축소  [F1] 또는 [Esc] 닫기|Перетащите фишку или флаг на клетку, чтобы отправить отряд    Колесо — масштаб  [F1] или [Esc] — закрыть|Arrastra una ficha o bandera a una casilla para enviarlos    Rueda: zoom  [F1] o [Esc] Cerrar|Arraste uma peça ou bandeira para uma casa para enviá-los    Roda: zoom  [F1] ou [Esc] Fechar|Figur oder Fahne auf ein Feld ziehen, um sie zu schicken    Mausrad: Zoom  [F1] oder [Esc] Schließen|Glissez un pion ou un drapeau sur une case pour les y envoyer    Molette : zoom  [F1] ou [Esc] Fermer
+562|Choose a squad|隊を選ぶ|부대 선택|Выбор отряда|Elige escuadrón|Escolha o esquadrão|Trupp wählen|Choisir une troupe
+563|Everyone  {0}|全軍　{0} 人|전군  {0}명|Все  {0}|Todos  {0}|Todos  {0}|Alle  {0}|Tous  {0}
+564|{0}  {1} men    {2}|{0}　{1} 人　　{2}|{0}  {1}명    {2}|{0}  {1} чел.    {2}|{0}  {1}    {2}|{0}  {1}    {2}|{0}  {1}    {2}|{0}  {1}    {2}
+565|Give an order|命令を出す|명령 하달|Приказ|Dar una orden|Dar uma ordem|Befehl geben|Donner un ordre
+566|Hotkeys  {0} plant flag  {1} follow  {2} charge  {3} advance  {4} halt\nRed dots enemies  White allies  Coloured dots your men|ショートカット　{0} 旗　{1} 続け　{2} 突撃　{3} 前進　{4} 停止\n赤は敵　白は友軍　色付きは自分の兵|단축키  {0} 깃발  {1} 따르라  {2} 돌격  {3} 전진  {4} 정지\n빨간 점 적군  흰 점 아군  색 점 내 병사|Клавиши  {0} флаг  {1} за мной  {2} в атаку  {3} вперёд  {4} стой\nКрасные — враги  Белые — союзники  Цветные — ваши|Atajos  {0} bandera  {1} seguir  {2} cargar  {3} avanzar  {4} alto\nRojo: enemigos  Blanco: aliados  Color: los tuyos|Atalhos  {0} bandeira  {1} seguir  {2} atacar  {3} avançar  {4} parar\nVermelho: inimigos  Branco: aliados  Cores: os seus|Tasten  {0} Fahne  {1} folgen  {2} Angriff  {3} vor  {4} halt\nRot: Feinde  Weiß: Verbündete  Farbig: deine Männer|Raccourcis  {0} drapeau  {1} suivre  {2} charger  {3} avancer  {4} halte\nRouge : ennemis  Blanc : alliés  Couleurs : vos hommes
+567|They can't get there|そこへは行けない|그곳은 갈 수 없습니다|Туда не пройти|No se puede llegar allí|Não dá para chegar lá|Dorthin kommt niemand|Impossible d'aller là
+569|You just fought side by side! Strike again and they will turn on you!|共に戦ったばかりだ！ もう一度手を出せば敵に回るぞ！|방금 함께 싸운 아군입니다! 또 공격하면 등을 돌립니다!|Они только что сражались рядом с вами! Ещё удар — и станут врагами!|¡Acaban de luchar a tu lado! ¡Si repites, se volverán contra ti!|Eles acabaram de lutar ao seu lado! Mais um golpe e se voltam contra você!|Sie haben eben noch neben dir gekämpft! Noch ein Hieb und sie werden zu Feinden!|Ils viennent de combattre à vos côtés ! Encore un coup et ils se retourneront contre vous !
+570|You attacked friends of {0}. They have turned on you!|{0}の友軍に手を出した。彼らは敵に回った！|{0} 아군을 공격해 그들이 등을 돌렸습니다!|Вы напали на союзников ({0}). Теперь они враги!|Atacaste a aliados de {0}. ¡Se han vuelto contra ti!|Você atacou aliados de {0}. Eles se voltaram contra você!|Du hast Verbündete angegriffen ({0}). Sie sind jetzt Feinde!|Vous avez attaqué des alliés ({0}). Ils se retournent contre vous !
+572|Sex|性別|성별|Пол|Sexo|Sexo|Geschlecht|Sexe
+573|Skin|肌の色|피부색|Кожа|Piel|Pele|Haut|Peau
+574|Hairstyle|髪型|머리 모양|Причёска|Peinado|Penteado|Frisur|Coiffure
+575|Hair colour|髪の色|머리색|Цвет волос|Color de pelo|Cor do cabelo|Haarfarbe|Couleur cheveux
+576|Beard|ひげ|수염|Борода|Barba|Barba|Bart|Barbe
+577|Wear a hat|帽子|모자 착용|Шапка|Sombrero|Chapéu|Hut|Chapeau
+578|Male|男|남|Мужской|Hombre|Homem|Mann|Homme
+579|Female|女|여|Женский|Mujer|Mulher|Frau|Femme
+580|Medium|普通|보통|Обычная|Media|Média|Mittel|Moyenne
+581|Fair|色白|하얀|Светлая|Clara|Clara|Hell|Claire
+582|Tan|小麦色|구릿빛|Загорелая|Trigueña|Bronzeada|Gebräunt|Hâlée
+583|Dark|浅黒い|까무잡잡|Смуглая|Morena|Escura|Dunkel|Foncée
+584|Ruddy|血色|홍조|Румяная|Rojiza|Corada|Rötlich|Rosée
+585|Bald|坊主|대머리|Лысый|Rapado|Careca|Glatze|Chauve
+586|Short|短髪|단발|Короткие|Corto|Curto|Kurz|Courts
+587|Parted|分け髪|가르마|С пробором|Con raya|Repartido|Gescheitelt|Raie
+588|Long braid|長い辮髪|긴 변발|Длинная коса|Trenza larga|Trança longa|Langer Zopf|Longue tresse
+589|Topknot|髷|상투|Пучок|Moño|Coque|Haarknoten|Chignon
+590|Long|長髪|장발|Длинные|Largo|Longo|Lang|Longs
+591|Black|黒|검정|Чёрные|Negro|Preto|Schwarz|Noir
+592|Dark brown|焦げ茶|짙은 갈색|Тёмно-каштан.|Castaño|Castanho|Dunkelbraun|Brun foncé
+593|Greying|白髪交じり|희끗희끗|С проседью|Canoso|Grisalho|Graumeliert|Grisonnant
+594|Silver|銀白|은백|Седые|Plateado|Prateado|Silber|Argent
+595|Chestnut|栗色|밤색|Рыжеватые|Rojizo|Acaju|Kastanie|Châtain
+596|None|なし|없음|Нет|Ninguna|Nenhuma|Keiner|Aucun
+597|Moustache|八字ひげ|콧수염|Усы|Bigote|Bigode|Schnurrbart|Moustache
+598|Goatee|山羊ひげ|염소수염|Эспаньолка|Perilla|Cavanhaque|Ziegenbart|Bouc
+599|Full beard|頬ひげ|구레나룻|Окладистая|Barba cerrada|Barba cheia|Vollbart|Barbe pleine
+600|No|かぶらない|안 씀|Нет|No|Não|Nein|Non
+601|Yes|かぶる|씀|Да|Sí|Sim|Ja|Oui
+602|Face width|顔の幅|얼굴 폭|Ширина лица|Ancho cara|Largura rosto|Gesichtsbreite|Largeur visage
+603|Chin|あご|턱|Подбородок|Mentón|Queixo|Kinn|Menton
+604|Face length|顔の長さ|얼굴 길이|Длина лица|Largo cara|Altura rosto|Gesichtslänge|Longueur visage
+605|Nose|鼻|코|Нос|Nariz|Nariz|Nase|Nez
+606|Eyes|目|눈|Глаза|Ojos|Olhos|Augen|Yeux
+607|Get out of the vehicle first|先に車を降りること|먼저 차에서 내리세요|Сначала выйдите из машины|Baja primero del vehículo|Saia primeiro do veículo|Erst aussteigen|Descendez d'abord du véhicule
+608|Appearance|容貌|외모|Внешность|Aspecto|Aparência|Aussehen|Apparence
+609|Random|ランダム|무작위|Случайно|Al azar|Aleatório|Zufall|Au hasard
+610|Reset|元に戻す|초기화|Сброс|Restaurar|Restaurar|Zurücksetzen|Réinitialiser
+611|Done|完了|완료|Готово|Listo|Pronto|Fertig|Terminé
+612|Hold the left button on the left side and drag to turn the head  [Esc] Done|左側でマウスを押したままドラッグすると回転　[Esc] 完了|왼쪽에서 마우스를 누른 채 끌면 회전  [Esc] 완료|Зажмите кнопку мыши слева и тяните, чтобы повернуть  [Esc] — готово|Mantén pulsado a la izquierda y arrastra para girar  [Esc] Listo|Segure o botão à esquerda e arraste para girar  [Esc] Pronto|Links Maustaste halten und ziehen zum Drehen  [Esc] Fertig|Maintenez le clic à gauche et glissez pour tourner  [Esc] Terminé

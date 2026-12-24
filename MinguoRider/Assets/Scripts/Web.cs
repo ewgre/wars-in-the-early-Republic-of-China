@@ -20,10 +20,15 @@ public static class Web
     [DllImport("__Internal")] static extern string MinguoAsk(string title, string now);
     public static bool Locked => MinguoLocked() != 0; public static void Ready() => MinguoReady();
     public static string Ask(string title, string now) => MinguoAsk(title, now);
+    [DllImport("__Internal")] static extern void MinguoPixels(float millions); [DllImport("__Internal")] static extern string MinguoLang(); /// <summary>瀏覽器的語言；網址寫了 ?lang= 就是「!en」這種樣子。</summary>
+    public static string Wish => MinguoLang(); [DllImport("__Internal")] static extern void MinguoSetLang(string id); public static void Tell(string lang) => MinguoSetLang(lang);
+    [DllImport("__Internal")] static extern int MinguoSupport(int open); [DllImport("__Internal")] static extern void MinguoDownload();
+    /// <summary>網頁有設定收款網址時才會出現贊助選項；電腦版不放，因為 Steam 不允許外部收款。</summary>
+    public static bool HasSupport => MinguoSupport(0) != 0; public static void Support() => MinguoSupport(1); public static void Download() => MinguoDownload();
     [DllImport("__Internal")] static extern string MinguoTest(); static string[] args; public static string[] Args { get { if (args == null) { string t = MinguoTest(); args = t == "" ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }      // 只有在本機網址才會收到測試參數
 #else
     public static TimeSpan Zone => TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow); public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
-    public static string[] Args => Environment.GetCommandLineArgs();
+    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Download() { } public static string[] Args => Environment.GetCommandLineArgs();
 #endif
     static Web()
     {
@@ -35,7 +40,26 @@ public static class Web
     }
 
     /// <summary>看得多遠。</summary>
-    public static float Far => Phone ? 230 : 400;
+    public static float Far => Phone ? 230 : Level == 0 ? 400 : Level == 1 ? 320 : 240;
+    /// <summary>電腦瀏覽器的畫質：0 精細、1 標準、2 流暢。平常自動：用流暢（不算光影），還是太慢就再把解析度降低。</summary>
+    public static int Level { get; private set; } static int wish = -1; static float span, idle; static int frames; static bool lean;
+    public static string LevelName => wish < 0 ? "自動" : new[] { "精細", "標準", "流暢" }[wish];
+    public static void NextLevel() { wish = wish == 2 ? -1 : wish + 1; Level = wish < 0 ? 2 : wish; lean = false; PlayerPrefs.SetInt("webq", wish); PlayerPrefs.Save(); idle = 0; Apply(); }
+    /// <summary>測試用：直接指定畫質與畫面像素（百萬）。</summary>
+    public static void Force(int k) { Level = k; if (On) Apply(); }
+    public static void Pixels(float m)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        MinguoPixels(m);
+#endif
+    }
+    static void Apply()
+    {
+        var cam = Camera.main; if (cam) { cam.farClipPlane = Far + 20; cam.allowMSAA = Level == 0; } int k = Level; QualitySettings.antiAliasing = k == 0 ? 2 : 0; QualitySettings.shadowDistance = k == 0 ? 65 : 28; QualitySettings.shadowCascades = k == 0 ? 2 : 0; QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadows = k == 2 ? ShadowQuality.Disable : k == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;      // 光影最吃效能（量過：關掉省兩成多），所以標準只算身邊的，流暢改成腳下一圈影子 QualitySettings.lodBias = k == 0 ? .8f : k == 1 ? .65f : .5f;
+        Pixels(k == 0 ? 2.1f : lean ? .8f : 1.3f);
+    }
+    /// <summary>每五秒看一次平均張數；剛進遊戲、開著選單時不算。</summary>
+    public static void Watch(bool play) { if (!On || Phone || wish >= 0 || lean) return; if (!play) { idle = 0; return; } if ((idle += Time.unscaledDeltaTime) < 6) { span = 0; frames = 0; return; } span += Time.unscaledDeltaTime; frames++; if (span < 5) return; float fps = frames / span; span = 0; frames = 0; if (fps < 45) { lean = true; Apply(); } }
     public static int Pick(int pc, int web, int phone) => Phone ? phone : On ? web : pc;
     /// <summary>手機上字太小，選單與狀態列放大。</summary>
     public static float Big => Phone ? 1.4f : 1;
@@ -57,15 +81,17 @@ public static class Web
     {
         cam.renderingPath = RenderingPath.Forward; cam.farClipPlane = Far + 20; cam.allowMSAA = !Phone; cam.allowHDR = true; cam.gameObject.AddComponent<Grade>();
         QualitySettings.pixelLightCount = 0; QualitySettings.shadowDistance = Phone ? 26 : 65; QualitySettings.shadowCascades = Phone ? 0 : 2; QualitySettings.shadowProjection = ShadowProjection.StableFit; QualitySettings.shadowResolution = Phone ? ShadowResolution.Low : ShadowResolution.Medium; QualitySettings.shadows = Phone ? ShadowQuality.HardOnly : ShadowQuality.All;
-        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; if (!Phone) { wish = AutoTest.Running ? -1 : Mathf.Clamp(PlayerPrefs.GetInt("webq", -1), -1, 2); Level = wish < 0 ? 2 : wish; Apply(); cam.gameObject.AddComponent<Feet>(); }
     }
 
-    static Font sans, serif;
+    static readonly Dictionary<string, Font> own = new Dictionary<string, Font>(); static Font Own(string n) => own.TryGetValue(n, out var f) && f ? f : own[n] = Resources.Load<Font>("Web/" + n);
+    /// <summary>旗子和徽章上的字永遠用中文字型。</summary>
+    public static Font Flag(int size, params string[] os) => On ? Own("Serif") : UnityEngine.Font.CreateDynamicFontFromOSFont(os, size);
     /// <summary>瀏覽器裡沒有系統中文字型，用自己帶的 Noto（tools/make_font.ps1 抽出來的）。</summary>
     public static Font Font(bool title, int size, params string[] os)
     {
-        if (On) return title ? serif ? serif : serif = Resources.Load<Font>("Web/Serif") : sans ? sans : sans = Resources.Load<Font>("Web/Sans");
-        return UnityEngine.Font.CreateDynamicFontFromOSFont(os, size);
+        if (On) return Own(Lang.File(title));
+        return UnityEngine.Font.CreateDynamicFontFromOSFont(Lang.Os(title, os), size);
     }
 }
 
@@ -120,7 +146,7 @@ public class Pad : MonoBehaviour
     public static Pad I; const float Stick = 62; float VH = 600;
     class Btn { public float x, y, r; public string s; public KeyCode key; public bool hold, on, draw = true, wide; public Color c = new Color(.1f, .085f, .07f, .62f); }
     readonly List<Btn> now = new List<Btn>(); class Finger { public int id; public Btn b; public bool stick, look; public Vector2 from, last; }
-    readonly List<Finger> fingers = new List<Finger>(); bool scope; float u, vw, x0, x1; GUIStyle st; Texture2D disc, ring; float pinch, wasLocked, dragY; int dragId = -1; bool modalWas;
+    readonly List<Finger> fingers = new List<Finger>(); int turn; bool scope; float u, vw, x0, x1; GUIStyle st; Texture2D disc, ring; float pinch, wasLocked, dragY; int dragId = -1; bool modalWas;
     static readonly bool Mouse = Web.Phone && !E.touchSupported;      // 在電腦上測試手機版時用滑鼠當手指
 
     void Awake() => I = this;
@@ -138,7 +164,7 @@ public class Pad : MonoBehaviour
         Input.Step(); var p = Player.I; var g = Game.I; if (!p || !g) return;
         if (!Web.Phone)      // 電腦瀏覽器：按 Esc 會先放開滑鼠，遊戲收不到那個按鍵，所以改成看到滑鼠被放開就打開選單
         {
-            bool lk = Web.Locked; if (lk) wasLocked = Time.unscaledTime; else if (wasLocked > 0 && !HUD.Modal && !HUD.Live && !g.title && !g.over && !p.dead && Application.isFocused) { wasLocked = 0; g.PauseMenu(); } else if (HUD.Modal) wasLocked = 0; return;
+            Web.Watch(!HUD.Modal && !g.title && Application.isFocused); bool lk = Web.Locked; if (lk) wasLocked = Time.unscaledTime; else if (wasLocked > 0 && !HUD.Modal && !HUD.Live && !g.title && !g.over && !p.dead && Application.isFocused) { wasLocked = 0; g.PauseMenu(); } else if (HUD.Modal) wasLocked = 0; return;
         }
         u = HUD.Scale * 1.8f; VH = Screen.height / u; vw = Screen.width / u; var sa = Screen.safeArea; x0 = sa.xMin / u; x1 = vw - (Screen.width - sa.xMax) / u; bool modal = HUD.Modal;
         if (modal != modalWas) { modalWas = modal; foreach (var f in fingers) if (f.b != null && f.b.hold) Input.Hold(f.b.key, false); fingers.Clear(); Input.Release(); scope = false; dragId = -1; }
@@ -196,7 +222,7 @@ public class Pad : MonoBehaviour
             float k = 1 / 1.8f, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < 9; i++) { float a = i * 40 * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * 142 * k * HUD.RingBig, cy - Mathf.Cos(a) * 142 * k * HUD.RingBig, 26, "", KeyCode.F1 + i, false, false, false); }
             for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "×", KeyCode.Escape); return;
         }
-        if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Clean(p.prompt).Length * 11 + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
+        if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
         if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;
@@ -213,7 +239,7 @@ public class Pad : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint) return; var g = Game.I; if (!g || !Player.I) return; GUI.depth = -10;
-        if (st == null) { st = new GUIStyle(GUI.skin.label) { font = Web.Font(false, 18), alignment = TextAnchor.MiddleCenter, wordWrap = false }; disc = Round(false); ring = Round(true); }
+        if (st == null || turn != Lang.Turn) { turn = Lang.Turn; st = new GUIStyle(GUI.skin.label) { font = Web.Font(false, 18), alignment = TextAnchor.MiddleCenter, wordWrap = false }; disc = Round(false); ring = Round(true); }
         if (!Web.Phone)
         {
             if (!Web.Locked && !HUD.Modal && !g.title && !g.over) { float s = HUD.Scale * 1.8f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1)); st.fontSize = 20; float w = Screen.width / s; GUI.color = Web.Gui(new Color(.1f, .08f, .06f, .8f)); GUI.DrawTexture(new Rect(w / 2 - 150, 330, 300, 44), Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(new Rect(w / 2 - 150, 330, 300, 44), "點一下畫面開始操作", st); } return;
@@ -305,5 +331,27 @@ public partial class World
             if (best < 0) break; job = MakeLand(best);
         }
         if (Time.frameCount % 90 != 0) return; landOld.Clear(); foreach (var k in land) if ((LandMid(k.Key) - V(p.x, p.z)).magnitude > R + 160) landOld.Add(k.Key); foreach (int q in landOld) { if (land[q]) Drop(land[q]); land.Remove(q); }
+    }
+}
+
+/// <summary>沒有開光影時，在人和馬腳下畫一圈淡淡的影子，不然看起來會飄在空中。全部合成一個模型，只畫一次。</summary>
+public class Feet : MonoBehaviour
+{
+    const int Max = 90; Mesh m; Material mat; readonly Vector3[] v = new Vector3[Max * 4]; readonly Color[] c = new Color[Max * 4]; int n;
+    void Awake()
+    {
+        m = new Mesh { name = "Feet" }; m.MarkDynamic(); var uv = new Vector2[Max * 4]; var t = new int[Max * 6]; for (int i = 0; i < Max; i++) { uv[i * 4 + 1] = Vector2.right; uv[i * 4 + 2] = Vector2.one; uv[i * 4 + 3] = Vector2.up; int a = i * 4, q = i * 6; t[q] = a; t[q + 1] = a + 2; t[q + 2] = a + 1; t[q + 3] = a; t[q + 4] = a + 3; t[q + 5] = a + 2; }
+        m.vertices = v; m.uv = uv; m.colors = c; m.triangles = t; m.bounds = new Bounds(Vector3.zero, Vector3.one * 9999); mat = new Material(Resources.Load<Shader>("Shaders/Fx")); mat.SetFloat("_Soft", 1);
+    }
+    void Put(Vector3 p, Vector3 f, float wide, float len)
+    {
+        if (n >= Max || (p - transform.position).sqrMagnitude > 45 * 45) return; f.y = 0; f = f.normalized * len; var r = new Vector3(f.z, 0, -f.x) / len * wide; p.y += .05f; int i = n++ * 4; float X(Vector3 q) { return World.H(q.x, q.z) - World.H(p.x, p.z); }
+        bool flat = Mathf.Abs(p.y - World.H(p.x, p.z)) > .4f; void At(int k, Vector3 q) { if (!flat) q.y += X(q); v[i + k] = q; c[i + k] = new Color(0, 0, 0, .5f); } At(0, p - r - f); At(1, p + r - f); At(2, p + r + f); At(3, p - r + f);
+    }
+    void LateUpdate()
+    {
+        if (Web.Level != 2 || QualitySettings.shadows != ShadowQuality.Disable) return; int was = n; n = 0;
+        foreach (var a in Actor.All) if (a && !a.dead && !a.Mounted) Put(a.transform.position, a.transform.forward, .55f, .55f); foreach (var h in Horse.All) if (h) Put(h.transform.position, h.transform.forward, .75f, 1.5f); foreach (var h in Vehicle.All) if (h) Put(h.transform.position, h.transform.forward, 1.5f, 2.9f);
+        for (int i = n * 4; i < was * 4; i++) v[i] = Vector3.zero; m.vertices = v; m.colors = c; Graphics.DrawMesh(m, Matrix4x4.identity, mat, 0, null, 0, null, false, false);
     }
 }

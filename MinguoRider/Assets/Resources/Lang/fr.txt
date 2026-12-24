@@ -1,0 +1,1761 @@
+大刀	Sabre dadao
+長槍	Lance
+步槍	Fusil
+駁殼槍	Pistolet Mauser
+精良{0}	{0} de qualité
+傳奇・破軍榴彈槍	Lance-grenades légendaire Brise-armées
+傳奇・斬馬	Fend-cheval légendaire
+傳奇・龍膽	Courage du Dragon légendaire
+傳奇・百步穿楊	Cent Pas légendaire
+傳奇・雙喜	Double Bonheur légendaire
+傳奇・鬼頭	Tête de Démon légendaire
+傳奇・瀝泉	Lance Liquan légendaire
+傳奇・火蓮	Lotus de Feu légendaire
+傳奇・龍雀	Oiseau-Dragon légendaire
+傳奇・丈八	Lance Serpent légendaire
+傳奇・驚雷	Coup de Tonnerre légendaire
+傳奇・追魂	Chasse-âme légendaire
+太刀	Tachi
+大斧	Grande hache
+鐵頭棍	Bâton ferré
+關刀	Guandao
+三八式步槍	Fusil Type 38
+雙管獵槍	Fusil à double canon
+花機關	Mitraillette Bergmann
+捷克式機槍	Mitrailleuse ZB-26
+左輪手槍	Revolver
+南部手槍	Pistolet Nambu
+噴火槍	Lance-flammes
+水連珠步槍	Fusil Mosin
+遼十三式步槍	Fusil Liao 13
+中正式步槍	Fusil Chiang Kaï-chek
+法造步槍	Fusil français
+晉造湯姆生	Thompson du Shanxi
+抬槍	Fusil de rempart
+馬刀	Sabre de cavalerie
+歪把子機槍	Mitrailleuse Type 11
+槍牌擼子	Browning M1900
+苗刀	Miao dao
+英七七步槍	Fusil Lee-Enfield
+速度加成！傷害 {0}	Bonus de vitesse ! Dégâts {0}
+爆頭！	Tir à la tête !
+擊毀日軍戰車！	Char japonais détruit !
+戰車受創，還剩 {0}%	Char touché, reste {0}%
+手榴彈	Grenade
+反坦克手雷	Grenade antichar
+反坦克地雷	Mine antichar
+炸藥包	Charge explosive
+改用{0}（{1}）	Passage à {0} ({1})
+沒有{0}了，城裡的雜貨鋪有賣（Z 換一種）	Plus de {0}. En vente dans les magasins en ville ([Z] pour changer)
+埋好反坦克地雷，只有戰車壓到才會炸	Mine antichar posée. Seul un char la déclenche
+附近沒有敵人的戰車	Aucun char ennemi à proximité
+身邊沒有步兵弟兄可以派	Aucun fantassin à envoyer à proximité
+一名弟兄背起炸藥包，衝向戰車！	Un de vos hommes prend la charge et fonce sur le char !
+日軍出動 {0} 輛戰車！槍打不穿，要用手雷、地雷、炸藥包或反坦克砲	Les Japonais envoient {0} chars ! Les balles ne percent pas : grenades, mines, charges ou canons antichars
+你不再是日軍的人，戰車被收回了	Vous ne servez plus les Japonais. Le char a été repris
+{0} ×{1}　{2} 大洋	{0} ×{1}  ${2}
+返回	Retour
+爆破器材	Explosifs
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來\n\n按 Q 使用，按 Z 換一種。	Argent ${0}\n\nGrenade (en stock : {1})  Explose après 3 secondes. Efficace contre les hommes, faible contre les chars\nGrenade antichar (en stock : {2})  Explose à l'impact. Trois environ détruisent un char\nMine antichar (en stock : {3})  Enterrée, explose sous un char\nCharge explosive (en stock : {4})  Un de vos hommes va détruire un char. Il ne reviendra pas\n\n[Q] pour utiliser, [Z] pour changer.
+打爆燃料罐！	Réservoir percé !
+漁村	Village de pêcheurs
+漁港	Port de pêche
+京城	Seoul
+朝鮮	Corée
+槍械	Armes à feu
+刀槍	Armes blanches
+　連發	  Automatique
+{0}　傷害 {1}	{0}  Dégâts {1}
+　彈匣 {0} 發　射程 {1} 公尺	  Chargeur {0}  Portée {1} m
+　長度 {0} 公尺	  Longueur {0} m
+馬鞍袋	Sacoche de selle
+背包	Sac à dos
+背包滿了，{0}放在地上	Sac plein. {0} laissé au sol
+撿到並穿上{0}（{1}）	Ramassé et équipé : {0} ({1})
+背包和馬鞍袋都滿了	Sac et sacoche pleins
+{0}放進{1}	{0} rangé dans : {1}
+{0}放進{1}（可賣 {2} 大洋）	{0} rangé dans : {1} (vaut ${2})
+獲得傳奇武器！	Arme légendaire !
+獲得	Obtenu :
+{0}（按 {1} 使用）	{0} ({1} pour utiliser)
+夥伴至少要有一把武器，從背包拿另一把就會交換	Un compagnon a besoin d'au moins une arme. Donnez-en une autre pour échanger
+至少要留一把武器在身上	Gardez au moins une arme
+物品庫	Entrepôt
+{0}滿了	{0} : plein
+物品庫滿了	L'entrepôt est plein
+先成交或還原，再換裝備	Concluez ou annulez l'échange avant de changer d'équipement
+傳奇武器怕誤賣：要賣請直接拖過去，或按下面的「給他」	Pour éviter les erreurs, glissez les armes légendaires ou utilisez « Donner »
+買賣	Commerce
+夥伴裝備	Équipement du compagnon
+物品欄	Inventaire
+身上 {0} 大洋　　庫存 {1} 大洋　　只能在{2}存取，死掉也不會不見	Sur vous ${0}    Stocké ${1}    Accessible seulement à {2} ; jamais perdu
+大洋 {0}　　{1}	Argent ${0}    {1}
+物品庫　{0}/{1}（第 {2}/2 頁）	Entrepôt  {0}/{1} (page {2}/2)
+{0}的貨（第 {1}/{2} 頁）	{0} : marchandises (page {1}/{2})
+{0}的裝備	{0} : équipement
+身上裝備	Équipé
+背包　{0}/{1}	Sac à dos  {0}/{1}
+馬鞍袋　{0}/{1}	Sacoche  {0}/{1}
+馬鞍袋（要在自己的馬旁邊）	Sacoche (près de votre cheval)
+貨物　{0}/{1}	Cargaison  {0}/{1}
+拖過去，或按住 Ctrl 點一下：存進物品庫，或從物品庫拿到背包。	Glissez ou Ctrl+clic pour ranger ou prendre.
+左邊是他的，右邊是你的。互相拖過去，或按住 Ctrl 點一下；最後按「成交」一次結清。沒成交就關掉，東西會放回原位。	À gauche ses biens, à droite les vôtres. Glissez ou Ctrl+clic, puis « Conclure » pour tout régler. Sans accord, tout revient en place.
+拖到身上，或按住 Ctrl 點一下：直接換上或脫下。右鍵在背包與馬鞍袋之間移動。[E] 關閉	Glissez sur le corps ou Ctrl+clic pour équiper ou retirer. Clic droit : entre sac et sacoche. [E] Fermer
+贖回	Racheter
+買回	Reprendre
+售價	Prix
+收購價 {0}	Achète à {0}
+{0}　　{1}　　{2} 大洋	{0}    {1}    ${2}
+存 100 大洋	Déposer $100
+全部存入	Tout déposer
+取 100 大洋	Prendre $100
+全部取出	Tout prendre
+東西全部存入	Tout entreposer
+換頁	Page suiv.
+拿到背包	Vers le sac
+存進物品庫	À l'entrepôt
+裝滿	Remplir
+拿 {0} 份	Prendre {0}
+拿過來　{0} 大洋	Prendre  ${0}
+全部給他	Tout donner
+給 {0} 份	Donner {0}
+給他　{0} 大洋	Donner  ${0}
+穿上	Porter
+拿來用	Manier
+收進背包	Ranger dans le sac
+移到背包	Vers le sac
+放馬鞍袋	Vers la sacoche
+丟掉	Jeter
+普通武器全給他	Donner les armes communes
+關閉	Fermer
+武器	Arme
+刀	Lame
+手槍	Pistolet
+傳奇・	Légendaire :
+你的	À vous
+純色	Uni
+橫三條	Trois bandes
+五色	Cinq couleurs
+十字	Croix
+圓日	Disque
+斜分	Diagonale
+左上角	Canton
+鑲邊	Bordure
+紅	Rouge
+藍	Bleu
+白	Blanc
+黃	Jaune
+黑	Noir
+綠	Vert
+青	Cyan
+紫	Violet
+棕	Marron
+橙	Orange
+義軍	Volontaires
+趙	Zhao
+陸	Lu
+沈	Shen
+顧	Gu
+秦	Qin
+韓	Han
+江	Jiang
+宋	Song
+霍	Huo
+方	Fang
+蕭	Xiao
+葉	Ye
+振邦	Zhenbang
+定山	Dingshan
+雲起	Yunqi
+長風	Changfeng
+望北	Wangbei
+平川	Pingchuan
+靖安	Jing'an
+懷遠	Huaiyuan
+鎮海	Zhenhai
+青野	Qingye
+定國軍	Garde du Royaume
+靖難軍	Armée pacificatrice
+新民系	Clique du Peuple nouveau
+鐵血軍	Armée de Fer et de Sang
+山河軍	Armée des Monts et Fleuves
+復興系	Clique du Renouveau
+長風軍	Armée du Grand Vent
+護民軍	Garde du Peuple
+無名氏	Sans-nom
+{0}立起旗號，從今天起號稱「{1}」	{0} lève l'étendard. Dès ce jour : {1} !
+名號與旗幟已更新	Nom et bannière mis à jour
+自立旗號	Levez votre bannière
+名號與旗幟	Nom et bannière
+你打下了第一座城。給自己、給這支隊伍取個響亮的名字，再立一面旗。	Vous avez pris votre première ville. Nommez-vous, nommez votre armée et choisissez une bannière.
+改好之後，所有城樓上的旗會一起更換。	Les drapeaux de vos remparts changeront aussi.
+名字	Nom
+系名	Armée
+打名字	Saisir
+你的名字（最多八個字）	Votre nom (8 caractères max.)
+你的系名、軍名（最多八個字）	Nom de l'armée (8 caractères max.)
+換一個	Autre
+旗面樣式	Motif
+主色	Principal
+副色	Second
+旗上寫系名第一字：是	Lettre sur drapeau : oui
+旗上寫系名第一字：否	Lettre sur drapeau : non
+隨機旗幟	Au hasard
+就用這面旗	Choisir ce drapeau
+以後再說	Plus tard
+取消	Annuler
+之後可以按 I 打開資料庫，選「名號與旗幟」再改	Modifiable plus tard : [I], puis « Nom et bannière »
+遭遇戰	Escarmouche
+會戰	Bataille
+大會戰	Grande bataille
+決戰	Bataille décisive
+{0}收復{1}	{0} reprend {1}
+{0}城門緊閉！要打破城門才進得去	Les portes de {0} sont fermées ! Enfoncez-les pour entrer
+你離開了{0}，守軍重新開了城門	Vous avez quitté {0}. La garnison a rouvert les portes
+攻城	 assaille
+對陣	 contre
+{0}開打！{1}	{0} : c'est parti ! {1}
+號外：{0}向{1}開戰！	ÉDITION SPÉCIALE : {0} déclare la guerre à {1} !
+{0}攻城戰	Siège de {0}
+調集兵馬	Les troupes se rassemblent
+擺開陣勢，{0} 人對 {1} 人，地形是{2}	En ligne : {0} contre {1}. Terrain : {2}
+號外：{0}！{1}與{2}，約兩分鐘後開戰（按 M 看位置）	ÉDITION SPÉCIALE : {0} ! {1} et {2} s'affronteront dans deux minutes environ ([M] pour le lieu)
+軍令：{0}全軍集結{1}，速往參戰！	ORDRES : {0}, tous à {1}. Au combat, vite !
+要先向某一國宣戰	Déclarez d'abord la guerre à une faction
+眼下已有一場大會戰，等它結束再出兵	Une grande bataille est déjà en cours. Attendez la fin
+進攻	attaquer
+迎戰	affronter
+戰場是{0}。	Champ de bataille : {0}.
+{0}（{1} 人）正要{2}（{3} 人）。{4}\n\n帶著部隊加入一方，打贏可得 {5} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。	{0} ({1} hommes) s'apprête à {2} ({3} hommes). {4}\n\nRejoignez un camp avec vos troupes. La victoire rapporte ${5}, plus $8 par ennemi abattu.\nLes obus ne choisissent pas leur camp. Gare à votre tête.
+幫助{0}	Aider {0}
+在旁觀戰	Observer
+空地	terrain découvert
+（等於離開自己的部隊）	 (revient à quitter votre armée)
+你加入了{0}的陣營	Vous avez rejoint {0}
+{0}結束：{1}擊敗{2}	{0} terminé : {1} a vaincu {2}
+{0}：{1}擊敗{2}	{0} : {1} a vaincu {2}
+戰功封賞 {0} 大洋（擊倒 {1} 人）	Honneurs de guerre : ${0} ({1} abattus)
+{0}攻破{1}外圍，劫掠後撤兵	{0} a percé à {1}, pillé puis s'est retiré
+密林	Forêt dense
+巷戰	Rues
+遺跡	Ruines
+叢林	Jungle
+沙漠土城	Fort du désert
+趁追兵還沒到，趕快開船	Levez l'ancre avant l'arrivée des poursuivants
+全隊 {0} 人上船。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸	{0} à bord. Touches de déplacement pour barrer, [Shift] toutes voiles, [F] pour débarquer
+上船了。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸	À bord. Touches de déplacement pour barrer, [Shift] toutes voiles, [F] pour débarquer
+統帥要先練到 {0} 級（目前 {1}）	Il faut d'abord commandement {0} (actuel : {1})
+技能點不夠，要 {0} 點	Points de compétence insuffisants : {0} requis
+學會自動拾取！走過去就會撿，按 N 開關	Ramassage auto appris ! Marchez dessus pour ramasser. [N] pour basculer
+還沒學會自動拾取：統帥 {0} 級後，按 I 到技能裡學	Ramassage auto non appris : au commandement {0}, via [I] Compétences
+自動拾取：開	Ramassage auto : activé
+自動拾取：關	Ramassage auto : désactivé
+背包滿了，自動拾取先停下來	Sac plein. Ramassage auto en pause
+慢（一天＝一個月）	Lent (1 jour = 1 mois)
+標準（一天＝三個月）	Normal (1 jour = 3 mois)
+快（一天＝半年）	Rapide (1 jour = 6 mois)
+撥了 {0} 名{1}給{2}	{0} {1} confiés à {2}
+{0}帶不了更多人了，讓他多殺敵升級	{0} ne peut pas mener plus d'hommes. Il lui faut plus de victoires
+撥 5 名{0}給他（你有 {1} 名）	Lui confier 5 {0} (vous en avez {1})
+把兵全部收回來	Reprendre tous ses soldats
+{0}的部隊	Troupe de {0}
+帶兵 {0}/{1}　　你自己還有 {2} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。	Mène {0}/{1}    Il vous reste {2}\nSes hommes le suivent et ne comptent pas dans votre limite. Plus de commandement, plus d'hommes ; chacun a son plafond.
+讓他帶兵　{0}/{1}	Lui confier des soldats  {0}/{1}
+作戰方式：自己找敵人打　（改成聽你號令）	Tactique : cherche l'ennemi seul  (passer aux ordres)
+作戰方式：聽你號令　（改成自己找敵人打）	Tactique : suit vos ordres  (passer à la recherche)
+派他去保護城鎮	L'envoyer garder une ville
+你還沒有自己的城鎮	Vous n'avez pas encore de ville
+　已有{0}鎮守	  (gardée par {0})
+{0}　距離 {1} 公尺{2}	{0}  à {1} m{2}
+派去保護哪裡？	Quel lieu doit-il garder ?
+{0}會帶著他的 {1} 名士兵過去駐守，敵人來攻就幫忙守城。\n要他歸隊，得到那座城去叫他。	{0} s'y installera avec {1} soldats et aidera à la défendre.\nPour le rappeler, allez-y en personne.
+{0}帶著 {1} 名士兵去鎮守{2}	{0} part avec {1} soldats garder {2}
+{0}在{1}鎮守，要到當地才能叫他歸隊	{0} garde {1}. Allez-y pour le rappeler
+{0}帶兵歸隊	{0} est de retour avec ses hommes
+等級 {0}　　武器　{1}\n正在{2}鎮守，手下 {3} 名士兵。	Niveau {0}    Arme  {1}\nGarde {2} avec {3} soldats.
+叫他歸隊（要在當地）	Le rappeler (sur place)
+在地圖上標出來	Marquer sur la carte
+已標出{0}	{0} marqué
+返回部隊	Retour aux troupes
+{0}失守，{1}突圍後下落不明，可到酒館打聽	{0} est tombé. {1} s'est échappé et a disparu ; demandez dans les tavernes
+{0}接手把你扛起來	{0} prend le relais et vous porte
+一名弟兄	Un de vos hommes
+{0}把你扛了起來{1}	{0} vous porte{1}
+，往{0}撤退！	 et se replie vers {0} !
+，撤退！	 et bat en retraite !
+弟兄們	Vos hommes
+直隸	Zhili
+河南	Henan
+山西	Shanxi
+察哈爾	Chahar
+綏遠	Suiyuan
+熱河	Jehol
+奉天	Fengtian
+吉林	Jilin
+黑龍江	Heilongjiang
+關東州	Kwantung
+山東	Shandong
+江蘇	Jiangsu
+安徽	Anhui
+浙江	Zhejiang
+福建	Fujian
+江西	Jiangxi
+湖北	Hubei
+湖南	Hunan
+廣東	Guangdong
+廣西	Guangxi
+雲南	Yunnan
+貴州	Guizhou
+四川	Sichuan
+川邊	Chuanbian
+陝西	Shaanxi
+甘肅	Gansu
+寧夏	Ningxia
+青海	Qinghai
+新疆	Xinjiang
+台灣	Taiwan
+日本	Japon
+北京	Pékin
+洛陽	Luoyang
+居庸關	Passe de Juyong
+虎牢關	Passe de Hulao
+青石村	Village de Qingshi
+白馬寺村	Village de Baimasi
+瀋陽	Shenyang
+長春	Changchun
+哈爾濱	Harbin
+山海關	Passe de Shanhai
+榆樹屯	Hameau de Yushu
+松花屯	Hameau de Songhua
+合肥	Hefei
+徐州	Xuzhou
+蚌埠	Bengbu
+柳家莊	Village de Liujia
+桂林	Guilin
+南寧	Nanning
+鎮南關	Passe de Zhennan
+石橋村	Village de Shiqiao
+昆明	Kunming
+大理	Dali
+騰衝	Tengchong
+茶花寨	Fortin de Chahua
+太原	Taiyuan
+大同	Datong
+雁門關	Passe de Yanmen
+杏花村	Village de Xinghua
+西安	Xi'an
+蘭州	Lanzhou
+銀川	Yinchuan
+潼關	Passe de Tong
+沙棗村	Village de Shazao
+成都	Chengdu
+重慶	Chongqing
+劍門關	Passe de Jianmen
+打箭爐	Dajianlu
+竹溪村	Village de Zhuxi
+巴山村	Village de Bashan
+廣州	Canton
+汕頭	Shantou
+虎門	Humen
+荔灣村	Village de Liwan
+梅縣村	Village de Meixian
+濟南	Jinan
+青島	Qingdao
+泰山	Mont Tai
+梁山屯	Hameau de Liangshan
+杭州	Hangzhou
+福州	Fuzhou
+仙霞關	Passe de Xianxia
+富春村	Village de Fuchun
+長沙	Changsha
+岳陽	Yueyang
+湘潭村	Village de Xiangtan
+貴陽	Guiyang
+婁山關	Passe de Loushan
+苗嶺寨	Fortin de Miaoling
+西寧	Xining
+涼州	Liangzhou
+嘉峪關	Passe de Jiayu
+湟水村	Village de Huangshui
+迪化	Dihua (Urumqi)
+喀什	Kashgar
+哈密	Hami
+吐魯番村	Village de Turpan
+南京	Nankin
+上海	Shanghai
+武漢	Wuhan
+南昌	Nanchang
+鐘山	Mont Zhong
+河口村	Village de Hekou
+赤壁村	Village de Chibi
+瑞金	Ruijin
+井岡山	Jinggangshan
+延安	Yan'an
+梨樹坪	Lishuping
+旅順	Port-Arthur
+安東	Andong
+漁港村	Village de Yugang
+黑風寨	Repaire du Vent noir
+野狼窩	Antre du Loup
+斷魂谷	Vallée des Âmes brisées
+亂石崗	Crête des Éboulis
+大漠寨	Repaire du Désert
+塘沽漁村	Port de Tanggu
+葫蘆島漁村	Port de Huludao
+石島漁村	Port de Shidao
+連雲港漁村	Port de Lianyungang
+寧波漁村	Port de Ningbo
+泉州漁村	Port de Quanzhou
+湛江漁村	Port de Zhanjiang
+台北	Taipei
+台南	Tainan
+鹿港漁村	Port de Lukang
+安平漁村	Port d'Anping
+福岡	Fukuoka
+鹿兒島	Kagoshima
+長崎漁港	Port de Nagasaki
+廣島	Hiroshima
+大阪	Osaka
+東京	Tokyo
+仙台	Sendai
+橫濱漁港	Port de Yokohama
+新潟漁港	Port de Niigata
+高知漁港	Port de Kochi
+札幌	Sapporo
+函館漁港	Port de Hakodate
+天津	Tianjin
+保定	Baoding
+開封	Kaifeng
+宜昌	Yichang
+襄陽	Xiangyang
+張家口	Zhangjiakou
+歸綏	Guisui
+包頭	Baotou
+娘子關	Passe de Niangzi
+承德	Chengde
+齊齊哈爾	Qiqihar
+錦州	Jinzhou
+揚州	Yangzhou
+臨沂	Linyi
+廈門	Xiamen
+延平	Yanping
+安慶	Anqing
+九江	Jiujiang
+衡陽	Hengyang
+常德	Changde
+柳州	Liuzhou
+韶關	Shaoguan
+曲靖	Qujing
+蒙自	Mengzi
+麗江	Lijiang
+遵義	Zunyi
+萬縣	Wanxian
+瀘州	Luzhou
+巴塘	Batang
+漢中	Hanzhong
+天水	Tianshui
+甘州	Ganzhou
+玉樹	Yushu
+敦煌村	Village de Dunhuang
+伊犁	Ili
+和闐	Hotan
+塔城	Tacheng
+釜山	Busan
+平壤	Pyongyang
+長辛店	Changxindian
+南口	Nankou
+四平街	Sipingjie
+嫩江橋	Pont de Nenjiang
+蘭封	Lanfeng
+汀泗橋	Pont de Tingsi
+賀勝橋	Pont de Hesheng
+松坎	Songkan
+衡寶	Hengbao
+惠州	Huizhou
+雪山口	Col des Neiges
+固關	Passe de Gu
+大散關	Passe de Dasan
+五原	Wuyuan
+星星峽	Gorge de Xingxing
+戈壁灘	Plaine de Gobi
+建甌	Jian'ou
+青松嶺	Crête des Pins verts
+直奉戰爭	Guerre Zhili-Fengtian
+江浙戰爭	Guerre Jiangsu-Zhejiang
+第二次直奉戰爭	Seconde guerre Zhili-Fengtian
+浙奉戰爭	Guerre Zhejiang-Fengtian
+北伐	Expédition du Nord
+國共戰爭	Guerre nationaliste-communiste
+二次北伐	Seconde expédition du Nord
+濟南戰事	Campagne de Jinan
+蔣桂戰爭	Guerre Chiang-Guangxi
+滇黔戰爭	Guerre Yunnan-Guizhou
+中原大戰	Guerre des Plaines centrales
+東北戰事	Campagne de Mandchourie
+上海戰事	Campagne de Shanghai
+江西戰事	Campagne du Jiangxi
+兩廣戰事	Campagne des deux Guang
+停止內戰	Fin de la guerre civile
+全面抗戰	Guerre de Résistance
+徐州會戰	Bataille de Xuzhou
+華北戰事	Campagne de Chine du Nord
+豫湘桂會戰	Opération Ichi-Go
+全面反攻	Grande contre-offensive
+國共停止內戰，一致抗日	Nationalistes et communistes cessent la guerre civile pour résister au Japon
+號外！國共內戰全面爆發	ÉDITION SPÉCIALE ! Guerre civile totale entre nationalistes et communistes
+國共內戰全面爆發	Guerre civile totale entre nationalistes et communistes
+北路軍	Colonne nord
+中路軍	Colonne centrale
+南路軍	Colonne sud
+機動部隊	Force mobile
+{0}與{1}停戰	Cessez-le-feu : {0} et {1}
+{0}：{1}與{2}開戰，雙方增兵	{0} : guerre entre {1} et {2} ; renforts des deux côtés
+號外！{0}	ÉDITION SPÉCIALE ! {0}
+全面進攻中，兵力 +{0}%	Offensive générale, forces +{0}%
+目前按兵不動，只防守和巡邏	À l'arrêt : défense et patrouilles seulement
+{0}用兵中，兵力 +{1}%	{0} en cours, forces +{1}%
+跟在我後面	Suivez-moi
+原地固守	Tenir la position
+衝鋒	Chargez
+前往指定位置	Aller au point
+圍著我保護	Autour de moi
+走在我前面	Devant moi
+守我左翼	Couvrez ma gauche
+守我右翼	Couvrez ma droite
+步兵	Infanterie
+槍兵	Lanciers
+騎兵	Cavalerie
+你還沒有部下可以指揮	Vous n'avez pas de troupes à commander
+戰場指揮	Commandement
+拖棋子或木旗到格子，就會插旗派他們過去　　滾輪縮放　[F1] 或 [Esc] 關閉	Glissez un pion ou un drapeau sur une case pour les y envoyer    Molette : zoom  [F1] ou [Esc] Fermer
+選擇隊伍	Choisir une troupe
+全軍　{0} 人	Tous  {0}
+{0}　{1} 人　　{2}	{0}  {1}    {2}
+下命令	Donner un ordre
+快捷鍵　{0} 插旗　{1} 隨我來　{2} 衝鋒　{3} 前進　{4} 立定\n紅點敵軍　白點友軍　彩色點是你的人	Raccourcis  {0} drapeau  {1} suivre  {2} charger  {3} avancer  {4} halte\nRouge : ennemis  Blanc : alliés  Couleurs : vos hommes
+那裡走不過去	Impossible d'aller là
+他們剛和你並肩作戰，再動手就會翻臉！	Ils viennent de combattre à vos côtés ! Encore un coup et ils se retourneront contre vous !
+你對{0}的友軍動手，他們翻臉了！	Vous avez attaqué des alliés ({0}). Ils se retournent contre vous !
+性別	Sexe
+膚色	Peau
+髮型	Coiffure
+髮色	Couleur cheveux
+鬍子	Barbe
+平時戴帽	Chapeau
+男	Homme
+女	Femme
+一般	Moyenne
+白皙	Claire
+小麥	Hâlée
+黝黑	Foncée
+紅潤	Rosée
+光頭	Chauve
+短髮	Courts
+分頭	Raie
+長辮	Longue tresse
+髮髻	Chignon
+長髮	Longs
+烏黑	Noir
+深棕	Brun foncé
+灰白	Grisonnant
+銀白	Argent
+栗紅	Châtain
+無	Aucun
+八字鬍	Moustache
+山羊鬍	Bouc
+絡腮鬍	Barbe pleine
+不戴	Non
+戴	Oui
+臉寬	Largeur visage
+下巴	Menton
+臉長	Longueur visage
+鼻子	Nez
+眼睛	Yeux
+先下車再整理儀容	Descendez d'abord du véhicule
+容貌	Apparence
+隨機	Au hasard
+還原	Réinitialiser
+完成	Terminé
+在左邊按住滑鼠拖曳可以轉頭看　[Esc] 完成	Maintenez le clic à gauche et glissez pour tourner  [Esc] Terminé
+此人深藏不露！「{0}」出手了！	Il cachait son talent ! {0} attaque !
+殺人	Meurtre
+傷害百姓	Violence contre civils
+襲警	Agression de policier
+{0}視你為敵！	{0} vous considère comme un ennemi !
+{0}的一名守軍陣亡	Un défenseur est tombé à {0}
+{0}被打暈了，會流落到某間酒館，身上的裝備都還在	{0} est assommé ; il réapparaîtra dans une taverne avec son équipement
+擊退掃蕩隊：剩 {0} 人	Repoussez les pillards : reste {0}
+你擊敗了傳奇高手「{0}」！	Vous avez vaincu le légendaire {0} !
+搜得 {0} 塊大洋	${0} trouvés
+剿匪：還差 {0} 人	Bandits : encore {0}
+「大人不在的時候，{0}由我代管。要調兵還是查帳，儘管吩咐。」\n可招兵種：{1}（{2}）\n民心 {3}　守軍 {4}　隊伍：{5}/{6}	« En votre absence, je gère {0}. Troupes ou comptes, je suis à vos ordres. »\nRecrues : {1} ({2})\nMoral {3}  Garnison {4}  Troupe : {5}/{6}
+招募{0}步兵	Recruter infanterie : {0}
+招募{0}騎兵	Recruter cavalerie : {0}
+招募黑衣傘騎衛隊	Recruter la Garde au Parapluie noir
+防禦工事（守軍 {0}）	Fortifications (garnison {0})
+管理領地（稅收、貿易、調兵）	Gérer les terres (impôts, commerce, troupes)
+{0}代理領主	Intendant ({0})
+{0}守將	Commandant ({0})
+{0}佔領了{1}！	{0} a pris {1} !
+繳獲軍餉 150 塊大洋	Solde ennemie saisie : $150
+{0}派駐了代理領主，可以找他招募{1}士兵	{0} a un intendant. Il recrute des soldats : {1}
+號外：{0}覆滅！	ÉDITION SPÉCIALE : {0}, c'est fini !
+打倒{0}	{0} : vaincus
+你接收了他們的軍火庫與 400 塊大洋，{0} 名殘部改投你的麾下。\n\n如今人們稱你為——{1}	Vous prenez leur arsenal et $400. {0} survivants vous rejoignent.\n\nOn vous appelle désormais : {1}
+繼續征戰	Poursuivre la lutte
+你的地位提升為「{0}」（按 L 管理領地）	Vous devenez : {0} ([L] pour gérer vos terres)
+{0}　{1} 大洋	{0}  ${1}
+大洋不夠	Pas assez d'argent
+「兵荒馬亂的，貨是越來越難進了。客官要點什麼？」\n大洋 {0}	« Avec ces combats, la marchandise se fait rare. Que désirez-vous ? »\nArgent ${0}
+爆破器材（手榴彈、反坦克手雷、地雷）	Explosifs (grenades, antichars, mines)
+「蒙古來的好馬，能跑能扛。」	« De bons chevaux de Mongolie. Rapides et robustes. »
+買一匹馬	Acheter un cheval
+馬匹歸你了	Le cheval est à vous
+「最近縣城不太平，你最好安分點。」	« Le district est agité ces temps-ci. Tenez-vous bien. »
+「你的案底我都看到了……不過，事情總是可以商量的。」	« J'ai vu votre dossier... mais tout peut se discuter. »
+{0}\n本地法令：{1}	{0}\nLois locales : {1}
+繳罰款銷案	Payer l'amende et clore le dossier
+{0}兵種特色：{1}\n	Troupes ({0}) : {1}\n
+「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n強兵都出在鄉下，城裡可招不到。\n{0}本村可招精兵：{1} 人　隊伍：{2}/{3}	« Héros, nos jeunes vous suivront. Nous ne voulons que la paix. »\nLes meilleurs soldats viennent des campagnes, pas des villes.\n{0}Élite ici : {1}  Troupe : {2}/{3}
+\n日軍只跟著信得過的人：好感要到 {0}（目前 {1}）	\nLes Japonais ne suivent que ceux qu'ils estiment : relation {0} requise (actuelle : {1})
+招募{0}精兵	Recruter l'élite : {0}
+黑衣傘騎衛隊（關係需達 15）	Garde au Parapluie noir (relation 15 requise)
+招募鄉勇（普通）	Recruter la milice (commune)
+把部隊留下當守軍、領回守軍	Laisser des troupes en garnison ou les reprendre
+告辭	Adieu
+{0}\n兵種特色：{1}	{0}\nTraits des troupes : {1}
+\n你的軍階：{0}　日餉 {1}　軍功 {2}	\nVotre grade : {0}  Solde {1}  Mérite {2}
+\n關係：{0}　隊伍：{1}/{2}\n本地法令：{3}	\nRelation : {0}  Troupe : {1}/{2}\nLois locales : {3}
+\n好感要到 {0} 才能招募日軍。用錢和任務都換不到，只能在戰場上幫他們。	\nRecruter des Japonais exige une relation de {0}. Ni argent ni missions : il faut combattre pour eux.
+參加{0}	Participer : {0}
+領用一輛戰車（離開日軍就會收回）	Recevoir un char (repris si vous quittez les Japonais)
+離開部隊，自立門戶	Quitter l'armée et devenir indépendant
+提議國共停戰、一致抗日	Proposer une trêve nationaliste-communiste contre le Japon
+國共停戰！雙方同意一致抗日，贈軍費 200 大洋	Trêve ! Les deux camps s'unissent contre le Japon et vous donnent $200
+需要國軍與共軍關係都達 25（目前 {0}／{1}）	Relation de 25 requise avec nationalistes et communistes (actuel : {0}/{1})
+你向{0}宣戰了！攻下他們所有據點就能取而代之	Vous avez déclaré la guerre à {0} ! Prenez tous leurs bastions pour les remplacer
+你加入了{0}，它的敵人也成了你的敵人	Vous avez rejoint {0}. Ses ennemis sont les vôtres
+放棄目前任務	Abandonner la mission en cours
+任務已放棄	Mission abandonnée
+更多差事（每天換三件）	Autres travaux (trois nouveaux par jour)
+任務：剿匪（110 大洋）	Mission : chasser les bandits ($110)
+任務：奪取日軍軍火車（200 大洋）	Mission : voler un camion japonais ($200)
+任務：抵抗日軍掃蕩（180 大洋）	Mission : résister à un raid japonais ($180)
+眼下沒有信要送	Aucune lettre à livrer pour l'instant
+剿匪：還差 6 人	Bandits : encore 6
+潛入日軍據點，開走軍火車	Infiltrez la base japonaise et partez avec le camion
+擊退掃蕩隊：剩 7 人	Repoussez les pillards : reste 7
+日軍掃蕩隊正朝村子逼近！	Une troupe japonaise approche du village !
+把軍火車開回{0}	Ramenez le camion à {0}
+得手了！快開回去	C'est fait ! Rentrez vite
+任務完成！獲得 {0} 塊大洋	Mission accomplie ! Vous gagnez ${0}
+軍火車毀了，任務失敗	Le camion est détruit. Mission échouée
+騎上你的馬（靠近按 F）	Montez à cheval (approchez et appuyez sur [F])
+找青石村村長談話（強兵都在城外的村莊）	Parlez au chef du village de Qingshi (les meilleurs soldats viennent des villages)
+招募至少 2 名部下：村莊招精兵，城內招夥伴與普通兵	Recrutez au moins 2 hommes : l'élite aux villages, compagnons et réguliers en ville
+賺錢練兵：入伍、跑商、接任務，並守住一次日軍掃蕩	Gagnez et entraînez : engagement, commerce, missions, et repoussez un raid japonais
+向一派勢力宣戰，清空守軍後站在旗下佔領據點	Déclarez la guerre, éliminez la garnison et tenez-vous sous le drapeau pour prendre un bastion
+徹底打倒一派軍閥，取而代之	Écrasez une faction de seigneurs de guerre et prenez sa place
+消滅其餘各國，統一全境	Détruisez les autres puissances et unifiez le pays
+你已是世界的領導者	Vous dirigez déjà le monde
+按 L 開啟「天下大勢」，成為世界領導者	Appuyez sur [L], « Affaires mondiales », pour devenir maître du monde
+頭部	Tête
+身體	Corps
+手部	Mains
+腳部	Pieds
+配件	Accessoire
+斗笠	Chapeau de bambou
+牛皮帽	Bonnet de cuir
+德式鋼盔	Casque d'acier allemand
+棉襖	Veste matelassée
+牛皮甲	Armure de cuir
+護心鐵甲	Plastron de fer
+防彈絲甲	Gilet de soie pare-balles
+布護腕	Bandes de tissu
+皮手套	Gants de cuir
+鐵護手	Gantelets de fer
+草鞋	Sandales de paille
+馬靴	Bottes de cavalier
+軍靴	Bottes militaires
+平安符	Amulette protectrice
+子彈帶	Cartouchière
+望遠鏡	Jumelles
+關外狗皮帽	Chapka en fourrure
+英式托尼盔	Casque Brodie
+白氈帽	Bonnet de feutre blanc
+法式軍帽	Képi français
+八角帽	Casquette octogonale
+日式戰鬥帽	Casquette japonaise
+大盤軍帽	Casquette à visière
+纏頭布	Turban
+羊皮襖	Manteau de mouton
+貂皮大襖	Manteau de vison
+藤甲	Armure de rotin
+九二式胸甲	Plastron Type 92
+減傷 {0}%	Dégâts subis -{0}%
+生命 +{0}	Santé +{0}
+近戰 +{0}%	Mêlée +{0}%
+腳程 +{0}%	Vitesse +{0}%
+準度 +{0}%	Précision +{0}%
+換彈快 {0}%	Recharge {0}% plus rapide
+買賣（有你的 {0} 件東西）	Commercer (détient {0} de vos objets)
+大洋不夠，還差 {0}	Il manque ${0}
+減傷 {0}%　生命上限 {1}　近戰 +{2}%　腳程 +{3}%	Dégâts subis -{0}%  Santé max. {1}  Mêlée +{2}%  Vitesse +{3}%
+你好好睡了一覺，生命與體力全滿	Vous avez bien dormi. Santé et endurance au maximum
+開始	Commencer
+民國亂世	Seigneurs de la République
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}\n撿東西、上馬、搶車、交談　{6}　　搶劫路人　{7}　　喇叭　{8}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{9}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　{10}　　換彈　{11}　　金創藥　{12}\n手榴彈　{13}　　換手榴彈、反坦克手雷、地雷、炸藥包　{14}\n武器　滾輪切換，或 {15} 大刀　{16} 長槍　{17} 步槍　{18} 駁殼槍\n指揮　{19} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{20} 隨我來　{21} 衝鋒　{22} 前進　{23} 立定　　{24} 把旗插在你看著的地方　　{25} 自動拾取\n庫存　{26}　　部隊　{27}（升級、留守、夥伴）　　資料庫　{28}（任務、外交、技能、領地）　　地圖　{29}（點一下標記目的地）\n存檔 {30}　讀檔 {31}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Les débuts de la République de Chine. Les seigneurs de guerre se partagent le pays, les puissances guettent. Vous avez un cheval, un sabre et un Mauser.\n\nSe déplacer  {0} {1} {2} {3}    Courir / galoper  {4}    Sauter / frein à main  {5}\nRamasser, monter, voler une voiture, parler  {6}    Détrousser  {7}    Klaxon  {8}\nNaviguer  [F] au quai d'un village de pêcheurs, tous embarquent. Mêmes touches, [Shift] toutes voiles, [F] pour débarquer\nAttaquer  {9} : maintenir pour armer, relâcher pour frapper ; le geste de la souris donne la direction\nParer / viser  {10}    Recharger  {11}    Remède  {12}\nGrenade  {13}    Changer grenade, antichar, mine, charge  {14}\nArmes  Molette, ou {15} lame  {16} lance  {17} fusil  {18} pistolet\nCommander  {19} (1 2 3 choix de troupe ; F1 aller, F2 suivre, F3 charger, F4 avancer, F5 reculer, F6 halte, F7 retraite, F9 plateau)\nToute l'armée  {20} suivre  {21} charger  {22} avancer  {23} halte    {24} drapeau là où vous regardez    {25} ramassage auto\nInventaire  {26}    Troupes  {27}    Codex  {28} (missions, diplomatie, compétences, terres)    Carte  {29} (clic pour marquer)\nSauver {30}  Charger {31}    Menu Esc (touches, nouvelle partie, sauvegardes)\n\nLes tavernes vendent des entrepôts. Ce qui y est déposé n'est jamais perdu, mais ne se reprend que sur place.
+任務　{0}	Mission  {0}
+{0}　大洋 {1}　部隊 {2}/{3}	{0}  ${1}  Troupe {2}/{3}
+{0} 公里／時	{0} km/h
+帆船　{0} 公里／時　載員 {1} 人	Voilier  {0} km/h  À bord {1}
+金創藥 {0} [T]　{1} {2} [Q]　減傷 {3}% [E]　等級 {4}（{5}/{6}）	Rem. {0} [T]  {1} {2} [Q]  Déf. {3}% [E]  Nv. {4} ({5}/{6})
+有 {0} 點技能點可用 [I]	{0} points de compétence [I]
+裝填中…	Recharge…
+{0}轄區	Territoire : {0}
+{0}正在佔領{1}	{0} s'empare de {1}
+{0}　{1} 秒後開戰	{0}  Combat dans {1} s
+（我方）	 (les vôtres)
+城門	Porte
+右劈	Taille droite
+左劈	Taille gauche
+上劈	Par-dessus
+突刺	Estoc
+正在看　{0}　{1}	Vue sur  {0}  {1}
+精兵	Soldat d'élite
+弟兄	Soldat
+弟兄扛著你撤退	Vos hommes vous emportent
+弟兄正趕來救你	Vos hommes accourent
+昏迷中	Inconscient
+前往{0}　還有 {1} 公尺	Vers {0}  encore {1} m
+自己人 {0}　追兵 {1}　　{2}	Alliés {0}  Poursuivants {1}    {2}
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角　[Shift] 加快{0}	[Clic g./d.] changer  [Souris] regarder  [Shift] accélérer{0}
+　[空白鍵] 不等了	  [Space] ne plus attendre
+敗	VAINCU
+傳奇　{0}　{1} / {2}	Légende  {0}  {1} / {2}
+{0}・{1}　{2} 人	{0} · {1}  {2}
+俠	★
+商	$
+馬	H
+警	P
+官	C
+長	V
+酒	T
+友	F
+船	B
+騎	H
+戰	×
+北	N
+任務	Mission
+目的地	But
+{0}　{1} 公尺	{0}  {1} m
+交戰	Combat
+點一下標記目的地　兩指縮放　拖曳移動　藍字漁村可以上船出海	Touchez pour marquer  Pincez : zoom  Glissez  Embarquement aux villages en bleu
+點一下標記目的地　滾輪縮放　拖曳移動　右鍵清除　藍字漁村可以上船出海　[I] 資料庫　[M] 關閉	Clic : marquer  Molette : zoom  Glisser  Clic droit : effacer  Bleu : ports  [I] Codex  [M] Fermer
+各地戰報	Nouvelles du front
+進攻、宣戰、和解、投降	Attaque, guerre, paix
+前往最近的雜貨鋪	Magasin le plus proche
+前往最近的酒館	Taverne la plus proche
+前往最近的村莊	Village le plus proche
+前往最近的漁村（出海）	Port le plus proche
+前往{0}	Aller : {0}
+清除標記	Effacer le repère
+你的馬倒下了！	Votre cheval est tombé !
+馬鞍袋裡的東西散落一地	Le contenu de la sacoche s'est répandu
+新兵	Recrue
+班長	Caporal
+排長	Chef de section
+連長	Capitaine
+營長	Chef de bataillon
+戰功卓著，升任{0}！	Pour vos mérites, promu : {0} !
+軍功賞金 {0} 大洋	Prime de mérite ${0}
+入伍當兵（日餉 30，殺敵有賞）	S'engager ($30 par jour, prime par ennemi)
+隨軍出征（150 大洋）	Partir en campagne ($150)
+眼下沒有可打的敵人	Aucun ennemi à combattre pour l'instant
+隨軍攻下{0}	Prenez {0} avec l'armée
+大軍開拔，目標{0}！	L'armée se met en marche ! Objectif : {0} !
+茶葉	Thé
+絲綢	Soie
+桐油	Huile d'abrasin
+行情　{0}	Cours  {0}
+加入商隊當護衛（100 大洋）	Escorter une caravane ($100)
+護送商隊到{0}	Escortez la caravane jusqu'à {0}
+商隊東家	Maître de caravane
+商隊夥計	Aide de caravane
+商隊出發前往{0}，跟緊並保護他們	La caravane part pour {0}. Restez près et protégez-la
+出征部隊全軍覆沒，任務失敗	L'expédition est anéantie. Mission échouée
+商隊東家遇害，任務失敗	Le maître de caravane est mort. Mission échouée
+土匪埋伏！保護商隊！	Embuscade ! Protégez la caravane !
+你沒跟上商隊，拿不到酬勞	Vous avez perdu la caravane. Pas de paie
+前方有土匪攔路！	Des bandits barrent la route !
+行腳商人	Marchand ambulant
+路旁有位行腳商人	Un marchand se tient au bord du chemin
+前進	Avancer
+後退	Reculer
+向左	Gauche
+向右	Droite
+疾跑、疾馳	Courir / galoper
+跳躍、手煞車	Sauter / frein à main
+攻擊、開火	Attaquer / tirer
+格擋、瞄準	Parer / viser
+換彈	Recharger
+金創藥	Remède
+投手榴彈	Lancer une grenade
+換一種手榴彈	Changer de grenade
+武器一　刀	Arme 1  Lame
+武器二　長兵器	Arme 2  Lance
+武器三　長槍械	Arme 3  Fusil
+武器四　手槍	Arme 4  Pistolet
+互動、上馬、上車	Interagir, monter
+搶劫路人	Détrousser
+喇叭	Klaxon
+自動拾取開關	Ramassage auto
+庫存	Inventaire
+部隊	Troupe
+資料庫	Codex
+地圖	Carte
+領地	Terres
+打開指揮	Commandement
+全軍隨我來	Tous : suivez-moi
+全軍衝鋒	Tous : chargez
+全軍前進	Tous : avancez
+全軍立定	Tous : halte
+插旗	Planter le drapeau
+快速存檔	Sauvegarde rapide
+快速讀檔	Chargement rapide
+右 Shift	Maj droite
+右 Ctrl	Ctrl droit
+右 Alt	Alt droit
+空白鍵	Space
+左鍵	Clic gauche
+右鍵	Clic droit
+滑鼠中鍵	Clic milieu
+滑鼠側鍵一	Souris 4
+滑鼠側鍵二	Souris 5
+上鍵	↑
+下鍵	↓
+左方向鍵	←
+右方向鍵	→
+數字盤 	Num
+　（已改）	  (modifié)
+全部恢復原本的按鍵	Rétablir toutes les touches
+按鍵恢復原狀	Touches rétablies
+自訂按鍵	Touches
+點一個功能，再按下你想用的鍵或滑鼠鍵。\n那個鍵已經有別的功能時，兩個會互換。滾輪固定是換武器。	Choisissez une action puis appuyez sur la touche voulue.\nSi elle est prise, les deux s'échangent. La molette change toujours d'arme.
+「{0}」要用哪個鍵？\n\n現在是　{1}\n請按下新的鍵，按 Esc 取消。	Quelle touche pour « {0} » ?\n\nActuelle :  {1}\nAppuyez sur la nouvelle touche, Esc pour annuler.
+{0}　改成　{1}	{0}  →  {1}
+・危險	, dangereux
+任務：送密信到{0}（{1}，約 {2} 公尺，{3} 大洋）	Mission : lettre secrète pour {0} ({1}, environ {2} m, ${3})
+把密信送到{0}（{1} 大洋）	Livrez la lettre secrète à {0} (${1})
+兩次直奉戰爭的對手，後來又聯手對付馮玉祥	Rivaux lors de deux guerres, puis alliés contre Feng Yuxiang
+直皖戰爭中吳佩孚擊敗段祺瑞	Wu Peifu vainquit Duan Qirui lors de la guerre Zhili-Anhui
+馮玉祥原是直系，發動北京政變倒戈	Feng Yuxiang était de Zhili avant son coup d'État de Pékin
+孫傳芳出身直系	Sun Chuanfang est issu de la clique du Zhili
+北伐軍在汀泗橋、賀勝橋擊敗吳佩孚	L'expédition du Nord battit Wu Peifu aux ponts de Tingsi et Hesheng
+趙恆惕依附吳佩孚	Zhao Hengti s'appuyait sur Wu Peifu
+張宗昌是張作霖的部將	Zhang Zongchang était un général de Zhang Zuolin
+先打過仗，後來一起組成安國軍	D'abord ennemis, puis unis dans l'Armée de pacification
+先合作推翻直系，隨即翻臉開戰	Renversèrent ensemble le Zhili, puis se firent aussitôt la guerre
+晉奉戰爭的對手	Adversaires de la guerre Shanxi-Fengtian
+反直三角同盟	La triple alliance contre le Zhili
+靠日本撐腰，又處處提防	Soutenu par le Japon, mais toujours méfiant
+西原借款：向日本借錢擴軍	Emprunts Nishihara : l'argent du Japon pour l'armée
+時戰時和，後來聯手反蔣	Tantôt en guerre, tantôt en paix, puis unis contre Chiang
+閻錫山響應北伐，後來在中原大戰翻臉	Yan Xishan soutint l'expédition du Nord puis rompit aux Plaines centrales
+馮玉祥與蔣中正結拜，後來在中原大戰翻臉	Feng Yuxiang et Chiang Kai-shek, frères jurés, puis ennemis
+馬家軍一度歸附西北軍	Les Ma servirent un temps l'Armée du Nord-Ouest
+李宗仁與蔣中正結拜，後來爆發蔣桂戰爭	Li Zongren et Chiang Kai-shek, frères jurés, puis en guerre
+滇桂戰爭：唐繼堯進攻廣西失敗	Guerre Yunnan-Guangxi : l'invasion ratée de Tang Jiyao
+兩廣聯手反蔣	Guangdong et Guangxi unis contre Chiang
+陳濟棠名義上聽南京號令，後來反蔣	Chen Jitang n'obéissait à Nankin que de nom, puis s'opposa
+龍潭之戰，孫傳芳敗給北伐軍	Bataille de Longtan : défaite de Sun Chuanfang
+先爭奪江蘇，後來同屬安國軍	Se disputèrent le Jiangsu, puis servirent la même armée
+北伐軍攻入山東，張宗昌敗走	L'expédition du Nord entra au Shandong ; Zhang Zongchang s'enfuit
+滇軍長年插手貴州，周西成死於滇黔之戰	Le Yunnan s'ingéra longtemps au Guizhou ; Zhou Xicheng y mourut
+劉湘易幟，接受國民政府番號	Liu Xiang changea de drapeau et rallia les nationalistes
+第一次國共合作破裂後兵戎相見	En guerre après la rupture du premier front uni
+湘軍多次圍攻井岡山	Les Hunanais assiégèrent souvent le Jinggangshan
+粵軍參與圍攻江西	Les Cantonais prirent part à l'encerclement du Jiangxi
+濟南慘案後兩國關係惡化	Relations dégradées après l'incident de Jinan
+主張抗日	Appelaient à résister au Japon
+吳佩孚的得力部將，後來不聽調度	Habile général de Wu Peifu, qui cessa ensuite d'obéir
+一直跟著吳佩孚的老部下	Un ancien, toujours fidèle à Wu Peifu
+起兵反奉，要張作霖下野，兵敗身亡	Se souleva contre Zhang Zuolin ; vaincu et tué
+張作霖的首席智囊	Principal conseiller de Zhang Zuolin
+段祺瑞最信任的心腹「小徐」	« Petit Xu », l'homme de confiance de Duan Qirui
+皖系在安徽的支柱	Le pilier de la clique dans l'Anhui
+人稱「李白」，一輩子的搭檔	« Li-Bai », partenaires pour la vie
+三人並稱新桂系三巨頭	Les trois chefs de la nouvelle clique du Guangxi
+發動二六政變，逼唐繼堯下台	Renversa Tang Jiyao par le coup du 6 février
+和龍雲一起逼宮，後來兩人又開戰	Participa au coup de Long Yun, puis le combattit
+晉軍宿將	Général vétéran du Shanxi
+守涿州三個月，一戰成名	Tint Zhuozhou trois mois et devint célèbre
+西北軍元老，馮玉祥最信任的人	Doyen de l'Armée du Nord-Ouest, proche de Feng Yuxiang
+把溥儀請出紫禁城的人	L'homme qui fit sortir Puyi de la Cité interdite
+同為川軍，彼此打了好幾年	Tous deux du Sichuan, en guerre des années durant
+劉湘的堂叔，年紀反而比他小，叔侄爭川	Oncle de Liu Xiang, pourtant plus jeune ; rivaux pour le Sichuan
+後來投向南京，迫使陳濟棠下台	Passa à Nankin et força Chen Jitang à partir
+陳濟棠手下的軍長	Commandant de corps de Chen Jitang
+結拜弟兄，一起打天下	Frères jurés qui combattirent ensemble
+渤海艦隊司令，後來被張宗昌的人殺害	Chef de la flotte du Bohai, tué par les hommes de Zhang Zongchang
+孫傳芳的主力，鎮守江西	Force principale de Sun Chuanfang, au Jiangxi
+鎮守福建	Tient le Fujian
+逼走趙恆惕，投向北伐軍	Chassa Zhao Hengti et rallia l'expédition du Nord
+擁護趙恆惕，和唐生智開戰	Soutint Zhao Hengti contre Tang Shengzhi
+後來主持貴州	Gouverna ensuite le Guizhou
+周西成的表弟，接他的位子	Cousin et successeur de Zhou Xicheng
+馬麒的兒子，後來人稱「西北王」	Fils de Ma Qi, futur « roi du Nord-Ouest »
+同屬馬家，主要在寧夏帶兵	Aussi du clan Ma, surtout au Ningxia
+楊增新死後接掌新疆	Prit le Xinjiang à la mort de Yang Zengxin
+發動七七政變刺殺楊增新	Fit tuer Yang Zengxin lors du coup du 7 juillet
+黃埔軍校的總教官	Instructeur en chef de l'académie de Whampoa
+蔣中正手下的名將	Célèbre général de Chiang Kai-shek
+在井岡山會師的戰友	Camarades depuis la jonction du Jinggangshan
+兩把菜刀鬧革命，南昌起義的戰友	Fit la révolution avec deux couperets ; camarade de Nanchang
+虛構人物	Personnage fictif
+大帥	Maréchal
+督軍	Gouverneur militaire
+總司令	Commandant en chef
+聯帥	Maréchal des alliés
+省長	Gouverneur
+鎮守使	Commissaire à la défense
+司令官	Commandant
+各國好感	Relations
+各國關係圖	Factions
+人物關係圖	Personnages
+兵種升級圖	Troupes
+仇恨	Haine
+敵視	Hostile
+普通	Neutre
+友善	Amicale
+信任	Confiance
+至交	Dévouée
+世界知識	Savoir du monde
+綠色是友好，紅色是敵視。到 {0}（金線）可以投靠他們當領主。點一列可以宣戰、和解或投靠。	Vert : amical, rouge : hostile. À {0} (ligne dorée), vous pouvez devenir vassal. Cliquez une ligne : guerre, paix ou service.
+{0}　據點 {1}	{0}  Sites {1}
+已覆滅	Détruite
+你的主公	Votre suzerain
+你在此從軍	Vous servez ici
+交戰中	En guerre
+可以投靠	Ralliement possible
+和平	Paix
+沒有	Aucun
+首領	Chef
+（已覆滅）	 (détruite)
+據點	Sites
+{0} 座城與關隘	{0} villes et passes
+友好	Amis
+友好、合作	Amis et alliés
+你效力的一派	Votre camp
+為他們效力	Entrer à leur service
+對你的好感	Opinion de vous
+軍隊特色	Trait de l'armée
+效力	Servir
+點一個徽章，看它和誰打仗、和誰友好。戰局會隨時間改變。	Cliquez un emblème pour voir ses guerres et ses amis. La situation évolue.
+你	Vous
+和你的夥伴	Et vos compagnons
+鎮守{0}	Garde {0}
+跟著你	Avec vous
+失散，可免費找回	Égaré ; se retrouve gratuitement
+還沒加入	Pas encore recruté
+{0}首領{1}	Chef de {0} : {1}
+將領・{0}	Général · {0}
+傳奇高手・虛構	Légende · fiction
+已被你打倒	Vaincu par vous
+在{0}一帶，不聽任何人號令	Rôde près de {0}, n'obéit à personne
+和其他首領的恩怨	Passé avec les autres chefs
+地處偏遠，和各派往來不多。	Isolés, peu de liens avec les autres cliques.
+點一個人看他的部下和恩怨；依史實簡化	Cliquez une personne : officiers et querelles ; histoire simplifiée
+最高練到這裡	Rang maximal
+戰力 {0}	Puissance {0}
+你有 {0} 名	Vous en avez {0}
+經驗 {0}	EXP {0}
+{0} 大洋	${0}
+這一派的特色（中線是普通水準）	Traits de la faction (ligne centrale = moyenne)
+體力	Santé
+傷害	Dégâts
+防禦	Défense
+腳程	Vitesse
+準度	Précision
+近戰	Mêlée
+便宜	Bas coût
+愛用武器　{0}	Arme favorite  {0}
+士兵殺敵得到經驗，經驗夠了再花大洋升級（按 P）。\n\n精兵要到村莊招募，步兵和騎兵在城裡找將領。{0}	Les soldats gagnent de l'EXP au combat ; payez ensuite pour les promouvoir ([P]).\n\nL'élite se recrute aux villages ; infanterie et cavalerie auprès des officiers en ville.{0}
+\n\n日軍要好感 40 以上才招得到。	\n\nLes Japonais exigent une relation de 40 ou plus.
+\n\n土匪不會讓你招募。	\n\nLes bandits ne se recrutent pas.
+直系	Clique du Zhili
+奉系	Clique du Fengtian
+皖系	Clique de l'Anhui
+桂系	Clique du Guangxi
+滇系	Clique du Yunnan
+晉系	Clique du Shanxi
+西北軍	Armée du Nord-Ouest
+川軍	Armée du Sichuan
+粵系	Clique du Guangdong
+魯軍	Armée du Shandong
+東南聯軍	Alliance du Sud-Est
+湘軍	Armée du Hunan
+黔軍	Armée du Guizhou
+馬家軍	Clique Ma
+新疆軍	Armée du Xinjiang
+國民革命軍	Armée nationale révolutionnaire
+共軍	Armée communiste
+日軍	Armée japonaise
+土匪	Bandits
+百姓	Civils
+巡警	Police
+大帥吳佩孚	Maréchal Wu Peifu
+靳雲鶚	Jin Yun'e
+田維勤	Tian Weiqin
+莫問	Mo Wen
+「我直系的大刀隊，天下誰人不知？」	« Qui ne connaît pas les sabreurs du Zhili ? »
+大帥張作霖	Maréchal Zhang Zuolin
+郭松齡	Guo Songling
+楊宇霆	Yang Yuting
+關山月	Guan Shanyue
+「關外的鐵騎，價錢公道。」	« Des cavaliers de fer d'au-delà de la Passe, à juste prix. »
+督軍段祺瑞	Gouverneur Duan Qirui
+徐樹錚	Xu Shuzheng
+倪嗣沖	Ni Sichong
+燕七娘	Yan Qiniang
+「武力統一，才是正途。」	« L'unité par la force, voilà la bonne voie. »
+督軍李宗仁	Gouverneur Li Zongren
+白崇禧	Bai Chongxi
+黃紹竑	Huang Shaohong
+趙無極	Zhao Wuji
+「桂軍能打山地仗，吃得了苦。」	« Ceux du Guangxi se battent en montagne et endurent tout. »
+督軍唐繼堯	Gouverneur Tang Jiyao
+龍雲	Long Yun
+胡若愚	Hu Ruoyu
+花想容	Hua Xiangrong
+「天高皇帝遠，滇軍自有規矩。」	« Le ciel est haut, l'empereur est loin. Le Yunnan a ses règles. »
+督軍閻錫山	Gouverneur Yan Xishan
+商震	Shang Zhen
+傅作義	Fu Zuoyi
+老鐵頭	Vieux Tête-de-fer
+「保境安民，把帳算清楚最要緊。」	« Garder la frontière, la paix, et des comptes bien tenus. »
+總司令馮玉祥	Commandant en chef Feng Yuxiang
+張之江	Zhang Zhijiang
+鹿鍾麟	Lu Zhonglin
+仇九	Qiu Jiu
+「風沙裡長大的漢子，不怕死。」	« Qui a grandi dans les tempêtes de sable ne craint pas la mort. »
+督軍劉湘	Gouverneur Liu Xiang
+楊森	Yang Sen
+劉文輝	Liu Wenhui
+柳無聲	Liu Wusheng
+「出川容易入川難，來了就喝茶。」	« Sortir du Sichuan est aisé, y entrer non. Puisque vous voilà, un thé ? »
+督軍陳濟棠	Gouverneur Chen Jitang
+余漢謀	Yu Hanmou
+李揚敬	Li Yangjing
+沈驚鴻	Shen Jinghong
+「粵軍背靠大海，有的是洋槍。」	« Adossés à la mer, nous ne manquons pas de fusils étrangers. »
+督軍張宗昌	Gouverneur Zhang Zongchang
+褚玉璞	Chu Yupu
+畢庶澄	Bi Shucheng
+魯大錘	Lu « Gros Marteau »
+「俺山東的弟兄，一個頂仨！」	« Un gars du Shandong en vaut trois ! »
+聯帥孫傳芳	Maréchal Sun Chuanfang
+盧香亭	Lu Xiangting
+周蔭人	Zhou Yinren
+顧斜陽	Gu Xieyang
+「東南富庶之地，豈容他人染指。」	« Le riche Sud-Est n'est pas à prendre. »
+省長趙恆惕	Gouverneur Zhao Hengti
+唐生智	Tang Shengzhi
+葉開鑫	Ye Kaixin
+楚狂生	Chu Kuangsheng
+「無湘不成軍，這話不是白說的。」	« Pas d'armée sans Hunanais. Ce n'est pas un vain mot. »
+省長周西成	Gouverneur Zhou Xicheng
+王家烈	Wang Jialie
+毛光翔	Mao Guangxiang
+藍蝶衣	Lan Dieyi
+「天無三日晴，路也難走，坐下歇歇。」	« Jamais trois jours de beau, et de mauvais chemins. Asseyez-vous donc. »
+鎮守使馬麒	Commissaire Ma Qi
+馬步芳	Ma Bufang
+馬鴻賓	Ma Hongbin
+沙中客	L'Hôte des sables
+「好馬好刀，在咱們這兒才值錢。」	« Bons chevaux et bonnes lames, voilà ce qui compte ici. »
+督軍楊增新	Gouverneur Yang Zengxin
+金樹仁	Jin Shuren
+樊耀南	Fan Yaonan
+白駝叟	Le Vieux au chameau blanc
+「關內打得再凶，也別把火燒到天山來。」	« Battez-vous tant que vous voulez, mais gardez le feu loin du Tianshan. »
+總司令蔣中正	Commandant en chef Chiang Kai-shek
+何應欽	He Yingqin
+薛岳	Xue Yue
+司徒烈	Situ Lie
+「統一未竟，正需要人才。」	« L'unification reste à faire. Il nous faut des talents. »
+總司令朱德	Commandant en chef Zhu De
+彭德懷	Peng Dehuai
+賀龍	He Long
+陸離	Lu Li
+「打土豪、分田地，窮人的隊伍歡迎你。」	« À bas les tyrans locaux, la terre au peuple. L'armée des pauvres vous accueille. »
+司令官黑川	Commandant Kurokawa
+藤原	Fujiwara
+西村	Nishimura
+無明	Mumyo
+已到達標記地點	Vous avez atteint le repère
+部下	Votre homme
+玩家	Joueur
+士兵	Soldat
+關	non
+比武不能開槍	Pas de tir pendant un duel
+橫隊	Ligne
+密集	Serrée
+散開	Dispersée
+撤退	Retraite
+全軍	Tous
+就位	Ici
+隨我來	Suivre
+立定	Halte
+走前面	Devant
+棋盤	Plateau
+旗	Là
+隨	Fol
+衝	Chg
+進	Fwd
+退	Back
+停	Halt
+撤	Ret
+前	Lead
+盤	Map
+沒有人	personne
+[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起	[1][2][3] troupe  [4] tous  [V] formation  [Molette] largeur  [Clic gauche] placer  [Esc] fermer
+{0} 人　{1} 公尺	{0} hommes  {1} m
+老兵	Vétéran
+精銳	Élite
+王牌	As
+黑衣傘騎	Garde au Parapluie noir
+有弟兄練出本事了，按 P 打開部隊幫他升級	Certains hommes peuvent être promus. Appuyez sur [P]
+{0} 名{1}升為{2}，戰力 {3} → {4}	{0} × {1} promus {2}, puissance {3} → {4}
+經驗還不夠，讓他們多殺幾個敵人	Pas assez d'expérience. Faites-les combattre
+要走進村莊才能把部隊留下	Il faut être dans un village pour laisser des troupes
+{0}是敵方的村莊，不能把部隊留在這裡	{0} est un village ennemi. Impossible d'y laisser des troupes
+{0}最多駐守 {1} 人	{0} accueille {1} hommes au plus
+{0} 名{1}留在{2}當守軍	{0} × {1} restent en garnison à {2}
+要到部隊駐守的村莊才能領回	Il faut être dans ce village pour les reprendre
+隊伍已滿，提升統帥技能可以帶更多人	Troupe au complet. Augmentez Commandement
+{0} 名{1}歸隊	{0} × {1} de retour
+一名{0}領了路費回鄉	Rentre chez lui avec un pécule : {0}
+生命	Santé
+攻擊	Attaque
+槍法	Tir
+統帥	Commandement
+生命上限 +20	Santé max. +20
+傷害 +7%	Dégâts +7%
+準度 +6%	Précision +6%
+多帶 2 名士兵	2 soldats de plus
+{0}升到 {1} 級！按 P 幫他分配技能點	{0} passe niveau {1} ! [P] pour répartir les points
+減傷 {0}%　生命 {1}/{2}　傷害 ×{3}　近戰 +{4}%　腳程 +{5}%　準度 +{6}%	Protection {0}%  Santé {1}/{2}  Dégâts ×{3}  Mêlée +{4}%  Vitesse +{5}%  Précision +{6}%
+換裝備與武器	Changer équipement et arme
+已滿	max.
+加一點：{0}	1 point : {0}
+{0}已經練滿了	{0} est déjà au maximum
+{0}沒有技能點，讓他多殺敵	{0} n'a pas de points. Faites-le combattre
+{0}\n等級 {1}　　經驗 {2}/{3}　　可用技能點 {4}\n武器　{5}\n{6}	{0}\nNiveau {1}    EXP {2}/{3}    Points {4}\nArme  {5}\n{6}
+物品庫改為各地獨立，你原本的庫存都在{0}	Chaque lieu a désormais son entrepôt. L'ancien stock est à {0}
+人數 {0}/{1}　　大洋 {2}　　每日軍餉 {3}	Hommes {0}/{1}    Argent ${2}    Solde par jour ${3}
+跟著你的人	Avec vous
+{0}・{1}　等級 {2}	{0} · {1}  Niveau {2}
+{0} 點技能點可用	{0} points libres
+帶兵 {0} 人	Mène {0} hommes
+{0}　鎮守{1}	{0}  garde {1}
+手下 {0} 人	{0} hommes sous ses ordres
+{0}　× {1}　戰力 {2}	{0}  × {1}  puissance {2}
+{0} 人可升級	{0} à promouvoir
+已是最高階	Rang maximal
+平均經驗 {0}/{1}	EXP moyenne {0}/{1}
+還沒有部下。去村莊招兵，或到酒館找夥伴。	Aucun homme. Recrutez aux villages ou cherchez des compagnons en taverne.
+{0}的守軍　{1}/{2}	Garnison de {0}  {1}/{2}
+留守各地的部隊	Garnisons ailleurs
+這是敵方的村莊，不能把部隊留在這裡。	Village ennemi. Impossible d'y laisser des troupes.
+這裡還沒有你的守軍。選左邊的部隊，再按「留守」。	Pas de garnison ici. Choisissez à gauche puis « Laisser ».
+{0}　{1} 人	{0}  {1} hommes
+走進友軍或中立的村莊，就能把部隊留下當守軍。\n要領回，也得回到那一座村莊。	Dans un village ami ou neutre, vous pouvez laisser une garnison.\nPour la reprendre, revenez-y.
+點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉	Cliquez les soldats : promouvoir, laisser, renvoyer ; les compagnons : compétences, équipement.  [P] Fermer
+帶走一人	En prendre un
+全部帶走	Tous les prendre
+升級一人　{0} 大洋	En promouvoir un  ${0}
+能升的全升	Promouvoir tous
+留守一人	En laisser un
+全部留守	Tous les laisser
+解散一人	En renvoyer un
+自己	Vous
+你被打趴了	Vous êtes à terre
+還沒有{0}，可以向商人買，或從敵人身上撿	Pas encore de {0}. Achetez-en ou prenez-en aux ennemis
+搶車	Vol de véhicule
+[F] 登陸	[F] Débarquer
+可以靠岸了，先慢下來	Accostage possible, ralentissez
+全隊上岸，船會停在這裡等你	Tous à terre. Le bateau attend ici
+[F] 下車	[F] Descendre
+[F] 撿起 {0}	[F] Ramasser {0}
+[F] 下馬	[F] Descendre de cheval
+[F] 與「{0}」交談	[F] Parler à {0}
+[F] 上馬	[F] Monter à cheval
+[F] 騎上無主的馬	[F] Monter le cheval sans maître
+[F] 搶走被牽著的馬	[F] Voler le cheval mené
+[F] 牽走這匹馬	[F] Emmener ce cheval
+日軍的戰車，只有日軍開得走	Char japonais. Seuls les Japonais le conduisent
+這是日軍的戰車，你開不走	C'est un char japonais. Vous ne pouvez pas le conduire
+[F] 進入戰車	[F] Monter dans le char
+[F] 搶車	[F] Voler la voiture
+[F] 開走卡車	[F] Prendre le camion
+[F] 上車	[F] Monter
+[F] 開砲	[F] Tirer au canon
+正在裝填……	Chargement…
+[F] 上船出海（全隊 {0} 人一起）	[F] Prendre la mer (les {0})
+[F] 上船出海	[F] Prendre la mer
+剛被搶過，身上沒錢了	Déjà détroussé. Il n'a plus rien
+[G] 搶劫路人	[G] Détrousser
+從城牆上摔了下來……	Vous êtes tombé du rempart…
+沒有子彈了，去城裡的雜貨鋪補給	Plus de munitions. Ravitaillez-vous en magasin
+沒有金創藥了	Plus de remède
+使用金創藥，恢復 60 點體力	Remède utilisé : +60 santé
+滾地雷	Mine-qui-roule
+座山虎	Tigre-du-mont
+獨眼龍	Dragon borgne
+鐵算盤	Boulier de fer
+過山風	Vent-des-monts
+一枝花	Fleur solitaire
+緝拿大盜：打倒躲在野外的匪首	Prime : abattre un chef bandit caché dans la nature
+營救人質：打退綁匪，把人帶回來	Otages : chasser les ravisseurs et les ramener
+偵察敵情：摸近據點看清楚，再回報	Éclaireur : approcher un bastion, observer, faire rapport
+採買：弄五箱貨物送來	Approvisionnement : apporter cinq caisses
+賽馬：騎馬在時限內跑完全程	Course à cheval : finir dans les temps
+比武：只用刀槍，和高手單挑	Duel : armes blanches seulement, contre un maître
+守夜：擋下三波土匪	Garde de nuit : repousser trois vagues
+尋馬：把走失的馬騎回來	Cheval perdu : le ramener
+　{0} 大洋	  ${0}
+　報酬是市價的兩倍多	  payé plus du double du marché
+{0}今天的差事	{0} : travaux du jour
+每天換三件，各地都不一樣。	Trois nouveaux par jour, différents partout.
+匪首「{0}」	Chef bandit « {0} »
+緝拿{0}	Abattez {0}
+打退綁匪，救出三名人質	Chassez les ravisseurs et libérez les trois otages
+摸近{0}，待十秒看清楚佈防	Approchez {0} et observez ses défenses dix secondes
+弄五箱{0}送到{1}（{2} 大洋）	Apportez cinq caisses de {0} à {1} (${2})
+騎馬到起點就開始計時，一共 {0} 站	Allez au départ à cheval, le chrono démarre ; {0} étapes
+練家子	Combattant
+和練家子單挑，只能用刀槍棍棒	Duel contre le combattant, armes blanches seulement
+找到走失的馬，騎回{0}	Retrouvez le cheval et ramenez-le à {0}
+接下差事：{0}	Travail accepté : {0}
+擋下土匪：第 {0}/3 波	Repoussez les bandits : vague {0}/3
+第 {0} 波土匪來了！	Vague de bandits n° {0} !
+人質都沒了	Tous les otages sont perdus
+把 {0} 名人質帶回{1}	Ramenez {0} otages à {1}
+人質得救了，帶他們回去	Otages libérés. Ramenez-les
+看清楚了，回{0}報告	Faites votre rapport à {0}
+佈防都記下了，回去報告	Défenses notées. Rentrez faire rapport
+觀察{0}的佈防：還要 {1} 秒	Observation de {0} : {1} s
+時間到，沒跑完	Temps écoulé
+賽馬：第 {0}/{1} 站　剩 {2} 秒	Course : {0}/{1}  reste {2} s
+開跑！	Partez !
+你離開了擂台	Vous avez quitté l'arène
+你丟下村子跑了	Vous avez abandonné le village
+馬死了	Le cheval est mort
+{0}，差事失敗	{0}. Échec du travail
+「好身手，我認輸！」	« Beau talent, je m'incline ! »
+通緝已撤銷	Vous n'êtes plus recherché
+離開{0}，先前的恩怨一筆勾銷	Vous quittez {0}. Les vieux comptes sont soldés
+路邊茶棚	Maison de thé
+你就是這裡的法律	Ici, la loi, c'est vous
+無法無天	Sans loi
+嚴禁傷人、搶劫	Ni violence ni vol
+夜間 22 時至 5 時宵禁	Couvre-feu de 22 h à 5 h
+聚落內不得疾馳	Pas de galop en agglomération
+聚落內不得亮出槍械	Pas d'armes visibles en agglomération
+{0}！{1}民心下降	{0} ! Le moral baisse à {1}
+{0}……沒有人看見	{0}… personne n'a rien vu
+{0}！{1}轄區通緝等級 {2}	{0} ! Recherche niveau {2}, terres de {1}
+這個人剛被搶過，身上一塊錢都沒有了	Déjà détroussé. Plus un sou
+搶得 {0} 塊大洋	Vous volez ${0}
+你搶錯人了！「{0}」出手了！	Mauvaise cible ! {0} riposte !
+搶劫	Vol
+進入{0}轄區（{1}・{2}）	Vous entrez sur les terres de {0} ({1}, {2})
+法令：{0}	Lois : {0}
+違反宵禁	Violation du couvre-feu
+聚落內疾馳	Galop en agglomération
+公然持槍	Port d'arme visible
+巡警勸告：{0}，請遵守本地法令	Avertissement : {0}. Respectez les lois locales
+你甩掉了追捕，他們已經忘記你了	Vous les avez semés. On vous a oublié
+敵人	L'ennemi
+你被俘了	CAPTURÉ
+・你的 {0} 件武器裝備流落到{1}的雜貨鋪，可以花錢贖回\n	• Vos {0} armes et objets ont fini au magasin de {1}. Vous pouvez les racheter\n
+{0}把你關了一夜。\n\n・{1} 塊大洋被沒收\n{2}・{3} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n{4}	{0} vous a gardé une nuit.\n\n• ${1} confisqués\n{2}• Vos {3} soldats se sont dispersés\n• Vous n'êtes plus recherché (sauf où vous avez déclaré la guerre)\n• Vos compagnons sont éparpillés ; cherchez-les en taverne\n{4}
+・物品庫裡的 {0} 大洋與 {1} 件東西都還在，要到當地去領：{2}\n	• Vos ${0} et {1} objets en entrepôt sont saufs, à retirer sur place : {2}\n
+・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n	• Achetez un entrepôt en ville ou au village : ce qui y est reste à vous\n
+・留在村莊的 {0} 名守軍還在等你\n	• {0} hommes de garnison vous attendent aux villages\n
+・你仍保有 {0} 座據點，明日稅收會助你東山再起	• Vous tenez encore {0} bastions ; les impôts de demain vous aideront
+・你被丟在{0}外，只剩一把大刀	• On vous a jeté hors de {0} avec un simple sabre
+從頭再來	Repartir de zéro
+沈鐵山	Shen Tieshan
+力士	Colosse
+力氣最大，一刀掃倒一片；槍打不準	Le plus fort : un coup en fauche plusieurs. Piètre tireur
+前鎮遠鏢局鏢頭，鏢局被軍閥抄了。	Ancien chef d'escorte de Zhenyuan, pillée par un seigneur de guerre.
+他把兄弟情義看得比命重	Place la fraternité au-dessus de la vie
+陸青禾	Lu Qinghe
+神射手	Tireuse d'élite
+槍法最準、腳程快，但身子單薄	Meilleure tireuse, rapide mais fragile
+獵戶之女，百步之外不失手。	Fille de chasseur, ne rate jamais à cent pas.
+她一心想看到太平日子	Elle ne rêve que de jours de paix
+馬三刀	Ma « Trois Lames »
+騎將	Capitaine de cavalerie
+馬上衝殺又快又狠，也帶得動一隊人	Vif et féroce à cheval, sait aussi mener
+關外馬匪出身，馬背上長大。	Bandit à cheval du Nord, élevé en selle.
+這人只認現大洋	Ne croit qu'à l'argent sonnant
+顧文彬	Gu Wenbin
+最會帶兵，練滿能帶七十多人；自己不太能打	Meilleur meneur, plus de soixante-dix hommes ; piètre combattant
+留洋歸來的軍校生，懂戰術也懂帳本。	Cadet revenu de l'étranger, à l'aise en tactique et en comptes.
+他滿腦子救國圖存	Ne pense qu'à sauver le pays
+韋阿虎	Wei Ahu
+鐵壁	Mur de fer
+最能扛，適合守城；走得慢、傷害普通	Le plus robuste, idéal en défense ; lent, dégâts moyens
+桂軍老兵，全連只剩他一個。	Vétéran du Guangxi, dernier de sa compagnie.
+他敬重不丟下弟兄的人	Respecte ceux qui n'abandonnent personne
+白老九	Bai « le Neuvième »
+快槍手	Tireur rapide
+出手快、裝彈快、傷害高，但不耐打也不會帶兵	Tire et recharge vite, frappe fort ; fragile, mauvais chef
+江湖老千，消息靈通，槍法也快。	Filou errant, bien informé et prompt à la gâchette.
+先看錢，再談別的	L'argent d'abord, le reste après
+「南來北往的好漢都在我這兒歇腳。打聽消息？先來一壺。」\n	« Les braves du nord et du sud font halte chez moi. Des nouvelles ? D'abord un pichet. »\n
+\n・{0}就坐在那邊	\n• {0} est assis juste là
+打聽夥伴下落	Demander des compagnons
+你的夥伴都在身邊	Tous vos compagnons sont avec vous
+{0}在{1}	{0} est à {1}
+打聽江湖傳奇	Demander des légendes
+江湖上已無敵手	Il ne reste aucun rival
+。此人一槍炸倒一片，沒有一百多人別去惹他	. Un tir fauche un groupe ; n'y allez pas sans cent hommes
+聽說「{0}」隱居在{1}的{2}，身上有{3}	On dit que {0} se cache au {2} de {1} et porte : {3}
+睡覺 8 小時（生命、體力全滿）	Dormir 8 heures (santé et endurance pleines)
+招募散兵（普通）	Engager un soldat isolé (commun)
+「大人！總算又見到你了。上回一醒來就在這裡，弟兄都散了。」\n\n老夥伴歸隊不用花錢，裝備也都還在他身上。	« Chef ! Enfin. Je me suis réveillé ici, tous étaient partis. »\n\nLes anciens compagnons reviennent gratis, avec leur équipement.
+歸隊吧	Reviens avec moi
+{0}歸隊了！	{0} est de retour !
+再等等	Attends encore
+「聽說過你。找我有什麼事？」	« J'ai entendu parler de vous. Que voulez-vous ? »
+隊伍已滿	Votre troupe est complète
+「……這話說到我心坎裡了。」	« … Voilà qui me touche. »
+「話是好聽，可我也得吃飯。」	« Belles paroles, mais il faut bien manger. »
+\n\n他願意追隨你，不收分文。	\n\nVous suivra gratuitement.
+\n\n安家費：{0} 大洋（你有 {1}）	\n\nPrime d'arrivée : ${0} (vous avez ${1})
+歡迎入隊	Bienvenue
+付 {0} 大洋	Payer ${0}
+{0}加入了隊伍！	{0} rejoint votre troupe !
+再考慮	Réfléchir
+{0}\n特長：{1}\n{2}\n\n你打算怎麼說服他？	{0}\nAtout : {1}\n{2}\n\nComment convaincre ?
+講義氣：「我絕不丟下任何一個弟兄。」	Loyauté : « Je n'abandonne jamais un frère. »
+談志向：「跟我一起結束這亂世。」	Idéal : « Mettons fin ensemble à ce chaos. »
+談銀錢：「跟著我，大洋少不了你的。」	Argent : « Avec moi, l'argent ne manquera pas. »
+輕稅	Impôt léger
+常稅	Impôt normal
+重稅	Impôt lourd
+世界領導者	Maître du monde
+一方霸主	Suzerain
+新軍閥	Nouveau seigneur de guerre
+領主	Seigneur
+{0}領主	Seigneur de {0}
+{0}軍官	Officier de {0}
+義軍首領	Chef de milice
+江湖遊俠	Chevalier errant
+{0}　稅收與貿易 +{1}　軍餉 -{2}	{0}  Impôts et commerce +{1}  Soldes -{2}
+{0}民怨沸騰，爆發民變！	Révolte populaire à {0} !
+發不出軍餉，有人離隊了	Solde impayée : certains sont partis
+稅率與徵稅	Impôts et levées
+對外貿易	Commerce extérieur
+防禦工事（地刺、地雷、兵營、反坦克砲）	Fortifications (pieux, mines, caserne, antichar)
+進攻與外交	Guerre et diplomatie
+離開{0}，自立門戶	Quitter {0}, devenir indépendant
+調集大軍攻城　300 大洋	Lever une armée pour un siège  $300
+回府睡覺 8 小時（生命、體力全滿）	Dormir chez soi 8 heures (repos complet)
+天下大勢：世界爭霸	Affaires mondiales : à la conquête du monde
+地位：{0}	Rang : {0}
+　封地 {0}（稅收六成歸你）	  Fiefs {0} (60 % des impôts pour vous)
+據點 {0}　部隊 {1}/{2}　大洋 {3}\n每日收入 {4}　每日軍餉 {5}	Bastions {0}  Troupe {1}/{2}  Argent ${3}\nRevenu/jour {4}  Solde/jour {5}
+\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。	\n\nPrenez un bastion pour devenir seigneur, lever l'impôt et commercer.
+\n國軍實力 {0}	\nPuissance de l'armée nationale {0}
+重稅收入高但失民心；民心低於 25 可能爆發民變。\n	Un impôt lourd rapporte plus mais nuit au moral ; sous 25, révolte possible.\n
+\n{0}　{1}　每日 {2}　民心 {3}	\n{0}  {1}  Par jour {2}  Moral {3}
+{0}：稅率改為{1}	{0} : passer à {1}
+{0}：臨時徵稅（+{1}，民心 -20）	{0} : levée exceptionnelle (+{1}, moral -20)
+稅收	Impôts
+英國	Grande-Bretagne
+德國	Allemagne
+美國	États-Unis
+蘇聯	URSS
+把土產賣到外國，貨船約半天後帶回貨款。行情每天變動。\n日軍仍在時，貨船有 12% 機率遭劫。\n	Vendez à l'étranger ; le paiement arrive en une demi-journée. Les prix changent chaque jour.\nTant que l'armée japonaise existe, 12 % de risque de saisie.\n
+【通商】	 [traité]
+與{0}交易	Commerce avec {0}
+\n\n航行中貨船：{0}	\n\nNavires en mer : {0}
+出口{0}（預計收回 {1}）	Exporter {0} (prévu ${1})
+進口步槍子彈 100 發	Importer 100 cartouches de fusil
+進口德造軍械（全軍傷害 +15%）	Importer des armes allemandes (dégâts de l'armée +15%)
+部隊換上德造軍械	Vos troupes ont des armes allemandes
+進口西藥 5 份	Importer 5 remèdes occidentaux
+聘請軍事顧問（全隊體力 +30）	Engager des conseillers militaires (santé de la troupe +30)
+部隊完成整訓	Vos troupes ont fini l'entraînement
+簽訂通商條約（每日 +45）	Signer un traité de commerce (+$45 par jour)
+與{0}簽訂通商條約	Traité de commerce signé avec {0}
+你有 {0} 塊大洋	Vous avez ${0}
+{0}的{1}貨款	paiement pour {1} ({0})
+{0}已裝船運往{1}	{0} chargé pour {1}
+壞消息：貨船在海上被日軍劫走了	Mauvaise nouvelle : les Japonais ont saisi votre navire
+收到{0} {1} 大洋	Reçu, {0} : ${1}
+目標　{0}\n任務　{1}\n\n身分　{2}　　等級 {3}　　大洋 {4}　　部隊 {5}/{6}　　據點 {7}\n收支　每日收入 {8}，軍餉 {9}\n交戰中　{10}	Objectif  {0}\nMission  {1}\n\nRang  {2}    Niveau {3}    Argent ${4}    Troupe {5}/{6}    Bastions {7}\nBudget  Revenu/jour {8}, solde {9}\nEn guerre avec  {10}
+{0}\n　　　獎金 {1} 大洋，距離 {2} 公尺	{0}\n      Récompense ${1}, distance {2} m
+目前沒有，可以找村長或將領接	Aucune. Voyez un chef de village ou un officier
+\n會戰　{0}（{1}對{2}，{3} 人對 {4} 人）	\nBataille  {0} ({1} contre {2}, {3} contre {4})
+　【{0} 點可用】	  [{0} points libres]
+技能：生命、防禦、攻擊、統帥{0}	Compétences : santé, défense, attaque, commandement{0}
+部隊：升級、留守、夥伴技能與裝備	Troupe : promotions, garnisons, compétences et équipement des compagnons
+容貌（捏臉）	Apparence (éditeur de visage)
+領地、稅收與貿易	Terres, impôts et commerce
+世界知識：各國好感、關係圖、人物、兵種	Savoir du monde : relations, réseaux, personnages, troupes
+地圖與各地戰報	Carte et nouvelles du front
+{0}　{1}　據點 {2}　關係 {3}	{0}  {1}  Bastions {2}  Relation {3}
+返回地圖	Retour à la carte
+選一個勢力，再決定進攻、宣戰、和解還是投降。　　大洋 {0}	Choisissez une faction, puis attaque, guerre, paix ou reddition.    Argent ${0}
+\n已覆滅：{0}	\nDétruites : {0}
+【交戰中】	[en guerre]
+【你的主公】	[votre suzerain]
+【你的部隊】	[votre armée]
+【和平】	[paix]
+進攻：選一座據點	Attaquer : choisir un bastion
+進攻：宣戰並選一座據點	Attaquer : déclarer la guerre et choisir un bastion
+宣戰	Déclarer la guerre
+日軍不接受和解或投降，只能在戰場上幫他們換好感	Les Japonais refusent paix et reddition ; seul combattre pour eux compte
+付錢和解　{0} 大洋	Acheter la paix  ${0}
+投降	Se rendre
+{0}　關係 {1}　據點 {2}\n{3}\n你有 {4} 大洋、{5} 名部下。{6}	{0}  Relation {1}  Bastions {2}\n{3}\nVous avez ${4} et {5} hommes.{6}
+\n\n宣戰後，{0}的軍隊和巡警見到你就會開打{1}	\n\nAprès la déclaration, soldats et police de {0} attaquent à vue{1}
+，你也等於離開了部隊。	, et vous quittez leur armée.
+大城，守軍極多	Grande ville, énorme garnison
+省城，有城門	Chef-lieu de province, avec portes
+小城，守軍少	Petite ville, faible garnison
+營寨	Camp
+{0}　{1}　距離 {2} 公尺	{0}  {1}  à {2} m
+大洋不夠，調集大軍要 300 大洋	Lever une armée coûte $300. Pas assez d'argent
+目標{0}，已標在地圖上。清空守軍後站在旗下就能佔領	Cible {0}, marquée sur la carte. Éliminez la garnison, puis placez-vous sous le drapeau
+進攻{0}	Attaquer {0}
+調集大軍攻城要 300 大洋，約兩分鐘後開戰。你有 {0} 大洋。	Lever une armée coûte $300 et prend deux minutes. Vous avez ${0}.
+你還沒有領地，調不動大軍，要帶自己的部隊去打。\n選好之後會在地圖上標出來。	Sans terres, pas d'armée ; allez-y avec vos hommes.\nVotre choix sera marqué sur la carte.
+向{0}投降？	Se rendre à {0} ?
+・交出一半的錢：{0} 大洋\n{1}・部隊、裝備和物品庫都保留\n・雙方停戰	• Vous cédez la moitié de votre argent : ${0}\n{1}• Vous gardez troupes, équipement et entrepôts\n• Cessez-le-feu
+・割讓{0}給{1}\n	• Vous cédez {0} à {1}\n
+算了	Laisser tomber
+你向{0}投降，交出 {1} 大洋{2}	Vous vous rendez à {0} et cédez ${1}{2}
+，割讓{0}	, plus {0}
+日軍不接受和解，只能在戰場上幫他們換好感	Les Japonais refusent la paix ; il faut combattre pour eux
+大洋不夠，議和要 {0} 大洋	La paix coûte ${0}. Pas assez d'argent
+與{0}停戰，付出 {1} 大洋	Cessez-le-feu avec {0} pour ${1}
+南洋諸邦	États des mers du Sud
+日本本土	Archipel japonais
+法蘭西	France
+大英帝國	Empire britannique
+蘇維埃聯邦	Union soviétique
+美利堅	Amérique
+一統天下諸侯	Le pays unifié
+全境各國都升起你的旗幟，各路殘軍改編為你的國軍。\n\n天下的目光開始投向這裡。\n按 L 進入「天下大勢」，以出兵或結盟讓世界列強承認你。	Votre drapeau flotte partout, les restes rejoignent l'armée nationale.\n\nLe monde vous regarde.\nAppuyez sur [L], « Affaires mondiales » : gagnez la reconnaissance par la guerre ou l'alliance.
+放眼天下	Regarder le monde
+國軍實力 {0}　大洋 {1}\n	Armée nationale {0}  Argent ${1}\n
+擴充國軍 +40　150 大洋	Agrandir l'armée +40  $150
+未歸附	Indépendant
+同盟	Allié
+臣服	Soumis
+\n{0}　實力 {1}　{2}	\n{0}  Puissance {1}  {2}
+出兵{0}（勝算 {1}%）	Marcher sur {0} (chances {1} %)
+與{0}結盟　{1} 大洋	Alliance avec {0}  ${1}
+天下大勢	Affaires mondiales
+遠征大捷！{0}臣服，賠款 {1} 大洋	Expédition triomphale ! {0} se soumet et paie ${1}
+遠征{0}失利，折損四成兵力	Échec de l'expédition ({0}) ; quatre dixièmes des forces perdus
+世界的領導者	Maître du monde
+從一匹馬、一把刀開始，你走到了世界之巔。\n\n{0}　歷時 {1} 個月　擊倒 {2} 人\n結盟 {3} 國　臣服 {4} 國	D'un cheval et d'une lame au sommet du monde.\n\n{0}  En {1} mois  {2} ennemis abattus\n{3} alliés  {4} soumis
+繼續遊玩	Continuer à jouer
+離開遊戲	Quitter le jeu
+自動存檔	Sauvegarde auto
+存檔 {0}	Sauvegarde {0}
+存檔無法讀取 {0}	Sauvegarde illisible {0}
+{0}　（空的）	{0}  (vide)
+{0}　（舊版或損壞，無法讀取）	{0}  (ancienne ou endommagée)
+舊地圖（讀取後搬到新地圖）	Ancienne carte (sera transférée)
+據點 {0}	Bastions {0}
+{0}　{1}　{2}　大洋 {3}　{4}　{5}	{0}  {1}  {2}  ${3}  {4}  {5}
+繼續　{0}	Continuer  {0}
+開新遊戲	Nouvelle partie
+讀取存檔	Charger
+操作說明	Comment jouer
+民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。	Les débuts de la République de Chine. Les seigneurs de guerre se partagent le pays.\nAvec un cheval et un sabre, taillez-vous un royaume.
+暫停	Pause
+目前使用：{0}　　滑鼠靈敏度　{1}	Actuelle : {0}    Sensibilité souris  {1}
+繼續遊戲	Reprendre
+存檔	Sauvegarder
+按鍵說明	Commandes
+時間快慢　{0}	Cours du temps  {0}
+靈敏度 +	Sensibilité +
+靈敏度 -	Sensibilité -
+存檔並回到開始畫面	Sauver et revenir au titre
+不存檔，回到開始畫面	Revenir au titre sans sauver
+存檔並離開遊戲	Sauver et quitter
+返回遊戲	Retour au jeu
+不存檔，直接離開	Quitter sans sauver
+\n目前還沒存檔的進度會消失。	\nLa progression non sauvée sera perdue.
+選一個欄位存檔。之後按 F5 會存到同一個欄位。	Choisissez un emplacement. Ensuite, F5 sauve au même endroit.
+選擇要讀取的進度。{0}	Choisissez la sauvegarde à charger.{0}
+選一個欄位，從頭開始新的人生。{0}	Choisissez un emplacement et commencez une nouvelle vie.{0}
+蓋掉舊進度？	Écraser l'ancienne partie ?
+{0}\n\n這個欄位已經有進度，繼續的話會被新的蓋掉。	{0}\n\nCet emplacement est déjà utilisé. Continuer l'écrasera.
+確定蓋掉	Oui, écraser
+倒下時不能存檔	Impossible de sauver à terre
+存檔失敗：{0}	Échec de la sauvegarde : {0}
+已存到{0}（F9 讀取）	Sauvé : {0} (F9 pour charger)
+存檔版本不符或損壞，無法讀取	Sauvegarde d'une autre version ou endommagée
+沒有存檔	Aucune sauvegarde
+讀檔完成：{0}	Chargé : {0}
+換到新地圖	Passage à la nouvelle carte
+這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。	Cette partie venait de l'ancienne carte ; elle passe sur la grande carte de Chine.\n\n• Argent, armes, équipement, compétences, troupes et compagnons conservés\n• Vous repartez du village de Qingshi ; chaque ancien bastion vaut $200\n• Entrepôts et garnisons sont réunis à Qingshi\n• Territoires et guerres repartent de zéro\n\nUne copie de l'ancienne sauvegarde est gardée.
+知道了	Compris
+已自動存檔	Sauvegarde automatique faite
+自動存檔失敗：{0}	Échec de la sauvegarde auto : {0}
+城門被攻破了！	La porte est enfoncée !
+{0}全城戒備！大城的守軍源源不絕，要一鼓作氣攻進中心才能斷掉援兵	{0} en alerte ! Les renforts n'ont pas de fin ; prenez le centre pour les couper
+{0}全城戒備！守軍正在調援兵	{0} en alerte ! Des renforts arrivent
+拿下{0}中心！守軍斷了援兵，把剩下的清掉	Centre de {0} pris ! Plus de renforts ; finissez le travail
+守軍奪回{0}中心，又開始調兵了	Les défenseurs reprennent le centre de {0} ; les renforts reviennent
+生命上限 +15	Santé max. +15
+所有武器傷害 +6%	Dégâts de toutes les armes +6%
+多帶 {0} 名部下	{0} hommes de plus
+減傷 +2%	Dégâts subis -2%
+升到 {0} 級！有 {1} 點技能點（按 I 分配）	Niveau {0} ! Vous avez {1} points ([I])
+生命上限 {0}	santé max. {0}
+傷害 +{0}%	dégâts +{0}%
+可帶 {0} 人	jusqu'à {0} hommes
+已練滿	au maximum
+升一級要 {0} 點：{1}	suivant : {0} pt, {1}
+{0}　{1}/{2}　目前{3}　{4}	{0}  {1}/{2}  Actuel {3}  {4}
+技能點不夠，要 {0} 點，多殺敵升級	Points insuffisants : il en faut {0}. Battez plus d'ennemis
+開	oui
+自動拾取　已學會　目前{0}（按 N 開關）	Ramassage auto  appris  actuel : {0} ([N])
+統帥 {0} 級才能學	Commandement {0} requis
+學習要 {0} 點	coûte {0} points
+自動拾取　走過去就會撿戰利品　{0}	Ramassage auto  prend le butin en passant  {0}
+技能	Compétences
+等級 {0}（沒有上限）　　經驗 {1}/{2}　　可用技能點 {3}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。	Niveau {0} (sans limite)    EXP {1}/{2}    Points {3}\nChaque niveau donne 1 point. Plus une compétence est haute, plus elle coûte.\nVos victoires donnent toute l'EXP ; celles de vos hommes, un quart.
+{0}開始清理戰場，武器和馬會慢慢被收走	{0} nettoie le champ de bataille ; armes et chevaux vont disparaître
+戰場上的武器和馬暫時無主，要搶趁現在（約 {0} 秒）	Armes et chevaux sont sans maître ; servez-vous (environ {0} s)
+步槍子彈 20 發	20 cartouches de fusil
+手槍子彈 40 發	40 cartouches de pistolet
+貨物最多帶 {0} 份	Vous pouvez porter {0} marchandises au plus
+{0}滿了，先把東西給他或騰出空位	{0} : plein. Donnez quelque chose ou faites de la place
+他不收貨物	Il n'achète pas de marchandises
+成交！他付你 {0} 大洋	Marché conclu ! Il vous paie ${0}
+成交！你付他 {0} 大洋	Marché conclu ! Vous payez ${0}
+成交！兩不相欠	Marché conclu ! Échange équitable
+沒有成交，東西都放回原位	Pas de marché. Tout est remis en place
+沒有普通武器可以賣	Pas d'arme ordinaire à vendre
+給他	Donner
+拿 5 份	Prendre 5
+拿過來	Prendre
+我拿他的　{0}　　　我給他的　{1}	Je prends  ${0}      Je donne  ${1}
+把東西拖到對面，談好再一次結清	Glissez les objets, puis réglez d'un coup
+他要付你 {0} 大洋	Il vous paie ${0}
+你要付他 {0} 大洋{1}	Vous payez ${0}{1}
+（還差 {0}）	 (il manque ${0})
+兩不相欠	Quitte
+　含{0}	  dont {0}
+全部還原	Tout annuler
+成　交	CONCLURE
+什麼人都有，不好不壞	De tout un peu, ni bons ni mauvais
+苗刀營：大刀苗刀傷害高，槍少	Bataillon de miaodao : lames redoutables, peu de fusils
+關外鐵騎：騎兵多，用自家兵工廠的遼十三式，配有機槍	Cavaliers de fer : beaucoup de cavalerie, fusils Liao 13 maison et mitrailleuses
+參戰軍：日本借款換來的三八式，槍法最準，身子單薄	Armée de participation : fusils Type 38 à crédit japonais ; meilleurs tireurs, mais fragiles
+山地狼兵：最能扛，長兵器多	Soldats-loups des montagnes : les plus robustes, beaucoup de lances
+高原快腿：法國槍從越南進來，跑得快，打了就走	Montagnards rapides : fusils français via le Vietnam, frapper et fuir
+重裝守軍：防禦最硬，走得慢，太原自造湯姆生	Défenseurs lourds : meilleure armure, lents, Thompson de Taiyuan
+西北刀客：近戰傷害最高，騎兵多，用蘇聯援助的水連珠，槍法差	Sabreurs du Nord-Ouest : meilleure mêlée, beaucoup de cavaliers, Mosin soviétiques, tir médiocre
+裝備破舊、體格瘦弱，但招募最便宜	Mal équipés et maigres, mais les moins chers
+洋槍隊：火力猛、連發槍多，但不耐打	Fusils étrangers : grande puissance de feu, beaucoup d'automatiques, mais fragiles
+魯軍：人高馬大，收編白俄兵帶來水連珠，軍紀鬆散	Shandong : grands gaillards, Mosin des Russes blancs, discipline relâchée
+五省聯軍：新式裝備，槍法好，不擅肉搏	Alliance des cinq provinces : équipement moderne, bon tir, faible en mêlée
+湘軍：吃苦耐勞，肉搏勇猛，價錢公道	Hunan : endurants, braves en mêlée, prix juste
+黔軍：翻山越嶺如履平地，還在用抬槍土砲	Guizhou : à l'aise en montagne, encore armés de jingals
+馬家軍：騎兵最多，馬刀衝鋒最凶	Clique Ma : le plus de cavalerie, la charge la plus féroce
+新疆軍：大漠騎手，耐力好，火器多是俄國貨	Xinjiang : cavaliers du désert, endurants, armes russes
+正規軍：中正式步槍、德式鋼盔，樣樣都好，招募價高	Réguliers : fusils Zhongzheng et casques allemands, bons partout, chers
+游擊戰士：腳程快、意志強，彈藥少	Guérilleros : rapides et tenaces, peu de munitions
+全國最強的軍隊：火力、體力、防禦、槍法樣樣頂尖，招募也最貴	L'armée la plus forte : feu, santé, défense et tir au sommet, et la plus chère
+烏合之眾	Une bande hétéroclite
+鄉勇頭目	Chef de milice
+大刀敢死隊	Casse-cou au sabre
+關外鐵騎	Cavalier de fer
+新軍教導隊	Corps d'instruction
+狼兵死士	Guerrier-loup
+高原飛軍	Coureur des hauts plateaux
+重裝近衛	Garde lourd
+破風刀客	Sabreur du vent
+袍哥弟兄	Frère Paoge
+洋槍標兵	Garde-fusilier
+響馬好漢	Brave des grands chemins
+模範射手	Tireur modèle
+湘勇親兵	Garde du Hunan
+山地嚮導	Guide de montagne
+馬刀親兵	Garde-sabre
+大漠遊騎	Éclaireur du désert
+德械精銳	Élite à l'allemande
+赤色尖兵	Avant-garde rouge
+櫻花近衛	Garde Sakura
+山寨悍匪	Féroce bandit
+日軍不再對你開火了	Les Japonais ne vous tirent plus dessus
+日軍把你當成朋友：可以招募日軍，也可以投靠他們當領主	Les Japonais vous tiennent pour ami : recrutez-les ou devenez leur vassal
+{0} 名日軍士兵離開了你	{0} soldats japonais vous ont quitté
+離開他們，自立門戶	Les quitter et devenir indépendant
+投靠{0}當領主	Devenir seigneur de {0}
+投靠{0}當領主（關係需達 {1}，目前 {2}）	Devenir seigneur de {0} (relation {1} requise, actuelle {2})
+日軍不收錢，只能在戰場上幫他們打仗換好感	Les Japonais refusent l'argent ; combattez à leurs côtés
+多替他們打仗、完成任務，關係就會上升	Combattez pour eux et faites leurs missions
+投靠{0}當領主？	Devenir seigneur de {0} ?
+目前沒有	aucun actuellement
+・馬上分到一座城當封地，稅收六成歸你\n・可以調{0}的大軍攻城，打下的城歸{1}，由你管理\n・{2}的敵人都會變成你的敵人：{3}\n{4}	• Vous recevez aussitôt une ville en fief et 60 % de ses impôts\n• Vous pouvez mener les armées de {0} ; les villes prises sont à {1}, mais vous les gérez\n• Les ennemis de {2} deviennent les vôtres : {3}\n{4}
+・你現有的 {0} 座據點會改掛{1}的旗，仍由你管理\n	• Vos {0} bastions arboreront le drapeau de {1}, toujours gérés par vous\n
+・你會離開{0}，封地還給他們\n	• Vous quittez {0} et rendez leur fief\n
+・以後離開日軍，手下的日軍士兵會全部離去\n	• Si vous quittez les Japonais, tous leurs soldats partiront\n
+宣誓效忠	Prêter serment
+再想想	Réfléchir encore
+{0}把{1}封給你管理	{0} vous confie {1}
+你成為{0}（按 L 管理領地）	Vous êtes désormais {0} ([L] : terres)
+{0}把{1}封給你管理，賞金 150 大洋	{0} vous confie {1} et $150 de récompense
+帶著 {0} 座封地獨立，自創一派（會和{1}開戰）	Faire sécession avec {0} fiefs (guerre avec {1})
+交還封地，和平離開	Rendre les fiefs et partir en paix
+離開	Partir
+留下來	Rester
+離開{0}？	Quitter {0} ?
+離開後你就是自由之身，打下的城都歸你自己。{0}	Vous serez libre et les villes prises seront à vous.{0}
+\n手下的日軍士兵會全部離去（隊伍裡有 {0} 名）。	\nVos soldats japonais partiront ({0} dans la troupe).
+你離開了{0}，重新成為自由之身	Vous avez quitté {0} et retrouvez la liberté
+打開物品庫（存有 {0} 大洋、{1} 件東西）	Ouvrir l'entrepôt (${0} et {1} objets)
+購買{0}的物品庫，可存錢存東西　{1} 大洋	Acheter un entrepôt à {0} (argent et objets)  ${1}
+買下{0}的物品庫！東西和錢只能在這裡存取，死掉也不會不見	Entrepôt de {0} acheté ! Accès ici seulement, mais rien n'est perdu
+沒有錢可以存取	Pas d'argent à déplacer
+存入 {0} 大洋	${0} déposés
+取出 {0} 大洋	${0} retirés
+你倒下了……	Vous êtes tombé…
+{0}的旅館	Auberge de {0}
+逃出來了	Vous vous êtes échappé
+{0}扛著你一路殺出重圍，逃進了{1}。\n\n・生命與體力全滿\n・{2} 大洋、裝備和物品都還在\n・還有 {3} 名部下跟著你	{0} vous a porté à travers l'ennemi jusqu'à {1}.\n\n• Santé et endurance au maximum\n• Vos ${2}, équipement et objets sont saufs\n• {3} hommes sont encore avec vous
+繼續	Continuer
+在旅館醒來	Vous vous réveillez à l'auberge
+我方大軍打贏了這場會戰	notre armée a gagné la bataille
+弟兄們打退了敵人	vos hommes ont repoussé l'ennemi
+弟兄們占了上風，把你搶了出來	vos hommes ont pris le dessus et vous ont sauvé
+你昏迷後，{0}，送你到{1}養傷。\n\n・生命與體力全滿\n・{2} 大洋、裝備和物品都還在\n・還有 {3} 名部下跟著你	Pendant votre évanouissement, {0}, et on vous a soigné à {1}.\n\n• Santé et endurance au maximum\n• Vos ${2}, équipement et objets sont saufs\n• {3} hommes sont encore avec vous
+槍彈打不穿戰車！要用手雷、地雷或反坦克砲	Les balles ne percent pas un char ! Grenades, mines ou canon antichar
+{0}酒館掌櫃	Tavernier ({0})
+{0}村長	Chef de village ({0})
+雜貨鋪掌櫃	Épicier
+馬販子	Marchand de chevaux
+巡警局長	Chef de la police
+{0}與{1}在{2}附近交戰	{0} et {1} s'affrontent près de {2}
+{0}的部隊被{1}擊潰	Une troupe de {0} est mise en déroute par {1}
+告急！{0}正在圍攻{1}！	Alerte ! {0} assiège {1} !
+{0}率 {1} 人進軍{2}	{0} mène {1} hommes vers {2}
+擒獲敵將{0}！換得贖金 200 大洋	Vous capturez {0} ! Rançon : $200
+開戰	 : guerre
+議和	 : paix
+號外：{0}與{1}	ÉDITION SPÉCIALE : {0} et {1}
+瞄	Viser
+換人	Autre
+加快	Vite
+不等	Passer
+選單	Menu
+資料	Codex
+指揮	Ordres
+隊形	Forme
+張帆	Voiles
+煞車	Frein
+開砲	Canon
+機槍	MG
+開火	Feu
+格擋	Parer
+跳欄	Saut
+跳	Saut
+投彈	Lancer
+換	Chang.
+藥	Soin
+疾馳	Courir
+槍	Fusil
+短槍	Pistolet
+拾取	Butin
+點一下畫面開始操作	Cliquez sur l'écran pour commencer
+移動	Aller
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。	Les débuts de la République de Chine. Les seigneurs de guerre se partagent le pays. Vous avez un cheval, un sabre et un Mauser.\n\nGlisser à gauche = bouger, à fond = courir    Glisser à droite = regarder\nMaintenez l'attaque pour armer, relâchez pour frapper ; avec une arme à feu, maintenez Feu et glissez pour viser\nPrès des gens, chevaux, voitures ou objets, un bouton apparaît au centre\n« Ordres » choisit troupe et ordre    Pincez pour zoomer carte et panneaux\n« Menu » sauvegarde ; sauvegarde auto toutes les cinq minutes.
+加固城牆	Remparts renforcés
+城外地刺	Pieux devant le rempart
+地雷陣	Champ de mines
+兵營	Caserne
+反坦克砲	Canon antichar
+城門耐久與城牆守軍增加	Porte plus solide, plus d'hommes au rempart
+敵人踩上去會受傷、走不快	Blesse et ralentit l'ennemi
+開戰時敵人踩到才會爆炸，平常不會	N'explose que sous l'ennemi au combat
+每個月自己招募並訓練守軍	Recrute et entraîne chaque mois
+專門對付戰車，由兩名砲手操作	Contre les chars, servi par deux artilleurs
+工事很花錢，也要等好幾個月。一座據點一次只能蓋一樣，城丟了工事會被拆掉一級。\n	Les travaux sont chers et prennent des mois. Un seul à la fois par bastion ; s'il tombe, ils perdent un niveau.\n
+　（正在蓋{0}，還要 {1} 個月）	  (en travaux : {0}, encore {1} mois)
+{0}的工事	Travaux de {0}
+\n你還沒有領地。先打下一座據點。	\nVous n'avez pas de terres. Prenez d'abord un bastion.
+防禦工事	Fortifications
+大洋 {0}　　守軍 {1}\n	Argent ${0}    Garnison {1}\n
+\n正在蓋：{0}，還要 {1} 個月	\nEn travaux : {0}, encore {1} mois
+\n目前沒有工程	\nAucun chantier
+\n{0}　{1}/{2} 級　{3}	\n{0}  niveau {1}/{2}  {3}
+{0} 升到 {1} 級　{2} 大洋　{3} 個月	{0} au niveau {1}  ${2}  {3} mois
+{0}的防禦工事	Fortifications de {0}
+{0}正在蓋{1}，蓋好才能再動工	{0} construit {1} ; attendez la fin
+大洋不夠，要 {0}	Pas assez d'argent, il faut ${0}
+{0}開始蓋{1}，{2} 個月後完工	{0} commence {1} ; prêt dans {2} mois
+{0}的{1}完工了（{2} 級）	{0} : {1} terminé (niveau {2})
+{0}關上城門！守軍約 {1} 人，你們只有 {2} 人{3}	{0} ferme ses portes ! Environ {1} défenseurs contre vos {2}{3}
+。最好多帶人，或先調集大軍（按 L）	. Amenez plus d'hommes ou levez d'abord une armée ([L])
+聲音	Son
+語言	Langue
+選擇遊戲文字的語言，馬上生效。	Choisissez la langue du jeu. Effet immédiat.
+盟友	Allié
+部屬	Subordonné
+宿敵	Rival
+倒戈	Transfuge
+親族	Parent
+語言　Language	Langue  Language
+總音量　{0}%　　槍聲與爆炸　{1}%\n遠處的槍聲會自動變小、變悶；你自己開的槍永遠聽得清楚。	Volume  {0} %    Tirs et explosions  {1} %\nLes tirs lointains sont étouffés ; les vôtres restent nets.
+聲音大一點	Monter le son
+聲音小一點	Baisser le son
+關閉聲音	Couper le son
+打開聲音	Activer le son
+槍聲大一點	Tirs plus forts
+槍聲小一點	Tirs plus faibles
+{0}擺開陣勢，{1} 人對 {2} 人，地形是{3}	{0} (en ligne : {1} contre {2}, terrain : {3})
+{0}調集兵馬	{0} (troupes en marche)
+稅收與貿易 +{0}	Impôts et commerce +{0}
+軍餉 -{0}	Soldes -{0}
+畫質　{0}	Graphismes  {0}
+自動	Auto
+精細	Élevés
+標準	Standard
+流暢	Fluides
+斬馬	Fend-cheval
+龍膽	Courage du Dragon
+百步穿楊	Cent Pas
+雙喜	Double Bonheur
+鬼頭	Tête de Démon
+瀝泉	Lance Liquan
+火蓮	Lotus de Feu
+龍雀	Oiseau-Dragon
+丈八	Lance Serpent
+驚雷	Coup de Tonnerre
+追魂	Chasse-âme
+破軍榴彈槍	Lance-grenades Brise-armées
+贊助開發	Soutenir le jeu
+下載 Windows 高畫質版	Télécharger la version HD Windows
+你的 {0} 件武器裝備流落到{1}的雜貨鋪，可以花錢贖回	{0} de vos armes et objets se retrouvent à l'épicerie de {1}. Vous pouvez les racheter
+長度 {0}	Longueur {0}
+射程 {0}	Portée {0}
+彈匣 {0} 發	Chargeur {0}
+獲得精良{0}	Obtenu (de qualité) : {0}
+含{0} {1} 發×{2}	dont {0}, {1} cartouches ×{2}
+步槍子彈	balles de fusil
+手槍子彈	balles de pistolet

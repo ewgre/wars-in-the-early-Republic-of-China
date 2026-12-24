@@ -13,44 +13,51 @@ button{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:4px;pa
 #bar{width:min(420px,80vw);height:8px;border-radius:4px;background:#3a2f25;overflow:hidden;margin:2.5vh 0 1vh}#bar i{display:block;height:100%;width:0;background:#b8321f}
 #turn{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(23,18,14,.94);font-size:22px;padding:24px}
 @media (orientation:portrait){.phone #turn{display:flex}}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.row button{font-size:16px;padding:10px 18px;margin:0;background:rgba(23,18,14,.6);color:#efe4cd;box-shadow:inset 0 0 0 2px #a99a80}button:disabled{opacity:.7}
+select{position:fixed;top:12px;right:14px;font:inherit;font-size:16px;background:#17120e;color:#efe4cd;border:2px solid #a99a80;border-radius:4px;padding:6px 9px;touch-action:auto}select:focus-visible{outline:3px solid #fff}
+#dlbar{width:min(420px,80vw);height:6px;border-radius:3px;background:#3a2f25;overflow:hidden;margin:12px 0 0;display:none}#dlbar i{display:block;height:100%;width:0;background:#b8321f}
 </style></head><body>
 <canvas id="unity" tabindex="-1"></canvas>
-<div id="cover"><h1>民國亂世</h1><p id="how"></p><button id="go">開始</button><div id="bar" hidden><i></i></div><p id="msg" class="dim" role="status"></p></div>
-<div id="turn">請把手機轉成橫的來玩</div>
+<div id="cover"><select id="lang"></select><h1 data-t="title">民國亂世</h1><p id="how"></p><button id="go"></button><div id="bar" hidden><i></i></div><p id="msg" class="dim" role="status"></p><div class="row" id="more"><button id="dl" data-t="dl" data-n="__MB__"></button><button data-support hidden data-t="sup" onclick="support()"></button></div><div id="dlbar"><i></i></div><p id="dlmsg" class="dim" role="status"></p></div>
+<div id="turn" data-t="turn"></div>
+<script src="../site.js?__VERSION__"></script>
 <script>
 const $=q=>document.querySelector(q),V='__VERSION__',FILES=__FILES__;
 const phone=/[?&]phone/.test(location.search)||!/[?&]pc/.test(location.search)&&(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches));
 window.minguoPhone=phone;if(phone)document.documentElement.classList.add('phone');
-$('#how').textContent=phone?'左邊拖曳移動，右邊滑動轉視角，按鈕攻擊。':'WASD 移動，滑鼠轉視角，左鍵攻擊，F 互動，Esc 選單。';
+
 // 電腦用 DXT 貼圖，手機用 ASTC；不支援的話 Unity 會自己解壓縮
 const gl=document.createElement('canvas').getContext('webgl2');let kind='dxt';
-if(!gl)$('#msg').textContent='這個瀏覽器不支援 WebGL 2，請更新瀏覽器，或改用 Chrome、Edge、Safari。';
-else kind=gl.getExtension('WEBGL_compressed_texture_s3tc')?'dxt':gl.getExtension('WEBGL_compressed_texture_astc')?'astc':'dxt';
+if(gl)kind=gl.getExtension('WEBGL_compressed_texture_s3tc')?'dxt':gl.getExtension('WEBGL_compressed_texture_astc')?'astc':'dxt';
 const set=FILES[kind]||FILES.dxt,total=Object.values(set).flat().reduce((a,f)=>a+f.size,0);
-if(gl)$('#msg').textContent='第一次要下載約 '+Math.round(total/1e6)+' MB，之後再開會快很多。'+(phone?'建議用 Wi-Fi。':'');
+let busy=false,failed=false;window.onpaint=()=>{$('#how').textContent=t(phone?'ph':'pc');$('#go').textContent=t(failed?'again':'start');if(!busy)$('#msg').textContent=failed?t('fail'):gl?t('first',Math.round(total/1e6))+(phone?' '+t('wifi'):''):t('nogl')};
+langPick($('#lang'));if(phone)$('#dl').hidden=true;paint();$('#dl').onclick=()=>download($('#dl'),$('#dlmsg'),$('#dlbar'));
 let got=0;const say=t=>$('#msg').textContent=t,prog=v=>$('#bar i').style.width=v*100+'%';
 // 檔案是分段的 gzip；存進瀏覽器快取，下次不用重新下載
 async function part(f){
   const cache=await caches.open('minguo-'+V).catch(()=>null);let r=cache&&await cache.match(f.url);
   if(r){const b=await r.arrayBuffer();if(b.byteLength===f.size){got+=f.size;prog(got/total*.9);return b}}
-  for(let n=0;;n++){let mine=0;try{r=await fetch(f.url);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),buf=new Uint8Array(f.size);for(;;){const{done,value}=await rd.read();if(done)break;buf.set(value,mine);mine+=value.length;got+=value.length;prog(got/total*.9);say('下載中 '+Math.floor(got/total*100)+'%')}
+  for(let n=0;;n++){let mine=0;try{r=await fetch(f.url);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),buf=new Uint8Array(f.size);for(;;){const{done,value}=await rd.read();if(done)break;buf.set(value,mine);mine+=value.length;got+=value.length;prog(got/total*.9);say(t('load',Math.floor(got/total*100)))}
     if(mine!==f.size)throw Error('size');if(cache)cache.put(f.url,new Response(buf)).catch(()=>{});return buf.buffer}catch(e){got-=mine;if(n>=3)throw e;await new Promise(k=>setTimeout(k,900*(n+1)))}}
 }
 async function file(name,type){
   const ps=[];for(const f of set[name])ps.push(await part(f));
   const s=new Blob(ps).stream().pipeThrough(new DecompressionStream('gzip'));return URL.createObjectURL(await new Response(s,{headers:{'Content-Type':type}}).blob());
 }
+// 遊戲要求的畫面像素（百萬）；電腦螢幕解析度高、顯示卡慢時會自動降
+let pixels=0;const fitPixels=()=>{if(pixels&&!phone&&window.game)game.Module.devicePixelRatio=Math.min(1,Math.sqrt(pixels*1e6/(innerWidth*innerHeight)))};window.minguoPixels=m=>{pixels=m;fitPixels()};addEventListener('resize',fitPixels);
 let booted=false;window.minguoReady=()=>{booted=true;$('#cover').hidden=true;$('#unity').focus()};
 $('#go').onclick=async()=>{
-  if(!gl)return;$('#go').hidden=true;$('#bar').hidden=false;
+  if(!gl)return;busy=true;$('#go').hidden=true;$('#lang').hidden=true;$('#more').hidden=!$('#dl').disabled;window.minguoLang=langId;$('#bar').hidden=false;
   if(phone){try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
   try{
     (await caches.keys().catch(()=>[])).filter(k=>k.startsWith('minguo-')&&k!=='minguo-'+V).forEach(k=>caches.delete(k));
     const loader=await file('loader','text/javascript'),framework=await file('framework','text/javascript'),wasm=await file('wasm','application/wasm'),data=await file('data','application/octet-stream');
-    say('正在鋪開中國大地圖，大約十幾秒……');await new Promise((a,b)=>{const s=document.createElement('script');s.src=loader;s.onload=a;s.onerror=b;document.body.append(s)});
-    const c=$('#unity');window.game=await createUnityInstance(c,{dataUrl:data,frameworkUrl:framework,codeUrl:wasm,streamingAssetsUrl:'StreamingAssets',companyName:'Ting',productName:'民國亂世',productVersion:'1.0',matchWebGLToCanvasSize:true,devicePixelRatio:phone?Math.min(devicePixelRatio,Math.max(1,720/Math.min(innerWidth,innerHeight))):1,autoSyncPersistentDataPath:true,showBanner:(m,t)=>console[t==='error'?'error':'warn'](m)},v=>prog(.9+v*.1));
-  }catch(e){console.error(e);$('#bar').hidden=true;$('#go').hidden=false;$('#go').textContent='再試一次';got=0;say('沒有順利開啟：'+(e&&e.message||e)+'。請檢查網路後再試一次。')}
+    say(t('map'));await new Promise((a,b)=>{const s=document.createElement('script');s.src=loader;s.onload=a;s.onerror=b;document.body.append(s)});
+    const c=$('#unity');window.game=await createUnityInstance(c,{dataUrl:data,frameworkUrl:framework,codeUrl:wasm,streamingAssetsUrl:'StreamingAssets',companyName:'Ting',productName:'民國亂世',productVersion:'1.0',matchWebGLToCanvasSize:true,devicePixelRatio:phone?Math.min(devicePixelRatio,Math.max(1,720/Math.min(innerWidth,innerHeight))):1,autoSyncPersistentDataPath:true,showBanner:(m,t)=>console[t==='error'?'error':'warn'](m)},v=>prog(.9+v*.1));fitPixels();
+  }catch(e){console.error(e);$('#bar').hidden=true;$('#go').hidden=false;$('#lang').hidden=$('#more').hidden=false;busy=false;failed=true;got=0;paint()}
 };
+if(location.hostname==='localhost'&&/[?&]autotest=/.test(location.search))$('#go').click();      // 本機自動測試
 // 瀏覽器會搶走這些按鍵（重新整理、搜尋……），遊戲裡要用
 addEventListener('keydown',e=>{if(booted&&(/^F\d$/.test(e.key)||e.key==='Tab'||e.key===' '||(e.ctrlKey&&/^[1-4sfd]$/i.test(e.key))))e.preventDefault()},{capture:true});
 addEventListener('contextmenu',e=>e.preventDefault());for(const t of['touchmove','gesturestart'])document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});

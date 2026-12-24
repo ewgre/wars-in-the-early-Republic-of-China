@@ -220,7 +220,7 @@ public abstract partial class Actor : MonoBehaviour
             }
             Art.Tracer(o, end);
         }
-        Sfx.Play(w.sound, o); if (suit) suit.Shot();
+        Sfx.Play(w.sound, o, 1, this is Player); if (suit) suit.Shot();
         Game.Noise(transform.position);
     }
 

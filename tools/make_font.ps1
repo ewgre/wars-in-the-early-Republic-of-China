@@ -70,3 +70,7 @@ $ascii = -join (32..126 | ForEach-Object { [char]$_ })
 $out1 = Join-Path (Resolve-Path $Out).Path 'Sans.ttf'; $out2 = Join-Path (Resolve-Path $Out).Path 'Serif.ttf'
 [FontMaker]::Make('Noto Sans TC', 500, $ascii + $used + [FontMaker]::Common(), 'Minguo Sans', $out1)
 [FontMaker]::Make('Noto Serif TC', 700, $ascii + $used + [FontMaker]::Common(), 'Minguo Serif', $out2)
+# 歐洲語言：拉丁字母、重音字母、俄文，加上程式裡用到的中文（徽章）
+$eu = -join ((0xA0..0x17F) + (0x401, 0x451) + (0x410..0x44F) + (0x2013, 0x2014, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E, 0x2022, 0x2116, 0x2026, 0x202F, 0xAB, 0xBB) | ForEach-Object { [char]$_ })
+[FontMaker]::Make('Noto Sans TC', 500, $ascii + $eu + $used, 'Minguo Eu', (Join-Path (Resolve-Path $Out).Path 'Eu.ttf'))
+[FontMaker]::Make('Noto Serif TC', 700, $ascii + $eu + $used, 'Minguo Eu Title', (Join-Path (Resolve-Path $Out).Path 'EuTitle.ttf'))

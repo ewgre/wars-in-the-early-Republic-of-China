@@ -1,0 +1,1761 @@
+大刀	Broadsword
+長槍	Spear
+步槍	Rifle
+駁殼槍	Mauser pistol
+精良{0}	Fine {0}
+傳奇・破軍榴彈槍	Legendary Armybreaker Grenade Launcher
+傳奇・斬馬	Legendary Horsecleaver
+傳奇・龍膽	Legendary Dragon's Courage
+傳奇・百步穿楊	Legendary Hundred Paces
+傳奇・雙喜	Legendary Double Joy
+傳奇・鬼頭	Legendary Ghosthead
+傳奇・瀝泉	Legendary Liquan Spear
+傳奇・火蓮	Legendary Fire Lotus
+傳奇・龍雀	Legendary Dragonbird
+傳奇・丈八	Legendary Serpent Spear
+傳奇・驚雷	Legendary Thunderclap
+傳奇・追魂	Legendary Soulchaser
+太刀	Tachi
+大斧	Great axe
+鐵頭棍	Iron-tipped staff
+關刀	Guandao
+三八式步槍	Type 38 rifle
+雙管獵槍	Double-barrel shotgun
+花機關	Bergmann SMG
+捷克式機槍	ZB vz. 26 machine gun
+左輪手槍	Revolver
+南部手槍	Nambu pistol
+噴火槍	Flamethrower
+水連珠步槍	Mosin rifle
+遼十三式步槍	Liao 13 rifle
+中正式步槍	Chiang Kai-shek rifle
+法造步槍	French rifle
+晉造湯姆生	Shanxi Thompson
+抬槍	Wall gun
+馬刀	Cavalry sabre
+歪把子機槍	Type 11 machine gun
+槍牌擼子	Browning M1900
+苗刀	Miao dao
+英七七步槍	Lee-Enfield rifle
+速度加成！傷害 {0}	Speed bonus! Damage {0}
+爆頭！	Headshot!
+擊毀日軍戰車！	Japanese tank destroyed!
+戰車受創，還剩 {0}%	Tank hit, {0}% left
+手榴彈	Hand grenade
+反坦克手雷	Anti-tank grenade
+反坦克地雷	Anti-tank mine
+炸藥包	Satchel charge
+改用{0}（{1}）	Switched to {0} ({1})
+沒有{0}了，城裡的雜貨鋪有賣（Z 換一種）	Out of {0}. City general stores sell them ([Z] to switch)
+埋好反坦克地雷，只有戰車壓到才會炸	Anti-tank mine laid. Only a tank will set it off
+附近沒有敵人的戰車	No enemy tanks nearby
+身邊沒有步兵弟兄可以派	No infantry nearby to send
+一名弟兄背起炸藥包，衝向戰車！	One of your men shoulders the charge and runs at the tank!
+日軍出動 {0} 輛戰車！槍打不穿，要用手雷、地雷、炸藥包或反坦克砲	The Japanese are sending {0} tanks! Bullets won't pierce them. Use anti-tank grenades, mines, satchel charges or anti-tank guns
+你不再是日軍的人，戰車被收回了	You no longer serve the Japanese. The tank was taken back
+{0} ×{1}　{2} 大洋	{0} ×{1}  ${2}
+返回	Back
+爆破器材	Explosives
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來\n\n按 Q 使用，按 Z 換一種。	Money ${0}\n\nHand grenade (have {1})  Explodes after 3 seconds. Best against men, weak against tanks\nAnti-tank grenade (have {2})  Explodes on contact. About three destroy a tank\nAnti-tank mine (have {3})  Buried; goes off under a tank\nSatchel charge (have {4})  Sends one of your men to blow up a tank. He won't return\n\n[Q] to use, [Z] to switch.
+打爆燃料罐！	Fuel tank ruptured!
+漁村	Fishing village
+漁港	Fishing port
+京城	Seoul
+朝鮮	Korea
+槍械	Firearms
+刀槍	Blades
+　連發	  Automatic
+{0}　傷害 {1}	{0}  Damage {1}
+　彈匣 {0} 發　射程 {1} 公尺	  Magazine {0}  Range {1} m
+　長度 {0} 公尺	  Length {0} m
+馬鞍袋	Saddlebag
+背包	Backpack
+背包滿了，{0}放在地上	Backpack full. {0} left on the ground
+撿到並穿上{0}（{1}）	Picked up and equipped {0} ({1})
+背包和馬鞍袋都滿了	Backpack and saddlebag are full
+{0}放進{1}	{0} put in {1}
+{0}放進{1}（可賣 {2} 大洋）	{0} put in {1} (worth ${2})
+獲得傳奇武器！	Legendary weapon found! 
+獲得	Got 
+{0}（按 {1} 使用）	{0} ({1} to use)
+夥伴至少要有一把武器，從背包拿另一把就會交換	A companion needs at least one weapon. Give another from your backpack to swap
+至少要留一把武器在身上	Keep at least one weapon on you
+物品庫	Storehouse
+{0}滿了	{0} is full
+物品庫滿了	The storehouse is full
+先成交或還原，再換裝備	Finish or undo the trade before changing gear
+傳奇武器怕誤賣：要賣請直接拖過去，或按下面的「給他」	To avoid mistakes, legendary weapons must be dragged across or sold with the Give button
+買賣	Trade
+夥伴裝備	Companion gear
+物品欄	Inventory
+身上 {0} 大洋　　庫存 {1} 大洋　　只能在{2}存取，死掉也不會不見	On you ${0}    Stored ${1}    Only accessible in {2}; never lost on defeat
+大洋 {0}　　{1}	Money ${0}    {1}
+物品庫　{0}/{1}（第 {2}/2 頁）	Storehouse  {0}/{1} (page {2}/2)
+{0}的貨（第 {1}/{2} 頁）	{0}: goods (page {1}/{2})
+{0}的裝備	{0}: gear
+身上裝備	Equipped
+背包　{0}/{1}	Backpack  {0}/{1}
+馬鞍袋　{0}/{1}	Saddlebag  {0}/{1}
+馬鞍袋（要在自己的馬旁邊）	Saddlebag (stand next to your horse)
+貨物　{0}/{1}	Cargo  {0}/{1}
+拖過去，或按住 Ctrl 點一下：存進物品庫，或從物品庫拿到背包。	Drag across, or hold Ctrl and click, to store or take items.
+左邊是他的，右邊是你的。互相拖過去，或按住 Ctrl 點一下；最後按「成交」一次結清。沒成交就關掉，東西會放回原位。	His goods are on the left, yours on the right. Drag across or Ctrl+click, then press Deal to settle everything at once. Close without a deal and everything goes back.
+拖到身上，或按住 Ctrl 點一下：直接換上或脫下。右鍵在背包與馬鞍袋之間移動。[E] 關閉	Drag onto the body, or Ctrl+click, to equip or remove. Right-click moves items between backpack and saddlebag. [E] Close
+贖回	Redeem
+買回	Buy back
+售價	Price
+收購價 {0}	Buys for {0}
+{0}　　{1}　　{2} 大洋	{0}    {1}    ${2}
+存 100 大洋	Store $100
+全部存入	Store all
+取 100 大洋	Take $100
+全部取出	Take all
+東西全部存入	Store all items
+換頁	Next page
+拿到背包	To backpack
+存進物品庫	To storehouse
+裝滿	Fill up
+拿 {0} 份	Take {0}
+拿過來　{0} 大洋	Take  ${0}
+全部給他	Give all
+給 {0} 份	Give {0}
+給他　{0} 大洋	Give  ${0}
+穿上	Wear
+拿來用	Wield
+收進背包	To backpack
+移到背包	Move to backpack
+放馬鞍袋	To saddlebag
+丟掉	Drop
+普通武器全給他	Give all common weapons
+關閉	Close
+武器	Weapon
+刀	Blade
+手槍	Pistol
+傳奇・	Legendary 
+你的	Yours
+純色	Plain
+橫三條	Three bars
+五色	Five colours
+十字	Cross
+圓日	Sun disc
+斜分	Diagonal
+左上角	Canton
+鑲邊	Border
+紅	Red
+藍	Blue
+白	White
+黃	Yellow
+黑	Black
+綠	Green
+青	Cyan
+紫	Purple
+棕	Brown
+橙	Orange
+義軍	Volunteers
+趙	Zhao
+陸	Lu
+沈	Shen
+顧	Gu
+秦	Qin
+韓	Han
+江	Jiang
+宋	Song
+霍	Huo
+方	Fang
+蕭	Xiao
+葉	Ye
+振邦	Zhenbang
+定山	Dingshan
+雲起	Yunqi
+長風	Changfeng
+望北	Wangbei
+平川	Pingchuan
+靖安	Jing'an
+懷遠	Huaiyuan
+鎮海	Zhenhai
+青野	Qingye
+定國軍	Realm Guard
+靖難軍	Pacifier Army
+新民系	New People's Clique
+鐵血軍	Blood and Iron Army
+山河軍	Rivers and Hills Army
+復興系	Revival Clique
+長風軍	Longwind Army
+護民軍	People's Guard
+無名氏	Nameless
+{0}立起旗號，從今天起號稱「{1}」	{0} raises a banner. From today, the {1}!
+名號與旗幟已更新	Name and banner updated
+自立旗號	Raise your banner
+名號與旗幟	Name and banner
+你打下了第一座城。給自己、給這支隊伍取個響亮的名字，再立一面旗。	You have taken your first city. Give yourself and your army a name, then choose a banner.
+改好之後，所有城樓上的旗會一起更換。	The flags on all your walls will change too.
+名字	Name
+系名	Army
+打名字	Type
+你的名字（最多八個字）	Your name (up to 8 characters)
+你的系名、軍名（最多八個字）	Your army's name (up to 8 characters)
+換一個	Random
+旗面樣式	Pattern
+主色	Main
+副色	Accent
+旗上寫系名第一字：是	Letter on flag: Yes
+旗上寫系名第一字：否	Letter on flag: No
+隨機旗幟	Random flag
+就用這面旗	Use this flag
+以後再說	Later
+取消	Cancel
+之後可以按 I 打開資料庫，選「名號與旗幟」再改	You can change this later: press [I], then choose Name and banner
+遭遇戰	Skirmish
+會戰	Battle
+大會戰	Great battle
+決戰	Decisive battle
+{0}收復{1}	{0} retook {1}
+{0}城門緊閉！要打破城門才進得去	The gates of {0} are shut! Break them down to get in
+你離開了{0}，守軍重新開了城門	You left {0}. The garrison has reopened the gates
+攻城	 storms 
+對陣	 vs 
+{0}開打！{1}	{0} begins! {1}
+號外：{0}向{1}開戰！	EXTRA: {0} has declared war on {1}!
+{0}攻城戰	Siege of {0}
+調集兵馬	Armies are gathering
+擺開陣勢，{0} 人對 {1} 人，地形是{2}	Lines are drawn: {0} against {1}. Terrain: {2}
+號外：{0}！{1}與{2}，約兩分鐘後開戰（按 M 看位置）	EXTRA: {0}! {1} and {2} will fight in about two minutes ([M] for the location)
+軍令：{0}全軍集結{1}，速往參戰！	ORDERS: all of {0} assemble at {1}. Join the battle at once!
+要先向某一國宣戰	Declare war on a faction first
+眼下已有一場大會戰，等它結束再出兵	A great battle is already under way. Wait until it ends
+進攻	attack
+迎戰	meet
+戰場是{0}。	The battlefield: {0}.
+{0}（{1} 人）正要{2}（{3} 人）。{4}\n\n帶著部隊加入一方，打贏可得 {5} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。	{0} ({1} men) is about to {2} ({3} men). {4}\n\nJoin a side with your troops. Victory pays ${5}, plus $8 for every enemy you down.\nShells don't pick sides. Watch the sky.
+幫助{0}	Help {0}
+在旁觀戰	Watch from the side
+空地	open ground
+（等於離開自己的部隊）	 (same as leaving your army)
+你加入了{0}的陣營	You joined {0}
+{0}結束：{1}擊敗{2}	{0} is over: {1} defeated {2}
+{0}：{1}擊敗{2}	{0}: {1} defeated {2}
+戰功封賞 {0} 大洋（擊倒 {1} 人）	Battle honours: ${0} ({1} downed)
+{0}攻破{1}外圍，劫掠後撤兵	{0} broke through at {1}, looted and withdrew
+密林	Dense forest
+巷戰	Streets
+遺跡	Ruins
+叢林	Jungle
+沙漠土城	Desert fort
+趁追兵還沒到，趕快開船	Set sail before the pursuers arrive
+全隊 {0} 人上船。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸	All {0} aboard. Movement keys steer, hold [Shift] for full sail, [F] to land near shore
+上船了。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸	Aboard. Movement keys steer, hold [Shift] for full sail, [F] to land near shore
+統帥要先練到 {0} 級（目前 {1}）	Leadership must reach {0} first (now {1})
+技能點不夠，要 {0} 點	Not enough skill points; {0} needed
+學會自動拾取！走過去就會撿，按 N 開關	Auto-loot learned! Walk over items to grab them. [N] toggles it
+還沒學會自動拾取：統帥 {0} 級後，按 I 到技能裡學	Auto-loot not learned yet: at Leadership {0}, learn it under [I] Skills
+自動拾取：開	Auto-loot: on
+自動拾取：關	Auto-loot: off
+背包滿了，自動拾取先停下來	Backpack full. Auto-loot paused
+慢（一天＝一個月）	Slow (1 day = 1 month)
+標準（一天＝三個月）	Normal (1 day = 3 months)
+快（一天＝半年）	Fast (1 day = 6 months)
+撥了 {0} 名{1}給{2}	{0} {1} assigned to {2}
+{0}帶不了更多人了，讓他多殺敵升級	{0} can't lead any more. More kills will level him up
+撥 5 名{0}給他（你有 {1} 名）	Give him 5 {0} (you have {1})
+把兵全部收回來	Take all his soldiers back
+{0}的部隊	Troops of {0}
+帶兵 {0}/{1}　　你自己還有 {2} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。	Leading {0}/{1}    You still have {2}\nHis men follow him and don't count toward your limit. Higher Leadership means more men; each person has a different cap.
+讓他帶兵　{0}/{1}	Give him soldiers  {0}/{1}
+作戰方式：自己找敵人打　（改成聽你號令）	Tactics: seeks enemies on his own  (switch to following orders)
+作戰方式：聽你號令　（改成自己找敵人打）	Tactics: follows your orders  (switch to seeking enemies)
+派他去保護城鎮	Send him to guard a town
+你還沒有自己的城鎮	You don't own any towns yet
+　已有{0}鎮守	  (guarded by {0})
+{0}　距離 {1} 公尺{2}	{0}  {1} m away{2}
+派去保護哪裡？	Which place should he guard?
+{0}會帶著他的 {1} 名士兵過去駐守，敵人來攻就幫忙守城。\n要他歸隊，得到那座城去叫他。	{0} will garrison it with {1} soldiers and help defend it.\nTo get him back, visit that town in person.
+{0}帶著 {1} 名士兵去鎮守{2}	{0} leaves with {1} soldiers to guard {2}
+{0}在{1}鎮守，要到當地才能叫他歸隊	{0} is guarding {1}. Go there to call him back
+{0}帶兵歸隊	{0} is back with his men
+等級 {0}　　武器　{1}\n正在{2}鎮守，手下 {3} 名士兵。	Level {0}    Weapon  {1}\nGuarding {2} with {3} soldiers.
+叫他歸隊（要在當地）	Call him back (in person)
+在地圖上標出來	Mark on the map
+已標出{0}	{0} marked
+返回部隊	Back to troops
+{0}失守，{1}突圍後下落不明，可到酒館打聽	{0} has fallen. {1} broke out and is missing; ask in the taverns
+{0}接手把你扛起來	{0} takes over and carries you
+一名弟兄	One of your men
+{0}把你扛了起來{1}	{0} picks you up{1}
+，往{0}撤退！	 and heads for {0}!
+，撤退！	 and falls back!
+弟兄們	Your men
+直隸	Zhili
+河南	Henan
+山西	Shanxi
+察哈爾	Chahar
+綏遠	Suiyuan
+熱河	Jehol
+奉天	Fengtian
+吉林	Jilin
+黑龍江	Heilongjiang
+關東州	Kwantung
+山東	Shandong
+江蘇	Jiangsu
+安徽	Anhui
+浙江	Zhejiang
+福建	Fujian
+江西	Jiangxi
+湖北	Hubei
+湖南	Hunan
+廣東	Guangdong
+廣西	Guangxi
+雲南	Yunnan
+貴州	Guizhou
+四川	Sichuan
+川邊	Chuanbian
+陝西	Shaanxi
+甘肅	Gansu
+寧夏	Ningxia
+青海	Qinghai
+新疆	Xinjiang
+台灣	Taiwan
+日本	Japan
+北京	Beijing
+洛陽	Luoyang
+居庸關	Juyong Pass
+虎牢關	Hulao Pass
+青石村	Qingshi Village
+白馬寺村	Baimasi Village
+瀋陽	Shenyang
+長春	Changchun
+哈爾濱	Harbin
+山海關	Shanhai Pass
+榆樹屯	Yushu Hamlet
+松花屯	Songhua Hamlet
+合肥	Hefei
+徐州	Xuzhou
+蚌埠	Bengbu
+柳家莊	Liu Family Village
+桂林	Guilin
+南寧	Nanning
+鎮南關	Zhennan Pass
+石橋村	Shiqiao Village
+昆明	Kunming
+大理	Dali
+騰衝	Tengchong
+茶花寨	Chahua Stockade
+太原	Taiyuan
+大同	Datong
+雁門關	Yanmen Pass
+杏花村	Xinghua Village
+西安	Xi'an
+蘭州	Lanzhou
+銀川	Yinchuan
+潼關	Tong Pass
+沙棗村	Shazao Village
+成都	Chengdu
+重慶	Chongqing
+劍門關	Jianmen Pass
+打箭爐	Dajianlu
+竹溪村	Zhuxi Village
+巴山村	Bashan Village
+廣州	Guangzhou
+汕頭	Shantou
+虎門	Humen
+荔灣村	Liwan Village
+梅縣村	Meixian Village
+濟南	Jinan
+青島	Qingdao
+泰山	Mount Tai
+梁山屯	Liangshan Hamlet
+杭州	Hangzhou
+福州	Fuzhou
+仙霞關	Xianxia Pass
+富春村	Fuchun Village
+長沙	Changsha
+岳陽	Yueyang
+湘潭村	Xiangtan Village
+貴陽	Guiyang
+婁山關	Loushan Pass
+苗嶺寨	Miaoling Stockade
+西寧	Xining
+涼州	Liangzhou
+嘉峪關	Jiayu Pass
+湟水村	Huangshui Village
+迪化	Dihua (Urumqi)
+喀什	Kashgar
+哈密	Hami
+吐魯番村	Turpan Village
+南京	Nanjing
+上海	Shanghai
+武漢	Wuhan
+南昌	Nanchang
+鐘山	Zhong Mountain
+河口村	Hekou Village
+赤壁村	Chibi Village
+瑞金	Ruijin
+井岡山	Jinggangshan
+延安	Yan'an
+梨樹坪	Lishuping
+旅順	Port Arthur
+安東	Andong
+漁港村	Yugang Village
+黑風寨	Black Wind Stockade
+野狼窩	Wolf's Den
+斷魂谷	Broken Soul Valley
+亂石崗	Rubble Ridge
+大漠寨	Desert Stockade
+塘沽漁村	Tanggu Harbour
+葫蘆島漁村	Huludao Harbour
+石島漁村	Shidao Harbour
+連雲港漁村	Lianyungang Harbour
+寧波漁村	Ningbo Harbour
+泉州漁村	Quanzhou Harbour
+湛江漁村	Zhanjiang Harbour
+台北	Taipei
+台南	Tainan
+鹿港漁村	Lukang Harbour
+安平漁村	Anping Harbour
+福岡	Fukuoka
+鹿兒島	Kagoshima
+長崎漁港	Nagasaki Harbour
+廣島	Hiroshima
+大阪	Osaka
+東京	Tokyo
+仙台	Sendai
+橫濱漁港	Yokohama Harbour
+新潟漁港	Niigata Harbour
+高知漁港	Kochi Harbour
+札幌	Sapporo
+函館漁港	Hakodate Harbour
+天津	Tianjin
+保定	Baoding
+開封	Kaifeng
+宜昌	Yichang
+襄陽	Xiangyang
+張家口	Zhangjiakou
+歸綏	Guisui
+包頭	Baotou
+娘子關	Niangzi Pass
+承德	Chengde
+齊齊哈爾	Qiqihar
+錦州	Jinzhou
+揚州	Yangzhou
+臨沂	Linyi
+廈門	Xiamen
+延平	Yanping
+安慶	Anqing
+九江	Jiujiang
+衡陽	Hengyang
+常德	Changde
+柳州	Liuzhou
+韶關	Shaoguan
+曲靖	Qujing
+蒙自	Mengzi
+麗江	Lijiang
+遵義	Zunyi
+萬縣	Wanxian
+瀘州	Luzhou
+巴塘	Batang
+漢中	Hanzhong
+天水	Tianshui
+甘州	Ganzhou
+玉樹	Yushu
+敦煌村	Dunhuang Village
+伊犁	Ili
+和闐	Hotan
+塔城	Tacheng
+釜山	Busan
+平壤	Pyongyang
+長辛店	Changxindian
+南口	Nankou
+四平街	Sipingjie
+嫩江橋	Nenjiang Bridge
+蘭封	Lanfeng
+汀泗橋	Tingsi Bridge
+賀勝橋	Hesheng Bridge
+松坎	Songkan
+衡寶	Hengbao
+惠州	Huizhou
+雪山口	Snow Gap
+固關	Gu Pass
+大散關	Dasan Pass
+五原	Wuyuan
+星星峽	Xingxing Gorge
+戈壁灘	Gobi Flats
+建甌	Jian'ou
+青松嶺	Green Pine Ridge
+直奉戰爭	Zhili–Fengtian War
+江浙戰爭	Jiangsu–Zhejiang War
+第二次直奉戰爭	Second Zhili–Fengtian War
+浙奉戰爭	Zhejiang–Fengtian War
+北伐	Northern Expedition
+國共戰爭	Nationalist–Communist War
+二次北伐	Second Northern Expedition
+濟南戰事	Jinan Campaign
+蔣桂戰爭	Chiang–Guangxi War
+滇黔戰爭	Yunnan–Guizhou War
+中原大戰	Central Plains War
+東北戰事	Manchurian Campaign
+上海戰事	Shanghai Campaign
+江西戰事	Jiangxi Campaign
+兩廣戰事	Guangdong–Guangxi Campaign
+停止內戰	End of the civil war
+全面抗戰	War of Resistance
+徐州會戰	Battle of Xuzhou
+華北戰事	North China Campaign
+豫湘桂會戰	Operation Ichi-Go
+全面反攻	Great Counteroffensive
+國共停止內戰，一致抗日	Nationalists and Communists halt the civil war to resist Japan
+號外！國共內戰全面爆發	EXTRA! Full civil war between Nationalists and Communists
+國共內戰全面爆發	Full civil war between Nationalists and Communists
+北路軍	Northern Column
+中路軍	Central Column
+南路軍	Southern Column
+機動部隊	Mobile Force
+{0}與{1}停戰	Ceasefire: {0} and {1}
+{0}：{1}與{2}開戰，雙方增兵	{0}: war between {1} and {2}; both sides reinforce
+號外！{0}	EXTRA! {0}
+全面進攻中，兵力 +{0}%	Full offensive, strength +{0}%
+目前按兵不動，只防守和巡邏	Holding still for now: only defending and patrolling
+{0}用兵中，兵力 +{1}%	{0} in progress, strength +{1}%
+跟在我後面	Follow me
+原地固守	Hold position
+衝鋒	Charge
+前往指定位置	Go to location
+圍著我保護	Guard around me
+走在我前面	Walk ahead of me
+守我左翼	Guard my left
+守我右翼	Guard my right
+步兵	Infantry
+槍兵	Spearmen
+騎兵	Cavalry
+你還沒有部下可以指揮	You have no troops to command
+戰場指揮	Battle command
+拖棋子或木旗到格子，就會插旗派他們過去　　滾輪縮放　[F1] 或 [Esc] 關閉	Drag a piece or flag onto a square to send them there    Wheel to zoom  [F1] or [Esc] Close
+選擇隊伍	Choose a squad
+全軍　{0} 人	Everyone  {0}
+{0}　{1} 人　　{2}	{0}  {1} men    {2}
+下命令	Give an order
+快捷鍵　{0} 插旗　{1} 隨我來　{2} 衝鋒　{3} 前進　{4} 立定\n紅點敵軍　白點友軍　彩色點是你的人	Hotkeys  {0} plant flag  {1} follow  {2} charge  {3} advance  {4} halt\nRed dots enemies  White allies  Coloured dots your men
+那裡走不過去	They can't get there
+他們剛和你並肩作戰，再動手就會翻臉！	You just fought side by side! Strike again and they will turn on you!
+你對{0}的友軍動手，他們翻臉了！	You attacked friends of {0}. They have turned on you!
+性別	Sex
+膚色	Skin
+髮型	Hairstyle
+髮色	Hair colour
+鬍子	Beard
+平時戴帽	Wear a hat
+男	Male
+女	Female
+一般	Medium
+白皙	Fair
+小麥	Tan
+黝黑	Dark
+紅潤	Ruddy
+光頭	Bald
+短髮	Short
+分頭	Parted
+長辮	Long braid
+髮髻	Topknot
+長髮	Long
+烏黑	Black
+深棕	Dark brown
+灰白	Greying
+銀白	Silver
+栗紅	Chestnut
+無	None
+八字鬍	Moustache
+山羊鬍	Goatee
+絡腮鬍	Full beard
+不戴	No
+戴	Yes
+臉寬	Face width
+下巴	Chin
+臉長	Face length
+鼻子	Nose
+眼睛	Eyes
+先下車再整理儀容	Get out of the vehicle first
+容貌	Appearance
+隨機	Random
+還原	Reset
+完成	Done
+在左邊按住滑鼠拖曳可以轉頭看　[Esc] 完成	Hold the left button on the left side and drag to turn the head  [Esc] Done
+此人深藏不露！「{0}」出手了！	This one was hiding real skill! {0} attacks!
+殺人	Murder
+傷害百姓	Harming civilians
+襲警	Assaulting police
+{0}視你為敵！	{0} now considers you an enemy!
+{0}的一名守軍陣亡	A defender has fallen at {0}
+{0}被打暈了，會流落到某間酒館，身上的裝備都還在	{0} was knocked out and will turn up in some tavern, gear intact
+擊退掃蕩隊：剩 {0} 人	Beat back the raiders: {0} left
+你擊敗了傳奇高手「{0}」！	You defeated the legendary {0}!
+搜得 {0} 塊大洋	Found ${0}
+剿匪：還差 {0} 人	Bandits: {0} to go
+「大人不在的時候，{0}由我代管。要調兵還是查帳，儘管吩咐。」\n可招兵種：{1}（{2}）\n民心 {3}　守軍 {4}　隊伍：{5}/{6}	"While you are away, I run {0}. Troops or ledgers, just say the word."\nRecruits: {1} ({2})\nMorale {3}  Garrison {4}  Party: {5}/{6}
+招募{0}步兵	Recruit infantry: {0}
+招募{0}騎兵	Recruit cavalry: {0}
+招募黑衣傘騎衛隊	Recruit Black Umbrella Guards
+防禦工事（守軍 {0}）	Fortifications (garrison {0})
+管理領地（稅收、貿易、調兵）	Manage lands (tax, trade, troops)
+{0}代理領主	{0} steward
+{0}守將	{0} commander
+{0}佔領了{1}！	{0} captured {1}!
+繳獲軍餉 150 塊大洋	Seized enemy pay chest: $150
+{0}派駐了代理領主，可以找他招募{1}士兵	{0} now has a steward. Recruit {1} soldiers from him
+號外：{0}覆滅！	EXTRA: {0} has fallen!
+打倒{0}	{0} destroyed
+你接收了他們的軍火庫與 400 塊大洋，{0} 名殘部改投你的麾下。\n\n如今人們稱你為——{1}	You take over their arsenal and $400. {0} survivors join you.\n\nPeople now call you: {1}
+繼續征戰	Fight on
+你的地位提升為「{0}」（按 L 管理領地）	Your rank rises to {0} ([L] to manage lands)
+{0}　{1} 大洋	{0}  ${1}
+大洋不夠	Not enough money
+「兵荒馬亂的，貨是越來越難進了。客官要點什麼？」\n大洋 {0}	"With all this fighting, goods get harder to come by. What will it be?"\nMoney ${0}
+爆破器材（手榴彈、反坦克手雷、地雷）	Explosives (grenades, anti-tank grenades, mines)
+「蒙古來的好馬，能跑能扛。」	"Fine horses from Mongolia. Fast and sturdy."
+買一匹馬	Buy a horse
+馬匹歸你了	The horse is yours
+「最近縣城不太平，你最好安分點。」	"The county has been restless lately. Behave yourself."
+「你的案底我都看到了……不過，事情總是可以商量的。」	"I've seen your record... but these things can always be discussed."
+{0}\n本地法令：{1}	{0}\nLocal laws: {1}
+繳罰款銷案	Pay the fine to clear your record
+{0}兵種特色：{1}\n	{0} troops: {1}\n
+「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n強兵都出在鄉下，城裡可招不到。\n{0}本村可招精兵：{1} 人　隊伍：{2}/{3}	"Hero, our young men will follow you gladly. We only ask for peace."\nThe best soldiers come from the countryside; cities don't have them.\n{0}Elite recruits here: {1}  Party: {2}/{3}
+\n日軍只跟著信得過的人：好感要到 {0}（目前 {1}）	\nThe Japanese only follow those they trust: relations must reach {0} (now {1})
+招募{0}精兵	Recruit elite: {0}
+黑衣傘騎衛隊（關係需達 15）	Black Umbrella Guards (relations 15 needed)
+招募鄉勇（普通）	Recruit militia (common)
+把部隊留下當守軍、領回守軍	Leave troops as garrison, or take them back
+告辭	Farewell
+{0}\n兵種特色：{1}	{0}\nTroop traits: {1}
+\n你的軍階：{0}　日餉 {1}　軍功 {2}	\nYour rank: {0}  Daily pay {1}  Merit {2}
+\n關係：{0}　隊伍：{1}/{2}\n本地法令：{3}	\nRelations: {0}  Party: {1}/{2}\nLocal laws: {3}
+\n好感要到 {0} 才能招募日軍。用錢和任務都換不到，只能在戰場上幫他們。	\nJapanese recruits need relations {0}. Neither money nor jobs help; only fighting for them does.
+參加{0}	Fight in: {0}
+領用一輛戰車（離開日軍就會收回）	Draw a tank (returned if you leave the Japanese)
+離開部隊，自立門戶	Leave the army and go independent
+提議國共停戰、一致抗日	Propose a truce between Nationalists and Communists against Japan
+國共停戰！雙方同意一致抗日，贈軍費 200 大洋	Truce! Both sides agree to resist Japan together, and grant you $200
+需要國軍與共軍關係都達 25（目前 {0}／{1}）	Needs relations of 25 with both Nationalists and Communists (now {0}/{1})
+你向{0}宣戰了！攻下他們所有據點就能取而代之	You declared war on {0}! Capture all their strongholds to take their place
+你加入了{0}，它的敵人也成了你的敵人	You joined {0}. Its enemies are now yours
+放棄目前任務	Abandon current quest
+任務已放棄	Quest abandoned
+更多差事（每天換三件）	More jobs (three new ones each day)
+任務：剿匪（110 大洋）	Quest: hunt bandits ($110)
+任務：奪取日軍軍火車（200 大洋）	Quest: steal a Japanese army truck ($200)
+任務：抵抗日軍掃蕩（180 大洋）	Quest: resist a Japanese raid ($180)
+眼下沒有信要送	No letters to deliver right now
+剿匪：還差 6 人	Bandits: 6 to go
+潛入日軍據點，開走軍火車	Sneak into the Japanese base and drive off the truck
+擊退掃蕩隊：剩 7 人	Beat back the raiders: 7 left
+日軍掃蕩隊正朝村子逼近！	A Japanese raiding party is closing in on the village!
+把軍火車開回{0}	Drive the truck back to {0}
+得手了！快開回去	Got it! Drive back, quickly
+任務完成！獲得 {0} 塊大洋	Quest complete! You earn ${0}
+軍火車毀了，任務失敗	The truck was destroyed. Quest failed
+騎上你的馬（靠近按 F）	Mount your horse (walk up and press [F])
+找青石村村長談話（強兵都在城外的村莊）	Talk to the headman of Qingshi Village (the best soldiers come from villages)
+招募至少 2 名部下：村莊招精兵，城內招夥伴與普通兵	Recruit at least 2 men: elites in villages, companions and regulars in cities
+賺錢練兵：入伍、跑商、接任務，並守住一次日軍掃蕩	Earn and train: enlist, trade, take quests, and survive one Japanese raid
+向一派勢力宣戰，清空守軍後站在旗下佔領據點	Declare war on a faction; clear the garrison and stand under the flag to capture a stronghold
+徹底打倒一派軍閥，取而代之	Crush a warlord faction completely and take its place
+消滅其餘各國，統一全境	Destroy all remaining powers and unify the land
+你已是世界的領導者	You are now the leader of the world
+按 L 開啟「天下大勢」，成為世界領導者	Press [L] to open World Affairs and become the leader of the world
+頭部	Head
+身體	Body
+手部	Hands
+腳部	Feet
+配件	Accessory
+斗笠	Bamboo hat
+牛皮帽	Leather cap
+德式鋼盔	German steel helmet
+棉襖	Padded jacket
+牛皮甲	Leather armour
+護心鐵甲	Iron breastplate
+防彈絲甲	Bulletproof silk vest
+布護腕	Cloth wraps
+皮手套	Leather gloves
+鐵護手	Iron gauntlets
+草鞋	Straw sandals
+馬靴	Riding boots
+軍靴	Army boots
+平安符	Protective charm
+子彈帶	Bandolier
+望遠鏡	Binoculars
+關外狗皮帽	Dog-fur hat
+英式托尼盔	Brodie helmet
+白氈帽	White felt cap
+法式軍帽	French kepi
+八角帽	Octagonal cap
+日式戰鬥帽	Japanese field cap
+大盤軍帽	Peaked cap
+纏頭布	Head wrap
+羊皮襖	Sheepskin coat
+貂皮大襖	Mink coat
+藤甲	Rattan armour
+九二式胸甲	Type 92 breastplate
+減傷 {0}%	Damage taken -{0}%
+生命 +{0}	Health +{0}
+近戰 +{0}%	Melee +{0}%
+腳程 +{0}%	Speed +{0}%
+準度 +{0}%	Accuracy +{0}%
+換彈快 {0}%	Reload {0}% faster
+買賣（有你的 {0} 件東西）	Trade (holds {0} of your things)
+大洋不夠，還差 {0}	Not enough money; ${0} short
+減傷 {0}%　生命上限 {1}　近戰 +{2}%　腳程 +{3}%	Damage taken -{0}%  Max health {1}  Melee +{2}%  Speed +{3}%
+你好好睡了一覺，生命與體力全滿	You slept well. Health and stamina are full
+開始	Start
+民國亂世	Warlords of the Republic
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}\n撿東西、上馬、搶車、交談　{6}　　搶劫路人　{7}　　喇叭　{8}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{9}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n格擋／瞄準　{10}　　換彈　{11}　　金創藥　{12}\n手榴彈　{13}　　換手榴彈、反坦克手雷、地雷、炸藥包　{14}\n武器　滾輪切換，或 {15} 大刀　{16} 長槍　{17} 步槍　{18} 駁殼槍\n指揮　{19} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤）\n不打開也能命令全軍　{20} 隨我來　{21} 衝鋒　{22} 前進　{23} 立定　　{24} 把旗插在你看著的地方　　{25} 自動拾取\n庫存　{26}　　部隊　{27}（升級、留守、夥伴）　　資料庫　{28}（任務、外交、技能、領地）　　地圖　{29}（點一下標記目的地）\n存檔 {30}　讀檔 {31}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nMove  {0} {1} {2} {3}    Sprint / gallop  {4}    Jump / handbrake  {5}\nPick up, mount, steal cars, talk  {6}    Rob passers-by  {7}    Horn  {8}\nSailing  Press [F] at a fishing village pier; everyone boards. Same movement keys, hold [Shift] for full sail, [F] to land\nAttack  {9}: hold to wind up, release to strike; flick the mouse to choose direction\nBlock / aim  {10}    Reload  {11}    Medicine  {12}\nGrenade  {13}    Switch grenade, anti-tank grenade, mine, satchel  {14}\nWeapons  Mouse wheel, or {15} blade  {16} polearm  {17} rifle  {18} pistol\nCommand  {19} (then 1 2 3 pick a squad; F1 go to, F2 follow, F3 charge, F4 advance, F5 back, F6 halt, F7 retreat, F9 board)\nWhole army, any time  {20} follow  {21} charge  {22} advance  {23} halt    {24} plant flag where you look    {25} auto-loot\nInventory  {26}    Troops  {27}    Codex  {28} (quests, diplomacy, skills, lands)    Map  {29} (click to mark)\nSave {30}  Load {31}    Menu Esc (key bindings, new game, saves)\n\nTaverns sell storehouses. Whatever you store there survives defeat, but can only be collected at that place.
+任務　{0}	Quest  {0}
+{0}　大洋 {1}　部隊 {2}/{3}	{0}  ${1}  Troops {2}/{3}
+{0} 公里／時	{0} km/h
+帆船　{0} 公里／時　載員 {1} 人	Sailboat  {0} km/h  Aboard {1}
+金創藥 {0} [T]　{1} {2} [Q]　減傷 {3}% [E]　等級 {4}（{5}/{6}）	Med {0} [T]  {1} {2} [Q]  Armour {3}% [E]  Lv {4} ({5}/{6})
+有 {0} 點技能點可用 [I]	{0} skill points to spend [I]
+裝填中…	Reloading...
+{0}轄區	{0} territory
+{0}正在佔領{1}	{0} is capturing {1}
+{0}　{1} 秒後開戰	{0}  Battle in {1} s
+（我方）	 (yours)
+城門	Gate
+右劈	Right cut
+左劈	Left cut
+上劈	Overhead
+突刺	Thrust
+正在看　{0}　{1}	Watching  {0}  {1}
+精兵	Elite soldier
+弟兄	Soldier
+弟兄扛著你撤退	Your men are carrying you out
+弟兄正趕來救你	Your men are coming for you
+昏迷中	Unconscious
+前往{0}　還有 {1} 公尺	To {0}  {1} m left
+自己人 {0}　追兵 {1}　　{2}	Allies {0}  Pursuers {1}    {2}
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角　[Shift] 加快{0}	[LMB / RMB] switch view  [Mouse] look  [Shift] faster{0}
+　[空白鍵] 不等了	  [Space] stop waiting
+敗	DEFEATED
+傳奇　{0}　{1} / {2}	Legend  {0}  {1} / {2}
+{0}・{1}　{2} 人	{0} · {1}  {2} men
+俠	★
+商	$
+馬	H
+警	P
+官	C
+長	V
+酒	T
+友	F
+船	B
+騎	H
+戰	×
+北	N
+任務	Quest
+目的地	Goal
+{0}　{1} 公尺	{0}  {1} m
+交戰	Battle
+點一下標記目的地　兩指縮放　拖曳移動　藍字漁村可以上船出海	Tap to mark    Pinch to zoom    Drag to move    Ships leave from villages in blue
+點一下標記目的地　滾輪縮放　拖曳移動　右鍵清除　藍字漁村可以上船出海　[I] 資料庫　[M] 關閉	Click to mark    Wheel to zoom    Drag to move    Right-click clears    Ships leave from villages in blue    [I] Codex  [M] Close
+各地戰報	War reports
+進攻、宣戰、和解、投降	Attack, war, peace, surrender
+前往最近的雜貨鋪	Nearest general store
+前往最近的酒館	Nearest tavern
+前往最近的村莊	Nearest village
+前往最近的漁村（出海）	Nearest harbour (sailing)
+前往{0}	Go to {0}
+清除標記	Clear marker
+你的馬倒下了！	Your horse has fallen!
+馬鞍袋裡的東西散落一地	The saddlebag's contents scatter on the ground
+新兵	Recruit
+班長	Squad Leader
+排長	Platoon Leader
+連長	Company Commander
+營長	Battalion Commander
+戰功卓著，升任{0}！	Outstanding service! Promoted to {0}!
+軍功賞金 {0} 大洋	Merit bonus ${0}
+入伍當兵（日餉 30，殺敵有賞）	Enlist (daily pay $30, bonus per kill)
+隨軍出征（150 大洋）	March with the army ($150)
+眼下沒有可打的敵人	No enemy to fight at the moment
+隨軍攻下{0}	Capture {0} with the army
+大軍開拔，目標{0}！	The army marches! Target: {0}!
+茶葉	Tea
+絲綢	Silk
+桐油	Tung oil
+行情　{0}	Prices  {0}
+加入商隊當護衛（100 大洋）	Guard a caravan ($100)
+護送商隊到{0}	Escort the caravan to {0}
+商隊東家	Caravan master
+商隊夥計	Caravan hand
+商隊出發前往{0}，跟緊並保護他們	The caravan sets off for {0}. Stay close and protect it
+出征部隊全軍覆沒，任務失敗	The expedition was wiped out. Quest failed
+商隊東家遇害，任務失敗	The caravan master is dead. Quest failed
+土匪埋伏！保護商隊！	Bandit ambush! Protect the caravan!
+你沒跟上商隊，拿不到酬勞	You lost the caravan. No pay
+前方有土匪攔路！	Bandits block the road ahead!
+行腳商人	Travelling merchant
+路旁有位行腳商人	A travelling merchant is by the road
+前進	Forward
+後退	Back
+向左	Left
+向右	Right
+疾跑、疾馳	Sprint / gallop
+跳躍、手煞車	Jump / handbrake
+攻擊、開火	Attack / fire
+格擋、瞄準	Block / aim
+換彈	Reload
+金創藥	Medicine
+投手榴彈	Throw grenade
+換一種手榴彈	Switch grenade type
+武器一　刀	Weapon 1  Blade
+武器二　長兵器	Weapon 2  Polearm
+武器三　長槍械	Weapon 3  Long gun
+武器四　手槍	Weapon 4  Pistol
+互動、上馬、上車	Interact, mount, get in
+搶劫路人	Rob passer-by
+喇叭	Horn
+自動拾取開關	Toggle auto-loot
+庫存	Inventory
+部隊	Troops
+資料庫	Codex
+地圖	Map
+領地	Lands
+打開指揮	Open command
+全軍隨我來	All: follow me
+全軍衝鋒	All: charge
+全軍前進	All: advance
+全軍立定	All: halt
+插旗	Plant flag
+快速存檔	Quick save
+快速讀檔	Quick load
+右 Shift	R Shift
+右 Ctrl	R Ctrl
+右 Alt	R Alt
+空白鍵	Space
+左鍵	LMB
+右鍵	RMB
+滑鼠中鍵	MMB
+滑鼠側鍵一	Mouse 4
+滑鼠側鍵二	Mouse 5
+上鍵	Up
+下鍵	Down
+左方向鍵	←
+右方向鍵	→
+數字盤 	Num 
+　（已改）	  (changed)
+全部恢復原本的按鍵	Restore all default keys
+按鍵恢復原狀	Keys restored
+自訂按鍵	Key bindings
+點一個功能，再按下你想用的鍵或滑鼠鍵。\n那個鍵已經有別的功能時，兩個會互換。滾輪固定是換武器。	Pick an action, then press the key or mouse button you want.\nIf it is already taken, the two swap. The wheel always switches weapons.
+「{0}」要用哪個鍵？\n\n現在是　{1}\n請按下新的鍵，按 Esc 取消。	Which key for "{0}"?\n\nNow:  {1}\nPress the new key, or Esc to cancel.
+{0}　改成　{1}	{0}  is now  {1}
+・危險	, dangerous
+任務：送密信到{0}（{1}，約 {2} 公尺，{3} 大洋）	Quest: secret letter to {0} ({1}, about {2} m, ${3})
+把密信送到{0}（{1} 大洋）	Deliver the secret letter to {0} (${1})
+兩次直奉戰爭的對手，後來又聯手對付馮玉祥	Rivals in two Zhili–Fengtian wars, later allies against Feng Yuxiang
+直皖戰爭中吳佩孚擊敗段祺瑞	Wu Peifu beat Duan Qirui in the Zhili–Anhui War
+馮玉祥原是直系，發動北京政變倒戈	Feng Yuxiang was a Zhili man until his Beijing Coup
+孫傳芳出身直系	Sun Chuanfang came from the Zhili Clique
+北伐軍在汀泗橋、賀勝橋擊敗吳佩孚	The Northern Expedition beat Wu Peifu at Tingsi and Hesheng bridges
+趙恆惕依附吳佩孚	Zhao Hengti depended on Wu Peifu
+張宗昌是張作霖的部將	Zhang Zongchang was Zhang Zuolin's general
+先打過仗，後來一起組成安國軍	Fought first, then formed the National Pacification Army together
+先合作推翻直系，隨即翻臉開戰	Toppled Zhili together, then at once went to war
+晉奉戰爭的對手	Opponents in the Shanxi–Fengtian War
+反直三角同盟	The anti-Zhili triple alliance
+靠日本撐腰，又處處提防	Backed by Japan, yet always wary of it
+西原借款：向日本借錢擴軍	The Nishihara Loans: borrowing from Japan to build an army
+時戰時和，後來聯手反蔣	War and peace by turns, then allied against Chiang
+閻錫山響應北伐，後來在中原大戰翻臉	Yan Xishan backed the Northern Expedition, then turned in the Central Plains War
+馮玉祥與蔣中正結拜，後來在中原大戰翻臉	Feng Yuxiang and Chiang Kai-shek swore brotherhood, then fought in the Central Plains War
+馬家軍一度歸附西北軍	The Ma armies once served the Northwest Army
+李宗仁與蔣中正結拜，後來爆發蔣桂戰爭	Li Zongren and Chiang Kai-shek swore brotherhood, then came the Chiang–Guangxi War
+滇桂戰爭：唐繼堯進攻廣西失敗	Yunnan–Guangxi War: Tang Jiyao's failed invasion of Guangxi
+兩廣聯手反蔣	Guangdong and Guangxi together against Chiang
+陳濟棠名義上聽南京號令，後來反蔣	Chen Jitang obeyed Nanjing in name, then opposed Chiang
+龍潭之戰，孫傳芳敗給北伐軍	Battle of Longtan: Sun Chuanfang lost to the Northern Expedition
+先爭奪江蘇，後來同屬安國軍	Fought over Jiangsu, later both in the National Pacification Army
+北伐軍攻入山東，張宗昌敗走	The Northern Expedition entered Shandong; Zhang Zongchang fled
+滇軍長年插手貴州，周西成死於滇黔之戰	Yunnan long meddled in Guizhou; Zhou Xicheng died in their war
+劉湘易幟，接受國民政府番號	Liu Xiang changed flags and took a Nationalist commission
+第一次國共合作破裂後兵戎相見	At war after the First United Front collapsed
+湘軍多次圍攻井岡山	Hunan troops besieged Jinggangshan many times
+粵軍參與圍攻江西	Guangdong troops joined the encirclement of Jiangxi
+濟南慘案後兩國關係惡化	Relations soured after the Jinan Incident
+主張抗日	Called for resistance to Japan
+吳佩孚的得力部將，後來不聽調度	Wu Peifu's able general, who later ignored his orders
+一直跟著吳佩孚的老部下	An old follower who always stayed with Wu Peifu
+起兵反奉，要張作霖下野，兵敗身亡	Rebelled to force Zhang Zuolin out; defeated and killed
+張作霖的首席智囊	Zhang Zuolin's chief adviser
+段祺瑞最信任的心腹「小徐」	"Little Xu", Duan Qirui's most trusted man
+皖系在安徽的支柱	The Anhui Clique's pillar in Anhui
+人稱「李白」，一輩子的搭檔	"Li-Bai", partners for life
+三人並稱新桂系三巨頭	The three leaders of the New Guangxi Clique
+發動二六政變，逼唐繼堯下台	Led the February 6 Coup that toppled Tang Jiyao
+和龍雲一起逼宮，後來兩人又開戰	Joined Long Yun's coup, then fought him
+晉軍宿將	Veteran general of the Shanxi army
+守涿州三個月，一戰成名	Held Zhuozhou for three months and won fame
+西北軍元老，馮玉祥最信任的人	Elder of the Northwest Army, most trusted by Feng Yuxiang
+把溥儀請出紫禁城的人	The man who removed Puyi from the Forbidden City
+同為川軍，彼此打了好幾年	Both Sichuan men, at war with each other for years
+劉湘的堂叔，年紀反而比他小，叔侄爭川	Liu Xiang's uncle, though younger; they fought over Sichuan
+後來投向南京，迫使陳濟棠下台	Went over to Nanjing and forced Chen Jitang out
+陳濟棠手下的軍長	Corps commander under Chen Jitang
+結拜弟兄，一起打天下	Sworn brothers who fought side by side
+渤海艦隊司令，後來被張宗昌的人殺害	Bohai Fleet commander, later killed by Zhang Zongchang's men
+孫傳芳的主力，鎮守江西	Sun Chuanfang's main force, holding Jiangxi
+鎮守福建	Holds Fujian
+逼走趙恆惕，投向北伐軍	Drove out Zhao Hengti and joined the Northern Expedition
+擁護趙恆惕，和唐生智開戰	Backed Zhao Hengti and fought Tang Shengzhi
+後來主持貴州	Later governed Guizhou
+周西成的表弟，接他的位子	Zhou Xicheng's cousin and successor
+馬麒的兒子，後來人稱「西北王」	Ma Qi's son, later called "King of the Northwest"
+同屬馬家，主要在寧夏帶兵	Also of the Ma family, with troops mainly in Ningxia
+楊增新死後接掌新疆	Took over Xinjiang after Yang Zengxin's death
+發動七七政變刺殺楊增新	Had Yang Zengxin killed in the July 7 Coup
+黃埔軍校的總教官	Chief instructor of the Whampoa Academy
+蔣中正手下的名將	A famous general under Chiang Kai-shek
+在井岡山會師的戰友	Comrades since the meeting at Jinggangshan
+兩把菜刀鬧革命，南昌起義的戰友	Began the revolution with two cleavers; comrade of the Nanchang Uprising
+虛構人物	Fictional character
+大帥	Grand Marshal
+督軍	Military Governor
+總司令	Commander-in-Chief
+聯帥	Allied Marshal
+省長	Governor
+鎮守使	Defence Commissioner
+司令官	Commander
+各國好感	Relations
+各國關係圖	Faction web
+人物關係圖	People web
+兵種升級圖	Troop tree
+仇恨	Hatred
+敵視	Hostile
+普通	Neutral
+友善	Friendly
+信任	Trusted
+至交	Devoted
+世界知識	World knowledge
+綠色是友好，紅色是敵視。到 {0}（金線）可以投靠他們當領主。點一列可以宣戰、和解或投靠。	Green is friendly, red hostile. At {0} (gold line) you can swear to them as a vassal lord. Click a row for war, peace or service.
+{0}　據點 {1}	{0}  Sites {1}
+已覆滅	Destroyed
+你的主公	Your liege
+你在此從軍	You serve here
+交戰中	At war
+可以投靠	Can be joined
+和平	Peace
+沒有	None
+首領	Leader
+（已覆滅）	 (destroyed)
+據點	Sites
+{0} 座城與關隘	{0} cities and passes
+友好	Friendly
+友好、合作	Friendly, cooperating
+你效力的一派	The side you serve
+為他們效力	Enter their service
+對你的好感	View of you
+軍隊特色	Army trait
+效力	Serve
+點一個徽章，看它和誰打仗、和誰友好。戰局會隨時間改變。	Click an emblem to see its wars and friends. Things change over time.
+你	You
+和你的夥伴	And your companions
+鎮守{0}	Guarding {0}
+跟著你	With you
+失散，可免費找回	Lost; can be found again for free
+還沒加入	Not yet joined
+{0}首領{1}	Leader of {0}: {1}
+將領・{0}	General · {0}
+傳奇高手・虛構	Legend · fictional
+已被你打倒	Defeated by you
+在{0}一帶，不聽任何人號令	Roams near {0}, obeying no one
+和其他首領的恩怨	History with other leaders
+地處偏遠，和各派往來不多。	Remote, with few dealings with the other cliques.
+點一個人看他的部下和恩怨；依史實簡化	Click a person to see their officers and feuds; simplified from history
+最高練到這裡	Highest rank
+戰力 {0}	Power {0}
+你有 {0} 名	You have {0}
+經驗 {0}	XP {0}
+{0} 大洋	${0}
+這一派的特色（中線是普通水準）	Traits of this faction (centre line = average)
+體力	Health
+傷害	Damage
+防禦	Defence
+腳程	Speed
+準度	Accuracy
+近戰	Melee
+便宜	Cheapness
+愛用武器　{0}	Favourite weapon  {0}
+士兵殺敵得到經驗，經驗夠了再花大洋升級（按 P）。\n\n精兵要到村莊招募，步兵和騎兵在城裡找將領。{0}	Soldiers earn XP from kills; with enough, pay to promote them ([P]).\n\nElites are recruited in villages; infantry and cavalry from officers in cities.{0}
+\n\n日軍要好感 40 以上才招得到。	\n\nJapanese recruits need relations of 40 or more.
+\n\n土匪不會讓你招募。	\n\nBandits cannot be recruited.
+直系	Zhili Clique
+奉系	Fengtian Clique
+皖系	Anhui Clique
+桂系	Guangxi Clique
+滇系	Yunnan Clique
+晉系	Shanxi Clique
+西北軍	Northwest Army
+川軍	Sichuan Army
+粵系	Guangdong Clique
+魯軍	Shandong Army
+東南聯軍	Southeast Alliance
+湘軍	Hunan Army
+黔軍	Guizhou Army
+馬家軍	Ma Clique
+新疆軍	Xinjiang Army
+國民革命軍	National Revolutionary Army
+共軍	Communist Army
+日軍	Japanese Army
+土匪	Bandits
+百姓	Civilians
+巡警	Police
+大帥吳佩孚	Grand Marshal Wu Peifu
+靳雲鶚	Jin Yun'e
+田維勤	Tian Weiqin
+莫問	Mo Wen
+「我直系的大刀隊，天下誰人不知？」	"Who under heaven hasn't heard of our Zhili broadsword corps?"
+大帥張作霖	Grand Marshal Zhang Zuolin
+郭松齡	Guo Songling
+楊宇霆	Yang Yuting
+關山月	Guan Shanyue
+「關外的鐵騎，價錢公道。」	"Iron cavalry from beyond the Pass, at a fair price."
+督軍段祺瑞	Military Governor Duan Qirui
+徐樹錚	Xu Shuzheng
+倪嗣沖	Ni Sichong
+燕七娘	Yan Qiniang
+「武力統一，才是正途。」	"Unity by force. That is the only true path."
+督軍李宗仁	Military Governor Li Zongren
+白崇禧	Bai Chongxi
+黃紹竑	Huang Shaohong
+趙無極	Zhao Wuji
+「桂軍能打山地仗，吃得了苦。」	"Guangxi men fight in the hills and bear any hardship."
+督軍唐繼堯	Military Governor Tang Jiyao
+龍雲	Long Yun
+胡若愚	Hu Ruoyu
+花想容	Hua Xiangrong
+「天高皇帝遠，滇軍自有規矩。」	"Heaven is high and the emperor far away. Yunnan has its own rules."
+督軍閻錫山	Military Governor Yan Xishan
+商震	Shang Zhen
+傅作義	Fu Zuoyi
+老鐵頭	Old Ironhead
+「保境安民，把帳算清楚最要緊。」	"Guard the border, keep the peace, and keep the books straight."
+總司令馮玉祥	Commander-in-Chief Feng Yuxiang
+張之江	Zhang Zhijiang
+鹿鍾麟	Lu Zhonglin
+仇九	Qiu Jiu
+「風沙裡長大的漢子，不怕死。」	"Men raised in sandstorms don't fear death."
+督軍劉湘	Military Governor Liu Xiang
+楊森	Yang Sen
+劉文輝	Liu Wenhui
+柳無聲	Liu Wusheng
+「出川容易入川難，來了就喝茶。」	"Easy to leave Sichuan, hard to get in. Since you're here, have some tea."
+督軍陳濟棠	Military Governor Chen Jitang
+余漢謀	Yu Hanmou
+李揚敬	Li Yangjing
+沈驚鴻	Shen Jinghong
+「粵軍背靠大海，有的是洋槍。」	"With the sea at our back, Guangdong has all the foreign guns it needs."
+督軍張宗昌	Military Governor Zhang Zongchang
+褚玉璞	Chu Yupu
+畢庶澄	Bi Shucheng
+魯大錘	Lu "Big Hammer"
+「俺山東的弟兄，一個頂仨！」	"One Shandong lad is worth three of anyone else!"
+聯帥孫傳芳	Allied Marshal Sun Chuanfang
+盧香亭	Lu Xiangting
+周蔭人	Zhou Yinren
+顧斜陽	Gu Xieyang
+「東南富庶之地，豈容他人染指。」	"The rich Southeast is not for others to touch."
+省長趙恆惕	Governor Zhao Hengti
+唐生智	Tang Shengzhi
+葉開鑫	Ye Kaixin
+楚狂生	Chu Kuangsheng
+「無湘不成軍，這話不是白說的。」	"No army without Hunan men. That's no empty boast."
+省長周西成	Governor Zhou Xicheng
+王家烈	Wang Jialie
+毛光翔	Mao Guangxiang
+藍蝶衣	Lan Dieyi
+「天無三日晴，路也難走，坐下歇歇。」	"Never three clear days here, and bad roads too. Sit and rest a while."
+鎮守使馬麒	Defence Commissioner Ma Qi
+馬步芳	Ma Bufang
+馬鴻賓	Ma Hongbin
+沙中客	Guest of the Sands
+「好馬好刀，在咱們這兒才值錢。」	"Good horses and good blades, that's what counts out here."
+督軍楊增新	Military Governor Yang Zengxin
+金樹仁	Jin Shuren
+樊耀南	Fan Yaonan
+白駝叟	Old Man White Camel
+「關內打得再凶，也別把火燒到天山來。」	"Fight all you like inside the Pass, just keep the fire away from Tianshan."
+總司令蔣中正	Commander-in-Chief Chiang Kai-shek
+何應欽	He Yingqin
+薛岳	Xue Yue
+司徒烈	Situ Lie
+「統一未竟，正需要人才。」	"Unity is unfinished. We need people of talent."
+總司令朱德	Commander-in-Chief Zhu De
+彭德懷	Peng Dehuai
+賀龍	He Long
+陸離	Lu Li
+「打土豪、分田地，窮人的隊伍歡迎你。」	"Down with the local tyrants, land to the people. The poor man's army welcomes you."
+司令官黑川	Commander Kurokawa
+藤原	Fujiwara
+西村	Nishimura
+無明	Mumyo
+已到達標記地點	You have reached the marker
+部下	One of your men
+玩家	Player
+士兵	Soldier
+關	off
+比武不能開槍	No shooting in a duel
+橫隊	Line
+密集	Tight
+散開	Loose
+撤退	Retreat
+全軍	Whole army
+就位	Go here
+隨我來	Follow me
+立定	Halt
+走前面	Lead ahead
+棋盤	Board
+旗	Go
+隨	Fol
+衝	Chg
+進	Fwd
+退	Back
+停	Halt
+撤	Ret
+前	Lead
+盤	Map
+沒有人	nobody
+[1][2][3] 選隊　[4] 全軍　[V] 換隊形　[滾輪] 寬窄　[左鍵] 就位　[Esc] 收起	[1][2][3] squad  [4] everyone  [V] formation  [wheel] width  [LMB] place  [Esc] close
+{0} 人　{1} 公尺	{0} men  {1} m
+老兵	Veteran
+精銳	Elite
+王牌	Ace
+黑衣傘騎	Black Umbrella Guard
+有弟兄練出本事了，按 P 打開部隊幫他升級	Some of your men are ready for promotion. Press [P]
+{0} 名{1}升為{2}，戰力 {3} → {4}	{0} × {1} promoted to {2}, power {3} → {4}
+經驗還不夠，讓他們多殺幾個敵人	Not enough experience yet. Let them fight more
+要走進村莊才能把部隊留下	You must be in a village to leave troops
+{0}是敵方的村莊，不能把部隊留在這裡	{0} is an enemy village. You can't leave troops here
+{0}最多駐守 {1} 人	{0} can hold at most {1} men
+{0} 名{1}留在{2}當守軍	{0} × {1} left to garrison {2}
+要到部隊駐守的村莊才能領回	You must be in that village to take them back
+隊伍已滿，提升統帥技能可以帶更多人	Your party is full. Raise Leadership to lead more
+{0} 名{1}歸隊	{0} × {1} rejoined
+一名{0}領了路費回鄉	Sent home with travel money: {0}
+生命	Health
+攻擊	Attack
+槍法	Marksmanship
+統帥	Leadership
+生命上限 +20	Max health +20
+傷害 +7%	Damage +7%
+準度 +6%	Accuracy +6%
+多帶 2 名士兵	Leads 2 more soldiers
+{0}升到 {1} 級！按 P 幫他分配技能點	{0} reached level {1}! Press [P] to spend skill points
+減傷 {0}%　生命 {1}/{2}　傷害 ×{3}　近戰 +{4}%　腳程 +{5}%　準度 +{6}%	Protection {0}%  Health {1}/{2}  Damage ×{3}  Melee +{4}%  Speed +{5}%  Accuracy +{6}%
+換裝備與武器	Change gear and weapon
+已滿	max
+加一點：{0}	Spend 1 point: {0}
+{0}已經練滿了	{0} is already at the maximum
+{0}沒有技能點，讓他多殺敵	{0} has no skill points. Let them fight more
+{0}\n等級 {1}　　經驗 {2}/{3}　　可用技能點 {4}\n武器　{5}\n{6}	{0}\nLevel {1}    XP {2}/{3}    Skill points {4}\nWeapon  {5}\n{6}
+物品庫改為各地獨立，你原本的庫存都在{0}	Storehouses are now separate in each place. Your old stock is all in {0}
+人數 {0}/{1}　　大洋 {2}　　每日軍餉 {3}	Men {0}/{1}    Money ${2}    Daily pay ${3}
+跟著你的人	With you
+{0}・{1}　等級 {2}	{0} · {1}  Level {2}
+{0} 點技能點可用	{0} skill points free
+帶兵 {0} 人	Leads {0} men
+{0}　鎮守{1}	{0}  guarding {1}
+手下 {0} 人	{0} men under them
+{0}　× {1}　戰力 {2}	{0}  × {1}  power {2}
+{0} 人可升級	{0} can be promoted
+已是最高階	Highest rank
+平均經驗 {0}/{1}	Average XP {0}/{1}
+還沒有部下。去村莊招兵，或到酒館找夥伴。	No men yet. Recruit in villages or find companions in taverns.
+{0}的守軍　{1}/{2}	{0} garrison  {1}/{2}
+留守各地的部隊	Garrisons left elsewhere
+這是敵方的村莊，不能把部隊留在這裡。	This is an enemy village. You can't leave troops here.
+這裡還沒有你的守軍。選左邊的部隊，再按「留守」。	You have no garrison here. Pick troops on the left, then press "Leave".
+{0}　{1} 人	{0}  {1} men
+走進友軍或中立的村莊，就能把部隊留下當守軍。\n要領回，也得回到那一座村莊。	In a friendly or neutral village you can leave troops as a garrison.\nTo take them back, return to that same village.
+點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉	Click soldiers to promote, leave or dismiss them; click companions for skills and gear.  [P] Close
+帶走一人	Take one
+全部帶走	Take all
+升級一人　{0} 大洋	Promote one  ${0}
+能升的全升	Promote all possible
+留守一人	Leave one
+全部留守	Leave all
+解散一人	Dismiss one
+自己	You
+你被打趴了	You have been knocked down
+還沒有{0}，可以向商人買，或從敵人身上撿	You have no {0} yet. Buy from a merchant or take from an enemy
+搶車	Vehicle theft
+[F] 登陸	[F] Land
+可以靠岸了，先慢下來	You can land here, slow down first
+全隊上岸，船會停在這裡等你	Everyone is ashore. The boat waits here
+[F] 下車	[F] Get out
+[F] 撿起 {0}	[F] Pick up {0}
+[F] 下馬	[F] Dismount
+[F] 與「{0}」交談	[F] Talk to {0}
+[F] 上馬	[F] Mount
+[F] 騎上無主的馬	[F] Mount the stray horse
+[F] 搶走被牽著的馬	[F] Steal the led horse
+[F] 牽走這匹馬	[F] Take this horse
+日軍的戰車，只有日軍開得走	A Japanese tank. Only the Japanese can drive it
+這是日軍的戰車，你開不走	This is a Japanese tank. You can't drive it
+[F] 進入戰車	[F] Enter the tank
+[F] 搶車	[F] Steal the car
+[F] 開走卡車	[F] Drive off the truck
+[F] 上車	[F] Get in
+[F] 開砲	[F] Fire the cannon
+正在裝填……	Loading...
+[F] 上船出海（全隊 {0} 人一起）	[F] Set sail (all {0} aboard)
+[F] 上船出海	[F] Set sail
+剛被搶過，身上沒錢了	Just robbed. Nothing left on them
+[G] 搶劫路人	[G] Rob passer-by
+從城牆上摔了下來……	You fell from the city wall...
+沒有子彈了，去城裡的雜貨鋪補給	Out of ammo. Restock at a general store
+沒有金創藥了	No medicine left
+使用金創藥，恢復 60 點體力	You use medicine and recover 60 health
+滾地雷	Rolling Mine
+座山虎	Mountain Tiger
+獨眼龍	One-Eyed Dragon
+鐵算盤	Iron Abacus
+過山風	Mountain Wind
+一枝花	Lone Blossom
+緝拿大盜：打倒躲在野外的匪首	Bounty: bring down a bandit chief hiding in the wilds
+營救人質：打退綁匪，把人帶回來	Hostages: drive off the kidnappers and bring them back
+偵察敵情：摸近據點看清楚，再回報	Scouting: get close to a stronghold, look, and report back
+採買：弄五箱貨物送來	Procurement: bring five crates of goods
+賽馬：騎馬在時限內跑完全程	Horse race: finish the course in time
+比武：只用刀槍，和高手單挑	Duel: blades only, one on one with a master
+守夜：擋下三波土匪	Night watch: hold off three waves of bandits
+尋馬：把走失的馬騎回來	Lost horse: ride a stray horse home
+　{0} 大洋	  ${0}
+　報酬是市價的兩倍多	  pays over double the market price
+{0}今天的差事	{0}: today's jobs
+每天換三件，各地都不一樣。	Three new ones each day, different everywhere.
+匪首「{0}」	Bandit chief "{0}"
+緝拿{0}	Bring down {0}
+打退綁匪，救出三名人質	Drive off the kidnappers and free the three hostages
+摸近{0}，待十秒看清楚佈防	Sneak up on {0} and watch its defences for ten seconds
+弄五箱{0}送到{1}（{2} 大洋）	Bring five crates of {0} to {1} (${2})
+騎馬到起點就開始計時，一共 {0} 站	Ride to the start and the clock begins; {0} checkpoints in all
+練家子	Fighter
+和練家子單挑，只能用刀槍棍棒	Duel the fighter with blades and poles only
+找到走失的馬，騎回{0}	Find the lost horse and ride it back to {0}
+接下差事：{0}	Job accepted: {0}
+擋下土匪：第 {0}/3 波	Hold off the bandits: wave {0}/3
+第 {0} 波土匪來了！	Bandit wave {0} is here!
+人質都沒了	All the hostages are lost
+把 {0} 名人質帶回{1}	Bring {0} hostages back to {1}
+人質得救了，帶他們回去	The hostages are free. Take them home
+看清楚了，回{0}報告	Report back to {0}
+佈防都記下了，回去報告	Defences noted. Go back and report
+觀察{0}的佈防：還要 {1} 秒	Watching the defences of {0}: {1} s
+時間到，沒跑完	Time's up before the finish
+賽馬：第 {0}/{1} 站　剩 {2} 秒	Race: {0}/{1}  {2} s left
+開跑！	Go!
+你離開了擂台	You left the ring
+你丟下村子跑了	You abandoned the village
+馬死了	The horse died
+{0}，差事失敗	{0}. Job failed
+「好身手，我認輸！」	"Fine skills. I yield!"
+通緝已撤銷	Your wanted status is lifted
+離開{0}，先前的恩怨一筆勾銷	You left {0}. Old scores there are settled
+路邊茶棚	Roadside teahouse
+你就是這裡的法律	You are the law here
+無法無天	Lawless
+嚴禁傷人、搶劫	No assault or robbery
+夜間 22 時至 5 時宵禁	Curfew from 22:00 to 5:00
+聚落內不得疾馳	No galloping in settlements
+聚落內不得亮出槍械	No firearms shown in settlements
+{0}！{1}民心下降	{0}! Morale in {1} falls
+{0}……沒有人看見	{0}... no one saw it
+{0}！{1}轄區通緝等級 {2}	{0}! Wanted level {2} in lands of {1}
+這個人剛被搶過，身上一塊錢都沒有了	They were just robbed. Not a coin on them
+搶得 {0} 塊大洋	You stole ${0}
+你搶錯人了！「{0}」出手了！	Wrong target! {0} fights back!
+搶劫	Robbery
+進入{0}轄區（{1}・{2}）	Entering lands of {0} ({1}, {2})
+法令：{0}	Laws: {0}
+違反宵禁	Breaking curfew
+聚落內疾馳	Galloping in a settlement
+公然持槍	Carrying a gun openly
+巡警勸告：{0}，請遵守本地法令	Police warning: {0}. Obey the local laws
+你甩掉了追捕，他們已經忘記你了	You shook them off. They have forgotten you
+敵人	The enemy
+你被俘了	CAPTURED
+・你的 {0} 件武器裝備流落到{1}的雜貨鋪，可以花錢贖回\n	• Your {0} weapons and items ended up at the general store in {1}. You can buy them back\n
+{0}把你關了一夜。\n\n・{1} 塊大洋被沒收\n{2}・{3} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n{4}	{0} held you overnight.\n\n• ${1} confiscated\n{2}• All {3} soldiers scattered\n• Your wanted status is cleared (except where you declared war)\n• Your companions are scattered; ask in taverns and persuade them to return\n{4}
+・物品庫裡的 {0} 大洋與 {1} 件東西都還在，要到當地去領：{2}\n	• Your ${0} and {1} items in storage are safe, but must be collected there: {2}\n
+・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n	• Buy a storehouse in a city or village: what you store there survives defeat\n
+・留在村莊的 {0} 名守軍還在等你\n	• {0} garrison men still wait for you in the villages\n
+・你仍保有 {0} 座據點，明日稅收會助你東山再起	• You still hold {0} strongholds; tomorrow's taxes will help you rise again
+・你被丟在{0}外，只剩一把大刀	• You were dumped outside {0} with nothing but a broadsword
+從頭再來	Start over
+沈鐵山	Shen Tieshan
+力士	Strongman
+力氣最大，一刀掃倒一片；槍打不準	The strongest; one swing fells a crowd. Poor shot
+前鎮遠鏢局鏢頭，鏢局被軍閥抄了。	Once head guard of the Zhenyuan escort agency, until a warlord looted it.
+他把兄弟情義看得比命重	Values brotherhood above life itself
+陸青禾	Lu Qinghe
+神射手	Sharpshooter
+槍法最準、腳程快，但身子單薄	Best shot and quick on her feet, but frail
+獵戶之女，百步之外不失手。	A hunter's daughter who never misses at a hundred paces.
+她一心想看到太平日子	She longs only to see days of peace
+馬三刀	Ma "Three Cuts"
+騎將	Cavalry captain
+馬上衝殺又快又狠，也帶得動一隊人	Fast and fierce on horseback, and able to lead men
+關外馬匪出身，馬背上長大。	A horse bandit from beyond the Pass, raised in the saddle.
+這人只認現大洋	Trusts nothing but hard silver
+顧文彬	Gu Wenbin
+最會帶兵，練滿能帶七十多人；自己不太能打	Best at leading, over seventy men when trained; a weak fighter himself
+留洋歸來的軍校生，懂戰術也懂帳本。	A cadet back from overseas, at home with tactics and ledgers.
+他滿腦子救國圖存	His mind is set on saving the country
+韋阿虎	Wei Ahu
+鐵壁	Iron Wall
+最能扛，適合守城；走得慢、傷害普通	Toughest of all and good at defence; slow, average damage
+桂軍老兵，全連只剩他一個。	Guangxi veteran, the last man left of his company.
+他敬重不丟下弟兄的人	Respects those who leave no man behind
+白老九	Bai "Old Nine"
+快槍手	Quick shot
+出手快、裝彈快、傷害高，但不耐打也不會帶兵	Fast draw, fast reload, high damage; fragile and no leader
+江湖老千，消息靈通，槍法也快。	A drifter and trickster, well informed and quick with a gun.
+先看錢，再談別的	Money first, talk later
+「南來北往的好漢都在我這兒歇腳。打聽消息？先來一壺。」\n	"Heroes from north and south all rest here. Looking for news? Have a pot first."\n
+\n・{0}就坐在那邊	\n• {0} is sitting right over there
+打聽夥伴下落	Ask about companions
+你的夥伴都在身邊	All your companions are with you
+{0}在{1}	{0} is in {1}
+打聽江湖傳奇	Ask about legends
+江湖上已無敵手	No rivals are left in the land
+。此人一槍炸倒一片，沒有一百多人別去惹他	. One shot of theirs flattens a crowd; don't go near without a hundred men
+聽說「{0}」隱居在{1}的{2}，身上有{3}	They say {0} lives in hiding {2} of {1} and carries: {3}
+睡覺 8 小時（生命、體力全滿）	Sleep 8 hours (full health and stamina)
+招募散兵（普通）	Hire a stray soldier (common)
+「大人！總算又見到你了。上回一醒來就在這裡，弟兄都散了。」\n\n老夥伴歸隊不用花錢，裝備也都還在他身上。	"Chief! At last. I woke up here and the men were all gone."\n\nOld companions rejoin for free and still have their gear.
+歸隊吧	Come back with me
+{0}歸隊了！	{0} is back!
+再等等	Wait a while
+「聽說過你。找我有什麼事？」	"I've heard of you. What do you want?"
+隊伍已滿	Your party is full
+「……這話說到我心坎裡了。」	"...Now that speaks to my heart."
+「話是好聽，可我也得吃飯。」	"Fine words, but I have to eat too."
+\n\n他願意追隨你，不收分文。	\n\nWilling to follow you for free.
+\n\n安家費：{0} 大洋（你有 {1}）	\n\nSettling-in fee: ${0} (you have ${1})
+歡迎入隊	Welcome aboard
+付 {0} 大洋	Pay ${0}
+{0}加入了隊伍！	{0} joined your party!
+再考慮	Think it over
+{0}\n特長：{1}\n{2}\n\n你打算怎麼說服他？	{0}\nStrength: {1}\n{2}\n\nHow will you persuade them?
+講義氣：「我絕不丟下任何一個弟兄。」	Loyalty: "I never leave a brother behind."
+談志向：「跟我一起結束這亂世。」	Ambition: "End this age of chaos with me."
+談銀錢：「跟著我，大洋少不了你的。」	Money: "Follow me and you'll never lack silver."
+輕稅	Light tax
+常稅	Normal tax
+重稅	Heavy tax
+世界領導者	Leader of the World
+一方霸主	Overlord
+新軍閥	New Warlord
+領主	Lord
+{0}領主	Lord of {0}
+{0}軍官	Officer of {0}
+義軍首領	Militia Leader
+江湖遊俠	Wandering Knight
+{0}　稅收與貿易 +{1}　軍餉 -{2}	{0}  Taxes and trade +{1}  Pay -{2}
+{0}民怨沸騰，爆發民變！	{0} boils with anger: a revolt breaks out!
+發不出軍餉，有人離隊了	You couldn't pay the men; some have left
+稅率與徵稅	Tax rates and levies
+對外貿易	Foreign trade
+防禦工事（地刺、地雷、兵營、反坦克砲）	Fortifications (spikes, mines, barracks, AT gun)
+進攻與外交	War and diplomacy
+離開{0}，自立門戶	Leave {0} and stand alone
+調集大軍攻城　300 大洋	Raise an army for a siege  $300
+回府睡覺 8 小時（生命、體力全滿）	Go home and sleep 8 hours (full recovery)
+天下大勢：世界爭霸	World Affairs: contest for the world
+地位：{0}	Rank: {0}
+　封地 {0}（稅收六成歸你）	  Fiefs {0} (you keep 60% of taxes)
+據點 {0}　部隊 {1}/{2}　大洋 {3}\n每日收入 {4}　每日軍餉 {5}	Strongholds {0}  Troops {1}/{2}  Money ${3}\nDaily income {4}  Daily pay {5}
+\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。	\n\nCapture any stronghold to become a lord, collect taxes and trade abroad.
+\n國軍實力 {0}	\nNational army strength {0}
+重稅收入高但失民心；民心低於 25 可能爆發民變。\n	Heavy tax earns more but costs morale; below 25 morale a revolt may break out.\n
+\n{0}　{1}　每日 {2}　民心 {3}	\n{0}  {1}  Daily {2}  Morale {3}
+{0}：稅率改為{1}	{0}: change to {1}
+{0}：臨時徵稅（+{1}，民心 -20）	{0}: emergency levy (+{1}, morale -20)
+稅收	Taxes
+英國	Britain
+德國	Germany
+美國	United States
+蘇聯	Soviet Union
+把土產賣到外國，貨船約半天後帶回貨款。行情每天變動。\n日軍仍在時，貨船有 12% 機率遭劫。\n	Sell local goods abroad; ships return with payment in about half a day. Prices change daily.\nWhile the Japanese Army remains, ships have a 12% chance of being seized.\n
+【通商】	 [treaty]
+與{0}交易	Trade with {0}
+\n\n航行中貨船：{0}	\n\nShips at sea: {0}
+出口{0}（預計收回 {1}）	Export {0} (expected return ${1})
+進口步槍子彈 100 發	Import 100 rifle rounds
+進口德造軍械（全軍傷害 +15%）	Import German arms (whole army damage +15%)
+部隊換上德造軍械	Your troops now carry German arms
+進口西藥 5 份	Import 5 Western medicines
+聘請軍事顧問（全隊體力 +30）	Hire military advisers (whole party health +30)
+部隊完成整訓	Your troops have finished training
+簽訂通商條約（每日 +45）	Sign a trade treaty (+$45 a day)
+與{0}簽訂通商條約	Trade treaty signed with {0}
+你有 {0} 塊大洋	You have ${0}
+{0}的{1}貨款	payment for {1} ({0})
+{0}已裝船運往{1}	{0} loaded and shipped to {1}
+壞消息：貨船在海上被日軍劫走了	Bad news: the Japanese seized your cargo ship at sea
+收到{0} {1} 大洋	Received {0}: ${1}
+目標　{0}\n任務　{1}\n\n身分　{2}　　等級 {3}　　大洋 {4}　　部隊 {5}/{6}　　據點 {7}\n收支　每日收入 {8}，軍餉 {9}\n交戰中　{10}	Goal  {0}\nQuest  {1}\n\nRank  {2}    Level {3}    Money ${4}    Troops {5}/{6}    Strongholds {7}\nBudget  Daily income {8}, pay {9}\nAt war with  {10}
+{0}\n　　　獎金 {1} 大洋，距離 {2} 公尺	{0}\n      Reward ${1}, distance {2} m
+目前沒有，可以找村長或將領接	None now. Ask a village headman or an officer
+\n會戰　{0}（{1}對{2}，{3} 人對 {4} 人）	\nBattle  {0} ({1} vs {2}, {3} against {4} men)
+　【{0} 點可用】	  [{0} points free]
+技能：生命、防禦、攻擊、統帥{0}	Skills: health, defence, attack, leadership{0}
+部隊：升級、留守、夥伴技能與裝備	Troops: promotion, garrisons, companions' skills and gear
+容貌（捏臉）	Appearance (face editor)
+領地、稅收與貿易	Lands, taxes and trade
+世界知識：各國好感、關係圖、人物、兵種	World knowledge: relations, webs, people, troops
+地圖與各地戰報	Map and war reports
+{0}　{1}　據點 {2}　關係 {3}	{0}  {1}  Strongholds {2}  Relations {3}
+返回地圖	Back to map
+選一個勢力，再決定進攻、宣戰、和解還是投降。　　大洋 {0}	Pick a faction, then choose attack, war, peace or surrender.    Money ${0}
+\n已覆滅：{0}	\nDestroyed: {0}
+【交戰中】	[at war]
+【你的主公】	[your liege]
+【你的部隊】	[your army]
+【和平】	[peace]
+進攻：選一座據點	Attack: pick a stronghold
+進攻：宣戰並選一座據點	Attack: declare war and pick a stronghold
+宣戰	Declare war
+日軍不接受和解或投降，只能在戰場上幫他們換好感	The Japanese accept neither peace nor surrender; only fighting for them wins favour
+付錢和解　{0} 大洋	Pay for peace  ${0}
+投降	Surrender
+{0}　關係 {1}　據點 {2}\n{3}\n你有 {4} 大洋、{5} 名部下。{6}	{0}  Relations {1}  Strongholds {2}\n{3}\nYou have ${4} and {5} men.{6}
+\n\n宣戰後，{0}的軍隊和巡警見到你就會開打{1}	\n\nAfter you declare war, soldiers and police of {0} attack on sight{1}
+，你也等於離開了部隊。	, and you leave their army.
+大城，守軍極多	Great city, huge garrison
+省城，有城門	Provincial capital with gates
+小城，守軍少	Small town, small garrison
+營寨	Camp
+{0}　{1}　距離 {2} 公尺	{0}  {1}  {2} m away
+大洋不夠，調集大軍要 300 大洋	Raising an army costs $300. Not enough money
+目標{0}，已標在地圖上。清空守軍後站在旗下就能佔領	Target {0}, marked on the map. Clear the garrison, then stand under the flag
+進攻{0}	Attack {0}
+調集大軍攻城要 300 大洋，約兩分鐘後開戰。你有 {0} 大洋。	Raising an army costs $300 and takes about two minutes. You have ${0}.
+你還沒有領地，調不動大軍，要帶自己的部隊去打。\n選好之後會在地圖上標出來。	Without land you can't raise an army; bring your own men.\nYour choice will be marked on the map.
+向{0}投降？	Surrender to {0}?
+・交出一半的錢：{0} 大洋\n{1}・部隊、裝備和物品庫都保留\n・雙方停戰	• Hand over half your money: ${0}\n{1}• You keep your troops, gear and storehouses\n• Both sides cease fire
+・割讓{0}給{1}\n	• Cede {0} to {1}\n
+算了	Never mind
+你向{0}投降，交出 {1} 大洋{2}	You surrendered to {0} and gave up ${1}{2}
+，割讓{0}	, ceding {0}
+日軍不接受和解，只能在戰場上幫他們換好感	The Japanese refuse peace; only fighting for them wins favour
+大洋不夠，議和要 {0} 大洋	Peace costs ${0}. Not enough money
+與{0}停戰，付出 {1} 大洋	Ceasefire with {0} for ${1}
+南洋諸邦	Nanyang states
+日本本土	Japanese home islands
+法蘭西	France
+大英帝國	British Empire
+蘇維埃聯邦	Soviet Union
+美利堅	America
+一統天下諸侯	The land united
+全境各國都升起你的旗幟，各路殘軍改編為你的國軍。\n\n天下的目光開始投向這裡。\n按 L 進入「天下大勢」，以出兵或結盟讓世界列強承認你。	Your flag flies over every region, and the remnants join your national army.\n\nThe world is beginning to watch.\nPress [L] for World Affairs and win recognition by war or alliance.
+放眼天下	Look to the world
+國軍實力 {0}　大洋 {1}\n	National army {0}  Money ${1}\n
+擴充國軍 +40　150 大洋	Expand the national army +40  $150
+未歸附	Independent
+同盟	Allied
+臣服	Subdued
+\n{0}　實力 {1}　{2}	\n{0}  Strength {1}  {2}
+出兵{0}（勝算 {1}%）	March on {0} (odds {1}%)
+與{0}結盟　{1} 大洋	Alliance with {0}  ${1}
+天下大勢	World Affairs
+遠征大捷！{0}臣服，賠款 {1} 大洋	Expedition triumphs! {0} submits and pays ${1}
+遠征{0}失利，折損四成兵力	The expedition to {0} failed; four tenths of your army is lost
+世界的領導者	Leader of the World
+從一匹馬、一把刀開始，你走到了世界之巔。\n\n{0}　歷時 {1} 個月　擊倒 {2} 人\n結盟 {3} 國　臣服 {4} 國	From one horse and one blade to the top of the world.\n\n{0}  After {1} months  {2} enemies downed\n{3} allies  {4} subdued
+繼續遊玩	Keep playing
+離開遊戲	Quit game
+自動存檔	Autosave
+存檔 {0}	Save {0}
+存檔無法讀取 {0}	Could not read save {0}
+{0}　（空的）	{0}  (empty)
+{0}　（舊版或損壞，無法讀取）	{0}  (old or damaged, can't be read)
+舊地圖（讀取後搬到新地圖）	Old map (will move to the new map)
+據點 {0}	Strongholds {0}
+{0}　{1}　{2}　大洋 {3}　{4}　{5}	{0}  {1}  {2}  ${3}  {4}  {5}
+繼續　{0}	Continue  {0}
+開新遊戲	New game
+讀取存檔	Load game
+操作說明	How to play
+民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。	The early Republic of China. Warlords carve up the land while foreign powers circle.\nFrom one horse and one broadsword, win a realm of your own.
+暫停	Paused
+目前使用：{0}　　滑鼠靈敏度　{1}	Current slot: {0}    Mouse sensitivity  {1}
+繼續遊戲	Resume
+存檔	Save game
+按鍵說明	Controls
+時間快慢　{0}	Passage of time  {0}
+靈敏度 +	Sensitivity +
+靈敏度 -	Sensitivity -
+存檔並回到開始畫面	Save and return to title
+不存檔，回到開始畫面	Return to title without saving
+存檔並離開遊戲	Save and quit
+返回遊戲	Back to game
+不存檔，直接離開	Quit without saving
+\n目前還沒存檔的進度會消失。	\nUnsaved progress will be lost.
+選一個欄位存檔。之後按 F5 會存到同一個欄位。	Choose a slot. After that, F5 saves to the same slot.
+選擇要讀取的進度。{0}	Choose the save to load.{0}
+選一個欄位，從頭開始新的人生。{0}	Choose a slot and start a new life.{0}
+蓋掉舊進度？	Overwrite old progress?
+{0}\n\n這個欄位已經有進度，繼續的話會被新的蓋掉。	{0}\n\nThis slot already has progress. Going on will overwrite it.
+確定蓋掉	Yes, overwrite
+倒下時不能存檔	You can't save while down
+存檔失敗：{0}	Save failed: {0}
+已存到{0}（F9 讀取）	Saved to {0} (F9 loads)
+存檔版本不符或損壞，無法讀取	Save is from another version or damaged and can't be read
+沒有存檔	No save found
+讀檔完成：{0}	Loaded: {0}
+換到新地圖	Moved to the new map
+這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。	This progress was from the old map and has moved to the great map of China.\n\n• Money, weapons, gear, skills, troops and companions are all here\n• You start again from Qingshi Village; each old stronghold became $200\n• All storage and garrisons are gathered in Qingshi Village\n• Territories and wars start afresh\n\nA backup of the old save was kept.
+知道了	Got it
+已自動存檔	Autosaved
+自動存檔失敗：{0}	Autosave failed: {0}
+城門被攻破了！	The gate is breached!
+{0}全城戒備！大城的守軍源源不絕，要一鼓作氣攻進中心才能斷掉援兵	{0} is on full alert! A great city never runs out of defenders; storm the centre to cut off reinforcements
+{0}全城戒備！守軍正在調援兵	{0} is on full alert! Reinforcements are coming
+拿下{0}中心！守軍斷了援兵，把剩下的清掉	Centre of {0} taken! No more reinforcements; clear out the rest
+守軍奪回{0}中心，又開始調兵了	The defenders retook the centre of {0}; reinforcements resume
+生命上限 +15	Max health +15
+所有武器傷害 +6%	All weapon damage +6%
+多帶 {0} 名部下	Lead {0} more men
+減傷 +2%	Damage taken -2%
+升到 {0} 級！有 {1} 點技能點（按 I 分配）	Level {0}! You have {1} skill points (press [I])
+生命上限 {0}	max health {0}
+傷害 +{0}%	damage +{0}%
+可帶 {0} 人	can lead {0} men
+已練滿	maxed
+升一級要 {0} 點：{1}	next costs {0}: {1}
+{0}　{1}/{2}　目前{3}　{4}	{0}  {1}/{2}  Now {3}  {4}
+技能點不夠，要 {0} 點，多殺敵升級	Not enough points, {0} needed. Defeat more enemies
+開	on
+自動拾取　已學會　目前{0}（按 N 開關）	Auto-loot  learned  now {0} ([N] toggles)
+統帥 {0} 級才能學	requires Leadership {0}
+學習要 {0} 點	costs {0} points
+自動拾取　走過去就會撿戰利品　{0}	Auto-loot  walk over loot to pick it up  {0}
+技能	Skills
+等級 {0}（沒有上限）　　經驗 {1}/{2}　　可用技能點 {3}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。	Level {0} (no limit)    XP {1}/{2}    Skill points {3}\nEach level gives 1 point. The higher a skill, the more it costs.\nYour own kills give full XP; kills by your men give a quarter.
+{0}開始清理戰場，武器和馬會慢慢被收走	{0} is clearing the battlefield; weapons and horses will soon be gone
+戰場上的武器和馬暫時無主，要搶趁現在（約 {0} 秒）	Weapons and horses on the field are unclaimed; grab them now (about {0} s)
+步槍子彈 20 發	20 rifle rounds
+手槍子彈 40 發	40 pistol rounds
+貨物最多帶 {0} 份	You can carry at most {0} goods
+{0}滿了，先把東西給他或騰出空位	{0} is full. Give him something or make room
+他不收貨物	He doesn't buy goods
+成交！他付你 {0} 大洋	Deal! He pays you ${0}
+成交！你付他 {0} 大洋	Deal! You pay him ${0}
+成交！兩不相欠	Deal! An even trade
+沒有成交，東西都放回原位	No deal. Everything goes back
+沒有普通武器可以賣	No ordinary weapons to sell
+給他	Give
+拿 5 份	Take 5
+拿過來	Take
+我拿他的　{0}　　　我給他的　{1}	I take  ${0}      I give  ${1}
+把東西拖到對面，談好再一次結清	Drag items across, then settle once
+他要付你 {0} 大洋	He pays you ${0}
+你要付他 {0} 大洋{1}	You pay him ${0}{1}
+（還差 {0}）	 (${0} short)
+兩不相欠	Even
+　含{0}	  incl. {0}
+全部還原	Undo all
+成　交	DEAL
+什麼人都有，不好不壞	All sorts of people, neither good nor bad
+苗刀營：大刀苗刀傷害高，槍少	Miaodao battalion: high blade damage, few guns
+關外鐵騎：騎兵多，用自家兵工廠的遼十三式，配有機槍	Iron cavalry from beyond the Pass: many riders, home-made Liao Type 13 rifles and machine guns
+參戰軍：日本借款換來的三八式，槍法最準，身子單薄	War Participation Army: Type 38 rifles from Japanese loans; the best shots, but frail
+山地狼兵：最能扛，長兵器多	Mountain wolf soldiers: the toughest, with many polearms
+高原快腿：法國槍從越南進來，跑得快，打了就走	Fleet highlanders: French rifles through Vietnam, fast hit-and-run
+重裝守軍：防禦最硬，走得慢，太原自造湯姆生	Heavy defenders: best armour, slow, with Taiyuan-made Thompsons
+西北刀客：近戰傷害最高，騎兵多，用蘇聯援助的水連珠，槍法差	Northwest swordsmen: highest melee damage, many riders, Soviet Mosins, poor shots
+裝備破舊、體格瘦弱，但招募最便宜	Shabby gear and thin men, but the cheapest to recruit
+洋槍隊：火力猛、連發槍多，但不耐打	Foreign rifle corps: heavy fire and many automatics, but fragile
+魯軍：人高馬大，收編白俄兵帶來水連珠，軍紀鬆散	Shandong Army: big men, Mosins from White Russian recruits, loose discipline
+五省聯軍：新式裝備，槍法好，不擅肉搏	Five-Province Alliance: modern kit, good shots, weak up close
+湘軍：吃苦耐勞，肉搏勇猛，價錢公道	Hunan Army: hardy, brave in melee, fairly priced
+黔軍：翻山越嶺如履平地，還在用抬槍土砲	Guizhou Army: at home in the mountains, still using jingals
+馬家軍：騎兵最多，馬刀衝鋒最凶	Ma Clique: the most cavalry and the fiercest sabre charge
+新疆軍：大漠騎手，耐力好，火器多是俄國貨	Xinjiang Army: desert riders with stamina and Russian guns
+正規軍：中正式步槍、德式鋼盔，樣樣都好，招募價高	Regulars: Zhongzheng rifles and German helmets, good at everything, costly
+游擊戰士：腳程快、意志強，彈藥少	Guerrillas: fast and determined, short of ammunition
+全國最強的軍隊：火力、體力、防禦、槍法樣樣頂尖，招募也最貴	The strongest army in the land: top firepower, health, armour and aim, and the costliest
+烏合之眾	A rabble
+鄉勇頭目	Militia Chief
+大刀敢死隊	Broadsword Daredevil
+關外鐵騎	Iron Cavalry
+新軍教導隊	Training Corps
+狼兵死士	Wolf Warrior
+高原飛軍	Highland Runner
+重裝近衛	Heavy Guard
+破風刀客	Gale Swordsman
+袍哥弟兄	Paoge Brother
+洋槍標兵	Foreign-Rifle Guard
+響馬好漢	Highwayman Hero
+模範射手	Model Marksman
+湘勇親兵	Hunan Bodyguard
+山地嚮導	Mountain Guide
+馬刀親兵	Sabre Guard
+大漠遊騎	Desert Ranger
+德械精銳	German-Armed Elite
+赤色尖兵	Red Vanguard
+櫻花近衛	Sakura Guard
+山寨悍匪	Stockade Bandit
+日軍不再對你開火了	The Japanese no longer fire on you
+日軍把你當成朋友：可以招募日軍，也可以投靠他們當領主	The Japanese call you a friend: you can recruit them, or swear to them as a lord
+{0} 名日軍士兵離開了你	{0} Japanese soldiers left you
+離開他們，自立門戶	Leave them and stand alone
+投靠{0}當領主	Become a lord of {0}
+投靠{0}當領主（關係需達 {1}，目前 {2}）	Become a lord of {0} (relations {1} needed, now {2})
+日軍不收錢，只能在戰場上幫他們打仗換好感	The Japanese take no money; only fighting beside them wins favour
+多替他們打仗、完成任務，關係就會上升	Fight for them and do their quests to raise relations
+投靠{0}當領主？	Become a lord of {0}?
+目前沒有	none now
+・馬上分到一座城當封地，稅收六成歸你\n・可以調{0}的大軍攻城，打下的城歸{1}，由你管理\n・{2}的敵人都會變成你的敵人：{3}\n{4}	• You receive a city as a fief at once and keep 60% of its taxes\n• You can lead the armies of {0} in sieges; captured cities belong to {1} and are run by you\n• All enemies of {2} become yours: {3}\n{4}
+・你現有的 {0} 座據點會改掛{1}的旗，仍由你管理\n	• Your {0} strongholds will fly the flag of {1}, still run by you\n
+・你會離開{0}，封地還給他們\n	• You leave {0} and return their fief\n
+・以後離開日軍，手下的日軍士兵會全部離去\n	• If you later leave the Japanese, all your Japanese soldiers will go\n
+宣誓效忠	Swear allegiance
+再想想	Think again
+{0}把{1}封給你管理	{0} grants you {1} to govern
+你成為{0}（按 L 管理領地）	You are now: {0} ([L] manages your lands)
+{0}把{1}封給你管理，賞金 150 大洋	{0} grants you {1} and a reward of $150
+帶著 {0} 座封地獨立，自創一派（會和{1}開戰）	Break away with your {0} fiefs and found your own power (war with {1})
+交還封地，和平離開	Return the fiefs and leave in peace
+離開	Leave
+留下來	Stay
+離開{0}？	Leave {0}?
+離開後你就是自由之身，打下的城都歸你自己。{0}	You will be free again, and cities you take will be your own.{0}
+\n手下的日軍士兵會全部離去（隊伍裡有 {0} 名）。	\nAll your Japanese soldiers will leave ({0} in the party).
+你離開了{0}，重新成為自由之身	You left {0} and are free again
+打開物品庫（存有 {0} 大洋、{1} 件東西）	Open storehouse (${0} and {1} items inside)
+購買{0}的物品庫，可存錢存東西　{1} 大洋	Buy a storehouse in {0} for money and items  ${1}
+買下{0}的物品庫！東西和錢只能在這裡存取，死掉也不會不見	You bought the storehouse in {0}! Things are kept here even if you fall
+沒有錢可以存取	No money to move
+存入 {0} 大洋	Deposited ${0}
+取出 {0} 大洋	Withdrew ${0}
+你倒下了……	You have fallen...
+{0}的旅館	{0} inn
+逃出來了	You got away
+{0}扛著你一路殺出重圍，逃進了{1}。\n\n・生命與體力全滿\n・{2} 大洋、裝備和物品都還在\n・還有 {3} 名部下跟著你	{0} carried you through the enemy and into {1}.\n\n• Health and stamina full\n• Your ${2}, gear and items are safe\n• {3} men are still with you
+繼續	Continue
+在旅館醒來	You wake up in an inn
+我方大軍打贏了這場會戰	our army won the battle
+弟兄們打退了敵人	your men drove off the enemy
+弟兄們占了上風，把你搶了出來	your men got the upper hand and rescued you
+你昏迷後，{0}，送你到{1}養傷。\n\n・生命與體力全滿\n・{2} 大洋、裝備和物品都還在\n・還有 {3} 名部下跟著你	After you passed out, {0}, and brought you to {1} to recover.\n\n• Health and stamina full\n• Your ${2}, gear and items are safe\n• {3} men are still with you
+槍彈打不穿戰車！要用手雷、地雷或反坦克砲	Bullets can't pierce a tank! Use grenades, mines or an anti-tank gun
+{0}酒館掌櫃	{0} tavern keeper
+{0}村長	{0} headman
+雜貨鋪掌櫃	Shopkeeper
+馬販子	Horse dealer
+巡警局長	Police chief
+{0}與{1}在{2}附近交戰	{0} and {1} clash near {2}
+{0}的部隊被{1}擊潰	A force of {0} was routed by {1}
+告急！{0}正在圍攻{1}！	Alarm! {0} is besieging {1}!
+{0}率 {1} 人進軍{2}	{0} leads {1} men toward {2}
+擒獲敵將{0}！換得贖金 200 大洋	You captured {0}! Ransom: $200
+開戰	 go to war
+議和	 make peace
+號外：{0}與{1}	EXTRA: {0} and {1}
+瞄	Aim
+換人	Next
+加快	Faster
+不等	Skip
+選單	Menu
+資料	Codex
+指揮	Orders
+隊形	Form
+張帆	Sails
+煞車	Brake
+開砲	Cannon
+機槍	MG
+開火	Fire
+格擋	Block
+跳欄	Leap
+跳	Jump
+投彈	Throw
+換	Swap
+藥	Med
+疾馳	Sprint
+槍	Rifle
+短槍	Pistol
+拾取	Loot
+點一下畫面開始操作	Tap or click the screen to start
+移動	Move
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nDrag on the left = move, push fully = run    Slide on the right = look\nHold attack to wind up, release to strike; with a gun, hold Fire and slide to aim while shooting\nNear people, horses, cars or loot, a button appears in the middle\n"Orders" picks a squad, then a command    Pinch to zoom map and panels\n"Menu" saves; the game also autosaves every five minutes.
+加固城牆	Reinforced walls
+城外地刺	Spikes outside the walls
+地雷陣	Minefield
+兵營	Barracks
+反坦克砲	Anti-tank gun
+城門耐久與城牆守軍增加	Stronger gate and more men on the walls
+敵人踩上去會受傷、走不快	Enemies on it are hurt and slowed
+開戰時敵人踩到才會爆炸，平常不會	Explodes only when enemies step on it in battle
+每個月自己招募並訓練守軍	Recruits and trains defenders every month
+專門對付戰車，由兩名砲手操作	Made for tanks, crewed by two gunners
+工事很花錢，也要等好幾個月。一座據點一次只能蓋一樣，城丟了工事會被拆掉一級。\n	Works are costly and take months. Each stronghold builds one at a time; if it falls, its works lose a level.\n
+　（正在蓋{0}，還要 {1} 個月）	  (building {0}, {1} months left)
+{0}的工事	Works of {0}
+\n你還沒有領地。先打下一座據點。	\nYou have no lands yet. Capture a stronghold first.
+防禦工事	Fortifications
+大洋 {0}　　守軍 {1}\n	Money ${0}    Garrison {1}\n
+\n正在蓋：{0}，還要 {1} 個月	\nBuilding: {0}, {1} months left
+\n目前沒有工程	\nNothing under construction
+\n{0}　{1}/{2} 級　{3}	\n{0}  level {1}/{2}  {3}
+{0} 升到 {1} 級　{2} 大洋　{3} 個月	{0} to level {1}  ${2}  {3} months
+{0}的防禦工事	Fortifications of {0}
+{0}正在蓋{1}，蓋好才能再動工	{0} is building {1}; wait until it is done
+大洋不夠，要 {0}	Not enough money, ${0} needed
+{0}開始蓋{1}，{2} 個月後完工	{0} starts building {1}; done in {2} months
+{0}的{1}完工了（{2} 級）	{1} finished in {0} (level {2})
+{0}關上城門！守軍約 {1} 人，你們只有 {2} 人{3}	{0} shuts its gates! About {1} defenders against your {2}{3}
+。最好多帶人，或先調集大軍（按 L）	. Bring more men, or raise an army first ([L])
+聲音	Sound
+語言	Language
+選擇遊戲文字的語言，馬上生效。	Choose the language of the game text. It changes at once.
+盟友	Ally
+部屬	Subordinate
+宿敵	Rival
+倒戈	Turncoat
+親族	Kin
+語言　Language	Language
+總音量　{0}%　　槍聲與爆炸　{1}%\n遠處的槍聲會自動變小、變悶；你自己開的槍永遠聽得清楚。	Volume  {0}%    Gunfire and explosions  {1}%\nDistant gunfire is softened automatically; your own shots are always clear.
+聲音大一點	Volume up
+聲音小一點	Volume down
+關閉聲音	Mute all sound
+打開聲音	Turn sound on
+槍聲大一點	Louder gunfire
+槍聲小一點	Quieter gunfire
+{0}擺開陣勢，{1} 人對 {2} 人，地形是{3}	{0} (lines drawn: {1} against {2}, terrain: {3})
+{0}調集兵馬	{0} (armies gathering)
+稅收與貿易 +{0}	Taxes and trade +{0}
+軍餉 -{0}	Pay -{0}
+畫質　{0}	Graphics  {0}
+自動	Auto
+精細	High
+標準	Standard
+流暢	Smooth
+斬馬	Horsecleaver
+龍膽	Dragon's Courage
+百步穿楊	Hundred Paces
+雙喜	Double Joy
+鬼頭	Ghosthead
+瀝泉	Liquan Spear
+火蓮	Fire Lotus
+龍雀	Dragonbird
+丈八	Serpent Spear
+驚雷	Thunderclap
+追魂	Soulchaser
+破軍榴彈槍	Armybreaker Grenade Launcher
+贊助開發	Support the game
+下載 Windows 高畫質版	Download the HD Windows version
+你的 {0} 件武器裝備流落到{1}的雜貨鋪，可以花錢贖回	{0} of your weapons and items ended up in the general store in {1}. You can buy them back
+長度 {0}	Length {0}
+射程 {0}	Range {0}
+彈匣 {0} 發	Magazine {0}
+獲得精良{0}	Got a fine {0}
+含{0} {1} 發×{2}	incl. {0}, {1} rounds ×{2}
+步槍子彈	rifle rounds
+手槍子彈	pistol rounds

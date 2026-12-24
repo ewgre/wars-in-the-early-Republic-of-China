@@ -97,7 +97,7 @@ public partial class HUD
     {
         if (!badge[f]) badge[f] = MakeBadge(Factions.Color[f]); var c = Factions.Color[f]; bool light = c.r * .3f + c.g * .6f + c.b * .1f > .6f;
         GUI.color = new Color(1, 1, 1, alpha); GUI.DrawTexture(new Rect(cx - size / 2, cy - size / 2, size, size), badge[f]); GUI.color = Color.white;
-        int fs = small.fontSize; small.fontSize = Mathf.RoundToInt(size * .52f); small.alignment = TextAnchor.MiddleCenter; Label(cx - size, cy - size / 2 - 1, size * 2, size * .94f, BadgeChar[f], small, light ? new Color(.55f, .08f, .05f, alpha) : new Color(1, .97f, .88f, alpha)); small.fontSize = fs; small.alignment = TextAnchor.UpperLeft;
+        int fs = small.fontSize; small.fontSize = Mathf.RoundToInt(size * .52f); small.alignment = TextAnchor.MiddleCenter; Lang.Raw = true; Label(cx - size, cy - size / 2 - 1, size * 2, size * .94f, BadgeChar[f], small, light ? new Color(.55f, .08f, .05f, alpha) : new Color(1, .97f, .88f, alpha)); Lang.Raw = false; small.fontSize = fs; small.alignment = TextAnchor.UpperLeft;
     }
 
     void Badges(Player p)
