@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>攻城木梯：有人扛到牆下立起來，一個接一個爬上去；守軍會把它推倒。</summary>
 public class Ladder : MonoBehaviour
 {
-    public const float Long = 8, Lean = 2.3f; public static readonly List<Ladder> All = new List<Ladder>(); public static int Scaled;
+    public const float Long = 8, Lean = 2.3f; public static readonly List<Ladder> All = new List<Ladder>(); public static int Scaled, Topped;      // Topped：真的站上城牆的人次
     public Site site; public Vector3 dir; public float o; public Actor carrier; public bool held; public float ready, nextUp;
     public Vector3 Foot, Edge, Top; float turn, spin, shove = 3; int state; const int Lying = 0, Carried = 1, Rising = 2, Standing = 3, Falling = 4;
     public bool Up => state == Standing; public bool Down => state == Lying; public bool Moving => state == Carried;
@@ -45,9 +45,9 @@ public class Ladder : MonoBehaviour
         switch (state)
         {
             case Carried: if (!carrier) { Drop(); break; } var t = carrier.transform; transform.SetPositionAndRotation(t.position + Vector3.up * 1.42f - t.forward * 4 + t.right * .42f, Quaternion.LookRotation(Vector3.down, t.forward)); break;
-            case Rising: turn = Mathf.Min(1, turn + dt / 1.8f); transform.rotation = Turn(Mathf.SmoothStep(0, 1, turn)); if (turn >= 1) { state = Standing; nextUp = Time.time + .4f; Sfx.Play("hit", Edge, .8f); Art.Puff(Edge, new Color(.6f, .55f, .45f, .6f), 6, .4f, 1.5f, .7f); } break;
+            case Rising: turn = Mathf.Min(1, turn + dt / 1.8f); transform.rotation = Turn(Mathf.SmoothStep(0, 1, turn)); if (turn >= 1) { state = Standing; shove = 6; nextUp = Time.time + .4f; Sfx.Play("hit", Edge, .8f); Art.Puff(Edge, new Color(.6f, .55f, .45f, .6f), 6, .4f, 1.5f, .7f); } break;
             case Falling: spin += dt * 2.4f; turn -= spin * dt; transform.rotation = Turn(Mathf.Max(0, turn)); if (turn <= 0) { state = Lying; ready = Time.time + 9; transform.position = Foot + Vector3.up * .1f; Sfx.Play("thud", Foot, 1); Art.Puff(Foot + dir * 4, new Color(.55f, .48f, .38f, .7f), 14, 1.2f, 3, 1.2f); } break;
-            case Standing: if ((shove -= dt) > 0) break; shove = 2.5f; if (Random.value < (Player.I.rung == this ? .05f : .1f) && Actor.All.Any(a => a is Npc n && n.onWall && !n.dead && !n.Climbing && n.storm == null && n.fac == site.owner && !n.follower && (n.transform.position - Top).sqrMagnitude < 9)) Topple(); break;
+            case Standing: if ((shove -= dt) > 0) break; shove = 2.5f; if (Random.value < .05f && Actor.All.Any(a => a is Npc n && n.onWall && !n.dead && !n.Climbing && n.storm == null && n.fac == site.owner && !n.follower && (n.transform.position - Top).sqrMagnitude < 9)) Topple(); break;
         }
     }
 }
@@ -75,7 +75,7 @@ public partial class Game
         if (inside > 0) { if (!brokeIn) { brokeIn = true; HUD.Toast("有人翻進城裡，正從裡面開城門！"); } gate.Hit(inside * 170, by + Vector3.up * 1.5f); if (gate.Broken) return; }
         int busy = men.Count(n => n.lad); foreach (var l in Ladder.All)
         {
-            int want = l.Up ? 3 - men.Count(n => n.lad == l) : l.Down && !l.carrier && Time.time > l.ready ? 1 : 0; var at = l.Up ? l.Foot : l.transform.position;
+            int want = l.Up ? 5 - men.Count(n => n.lad == l) : l.Down && !l.carrier && Time.time > l.ready ? 1 : 0; var at = l.Up ? l.Foot : l.transform.position;
             while (want-- > 0 && ladderMen.Count > 0 && busy < Mathf.Max(2, men.Count * .55f)) { var n = ladderMen.OrderBy(q => Flat(q.transform.position, at) + (q.w.ranged ? 12 : 0)).First(); ladderMen.Remove(n); n.lad = l; busy++; if (l.Down) l.carrier = n; }
         }
     }
@@ -96,14 +96,14 @@ public partial class Npc
         }
         if (!lad.Up) { lad = null; return false; }
         if (Flat2(lad.Foot - transform.position) > 1.6f) { Go(lad.Foot, 4.8f); if (velocity.sqrMagnitude > .1f) Face(velocity, dt); return true; }
-        Halt(); Face(-lad.dir, dt); if (Time.time < lad.nextUp) return true; lad.nextUp = Time.time + 1.3f; Storm(lad); return true;
+        Halt(); Face(-lad.dir, dt); if (Time.time < lad.nextUp) return true; lad.nextUp = Time.time + .9f; Storm(lad); return true;
     }
     public void Storm(Ladder l)
     {
-        storm = l; lad = null; target = null; gate = null; postDir = l.dir; postAt = l.Top; if (follower) wallSite = l.site; posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); climb.Add(l.Foot); climb.Add(l.Edge); climb.Add(l.Top); climbWait = 0; stormAt = Time.time + 4 + Random.Range(3, 6f); Ladder.Scaled++;
+        storm = l; lad = null; target = null; gate = null; postDir = l.dir; postAt = l.Top; if (follower) wallSite = l.site; posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); climb.Add(l.Foot); climb.Add(l.Edge); climb.Add(l.Top); climbWait = 0; stormAt = Time.time + 4 + Random.Range(3, 6f); Ladder.Scaled++; counted = false;
     }
     /// <summary>站上牆頂打一陣子，就從石階衝進城。</summary>
-    bool StormThink() { if (!storm || !onWall || climb.Count > 0) return false; if (Time.time < stormAt && target) return false; storm = null; Unpost(postDir, 0); return true; }
+    bool counted; bool StormThink() { if (!storm || !onWall || climb.Count > 0) return false; if (!counted) { counted = true; Ladder.Topped++; } if (Time.time < stormAt && target) return false; storm = null; Unpost(postDir, 0); return true; }
     /// <summary>梯子倒了：還在梯子上的人摔下來。</summary>
     public void OffLadder()
     {

@@ -82,7 +82,7 @@ public partial class Npc : Actor
     void ClimbStep(float dt)
     {
         aiming = blocking = false; wind = -1; if ((climbWait -= dt) > 0) { Animate(0, dt); return; }
-        var d = climb[0] - transform.position; float sp = Mathf.Abs(d.y) > new Vector2(d.x, d.z).magnitude * 1.5f ? 2.4f : 3.8f, m = sp * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
+        var d = climb[0] - transform.position; float sp = Mathf.Abs(d.y) > new Vector2(d.x, d.z).magnitude * 1.5f ? storm ? 3.4f : 2.4f : 3.8f, m = sp * dt; if (d.magnitude <= m) { transform.position = climb[0]; climb.RemoveAt(0); } else transform.position += d.normalized * m; velocity = d.normalized * 3.8f; Face(d, dt); Animate(3.8f, dt);
         if (climb.Count > 0) return; velocity = Vector3.zero;
         if (down) { down = onWall = false; wallSite = null; ag.enabled = true; if (World.OnNav(transform.position, 4, out var p)) ag.Warp(p); Saddle(); } else { home = postAt; transform.rotation = Quaternion.LookRotation(postDir); }
     }
@@ -300,7 +300,7 @@ public partial class Npc : Actor
             Halt(); aiming = true; wantKneel = d > 12 && MayKneel;
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
-            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; if (Game.I.Smoked(target)) miss *= 2.6f;      // 居高臨下射得急，攻方有時間瞄準垛口
+            float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; if (Game.I.Smoked(target)) miss *= 2.6f; if (target is Npc up && up.storm && up.Climbing) miss *= 1.8f;      // 爬梯的人有城下的弟兄壓著對面打      // 居高臨下射得急，攻方有時間瞄準垛口
             Fire(target.Chest + Vector3.down * .15f, miss);
             if (--ammo <= 0) reload = w.reload * reloadMul;
             return;
