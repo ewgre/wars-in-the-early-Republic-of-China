@@ -13,7 +13,7 @@ public partial class Film
     IEnumerator Ep(string n) => n switch
     {
         "e1" => E1(), "e1b" => E1b(), "e2" => E2(), "e2b" => E2b(), "e3" => E3(), "e4" => E4(), "e4b" => E4b(), "e5" => E5(), "e5b" => E5b(), "e6" => E6(), "e7" => E7(), "e7b" => E7b(), "e8" => E8(), "e8b" => E8b(), "model" => Model(), "e1r" => E1r(), "e9" => E9(), "e9b" => E9b(), "e10" => E10(), "e10b" => E10b(),
-        "live" => Live(), "u4" => U4(), "u5" => U5(), "u6" => U6(), "u7" => U7(), "u8" => U8(), "u10" => U10(), _ => throw new Exception("沒有 " + n)
+        "e11" => E11(), "e12" => E12(), "u11" => U11(), "live" => Live(), "u4" => U4(), "u5" => U5(), "u6" => U6(), "u7" => U7(), "u8" => U8(), "u10" => U10(), _ => throw new Exception("沒有 " + n)
     };
 
     // ------------------------------------------------------------ 共用

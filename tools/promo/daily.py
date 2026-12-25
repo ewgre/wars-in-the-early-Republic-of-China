@@ -1,4 +1,4 @@
-# 每日實機短片：python daily.py <拍好的資料夾> <music.wav> <輸出資料夾> [集數,…]。片名、字幕、鏡頭順序都在 EP。
+# 每日實機短片：python daily.py <拍好的資料夾> <music.wav 或放好幾首配樂的資料夾> <輸出資料夾> [集數,…]。片名、字幕、鏡頭順序都在 EP。
 import sys,os,glob,csv,json,subprocess as sp,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC,MUSIC,OUT=[os.path.abspath(x) for x in sys.argv[1:4]]; pick=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else range(1,11)
@@ -54,7 +54,7 @@ def make(e):
     with ThreadPoolExecutor(3) as ex: outs=list(ex.map(one,range(len(segs))))
     open(f'{T}/l.txt','w').write(''.join(f"file '{o}'\n".replace('\\','/') for o in outs)); total=sum(x[0] for x in segs)*BAR
     # 配樂：從整首曲子挑小節重排，每集換調
-    rate,mu=wavfile_read(MUSIC); mu=mu.T/32768; bl=int(BAR*SR); want=round(total/BAR*2)/2; bars=[]; body=e['bars']; k=0
+    rate,mu=wavfile_read(os.path.join(MUSIC,e.get('music','music')+'.wav') if os.path.isdir(MUSIC) else MUSIC); mu=mu.T/32768; bl=int(BAR*SR); want=round(total/BAR*2)/2; bars=[]; body=e['bars']; k=0
     tail=[15,16,17]; need=want-3; 
     while need>0: bars.append((body[k%len(body)],min(1,need))); k+=1; need-=1
     bars+=[(b,1) for b in tail]; m=np.zeros((2,int(total*SR)+SR*2)); p=0; x=480

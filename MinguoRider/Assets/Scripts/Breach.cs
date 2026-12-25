@@ -73,7 +73,7 @@ public partial class Game
         {
             var a1 = g.From; var b1 = g.To; if (x != 0) { if (!NavMesh.SamplePosition(g.From + side * x, out var h1, .6f, NavMesh.AllAreas) || Within(s, h1.position) || !NavMesh.SamplePosition(g.To + side * x, out var h2, .6f, NavMesh.AllAreas) || !Within(s, h2.position)) continue; a1 = h1.position; b1 = h2.position; if (Physics.CapsuleCast(a1 + Vector3.up * .8f, a1 + Vector3.up * 1.5f, .35f, (b1 - a1).normalized, (b1 - a1).magnitude, Art.StaticMask)) continue; }
             g.links.Add(NavMesh.AddLink(new NavMeshLinkData { startPosition = a1, endPosition = b1, width = 1, costModifier = -1, bidirectional = true, area = 0, agentTypeID = 0 })); }
-        foreach (var a in Actor.All.ToArray()) if (a is Npc n && !n.net && !n.dead && n.onWall && Flat(n.transform.position, g.Face) < 7.5f) { n.Damage(9999, Player.I, n.Chest, g.dir); n.Fling(g.dir * Random.Range(2, 5f) + Vector3.up * Random.Range(3, 6f)); }
+        foreach (var a in Actor.All.ToArray()) if (a is Npc n && !n.net && n.onWall && Flat(n.transform.position, g.Face) < 7.5f) { if (!n.dead) n.Damage(9999, Player.I, n.Chest, g.dir); n.Fling(g.dir * Random.Range(2, 5f) + Vector3.up * Random.Range(3, 6f)); }
         var c = g.Face - g.dir * 1.6f; for (int i = 0; i < Web.Pick(5, 3, 2); i++) Art.Puff(c + side * Random.Range(-4, 4f) + Vector3.up * Random.Range(.5f, 5), new Color(.56f, .52f, .45f, .85f), 26, 2.4f, 6, 2.6f); Sfx.Play("boom", c, 1); Sfx.Play("thud", c, 1); HUD.Toast("城牆炸開一個缺口！從缺口衝進去！"); if (!Coop.Guest) Breached();
     }
     /// <summary>仗打完、你也走遠了，城牆就修好。</summary>

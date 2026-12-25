@@ -1,0 +1,23 @@
+{"chapters":[
+{"name":"開場","music":"war","bars":[0,1,10],"hard":1,"segs":[
+ [1.5,"11a_blast",1.1,"城牆，也能炸開","Blow a hole in the wall"],[1.5,"1a_clash",0.6,"",""],[1,"5b_chase",0.4,"",""],[2.5,"b_city",0.2,"TITLE",""]]},
+{"name":"招兵買馬","en":"Raise an army","music":"march","bars":[2,3,4,5,6,7,8],"segs":[
+ [2,"k_enlist",0.6,"從一個人開始招兵","It starts with one recruit"],[2.5,"7u_party",0.6,"升級、分隊、下命令","Train, group and command"],[2,"7c_heroes",0.6,"找到傳奇夥伴","Find legendary companions"],[2,"7a_march",0.6,"帶著他們走遍中國","March them across China"]]},
+{"name":"亂世過日子","en":"Make a living","music":"river","bars":[0,2,3,4,5,6,7,8,10,11],"segs":[
+ [2,"6b_street",0,"逛百年前的街","Walk the old streets"],[3,"6u_trade",0.8,"低買高賣","Buy low, sell high"],[1.5,"6c_convoy",0.4,"帶商隊跑長途","Run a caravan"],[2,"6d_sail",0.6,"揚帆出海","Set sail"],[1.5,"4a_wild",0.5,"草原上抓野馬","Catch wild horses"],[2,"4c_gallop",0.6,"配種，養出神駒","Breed a champion"]]},
+{"name":"開車闖禍","en":"Cause trouble","music":"swing","bars":[0,2,3,4,5,10],"segs":[
+ [1.25,"5a_start",0.2,"開車上路，一腳油門","Hit the gas"],[2.5,"5u_wanted",0.6,"鬧事就會被通緝","Cause trouble, get wanted"],[1.5,"5b_chase",0.8,"上車就跑","Take the car and run"],[1.5,"5d_night",1.0,"巡警追上來了","The police are on you"]]},
+{"name":"野外會戰","en":"Field battles","music":"war","bars":[10,11,12,13,14],"hard":1,"segs":[
+ [2,"1d_horse",0.4,"帶騎兵衝鋒","Lead the cavalry charge"],[2,"1b_sky",0.4,"上百人，每個都真的在打","Every soldier really fights"],[2.5,"1r_rescue",0.5,"你倒下，弟兄扛你走","Your men carry you out"],[2,"8f_high",1.6,"彈坑和鐵絲網之間","Between craters and wire"]]},
+{"name":"攻城的四條路","en":"Four ways into a city","music":"night","bars":[0,2,3,5,6,7,8,10,11,12,13,14],"segs":[
+ [1.75,"2b_gate",2.75,"一　炸開城門","1  Blow the gate"],[2,"2d_climb",0.6,"二　殺上城牆","2  Take the wall"],[2,"11a_blast",0.8,"三　炸開城牆","3  Breach the wall"],[1.75,"11c_top",0.2,"從缺口衝進去","Storm through the gap"],[2.5,"11u_porter",0.8,"四　買通守門官","4  Bribe the gatekeeper"],[2.5,"12a_gate",0,"夜裡，城門自己開了","At night, the gate opens"]]},
+{"name":"守城與重武器","en":"Defences and heavy weapons","music":"march","bars":[10,11,12,13,14,7,8],"hard":1,"segs":[
+ [1.5,"8d_trench",0.6,"躲進壕溝守陣地","Hold the trench"],[2.5,"8u_works",0.6,"守城前，先蓋工事","Dig in before they come"],[2,"3c_attack",0.8,"手榴彈攻碉堡","Grenades against bunkers"],[2,"9a_line",0.6,"戰車來了","Here come the tanks"],[1.5,"9c_atgun",0.3,"架起反坦克砲","Set up the anti-tank gun"],[2,"9b_kill",0,"打穿它","Punch through"]]},
+{"name":"爭天下","en":"Rule China","music":"river","bars":[10,11,12,13,14,5,6,7,8],"segs":[
+ [2,"l_flag",0.6,"打下城池，換上你的旗","Raise your own flag"],[2.5,"8u_talks",0.6,"結盟，還是開戰","Alliance or war"],[2.5,"0u_map",0.4,"一整張中國地圖","The whole map of China"],[1,"0b_snow",2.6,"關外雪原","The snowy north"],[1,"0c_desert",2.0,"西北大漠","The western desert"],[1.5,"0f_wall",0.6,"萬里長城","The Great Wall"]]},
+{"name":"找朋友一起玩","en":"Play together","music":"swing","bars":[10,11,12,13,14],"segs":[
+ [2,"co_meet",0.6,"傳連結，朋友就能進來","Send a link, they join you"],[2,"co_ride",0.6,"最多四個人","Up to four players"],[2,"co_fight",1.5,"一起打仗","Fight side by side"]]},
+{"name":"結尾","music":"war","bars":[15,16,17],"segs":[[3,"i_hero",0.2,"END",""]]}
+],
+"music":{"war":"@old","march":"march","river":"river","swing":"swing","night":"night"},
+"amb":{"1a_clash":["crowd",1.4],"1b_sky":["crowd",1.3],"1d_horse":["crowd",1.1],"2b_gate":["crowd",1.2],"11a_blast":["wind",0.6],"11b_rush":["crowd",1.2],"8e_over":["crowd",1.3],"8b_stakes":["crowd",0.9],"6d_sail":["sea",1.0],"6c_convoy":["wind",0.5],"4a_wild":["wind",0.5],"4c_gallop":["wind",0.7],"5a_start":["engine",0.8],"5b_chase":["engine",1.0],"9a_line":["engine",1.1,1],"9b_kill":["engine",0.8,1],"0f_wall":["wind",0.9],"0b_snow":["wind",0.8],"0c_desert":["wind",0.8]}}

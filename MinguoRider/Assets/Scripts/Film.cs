@@ -58,7 +58,7 @@ public partial class Film : MonoBehaviour
         view = v; at = 0; Time.timeScale = .001f; for (int i = 0; i < 12; i++) yield return null; Time.timeScale = slow; heard.Clear(); rolling = true; log.Add($"INFO {n} {Actor.All.Count(a => !a.dead)} 人");
         var psi = new ProcessStartInfo(ff, $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {W}x{Hh} -r {fps} -i - -vf \"vflip,scale={w}:{h}:flags=lanczos,format=yuv420p\" -c:v libx264 -preset fast -crf 12 -color_primaries bt709 -color_trc bt709 -colorspace bt709 \"{Path.Combine(dir, n + ".mp4")}\"") { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true };
         var p = Process.Start(psi); var o = p.StandardInput.BaseStream; var tx = new Texture2D(W, Hh, TextureFormat.RGBA32, false); var end = new WaitForEndOfFrame();
-        for (int i = 0; i < sec * fps; i++) { at = i / (float)fps; yield return end; RenderTexture.active = ui ? null : rt; tx.ReadPixels(new Rect(0, 0, W, Hh), 0, 0, false); RenderTexture.active = null; var raw = tx.GetRawTextureData(); o.Write(raw, 0, raw.Length); }
+        for (int i = 0; i < sec * fps; i++) { at = i / (float)fps; yield return end; RenderTexture.active = ui ? null : rt; tx.ReadPixels(new Rect(0, 0, W, Hh), 0, 0, false); RenderTexture.active = null; var raw = tx.GetRawTextureData(); for (int q = 0; q < raw.Length; q += 1 << 20) o.Write(raw, q, Mathf.Min(1 << 20, raw.Length - q)); }
         o.Close(); p.WaitForExit(); rolling = false; Destroy(tx); File.WriteAllLines(Path.Combine(dir, n + ".csv"), heard); view = null; Time.timeScale = 1;
     }
 
