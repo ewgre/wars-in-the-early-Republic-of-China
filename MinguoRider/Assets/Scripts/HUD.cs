@@ -16,7 +16,7 @@ public partial class HUD : MonoBehaviour
         var c = mark == 2 ? new Color(1, .22f, .14f, a) : mark == 1 ? new Color(1, .62f, .2f, a) : mark >= 3 ? new Color(1, .86f, .35f, a) : new Color(1, 1, 1, a); for (int i = 0; i < n; i++) { float d = r + i * 2; foreach (int x in new[] { -1, 1 }) foreach (int y in new[] { -1, 1 }) { Box(cx + x * d - 2, cy + y * d - 2, 4, 4, new Color(0, 0, 0, a * .4f)); Box(cx + x * d - 1.5f, cy + y * d - 1.5f, 3, 3, c); } }
     }
     static HUD I;
-    string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
+    GUIStyle give; string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
@@ -332,6 +332,7 @@ public partial class HUD : MonoBehaviour
         float w = 900, bodyH = txt.CalcHeight(new GUIContent(body), w - 100), rows = opts.Sum(q => Row(q.t)) + (kind == null ? 0 : kind.Distinct().Count() * 40), list = Mathf.Min(rows, Web.Phone ? 470 : 600), h = Mathf.Min(140 + bodyH + list + 30, H - 40), x = W / 2 - w / 2, y = Mathf.Max(20, H / 2 - h / 2);
         Box(0, 0, W, H, new Color(0, 0, 0, .35f)); Box(x, y, w, h, Ink); Box(x, y, 6, h, Red);
         Label(x + 48, y + 24, w - 90, 62, title, big, Gold); Label(x + 50, y + 104, w - 100, bodyH + 8, body, txt, Paper);
+        if (Game.I.title && title == "民國亂世" && Web.HasSupport) { var r = new Rect(x + w - 338, y + 28, 300, 62); Box(r.x, r.y, r.width, r.height, new Color(.95f, .71f, .2f)); if (give == null) { give = new GUIStyle(txt) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 25 }; foreach (var q in new[] { give.normal, give.hover, give.active, give.focused }) q.textColor = new Color(.14f, .09f, .02f); } var gc = new UnityEngine.GUIContent(Lang.Show("贊助 AI token 費")); give.fontSize = 25; float gw = give.CalcSize(gc).x; if (gw > 280) give.fontSize = (int)(25 * 280 / gw); if (GUI.Button(r, gc, give)) Web.Support(); }
         float ly = y + 122 + bodyH; var o = opts;
         scroll = GUI.BeginScrollView(new Rect(x + 40, ly, w - 80, h - (ly - y) - 20), scroll, new Rect(0, 0, w - 110, rows)); float at = 0;
         for (int i = 0; i < o.Length; i++)
