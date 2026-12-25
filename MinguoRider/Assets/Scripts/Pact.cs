@@ -68,11 +68,11 @@ public partial class Game
         var g = battle; if (g == null || g.side < 0 || g.site == null) return false; var foe = g.side == 0 ? g.b : g.a; if (!Helpers(foe).Contains(f)) return false; g.aid = f; g.help = g.site.Size == 2 ? 24 : 16; aidDay[(int)f] = day + 2; AddRel(f, -AidCost); if (Factions.Military(foe)) SetWar(f, foe, true); HUD.Toast($"{Factions.Name[(int)f]}派了 {g.help} 人來助陣"); Sfx.Play("gong", Player.I.transform.position, .6f); return true;
     }
 
-    void SavePact(SaveData d) { d.temper = temper.Select(x => Mathf.RoundToInt(x)).ToArray(); d.pact = pact.Select(x => x ? 1 : 0).ToArray(); d.aidDay = (int[])aidDay.Clone(); d.mail = new[] { mailTo, mailKind, Mathf.RoundToInt(mailAt * 100) }; d.auto = AutoState(); }
+    void SavePact(SaveData d) { d.temper = temper.Select(x => Mathf.RoundToInt(x)).ToArray(); d.pact = pact.Select(x => x ? 1 : 0).ToArray(); d.aidDay = (int[])aidDay.Clone(); d.mail = new[] { mailTo, mailKind, Mathf.RoundToInt(mailAt * 100) }; d.auto = AutoState(); d.inside = SaveInside(); }
     /// <summary>舊存檔沒有這些：心情都是平靜，沒有盟友。</summary>
     void LoadPact(SaveData d)
     {
         for (int i = 0; i < Factions.N; i++) { temper[i] = d.temper != null && i < d.temper.Length ? d.temper[i] : 50; pact[i] = d.pact != null && i < d.pact.Length && d.pact[i] == 1; aidDay[i] = d.aidDay != null && i < d.aidDay.Length ? d.aidDay[i] : 0; }
-        bool m = d.mail != null && d.mail.Length == 3; mailTo = m ? d.mail[0] : -1; mailKind = m ? Mathf.Clamp(d.mail[1], 0, 2) : 0; mailAt = m ? d.mail[2] / 100f : 0; LoadAuto(d.auto);
+        bool m = d.mail != null && d.mail.Length == 3; mailTo = m ? d.mail[0] : -1; mailKind = m ? Mathf.Clamp(d.mail[1], 0, 2) : 0; mailAt = m ? d.mail[2] / 100f : 0; LoadAuto(d.auto); LoadInside(d.inside);
     }
 }

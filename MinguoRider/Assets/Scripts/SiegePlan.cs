@@ -22,8 +22,8 @@ public partial class Game
     void AskAssault(Site s)
     {
         asked = s; askTill = Time.time + 40; var o = new List<(string, Action)> { ("攻城", () => Assault(s)) };
-        foreach (var f in Helpers(s.owner)) { var x = f; o.Add(($"請{Factions.Name[(int)f]}出兵相助　關係 -{AidCost}", () => { if (Assault(s)) CallAlly(x); })); } o.Add(("撤退", () => Withdraw(s.Pos)));
-        HUD.Menu(s.name, $"{s.name}的守軍發現你們了，正要關城門。\n\n{GuessText(s, false)}\n我方　{Heads + 1} 人\n" + (s.Size == 2 ? "\n這是大城，援兵不斷，要攻進城中心才會停。" : ""), o.ToArray());
+        foreach (var f in Helpers(s.owner)) { var x = f; o.Add(($"請{Factions.Name[(int)f]}出兵相助　關係 -{AidCost}", () => { if (Assault(s)) CallAlly(x); })); } if (HasInside(s) && !Night) o.Add(("等天黑再打，內應會開門", () => WaitNight(s))); o.Add(("撤退", () => Withdraw(s.Pos)));
+        HUD.Menu(s.name, $"{s.name}的守軍發現你們了，正要關城門。\n\n{GuessText(s, false)}\n我方　{Heads + 1} 人\n" + (HasInside(s) ? Night ? "\n城裡有內應，開打後會替你開門。" : "\n城裡有內應，但要等天黑才能開門。" : "") + (Player.I.bombs[3] > 0 ? $"\n你有 {Player.I.bombs[3]} 個炸藥包，這座城的牆要 {WallNeed(s):0} 個才炸得開。" : "") + (s.Size == 2 ? "\n這是大城，援兵不斷，要攻進城中心才會停。" : ""), o.ToArray());
     }
 
     /// <summary>帶著全隊退到遠處。自己發動的攻城就此結束，幫別人打的就退出。</summary>

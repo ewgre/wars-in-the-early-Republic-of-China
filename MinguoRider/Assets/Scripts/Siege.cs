@@ -52,15 +52,17 @@ public class SiegeGate : MonoBehaviour
         var p = transform.position + Vector3.up * 2; Sfx.Play("boom", p); Art.Puff(p, new Color(.5f, .42f, .32f, .8f), 30, 1.8f, 5, 1.8f); HUD.Toast("城門被攻破了！"); Game.I.Breached();
     }
 
+    /// <summary>有人從裡面開門：兩扇門往城裡轉開。</summary>
+    public void Unbar() { if (Broken) return; hp = 0; fall = 0; swing = true; ob.enabled = false; foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false; Sfx.Play("thud", transform.position, 1); } bool swing;
     void Update() { if (fall < 0 || fall >= 1) return; fall = Mathf.Min(1, fall + Time.deltaTime * 1.3f); Lay(fall * fall); }
-    void Lay(float k) { foreach (var l in leaf) l.localRotation = Quaternion.Euler(-88 * k, l.localPosition.x * 5 * k, 0); }
+    void Lay(float k) { if (swing) { foreach (var l in leaf) { float s = Mathf.Sign(l.localPosition.x); var piv = new Vector3(s * 2.95f, -.05f, .6f); l.localRotation = Quaternion.Euler(0, s * 86 * k, 0); l.localPosition = piv + l.localRotation * new Vector3(-s * 1.47f, 0, 0); } return; } foreach (var l in leaf) l.localRotation = Quaternion.Euler(-88 * k, l.localPosition.x * 5 * k, 0); }
 }
 
 public partial class Game
 {
     public readonly List<SiegeGate> gates = new List<SiegeGate>(); const int WallMen = 12;
     /// <summary>城門全部完好，城內城外不通。</summary>
-    public bool Shut => gates.Count > 0 && gates.All(g => g && !g.Broken);
+    public bool Shut => holes.Count == 0 && gates.Count > 0 && gates.All(g => g && !g.Broken);
     public SiegeGate MainGate => gates.Count > 0 ? gates[0] : null;
     /// <summary>守城的一方打不壞自己的門。</summary>
     public bool MayBreach(Actor a) => battle != null && (a is Npc n && !n.follower ? n.fac == battle.a || battle.ua.Contains(n) : battle.side != 1);
@@ -68,7 +70,7 @@ public partial class Game
 
     void CloseGates(Battle g)
     {
-        OpenGates(); if (!Walled(g)) return;
+        OpenGates(); if (holes.Count > 0 && holes[0].site != g.site) Mend(); if (!Walled(g)) return;
         foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)))
             gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * g.site.half, g.pos.z + d.z * g.site.half), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full * GateMul(g.site)));
         if (Shut) { ManWall(g); LayLadders(g); }

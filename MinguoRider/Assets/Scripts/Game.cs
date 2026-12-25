@@ -265,7 +265,7 @@ public partial class Game : MonoBehaviour
     public void Capture(Site s, Fac f)
     {
         if (allegiance != Fac.Player && !granting && (f == Fac.Player || f == allegiance && battle != null && battle.site == s && battle.side == 0)) { Grant(s); return; }
-        var old = s.owner; if (old != f) TemperOf(f, old); s.fief = false; s.owner = f; s.hold = Random.Range(240, 480); if (f != Fac.Player && old != Fac.Player) fallCd = 150; if (f == Fac.Player) declared[(int)old] = true; s.clan = -1; if (f == Fac.Chuan) AssignClan(s); foreach (var v in World.Sites) if (v.parent == s) { v.owner = f; v.clan = s.clan; }
+        var old = s.owner; if (old != f) TemperOf(f, old); s.inside = s.ban = 0; s.drinks = 0; s.fief = false; s.owner = f; s.hold = Random.Range(240, 480); if (f != Fac.Player && old != Fac.Player) fallCd = 150; if (f == Fac.Player) declared[(int)old] = true; s.clan = -1; if (f == Fac.Chuan) AssignClan(s); foreach (var v in World.Sites) if (v.parent == s) { v.owner = f; v.clan = s.clan; }
         void Say(string x) { if (f == Fac.Player || old == Fac.Player || s.live) HUD.Toast(x); else HUD.News(x); } s.progress = 0; s.nextSpawn = 8; s.loyalty = 50; s.tax = 1; World.SetFlag(s); if (s.live || f == Fac.Player) Sfx.Play("gong", Player.I.transform.position, .8f);
         if (f != Fac.Player && !s.fief) { GuardsLost(s); if (!granting) GovLost(s); } if (!granting && old != f) Wreck(s); s.alert = 0; Unfortify(s); s.fight = s.seize = 0; s.seized = false; foreach (var n in s.garrison) n.site = null;
         s.garrison.Clear();
@@ -323,6 +323,7 @@ public partial class Game : MonoBehaviour
                 text = $"「兵荒馬亂的，貨是越來越難進了。客官要點什麼？」\n大洋 {money}"; MerchantTalk(n, o, Buy); o.Add(("爆破器材", () => BombShop(n)));
                 break;
             case Role.Dealer: DealerMenu(n); return;
+            case Role.Porter: PorterMenu(n); return;
             case Role.Stable:
                 StableMenu(n); return;
             case Role.Chief:
@@ -499,7 +500,7 @@ public partial class Game : MonoBehaviour
     {
         public int[] events, works, bombs; public bool tank;
         public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear;
-        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms; public int rode, marked; public bool lent; [NonSerialized] public bool moved; public int[] mates, stashMates, guardMates, fallen, hurt, hurtMates, hurtBack, kin; public int karma, mood, fates; public int saga, dormant, chiefs; public bool trainDone; public int[] temper, pact, aidDay, mail, auto; public int[] clans, deeds, gov, plot, govUnits, govMates, rails;
+        public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms; public int rode, marked; public bool lent; [NonSerialized] public bool moved; public int[] mates, stashMates, guardMates, fallen, hurt, hurtMates, hurtBack, kin; public int karma, mood, fates; public int saga, dormant, chiefs; public bool trainDone; public int[] temper, pact, aidDay, mail, auto, inside; public int[] clans, deeds, gov, plot, govUnits, govMates, rails;
     }
     SaveData Snapshot()
     {

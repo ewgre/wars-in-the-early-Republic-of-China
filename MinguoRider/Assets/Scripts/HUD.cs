@@ -29,8 +29,8 @@ public partial class HUD : MonoBehaviour
 
     void Awake() { I = this; dot = Texture2D.whiteTexture; }
 
-    public static void Toast(string s)
-    {
+    public static int Toasted; public static void Toast(string s)
+    { Toasted++;
         if (!I) return;
         I.toasts.Add((s, Time.unscaledTime)); if (I.toasts.Count > 3) I.toasts.RemoveAt(0);
         Log.Add(s);
@@ -234,7 +234,7 @@ public partial class HUD : MonoBehaviour
     static GUIStyle Right(GUIStyle s) { s.alignment = TextAnchor.UpperRight; return s; }
     static GUIStyle Center(GUIStyle s) { s.alignment = TextAnchor.MiddleCenter; return s; }
 
-    static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友", "車" }[(int)n.role];
+    static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友", "車", "門" }[(int)n.role];
 
     /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
     void MiniMap(Player p, Game g)

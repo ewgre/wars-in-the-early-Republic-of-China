@@ -2511,3 +2511,38 @@
 {0}的回信	Réponse de {0}
 {0}\n\n關係 {1}　　心情 {2}	{0}\n\nRelations {1}    Humeur : {2}
 {0}派了 {1} 人來助陣	{0} a envoyé {1} hommes en renfort
+附近沒有敵人的戰車，也沒有能炸的城牆	Ni char ennemi ni muraille à faire sauter à proximité
+{0}城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆	{0} : portes closes ! Enfoncez la porte, dressez des échelles ou faites sauter le mur
+炸藥包點著了，快退開！	La charge est allumée. Reculez !
+這附近的牆後面沒有路，沿著城牆換個地方	Pas de passage derrière ce mur. Essayez plus loin
+現在還不能攻城	Impossible d'attaquer la ville pour l'instant
+沒有步兵弟兄可以派，自己走到牆邊再放	Aucun fantassin à envoyer. Posez-la vous-même au pied du mur
+一名弟兄背起炸藥包，往城牆摸過去，掩護他！	Un homme porte la charge vers le mur. Couvrez-le !
+城牆裂開了，同一個地方再炸一次！	Le mur est fissuré. Encore une fois au même endroit !
+城牆炸開一個缺口！從缺口衝進去！	Brèche dans le mur ! Chargez !
+「自己人，放心。這道門有我看著。」	« Vous êtes des nôtres. Soyez tranquille, je garde cette porte. »
+他左右看了看，壓低聲音。\n\n「天黑以後，你的人一到，我就開門。」\n\n約定還剩 {0}	Il regarde autour de lui et baisse la voix.\n\n« À la nuit tombée, quand vos hommes seront là, j'ouvrirai. »\n\nL'accord tient encore {0}
+「你還敢來？滾遠一點，不然我叫人了！」	« Vous osez revenir ? Filez ou j'appelle la garde ! »
+，夜裡比較容易	, plus facile la nuit
+「城門幾時開、幾時關，都歸我管。」\n\n買通他，或弄到他的鑰匙，{0} 天內的夜裡來攻城，就有人替你開門。\n\n買通的把握　{1}\n偷鑰匙的把握　{2}\n\n大洋 {3}	« C'est moi qui décide quand cette porte s'ouvre. »\n\nSoudoyez-le ou prenez sa clé. Attaquez de nuit sous {0} jours et on vous ouvrira.\n\nCorruption : {1}\nVol de la clé : {2}\n\nDollars d'argent {3}
+買通他　{0} 大洋	Soudoyer  {0} dollars d'argent
+偷他的鑰匙	Voler la clé
+請他喝酒　15 大洋	Offrir à boire  15 dollars d'argent
+今天喝夠了，明天再來	Assez bu pour aujourd'hui. Revenez demain
+幾杯下肚，他話多了起來	Quelques verres lui délient la langue
+他收下了錢。{0} 天內趁夜攻城，他會開門	Il prend l'argent. Attaquez de nuit sous {0} jours et il ouvrira
+鑰匙到手了。{0} 天內趁夜攻城，會有弟兄混進去開門	Vous avez la clé. Attaquez de nuit sous {0} jours et l'un des vôtres ouvrira
+「想收買我？來人啊！」他收了錢還翻臉	« Me soudoyer ? À la garde ! » Il garde l'argent et vous dénonce
+手剛碰到鑰匙就被抓住了！	Pris la main sur la clé !
+收買守軍	corruption de la garnison
+城裡有火光晃了三下，內應去開門了，撐住！	Une lumière clignote trois fois. Votre complice va à la porte. Tenez bon !
+內應打開了城門！衝進去！	Votre complice a ouvert la porte ! Chargez !
+全隊在城外等到天黑	Tout le monde a attendu la nuit dehors
+門	Prte
+等天黑再打，內應會開門	Attendre la nuit : votre complice ouvrira
+\n城裡有內應，開打後會替你開門。	\nUn complice ouvrira la porte une fois l'assaut lancé.
+\n城裡有內應，但要等天黑才能開門。	\nVous avez un complice, mais il n'ouvrira qu'à la nuit.
+\n你有 {0} 個炸藥包，這座城的牆要 {1} 個才炸得開。	\nCharges : {0}. Il en faut {1} pour percer ce mur.
+守門官	Gardien de la porte
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Dollars d'argent {0}\n\nGrenade ({1})  Explose après 3 secondes. Efficace contre les hommes, faible contre les chars\nGrenade antichar ({2})  Explose à l'impact. Environ trois pour détruire un char\nMine antichar ({3})  S'enterre. Seul un char la déclenche\nCharge explosive ({4})  Un homme la porte jusqu'au char et ne revient pas. En siège, elle perce la muraille\n\nQ : utiliser, Z : changer.
+在朋友的世界，由房主來炸城牆	Dans le monde d'un ami, seul l'hôte peut faire sauter les murs

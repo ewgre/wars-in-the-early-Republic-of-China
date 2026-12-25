@@ -2511,3 +2511,38 @@
 {0}的回信	Respuesta de {0}
 {0}\n\n關係 {1}　　心情 {2}	{0}\n\nRelación {1}    Humor: {2}
 {0}派了 {1} 人來助陣	{0} envió {1} hombres de refuerzo
+附近沒有敵人的戰車，也沒有能炸的城牆	No hay tanques enemigos ni murallas que volar cerca
+{0}城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆	{0}: ¡puertas cerradas! Rompe la puerta, usa escalas o vuela la muralla con una carga
+炸藥包點著了，快退開！	¡La carga está encendida! ¡Atrás!
+這附近的牆後面沒有路，沿著城牆換個地方	No hay paso detrás de este muro. Prueba en otro punto
+現在還不能攻城	Aún no puedes atacar la ciudad
+沒有步兵弟兄可以派，自己走到牆邊再放	No hay infantería que enviar. Acércate al muro y colócala tú
+一名弟兄背起炸藥包，往城牆摸過去，掩護他！	Un hombre lleva la carga hacia la muralla. ¡Cúbrelo!
+城牆裂開了，同一個地方再炸一次！	La muralla se ha agrietado. ¡Otra vez en el mismo sitio!
+城牆炸開一個缺口！從缺口衝進去！	¡Brecha en la muralla! ¡Entrad por el hueco!
+「自己人，放心。這道門有我看著。」	«Eres de los nuestros. Tranquilo, yo vigilo esta puerta.»
+他左右看了看，壓低聲音。\n\n「天黑以後，你的人一到，我就開門。」\n\n約定還剩 {0}	Mira a los lados y baja la voz.\n\n«De noche, cuando lleguen tus hombres, abriré la puerta.»\n\nEl trato dura {0}
+「你還敢來？滾遠一點，不然我叫人了！」	«¿Te atreves a volver? ¡Lárgate o llamo a la guardia!»
+，夜裡比較容易	, más fácil de noche
+「城門幾時開、幾時關，都歸我管。」\n\n買通他，或弄到他的鑰匙，{0} 天內的夜裡來攻城，就有人替你開門。\n\n買通的把握　{1}\n偷鑰匙的把握　{2}\n\n大洋 {3}	«Yo decido cuándo se abre y se cierra esta puerta.»\n\nSobórnalo o consigue la llave. Si atacas de noche en {0} días, alguien te abrirá.\n\nSoborno: {1}\nRobar la llave: {2}\n\nDólares de plata {3}
+買通他　{0} 大洋	Sobornar  {0} dólares de plata
+偷他的鑰匙	Robar la llave
+請他喝酒　15 大洋	Invitar a beber  15 dólares de plata
+今天喝夠了，明天再來	Basta por hoy. Vuelve mañana
+幾杯下肚，他話多了起來	Unas copas le sueltan la lengua
+他收下了錢。{0} 天內趁夜攻城，他會開門	Aceptó el dinero. Ataca de noche en {0} días y abrirá
+鑰匙到手了。{0} 天內趁夜攻城，會有弟兄混進去開門	Tienes la llave. Ataca de noche en {0} días y uno de los tuyos abrirá
+「想收買我？來人啊！」他收了錢還翻臉	«¿Sobornarme? ¡Guardias!» Se quedó el dinero y te delató
+手剛碰到鑰匙就被抓住了！	¡Te pillan con la mano en la llave!
+收買守軍	soborno de la guarnición
+城裡有火光晃了三下，內應去開門了，撐住！	Una luz parpadeó tres veces. Tu infiltrado va hacia la puerta. ¡Aguanta!
+內應打開了城門！衝進去！	¡Tu infiltrado abrió la puerta! ¡Adentro!
+全隊在城外等到天黑	Todos esperaron fuera hasta el anochecer
+門	Pta.
+等天黑再打，內應會開門	Esperar a la noche: tu infiltrado abrirá
+\n城裡有內應，開打後會替你開門。	\nTienes un infiltrado que abrirá la puerta al empezar el ataque.
+\n城裡有內應，但要等天黑才能開門。	\nTienes un infiltrado, pero solo podrá abrir de noche.
+\n你有 {0} 個炸藥包，這座城的牆要 {1} 個才炸得開。	\nCargas: {0}. Para abrir esta muralla hacen falta {1}.
+守門官	Portero
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Dólares de plata {0}\n\nGranada (tienes {1})  Explota a los 3 segundos. Buena contra hombres, floja contra tanques\nGranada antitanque (tienes {2})  Explota al impactar. Unas tres destruyen un tanque\nMina antitanque (tienes {3})  Se entierra. Solo la activa un tanque\nCarga explosiva (tienes {4})  Un hombre la lleva al tanque y no vuelve. En un asedio abre la muralla\n\nQ para usar, Z para cambiar.
+在朋友的世界，由房主來炸城牆	En el mundo de un amigo, solo el anfitrión puede volar murallas

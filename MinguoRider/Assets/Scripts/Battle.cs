@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class Battle
 {
     public Fac a, b; public Site site; public Vector3 pos, dir; public string name; public int ra, rb, side = -1, kills;   // side：玩家幫 0=a 1=b
-    public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool own, armed; public int tanks; public bool live, asked, hard;      // hard：玩家參與進攻，守方會一直補兵，直到城中心被拿下
+    public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool own, armed; public int inside; public int tanks; public bool live, asked, hard;      // hard：玩家參與進攻，守方會一直補兵，直到城中心被拿下
     public float refill, tail; public float whistle = 14, fought; public int size = 1;      // 野戰規模：0 遭遇戰 1 會戰 2 大會戰 3 決戰
     public static readonly string[] Scale = { "遭遇戰", "會戰", "大會戰", "決戰" }; static readonly int[] MenMin = { 12, 34, 90, 200 }, MenMax = { 24, 60, 160, 320 }; public static readonly int[] Prize = { 120, 250, 450, 800 };
     /// <summary>大多是中小規模；大會戰約兩成，數百人的決戰約一成。</summary>
@@ -55,12 +55,12 @@ public partial class Game
     // ============================================================ 發起會戰
     void BattleTick()
     {
-        if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 25; PickBattle(); } return; }
+        HoleTick(); if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 25; PickBattle(); } return; }
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
         if (Chronicle.AtPeace(g.a, g.b) || Allied(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
-        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
+        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆"); }
         else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } TrenchOrders(g, false); }      // 大軍分批列陣，不會一下子卡住
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
@@ -200,7 +200,7 @@ public partial class Game
     {
         g.ua.RemoveAll(n => !n || n.dead || n.routed); g.ub.RemoveAll(n => !n || n.dead || n.routed);
         if (g.site != null) foreach (var n in g.site.garrison) Flag(g, n, 1);
-        if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
+        InsideTick(g); if ((g.wave -= 1) <= 0)                                                    // 援軍分批上陣，並讓沒目標的人往敵人推進
         {
             int cap = Cap(g), more = cap > FieldMax ? 12 : 6; g.wave = 3; if (g.ua.Count <= cap - more) Deploy(g, true, more); if (g.ub.Count <= (g.hard && g.site.Size == 2 ? HardMax : cap) - more) Deploy(g, false, more);
             if (Shut) SiegeOrders(g); else if (!TrenchOrders(g, true)) {

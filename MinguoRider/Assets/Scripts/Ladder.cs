@@ -70,7 +70,7 @@ public partial class Game
         {
             if (n.onWall || n.Climbing) { n.gate = null; continue; }
             if (Within(g.site, n.transform.position)) { n.gate = null; n.lad = null; if (Flat(n.transform.position, by) < 9) inside++; else if (!n.follower && !n.target) n.march = by; continue; }
-            if (!n.lad && !n.Mounted && n.w != null && !n.w.flame && !n.w.lob) ladderMen.Add(n);
+            if (!n.lad && n.sap == null && !n.Mounted && n.w != null && !n.w.flame && !n.w.lob) ladderMen.Add(n);
         }
         if (inside > 0) { if (!brokeIn) { brokeIn = true; HUD.Toast("有人翻進城裡，正從裡面開城門！"); } gate.Hit(inside * 170, by + Vector3.up * 1.5f); if (gate.Broken) return; }
         int busy = men.Count(n => n.lad); foreach (var l in Ladder.All)

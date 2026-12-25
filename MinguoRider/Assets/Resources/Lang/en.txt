@@ -2511,3 +2511,38 @@
 {0}的回信	Reply from {0}
 {0}\n\n關係 {1}　　心情 {2}	{0}\n\nRelations {1}    Mood: {2}
 {0}派了 {1} 人來助陣	{0} sent {1} men to help
+附近沒有敵人的戰車，也沒有能炸的城牆	No enemy tank or breachable wall nearby
+{0}城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆	{0}: gates shut! Break the gate, raise ladders, or blow the wall open with a satchel charge
+炸藥包點著了，快退開！	The charge is lit. Get back!
+這附近的牆後面沒有路，沿著城牆換個地方	There is no way through behind this wall. Try another spot along it
+現在還不能攻城	You can't attack this city yet
+沒有步兵弟兄可以派，自己走到牆邊再放	No infantry to send. Walk up to the wall and plant it yourself
+一名弟兄背起炸藥包，往城牆摸過去，掩護他！	A man shoulders the charge and makes for the wall. Cover him!
+城牆裂開了，同一個地方再炸一次！	The wall has cracked. Hit the same spot again!
+城牆炸開一個缺口！從缺口衝進去！	The wall is breached! Charge through the gap!
+「自己人，放心。這道門有我看著。」	"You're one of us. Rest easy, I'm watching this gate."
+他左右看了看，壓低聲音。\n\n「天黑以後，你的人一到，我就開門。」\n\n約定還剩 {0}	A glance left and right, then a whisper.\n\n"After dark, when your men arrive, I'll open the gate."\n\nThe deal holds for {0}
+「你還敢來？滾遠一點，不然我叫人了！」	"You dare come back? Get lost or I'll call the guards!"
+，夜裡比較容易	, easier at night
+「城門幾時開、幾時關，都歸我管。」\n\n買通他，或弄到他的鑰匙，{0} 天內的夜裡來攻城，就有人替你開門。\n\n買通的把握　{1}\n偷鑰匙的把握　{2}\n\n大洋 {3}	"I decide when this gate opens and shuts."\n\nBribe the gatekeeper or get the key. Attack at night within {0} days and someone will open the gate for you.\n\nBribe chance: {1}\nKey theft chance: {2}\n\nSilver dollars {3}
+買通他　{0} 大洋	Bribe  {0} silver dollars
+偷他的鑰匙	Steal the key
+請他喝酒　15 大洋	Buy drinks  15 silver dollars
+今天喝夠了，明天再來	Enough drinking today. Come back tomorrow
+幾杯下肚，他話多了起來	A few cups loosen the gatekeeper's tongue
+他收下了錢。{0} 天內趁夜攻城，他會開門	The money is taken. Attack at night within {0} days and the gate will open
+鑰匙到手了。{0} 天內趁夜攻城，會有弟兄混進去開門	You have the key. Attack at night within {0} days and one of your men will slip in and open the gate
+「想收買我？來人啊！」他收了錢還翻臉	"Bribe me? Guards!" The gatekeeper kept your money and turned on you
+手剛碰到鑰匙就被抓住了！	Caught with your hand on the key!
+收買守軍	bribing the garrison
+城裡有火光晃了三下，內應去開門了，撐住！	A light flashed three times in the city. Your insider is going for the gate. Hold on!
+內應打開了城門！衝進去！	Your insider opened the gate! Charge!
+全隊在城外等到天黑	Everyone waited outside until dark
+門	Gate
+等天黑再打，內應會開門	Wait for dark: your insider will open the gate
+\n城裡有內應，開打後會替你開門。	\nYou have an insider who will open the gate once the attack begins.
+\n城裡有內應，但要等天黑才能開門。	\nYou have an insider, but the gate can only be opened after dark.
+\n你有 {0} 個炸藥包，這座城的牆要 {1} 個才炸得開。	\nSatchel charges: {0}. This city's wall takes {1} to breach.
+守門官	Gatekeeper
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Silver dollars {0}\n\nGrenade (have {1})  Explodes after 3 seconds. Best against men, weak against tanks\nAnti-tank grenade (have {2})  Explodes on impact. About three destroy a tank\nAnti-tank mine (have {3})  Buried. Only a tank sets it off\nSatchel charge (have {4})  One man carries it to a tank and will not return. In a siege it breaches the wall\n\nPress Q to use, Z to switch.
+在朋友的世界，由房主來炸城牆	In a friend's world, only the host can breach walls

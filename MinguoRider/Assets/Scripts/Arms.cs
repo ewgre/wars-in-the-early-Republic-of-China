@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -19,7 +19,7 @@ public static class Boom
             if (a is Npc body) { var away = a.transform.position - p; away.y = 0; float f = Mathf.Clamp01(1.2f - d / r); if (a.dead) body.Fling(away.normalized * (2 + 6 * f) + Vector3.up * (3 + 5 * f)); else body.Shove(away.normalized * 7 * f, .5f * f); }      // 炸死的人會飛出去，沒死的被震開
         }
         foreach (var v in Vehicle.All.ToArray()) { float d = Vector3.Distance(v.transform.position + Vector3.up * .8f, p); if (d > r + 1.5f) continue; if (v.tank) v.Shelled(piercing * Mathf.Clamp01(1.25f - Mathf.Max(0, d - 2) / r), from); else v.Damage(dmg * (1 - d / (r + 1.6f)), from); }
-        Bunker.Shock(p, r, piercing, from);
+        Bunker.Shock(p, r, piercing, from); Game.I.WallShock(p, r, piercing, from);
         foreach (var g in Game.I.gates) if (g && !g.Broken && (from == null || Game.I.MayBreach(from)) && Vector3.Distance(g.transform.position + Vector3.up * 1.5f, p) < r) g.Hit(dmg + piercing, p);
     }
 }
@@ -180,7 +180,7 @@ public partial class Game
     /// <summary>派一名弟兄背炸藥包去炸戰車。</summary>
     public bool SendSapper()
     {
-        var p = Player.I.transform.position; var t = NearTank(p, 90); if (!t || !TankFoe(Player.I)) { HUD.Toast("附近沒有敵人的戰車"); return false; }
+        var p = Player.I.transform.position; var t = NearTank(p, 90); if (!t || !TankFoe(Player.I)) { int was = HUD.Toasted; if (SendWall(p)) return true; if (HUD.Toasted == was) HUD.Toast("附近沒有敵人的戰車，也沒有能炸的城牆"); return false; }
         var n = party.Where(k => k && !k.dead && k.hero == null && !k.charge && !k.Mounted).OrderBy(k => Flat(k.transform.position, p)).FirstOrDefault(); if (!n) { HUD.Toast("身邊沒有步兵弟兄可以派"); return false; } n.Sapper(); HUD.Toast("一名弟兄背起炸藥包，衝向戰車！"); return true;
     }
 
@@ -210,20 +210,20 @@ public partial class Game
     void BombShop(Npc n)
     {
         var p = Player.I; var o = new List<(string, Action)>(); for (int i = 0; i < 4; i++) { int k = i; foreach (int q in new[] { 1, 5 }) { int c = q; o.Add(($"{Player.BombName[k]} ×{c}　{Player.BombPrice[k] * c} 大洋", () => { if (Pay(Player.BombPrice[k] * c)) { p.bombs[k] += c; Sfx.Play("coin", p.transform.position); } BombShop(n); })); } }
-        o.Add(("返回", () => Talk(n))); HUD.Menu("爆破器材", $"大洋 {money}\n\n手榴彈（有 {p.bombs[0]}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {p.bombs[1]}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {p.bombs[2]}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {p.bombs[3]}）　派一名弟兄背去炸戰車，他回不來\n\n按 Q 使用，按 Z 換一種。", o.ToArray()); HUD.back = () => Talk(n);
+        o.Add(("返回", () => Talk(n))); HUD.Menu("爆破器材", $"大洋 {money}\n\n手榴彈（有 {p.bombs[0]}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {p.bombs[1]}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {p.bombs[2]}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {p.bombs[3]}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。", o.ToArray()); HUD.back = () => Talk(n);
     }
 }
 
 public partial class Npc
 {
     public AtGun gun; public bool charge; float bombCd = 1; bool popped;
-    public void Sapper() { charge = true; maxHp *= 2; hp *= 2; var p = Art.Spawn("Satchel", body.position, 0, suit ? suit.Back : rig.bone[Rig.Torso]); p.transform.position = body.TransformPoint(new Vector3(0, 1.1f, -.24f)); p.transform.rotation = body.rotation; Art.SetLayer(p, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
+    public void Sapper() { charge = true; maxHp *= 2; hp *= 2; var p = Art.Spawn("Satchel", body.position, 0, suit ? suit.Back : rig.bone[Rig.Torso]); pack = p; p.transform.position = body.TransformPoint(new Vector3(0, 1.1f, -.24f)); p.transform.rotation = body.rotation; Art.SetLayer(p, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
     public void FuelTank() { var p = Art.Spawn("FuelTank", body.position, 0, suit ? suit.Back : rig.bone[Rig.Torso]); p.transform.position = body.TransformPoint(new Vector3(0, 1.03f, -.19f)); p.transform.localScale *= .72f; p.transform.rotation = body.rotation; Art.SetLayer(p, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); }
 
     /// <summary>敢死隊：背著炸藥包衝到戰車旁引爆。</summary>
     bool SapperThink()
     {
-        if (!charge || onWall || posting) return false; var t = Game.I.EnemyTank(this, 70); if (!t) return false; think = .1f; target = null; var at = t.transform.position; if (Gap(at) < 3.4f) { charge = false; Boom.Blast(t.transform.position + Vector3.up * .9f, 4.5f, 120, 700, fac == Fac.Player ? (Actor)Player.I : null, a => a.fac == fac || !Game.TankFoe(a) && a.fac != Fac.Japan); Damage(9999, null, Chest, Vector3.up); return true; }
+        if (WallSap()) return true; if (!charge || onWall || posting) return false; var t = Game.I.EnemyTank(this, 70); if (!t) return false; think = .1f; target = null; var at = t.transform.position; if (Gap(at) < 3.4f) { charge = false; Boom.Blast(t.transform.position + Vector3.up * .9f, 4.5f, 120, 700, fac == Fac.Player ? (Actor)Player.I : null, a => a.fac == fac || !Game.TankFoe(a) && a.fac != Fac.Japan); Damage(9999, null, Chest, Vector3.up); return true; }
         if (World.OnNav(at, 5, out var p)) Go(p, 6.4f); return true;
     }
     /// <summary>砲手守在反坦克砲旁邊。</summary>

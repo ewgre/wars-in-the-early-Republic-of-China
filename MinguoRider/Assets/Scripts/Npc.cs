@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero, Dealer }
+public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero, Dealer, Porter }
 
 /// <summary>NPC：平民、駐軍、行軍隊伍、巡警、玩家部下共用一套行為。</summary>
 public partial class Npc : Actor
@@ -174,10 +174,12 @@ public partial class Npc : Actor
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
-        ag.speed = speed * speedMul * Snag; ag.isStopped = false;
+        if (InGap()) return; ag.speed = speed * speedMul * Snag; ag.isStopped = false;
         if ((goal - p).sqrMagnitude > .6f || !ag.hasPath && !ag.pathPending) { goal = p; ag.SetDestination(p); }      // 不能拿 ag.destination 來比：只算出半條路時它會變成半路的點，結果每次都重算
     }
-    void Halt() { if (ag.enabled && ag.isOnNavMesh) ag.isStopped = true; }
+    void Halt() { if (ag.enabled && ag.isOnNavMesh && !InGap()) ag.isStopped = true; }
+    /// <summary>正在穿過城牆缺口：先走完再說，停在中間會堵住後面的人。</summary>
+    bool InGap() { if (!ag.isOnOffMeshLink) return false; ag.isStopped = false; ag.speed = Mathf.Max(ag.speed, 4.5f); return true; }
 
     bool See(Actor a) => !Physics.Linecast(Chest + Vector3.up * .3f, a.Chest, Art.StaticMask);
 
@@ -333,7 +335,7 @@ public partial class Npc : Actor
         if (aboard) { if (vis) Animate(0, dt); return; }
         if (climb.Count > 0) { ClimbStep(dt); return; }
         if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) { target = null; think = Mathf.Min(think, .12f); } else DashEnd();
-        velocity = ag.enabled ? ag.velocity : Vector3.zero; wantKneel = false;
+        velocity = !ag.enabled ? Vector3.zero : ag.isOnOffMeshLink ? (ag.currentOffMeshLinkData.endPos - transform.position).normalized * ag.speed : ag.velocity; wantKneel = false;
         if (lad && LadWork(dt)) { }
         else if (!posting && target && !target.dead && w != null && (fac != Fac.Civil || legend)) Combat(dt);
         else if (gate && Game.I.Shut && w != null) GateWork(dt);

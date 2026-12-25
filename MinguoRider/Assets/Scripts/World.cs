@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
@@ -15,7 +15,7 @@ public partial class Site
     public readonly int[] def = new int[5]; public int building = -1, buildLeft; public float alert;      // 防禦工事
     public int gov, plot; public int[] govUnit;      // 縣長、叛變的密報
     public int tax = 1; public float loyalty = 60; public bool levied; public Vector3? tavern;
-    public readonly List<Npc> garrison = new List<Npc>();
+    public readonly List<Npc> garrison = new List<Npc>(); public readonly List<WallSeg> segs = new List<WallSeg>(); public float inside, ban; public int drinks, drinkDay;      // 可以炸開的牆段、內應的約定
     public Vector3 Pos => World.At(c.x, c.y);
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
     public bool filling, vault, fief; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
@@ -103,7 +103,7 @@ public partial class World : MonoBehaviour
     {
         float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) { var g = Put(m, ox + x, oz + z, yaw, sink, col); Stonework.Dress(g, m, north, jp); return g; }
-        void LampL(float x, float z) => LampAt(ox + x, oz + z);
+        void Seg(GameObject g, Vector3 d) => site.segs.Add(new WallSeg { site = site, go = g, dir = d, o = Game.Along(site, d, g.transform.position) }); void LampL(float x, float z) => LampAt(ox + x, oz + z);
         float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; int fn = Flip(site, 3), fs = Flip(site, 4); bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
         foreach (int s in new[] { -1, 1 })
         {
@@ -113,8 +113,8 @@ public partial class World : MonoBehaviour
                 foreach (int q in new[] { -1, 1 })
                 {
                     float o = q * (12.3f + i * 10);
-                    PutL("Wall", o, s * B, s > 0 ? 0 : 180);
-                    PutL("Wall", s * B, o, s > 0 ? 90 : -90);
+                    Seg(PutL("Wall", o, s * B, s > 0 ? 0 : 180), new Vector3(0, 0, s));
+                    Seg(PutL("Wall", s * B, o, s > 0 ? 90 : -90), new Vector3(s, 0, 0));
                 }
             foreach (int q in new[] { -1, 1 }) PutL("Tower", s * B, q * B, 0);
         }

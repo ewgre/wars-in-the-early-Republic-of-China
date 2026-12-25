@@ -107,7 +107,7 @@ public partial class Game
         if (s.kind != SiteKind.Town) { AddHorse(s, 9, -12); yield break; }
         Special("CivMan", Fac.Civil, s, Loc(s, 22, -21), Role.Merchant, "雜貨鋪掌櫃"); Special("Farmer", Fac.Civil, s, Loc(s, -21, -20), Role.Stable, "馬販子");
         if (s.owner != Fac.Bandit) Special("Police", Fac.Police, s, Loc(s, -21, 21), Role.Chief, "巡警局長");
-        Special("CivGent", Fac.Civil, s, Loc(s, B - 21, 9), Role.Dealer, "車行老闆"); AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
+        Special("CivGent", Fac.Civil, s, Loc(s, B - 21, 9), Role.Dealer, "車行老闆"); if (Factions.Military(s.owner)) Special("CivMan", Fac.Civil, s, Loc(s, 8.5f, B - 9), Role.Porter, "守門官"); AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
         string[] civ = { "CivMan", "CivGent", "CivWoman", "Farmer" };
         for (int i = 0; i < 12 + s.Size * 8; i++)
         {

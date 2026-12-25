@@ -2511,3 +2511,38 @@
 {0}的回信	Antwort von {0}
 {0}\n\n關係 {1}　　心情 {2}	{0}\n\nBeziehung {1}    Laune: {2}
 {0}派了 {1} 人來助陣	{0} schickte {1} Mann zur Hilfe
+附近沒有敵人的戰車，也沒有能炸的城牆	Kein feindlicher Panzer und keine sprengbare Mauer in der Nähe
+{0}城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆	{0}: Tore zu! Brich das Tor auf, stell Leitern an oder spreng die Mauer mit einer Ladung
+炸藥包點著了，快退開！	Die Ladung brennt. Zurück!
+這附近的牆後面沒有路，沿著城牆換個地方	Hinter dieser Mauer ist kein Weg. Versuch es an anderer Stelle
+現在還不能攻城	Die Stadt kann noch nicht angegriffen werden
+沒有步兵弟兄可以派，自己走到牆邊再放	Keine Infanterie verfügbar. Geh selbst an die Mauer und leg sie
+一名弟兄背起炸藥包，往城牆摸過去，掩護他！	Ein Mann trägt die Ladung zur Mauer. Gebt ihm Deckung!
+城牆裂開了，同一個地方再炸一次！	Die Mauer hat Risse. Noch einmal an derselben Stelle!
+城牆炸開一個缺口！從缺口衝進去！	Die Mauer ist durchbrochen! Durch die Bresche!
+「自己人，放心。這道門有我看著。」	„Du gehörst zu uns. Keine Sorge, ich bewache das Tor.“
+他左右看了看，壓低聲音。\n\n「天黑以後，你的人一到，我就開門。」\n\n約定還剩 {0}	Er sieht sich um und flüstert.\n\n„Nach Einbruch der Dunkelheit, wenn deine Leute da sind, öffne ich das Tor.“\n\nDie Abmachung gilt noch {0}
+「你還敢來？滾遠一點，不然我叫人了！」	„Du wagst dich wieder her? Verschwinde, oder ich rufe die Wache!“
+，夜裡比較容易	, nachts leichter
+「城門幾時開、幾時關，都歸我管。」\n\n買通他，或弄到他的鑰匙，{0} 天內的夜裡來攻城，就有人替你開門。\n\n買通的把握　{1}\n偷鑰匙的把握　{2}\n\n大洋 {3}	„Wann dieses Tor auf- und zugeht, bestimme ich.“\n\nBestich ihn oder besorg dir den Schlüssel. Greifst du binnen {0} Tagen nachts an, öffnet dir jemand das Tor.\n\nBestechung: {1}\nSchlüssel stehlen: {2}\n\nSilberdollar {3}
+買通他　{0} 大洋	Bestechen  {0} Silberdollar
+偷他的鑰匙	Schlüssel stehlen
+請他喝酒　15 大洋	Getränke ausgeben  15 Silberdollar
+今天喝夠了，明天再來	Genug für heute. Komm morgen wieder
+幾杯下肚，他話多了起來	Ein paar Becher lösen ihm die Zunge
+他收下了錢。{0} 天內趁夜攻城，他會開門	Er nimmt das Geld. Greif binnen {0} Tagen nachts an, dann öffnet er
+鑰匙到手了。{0} 天內趁夜攻城，會有弟兄混進去開門	Du hast den Schlüssel. Greif binnen {0} Tagen nachts an, dann öffnet einer deiner Leute
+「想收買我？來人啊！」他收了錢還翻臉	„Mich bestechen? Wache!“ Er behält das Geld und verrät dich
+手剛碰到鑰匙就被抓住了！	Mit der Hand am Schlüssel erwischt!
+收買守軍	Bestechung der Garnison
+城裡有火光晃了三下，內應去開門了，撐住！	Dreimal blinkt ein Licht in der Stadt. Dein Helfer geht zum Tor. Haltet durch!
+內應打開了城門！衝進去！	Das Tor ist von innen geöffnet! Vorwärts!
+全隊在城外等到天黑	Alle warteten draußen bis zur Dunkelheit
+門	Tor
+等天黑再打，內應會開門	Bis zur Dunkelheit warten: das Tor wird geöffnet
+\n城裡有內應，開打後會替你開門。	\nIn der Stadt ist ein Helfer, der nach Angriffsbeginn das Tor öffnet.
+\n城裡有內應，但要等天黑才能開門。	\nIn der Stadt ist ein Helfer, doch er kann erst nachts öffnen.
+\n你有 {0} 個炸藥包，這座城的牆要 {1} 個才炸得開。	\nSprengladungen: {0}. Für diese Mauer braucht es {1}.
+守門官	Torwächter
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Silberdollar {0}\n\nGranate (vorhanden: {1})  Explodiert nach 3 Sekunden. Gut gegen Männer, schwach gegen Panzer\nPanzergranate (vorhanden: {2})  Explodiert beim Aufprall. Etwa drei zerstören einen Panzer\nPanzermine (vorhanden: {3})  Wird vergraben. Nur ein Panzer löst sie aus\nSprengladung (vorhanden: {4})  Ein Mann trägt sie zum Panzer und kehrt nicht zurück. Bei Belagerungen sprengt sie die Mauer\n\nQ: benutzen, Z: wechseln.
+在朋友的世界，由房主來炸城牆	In der Welt eines Freundes kann nur der Gastgeber Mauern sprengen
