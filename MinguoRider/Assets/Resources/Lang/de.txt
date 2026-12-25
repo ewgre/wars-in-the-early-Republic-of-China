@@ -2416,3 +2416,4 @@
 回到遊戲	Zurück zum Spiel
 贊助 AI token 費	KI-Token-Kosten unterstützen
 統帥已練滿，退回 {0} 點技能點	Führung ist ausgebaut. {0} Fertigkeitspunkte zurückerstattet
+東北易幟，各地改掛青天白日滿地紅旗	Der Nordosten wechselt die Flagge: Überall weht nun Blauer Himmel, Weiße Sonne, Rote Erde

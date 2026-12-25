@@ -2416,3 +2416,4 @@
 回到遊戲	Voltar ao jogo
 贊助 AI token 費	Apoiar o custo de tokens de IA
 統帥已練滿，退回 {0} 點技能點	Liderança no máximo. {0} pontos de habilidade devolvidos
+東北易幟，各地改掛青天白日滿地紅旗	O Nordeste troca de bandeira: por todo o país hasteia-se a do céu azul, sol branco e terra vermelha

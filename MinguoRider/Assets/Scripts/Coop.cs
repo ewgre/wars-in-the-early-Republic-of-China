@@ -173,7 +173,7 @@ public static class Coop
         var at = l.body.transform.position; var near = Actor.All.Where(a => a && a != l.body && a.gameObject.activeInHierarchy && !(a is Npc q && (q.below || q.aboard)) && (a is Player || (a.transform.position - at).sqrMagnitude < See * See)).OrderBy(a => a is Player ? -1 : (a.transform.position - at).sqrMagnitude).Take(Most).ToList();
         foreach (var a in near) { int id = Id(a); if (!l.told.Add(id)) continue; l.Send(Pack(M.Spec, w => Spec(w, id, a))); }
         l.Send(Pack(M.Snap, w => { w.Write(World.Hour); w.Write((byte)near.Count); foreach (var a in near) { w.Write((ushort)Id(a)); Pose(w, a); } }));
-        if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); }));
+        if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); w.Write(Banner.Turned); }));
     }
     static void Spec(BinaryWriter w, int id, Actor a)
     {
@@ -222,7 +222,7 @@ public static class Coop
         else if (m == M.Full) Leave("房間滿了");
         else if (m == M.Say) HUD.Toast(S(r, 40));
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
-        else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N) World.Sites[i].owner = (Fac)f; } }
+        else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N && (int)World.Sites[i].owner != f) { World.Sites[i].owner = (Fac)f; World.SetFlag(World.Sites[i]); } } if (r.BaseStream.Position < r.BaseStream.Length) Banner.Turn(r.ReadBoolean()); }
         else if (m == M.Spec)
         {
             int id = r.ReadUInt16(); bool own = r.ReadBoolean(); string model = S(r, 30); int f = r.ReadByte(); string title = S(r, 30), known = S(r, 20), coat = S(r, 30); bool civ = r.ReadBoolean(); var look = own ? Looks(r) : null; if (f >= Factions.N || !own && !Real(model)) return;

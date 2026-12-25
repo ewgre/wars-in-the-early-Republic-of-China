@@ -2416,3 +2416,4 @@
 回到遊戲	Back to the game
 贊助 AI token 費	Help pay for AI tokens
 統帥已練滿，退回 {0} 點技能點	Leadership is at its maximum. {0} skill points returned
+東北易幟，各地改掛青天白日滿地紅旗	The Northeast changes its flag: the Blue Sky, White Sun and Red Field now flies across the country

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,7 +11,9 @@ public partial class Game
     public int saga = 1; int dormant;
     /// <summary>民國某年某月是遊戲裡的第幾個月。</summary>
     public static int Moon(int y, int m) => (y - Chronicle.Start) * 12 + m;
-    static readonly int SuFree = Moon(14, 10), YueFree = Moon(25, 5);
+    static readonly int SuFree = Moon(14, 10), YueFree = Moon(25, 5), FlagDay = Moon(17, 12);
+    /// <summary>史實模式到民國十七年十二月東北易幟，各地換掛青天白日滿地紅旗。</summary>
+    void Colors() => Banner.Turn(Hist && day >= FlagDay);
     /// <summary>還沒登場的勢力。</summary>
     public bool Asleep(Fac f) => (dormant >> (int)f & 1) == 1;
     public static string Gone(int f) => I.Asleep((Fac)f) ? "尚未登場" : "已覆滅";
@@ -39,7 +41,7 @@ public partial class Game
     }
 
     /// <summary>孫傳芳要到民國十四年十月才自任五省聯軍總司令，在那之前只是直系的一支。</summary>
-    void Titles() { bool own = saga == 0 || day >= SuFree; Factions.Name[(int)Fac.Su] = own ? "東南聯軍" : "孫傳芳部"; Factions.Of(Fac.Su).ruler = own ? "聯帥孫傳芳" : "督軍孫傳芳"; }
+    void Titles() { Colors(); bool own = saga == 0 || day >= SuFree; Factions.Name[(int)Fac.Su] = own ? "東南聯軍" : "孫傳芳部"; Factions.Of(Fac.Su).ruler = own ? "聯帥孫傳芳" : "督軍孫傳芳"; }
 
     // ============================================================ 登場
     class Rise { public Fac f; public int at; public string[] own; public string say; }
@@ -66,6 +68,7 @@ public partial class Game
     /// <summary>每個月初：該自立的自立，該登場的登場。沒有空出來的城就下個月再看。</summary>
     void SagaMonth()
     {
+        Colors(); if (Hist && day == FlagDay) Herald("東北易幟，各地改掛青天白日滿地紅旗");
         if (saga == 0) return; if (day == SuFree) { Titles(); if (!defeated[(int)Fac.Su]) Herald("孫傳芳自任五省聯軍總司令，不再聽直系號令"); } if (Hist && day == YueFree && !defeated[(int)Fac.Yue]) Herald("粵系與南京分道揚鑣");
         if (dormant != 0) foreach (var r in Rises) if (Asleep(r.f) && day >= r.at) Debut(r);
         FeudMonth();

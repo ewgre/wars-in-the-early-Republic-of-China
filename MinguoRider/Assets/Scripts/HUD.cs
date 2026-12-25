@@ -80,7 +80,7 @@ public partial class HUD : MonoBehaviour
     {
         Sfx.Tick(gameObject);
         if (Keys.Waiting) { if (opts == null) Keys.Cancel(); else { Keys.Listen(); Cursor.lockState = CursorLockMode.None; Cursor.visible = true; return; } }
-        if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
+        Banner.Tick(); if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (live) EndLive(); else if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();

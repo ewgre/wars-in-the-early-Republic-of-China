@@ -2416,3 +2416,4 @@
 回到遊戲	Volver al juego
 贊助 AI token 費	Apoyar el coste de tokens de IA
 統帥已練滿，退回 {0} 點技能點	Mando al máximo. Se devuelven {0} puntos de habilidad
+東北易幟，各地改掛青天白日滿地紅旗	El Noreste cambia de bandera: en todo el país ondea la del cielo azul, sol blanco y tierra roja

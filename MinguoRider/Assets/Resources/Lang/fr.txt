@@ -2416,3 +2416,4 @@
 回到遊戲	Retour au jeu
 贊助 AI token 費	Soutenir les frais de tokens IA
 統帥已練滿，退回 {0} 點技能點	Commandement au maximum. {0} points de compétence rendus
+東北易幟，各地改掛青天白日滿地紅旗	Le Nord-Est change de drapeau : partout flotte désormais le Ciel bleu, Soleil blanc et Terre rouge

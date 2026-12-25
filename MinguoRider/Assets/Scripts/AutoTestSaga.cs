@@ -38,6 +38,18 @@ public partial class AutoTest
         WipeAll();
     }
 
+    /// <summary>各勢力的旗、旗子兩面、民國十七年底換旗。</summary>
+    IEnumerator PartFlag()
+    {
+        void Sheet(string n) { if (Application.platform == RuntimePlatform.WebGLPlayer) return; const int c = 4; var o = new Texture2D(Banner.W * 2 * c, Banner.H * 5); for (int f = 0; f < 20; f++) o.SetPixels(f % c * Banner.W * 2, (4 - f / c) * Banner.H, Banner.W * 2, Banner.H, ((Texture2D)Banner.Tex(f)).GetPixels()); File.WriteAllBytes(Path.Combine(dir, n + ".png"), o.EncodeToPNG()); }
+        yield return W(.5f); HUD.Close(); World.Hour = 10; P.maxHp = P.hp = 1e6f; WipeAll(); Fac[] north = { Fac.Zhi, Fac.Feng, Fac.Wan, Fac.Gui, Fac.Dian, Fac.Jin, Fac.Xibei, Fac.Chuan, Fac.Lu, Fac.Su, Fac.Xiang, Fac.Qian, Fac.Ma, Fac.Xin }; bool Red(Fac f) { var c = ((Texture2D)Banner.Tex((int)f)).GetPixel(200, 12); return c.r > .6f && c.g < .3f; }
+        Check("北洋各系掛五色旗", north.All(f => Banner.Style((int)f) == 8 && !Red(f))); Check("粵系、國民革命軍、共軍各有自己的旗", new[] { Fac.Yue, Fac.Nra, Fac.Red }.Select(f => Banner.Style((int)f)).Distinct().Count() == 3); Sheet("flag_sheet1");
+        G.day = Game.Moon(17, 12) - 1; G.SimMonth(); Check("標準模式不換旗", !Banner.Turned); G.slot = 2; G.testMode = 1; G.NewGame(2); HUD.FaceDone(); HUD.Close(); yield return W(.3f);
+        var s = G_Site("北京"); G.Load(s, true); while (s.filling) yield return null; P.Teleport(s.FlagPos + new Vector3(3, 0, 11)); P.TestLook(195, -16); yield return W(.8f); yield return Shot("flag_front"); P.Teleport(s.FlagPos + new Vector3(3, 0, -11)); P.TestLook(-15, -16); yield return W(.8f); yield return Shot("flag_back");
+        G.day = Game.Moon(17, 12) - 2; G.SimMonth(); Check("前一個月還沒換", !Banner.Turned && !Red(Fac.Feng)); G.SimMonth(); float ms = 0; for (int i = 0; i < 20; i++) { yield return null; if (i > 0) ms = Mathf.Max(ms, Time.unscaledDeltaTime * 1000); } Check("二十格內全部換完", !Banner.Pending); Check("民國十七年十二月換旗", Banner.Turned && north.All(Red), $"{Chronicle.Date(G.day)}　{ms:0} ms"); Debug.Log($"PERF 換旗 {ms:0} ms"); Sheet("flag_sheet2");
+        P.Teleport(s.FlagPos + new Vector3(3, 0, 11)); P.TestLook(195, -16); yield return W(.8f); yield return Shot("flag_turned"); G.Save(); G.testMode = 0; G.NewGame(3); HUD.FaceDone(); HUD.Close(); Check("開新遊戲回到五色旗", !Banner.Turned && !north.Any(Red)); G.Load(2); HUD.Close(); Check("讀檔還是新旗", Banner.Turned && north.All(Red)); WipeAll(); yield return null;
+    }
+
     /// <summary>統帥技能說能帶幾人，就真的要帶得了；網頁多花的點數要退。</summary>
     IEnumerator PartCap()
     {
