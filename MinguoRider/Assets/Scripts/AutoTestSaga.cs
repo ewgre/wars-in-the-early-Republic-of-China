@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -38,6 +38,17 @@ public partial class AutoTest
         WipeAll();
     }
 
+    /// <summary>統帥技能說能帶幾人，就真的要帶得了；網頁多花的點數要退。</summary>
+    IEnumerator PartCap()
+    {
+        IEnumerator Meter(string n) { float t = 0, worst = 0; int c = 0; while (t < 4) { yield return null; float d = Time.unscaledDeltaTime; t += d; c++; worst = Mathf.Max(worst, d); } log.Add($"INFO {n}  平均 {t / c * 1000:0.0} ms  最慢一格 {worst * 1000:0} ms  {c / t:0} fps  {Actor.All.Count} 人"); Debug.Log("PERF " + log[log.Count - 1]); }
+        yield return W(.5f); HUD.Close(); World.Hour = 10; P.maxHp = P.hp = 1e6f; WipeAll(); P.Teleport(Wild()); int top = Game.CapOf(2);
+        for (int k = 0; k <= top; k++) { G.skill[2] = k; if (G.PartyMax != G.BaseMax) { Check($"統帥 {k} 級帶得滿", false, $"說 {G.BaseMax} 實際 {G.PartyMax}"); break; } } Check("每一級寫的人數都是真的", G.PartyMax == G.BaseMax, $"{top} 級 {G.PartyMax} 人");
+        G.points = 99; Check("練滿就不收點數", !G.Learn(2) && G.points == 99);
+        for (int i = 0; i < 24; i++) G.Recruit(Fac.Zhi); yield return W(2); yield return Meter("帶24人"); int want = Mathf.Min(60, G.PartyMax); while (G.party.Count < want) { G.Recruit(Fac.Zhi); if (G.party.Count % 10 == 0) yield return null; } Check("帶得了 60 人", G.party.Count == want && want == 60, $"{G.party.Count}/{G.PartyMax}"); yield return W(2); yield return Meter("帶60人站著"); P.testWalk = true; yield return Meter("帶60人行軍"); P.testWalk = false; yield return Shot("cap_60");
+        if (Web.On) { G.skill[2] = 14; G.points = 0; G.Save(); G.Load(); HUD.Close(); Check("多花的點數退回來", G.skill[2] == 10 && G.points > 0, $"退 {G.points} 點"); }
+        yield return W(.5f);
+    }
     /// <summary>土匪頭子與臨城劫車案。</summary>
     IEnumerator PartTrain()
     {
@@ -65,4 +76,5 @@ public partial class Game
     {
         var d = JsonUtility.FromJson<SaveData>(js); int k = WorkKinds + 2; d.owners = d.owners.Take(n).ToArray(); d.loyalty = d.loyalty.Take(n).ToArray(); d.tax = d.tax.Take(n).ToArray(); d.recruits = d.recruits.Take(n).ToArray(); d.troops = d.troops.Take(n).ToArray(); d.vaultAt = d.vaultAt.Take(n).ToArray(); d.cash = d.cash.Take(n).ToArray(); d.gov = d.gov.Take(n).ToArray(); d.plot = d.plot.Take(n).ToArray(); d.fief = d.fief.Take(n).ToArray(); d.works = d.works.Take(n * k).ToArray(); d.saga = d.dormant = d.chiefs = 0; d.clans = null; d.trainDone = false; return JsonUtility.ToJson(d);
     }
+
 }

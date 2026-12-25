@@ -75,7 +75,7 @@ public partial class Game
         Coop.Quit(); title = true; int last = Latest(); var o = new List<(string, Action)>();
         if (last >= 0) o.Add(("繼續　" + Describe(last), () => Load(last)));
         o.Add(("開新遊戲", NewMenu)); if (last >= 0) o.Add(("讀取存檔", LoadMenu));
-        o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title))); if (Web.On && !Web.Phone) o.Add(("下載 Windows 高畫質版", () => { Web.Download(); Title(); })); if (!Web.On) o.Add(("離開遊戲", Application.Quit));
+        o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title)));  if (!Web.On) o.Add(("離開遊戲", Application.Quit));
         HUD.Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。", o.ToArray()); HUD.back = Title;
     }
 

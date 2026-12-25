@@ -2415,3 +2415,4 @@
 房主那邊停住了，等他回到遊戲畫面	The host has stopped. Waiting for them to return to the game
 回到遊戲	ゲームに戻る
 贊助 AI token 費	AI トークン代を支援
+統帥已練滿，退回 {0} 點技能點	統率は最大です。スキルポイントを {0} 返しました

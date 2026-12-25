@@ -2415,3 +2415,4 @@
 房主那邊停住了，等他回到遊戲畫面	The host has stopped. Waiting for them to return to the game
 回到遊戲	Retour au jeu
 贊助 AI token 費	Soutenir les frais de tokens IA
+統帥已練滿，退回 {0} 點技能點	Commandement au maximum. {0} points de compétence rendus

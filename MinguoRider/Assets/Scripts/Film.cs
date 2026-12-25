@@ -45,7 +45,7 @@ public partial class Film : MonoBehaviour
     void Hide(bool on) { foreach (var r in P.GetComponentsInChildren<Renderer>(true)) r.enabled = !on; }
 
     static IEnumerator Wait(float s) { for (float t = 0; t < s; t += Time.deltaTime) yield return null; }
-    void LateUpdate() { P.maxHp = P.hp = 1e6f; if (view != null) view(at); }
+    void LateUpdate() { Calm(); P.maxHp = P.hp = 1e6f; if (view != null) view(at); }
     /// <summary>直的畫面左右比較窄，視角要放大一點。</summary>
     void Look(Vector3 from, Vector3 to, float fov, float roll = 0, float wide = 1.28f) { cam.transform.position = from; cam.transform.rotation = Quaternion.LookRotation(to - from) * Quaternion.Euler(0, 0, roll); cam.fieldOfView = Tall ? fov * wide : fov; }
     static float S(float a, float b, float t) { t = Mathf.Clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); }

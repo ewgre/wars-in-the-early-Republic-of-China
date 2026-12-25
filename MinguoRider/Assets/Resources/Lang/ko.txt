@@ -2415,3 +2415,4 @@
 房主那邊停住了，等他回到遊戲畫面	The host has stopped. Waiting for them to return to the game
 回到遊戲	게임으로 돌아가기
 贊助 AI token 費	AI 토큰 비용 후원
+統帥已練滿，退回 {0} 點技能點	통솔이 최대입니다. 기술 점수 {0}점을 돌려드렸습니다

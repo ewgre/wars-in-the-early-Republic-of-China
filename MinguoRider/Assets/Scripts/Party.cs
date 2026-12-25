@@ -74,7 +74,7 @@ public partial class Game
         var s = Camp; if (s == null) { HUD.Toast("要到部隊駐守的村莊才能領回"); return 0; } int k = 0;
         foreach (var u in s.stash.Where(x => KeyOf(x) == key).ToList())
         {
-            if (k >= max) break; if (party.Count >= PartyMax) { HUD.Toast("隊伍已滿，提升統帥技能可以帶更多人"); break; }
+            if (k >= max) break; if (party.Count >= PartyMax) { HUD.Toast(skill[2] >= CapOf(2) ? "隊伍已滿" : "隊伍已滿，提升統帥技能可以帶更多人"); break; }
             s.stash.Remove(u); var n = s.npcs.FirstOrDefault(x => x && !x.dead && x.unit == u); k++;
             if (n) { s.npcs.Remove(n); n.site = n.post = null; n.follower = true; n.target = null; party.Add(n); } else Enlist(Raise(u, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))));
         }

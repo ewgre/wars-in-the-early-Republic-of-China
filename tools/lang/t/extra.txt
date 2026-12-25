@@ -702,3 +702,4 @@
 房主那邊停住了，等他回到遊戲畫面|The host has stopped. Waiting for them to return to the game
 回到遊戲|Back to the game|ゲームに戻る|게임으로 돌아가기|Вернуться в игру|Volver al juego|Voltar ao jogo|Zurück zum Spiel|Retour au jeu
 贊助 AI token 費|Help pay for AI tokens|AI トークン代を支援|AI 토큰 비용 후원|Помочь с оплатой токенов ИИ|Apoyar el coste de tokens de IA|Apoiar o custo de tokens de IA|KI-Token-Kosten unterstützen|Soutenir les frais de tokens IA
+統帥已練滿，退回 {0} 點技能點|Leadership is at its maximum. {0} skill points returned|統率は最大です。スキルポイントを {0} 返しました|통솔이 최대입니다. 기술 점수 {0}점을 돌려드렸습니다|Командование на максимуме. Возвращено очков навыков: {0}|Mando al máximo. Se devuelven {0} puntos de habilidad|Liderança no máximo. {0} pontos de habilidade devolvidos|Führung ist ausgebaut. {0} Fertigkeitspunkte zurückerstattet|Commandement au maximum. {0} points de compétence rendus
