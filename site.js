@@ -49,7 +49,7 @@ let langId=(()=>{const w=(new URLSearchParams(location.search).get('lang')||(()=
   if(TEXT[w])return w;if(w.startsWith('zh'))return /cn|hans|sg/.test(w)?'cn':'tw';return Object.keys(TEXT).find(k=>w.startsWith(k))||'en'})();
 const t=(k,...a)=>a.reduce((s,v,i)=>s.replace('{'+i+'}',v),TEXT[langId][k]||TEXT.en[k]);
 /** 把頁面上標了 data-t 的字換成現在的語言；data-n 是要填進去的數字 */
-function paint(){document.documentElement.lang={tw:'zh-Hant',cn:'zh-Hans',pt:'pt-BR'}[langId]||langId;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t,e.dataset.n||''));document.querySelectorAll('[data-support]').forEach(e=>e.hidden=!SUPPORT_URL);if(window.onpaint)onpaint()}
+function paint(){document.documentElement.lang={tw:'zh-Hant',cn:'zh-Hans',pt:'pt-BR'}[langId]||langId;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t,e.dataset.n||''));document.querySelectorAll('[data-support]').forEach(e=>{e.hidden=!SUPPORT_URL;if(SUPPORT_URL)e.href=SUPPORT_URL});if(window.onpaint)onpaint()}
 function langPick(sel){for(const k of['tw','cn','en','ja','ko','ru','es','pt','de','fr'])sel.add(new Option(TEXT[k].name,k,false,k===langId));sel.setAttribute('aria-label','Language');sel.onchange=()=>{langId=sel.value;try{localStorage.setItem('minguo-lang',langId)}catch(e){}if(new URLSearchParams(location.search).has('lang'))history.replaceState(null,'',location.pathname);paint()}}
 
 /** 直接下載：檔案分段放在網站上，抓完在瀏覽器裡接成一個 zip */
@@ -64,6 +64,7 @@ async function download(btn,msg,bar){
 
 /** 贊助視窗 */
 function support(){
+  const w=SUPPORT_URL&&window.open(SUPPORT_URL,'_blank');if(w){w.opener=null;return}      // 直接開贊助頁；被瀏覽器擋住才跳視窗
   if(!SUPPORT_URL)return;let d=document.getElementById('support');if(!d){const s=document.createElement('style');s.textContent='#support{border:0;border-top:4px solid #b8321f;background:#17120e;color:#efe4cd;max-width:520px;width:calc(100vw - 32px);padding:26px;font:inherit;line-height:1.7;box-sizing:border-box}#support::backdrop{background:rgba(0,0,0,.72)}#support h2{margin:0 0 8px;font-size:26px;line-height:1.35}#support p{margin:0 0 18px;font-size:16px}#support .n{color:#b9a988;font-size:14px;margin:14px 0 0}#support a{display:block;background:#b8321f;color:#fff;font-weight:700;font-size:19px;text-align:center;text-decoration:none;padding:15px;border-radius:4px}#support button{font:inherit;background:none;color:#b9a988;border:0;padding:10px 0 0;margin:0;cursor:pointer;text-decoration:underline}#support :focus-visible{outline:3px solid #fff;outline-offset:3px}';document.head.append(s);
     d=document.createElement('dialog');d.id='support';d.innerHTML='<h2 data-t="sh"></h2><p data-t="sp"></p><a target="_blank" rel="noopener" data-t="sb"></a><p class="n" data-t="sn"></p><p class="n" data-t="st"></p><button data-t="close"></button>';d.querySelector('a').href=SUPPORT_URL;d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',()=>{const c=document.getElementById('unity');if(c)c.focus()});document.body.append(d)}
   paint();if(document.pointerLockElement)document.exitPointerLock();d.showModal();
