@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
 public class Army
 {
-    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
 }
 
 public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
@@ -49,7 +49,7 @@ public partial class Game
         {
             float d = Flat(s.Pos, p); foreach (var q in Coop.Friends) d = Mathf.Min(d, Flat(s.Pos, q));      // 朋友在的地方也要有人
             if (!s.live && d < LoadR) Load(s, false); else if (s.live && d > DropR) Unload(s);
-            if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; }
+            if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; } if (s.calm > 0) s.calm -= 1;
         }
         foreach (var v in Vehicle.All.ToArray()) if (v.traffic && Flat(v.transform.position, p) > 340) Destroy(v.gameObject);
     }
@@ -129,7 +129,7 @@ public partial class Game
     }
 
     // ============================================================ 將領部隊
-    public void SimTick() { ArmyTick(); foreach (var s in World.Sites) if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(12, s.troops + 1); } } public void SimNews() => WorldNews();
+    public void SimTick() { ArmyTick(); foreach (var s in World.Sites) if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; s.troops = Mathf.Min(TroopCap(s), s.troops + 1); } } public void SimNews() => WorldNews();
     /// <summary>推演時的傷亡：k 是對方比自己強多少，強的一方多打掉一些。</summary>
     static int Loss(int max, float k) { float v = Random.Range(0, max) * k; int i = (int)v; return Random.value < v - i ? i + 1 : i; }
     void ArmyTick()
@@ -162,8 +162,7 @@ public partial class Game
             if (AtWar(a.fac, t.owner) && t.Capturable)
             {
                 if (t.live) continue;
-                if (t.owner == Fac.Player && Random.value < .06f) HUD.Toast($"告急！{Factions.Name[(int)a.fac]}{a.lord}正在圍攻{t.name}！");
-                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f + (Mine(t) ? DefSum(t) * .05f : 0)) a.n -= Loss(2, 1 / q); if (Random.value < .3f) t.troops -= Loss(3, q);
+                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f + (Mine(t) ? DefSum(t) * .05f : 0)) a.n -= Loss(2, 1 / q); if (Random.value < (Mine(t) ? .4f : .3f)) t.troops -= Mine(t) ? Loss(2, q / Grip(t)) : Loss(3, q);      // 自己的城有城牆擋著，倒得慢
                 if (t.troops <= 0 && GuardHolds(t)) { a.n -= Random.Range(0, 2); if (a.n <= 3) { a.wait = 0; PickTarget(a, true); } continue; }
                 if (t.troops <= 0 && !MayTake(t, a.fac)) { t.troops = 2; PickTarget(a, true); }
                 else if (t.troops <= 0) { Capture(t, a.fac); bool hold = a.fac == Fac.Japan && Chronicle.JapanWar; t.troops = Mathf.Max(hold ? 11 : 3, a.n / 2); a.n -= a.n / (hold ? 5 : 3); a.wait = 60; }
@@ -178,7 +177,7 @@ public partial class Game
     void PickTarget(Army a, bool retreat)
     {
         var own = World.Sites.Where(s => s.owner == a.fac).ToList(); if (own.Count == 0) return;
-        var foe = World.Sites.Where(s => s.Capturable && AtWar(a.fac, s.owner) && (a.fac != Fac.Japan || Chronicle.Attacks(s.owner)) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
+        var foe = World.Sites.Where(s => s.Capturable && s.calm <= 0 && AtWar(a.fac, s.owner) && (a.fac != Fac.Japan || Chronicle.Attacks(s.owner)) && MayTake(s, a.fac, false)).OrderBy(s => Flat(s.Pos, a.pos) * Random.Range(.7f, 1.4f) + (Chronicle.Front(a.fac, s.owner) ? 0 : 1e5f)).FirstOrDefault();
         bool order = foe != null && Chronicle.Front(a.fac, foe.owner);      // 戰事期間優先打對手
         if (!retreat && a.n >= 8 && foe != null && (order || a.fac == Fac.Japan && Chronicle.JapanWar || Random.value < .85f))
         { a.target = foe; HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}率 {a.n} 人進軍{foe.name}"); }

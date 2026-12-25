@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -45,13 +45,23 @@ public class Trait
     public Weapon Pick() { float r = Random.value * odds.Sum(); for (int i = 0; i < arms.Length; i++) if ((r -= odds[i]) <= 0) return Weapon.All[arms[i]]; return Weapon.All[arms[0]]; }
     // ---- 練到最高的樣子：每一派的王牌稱號、專用武器、最高階級都不同
     static readonly string[] AceName = { "鄉勇頭目", "大刀敢死隊", "關外鐵騎", "新軍教導隊", "狼兵死士", "高原飛軍", "重裝近衛", "破風刀客", "袍哥弟兄", "洋槍標兵", "響馬好漢", "模範射手", "湘勇親兵", "山地嚮導", "馬刀親兵", "大漠遊騎", "德械精銳", "赤色尖兵", "櫻花近衛", "山寨悍匪" };
-    static readonly int[] AceMelee = { 0, 40, 37, 5, 23, 4, 5, 23, 5, 4, 21, 4, 23, 5, 37, 37, 4, 5, 20, 21 }, AceGun = { 2, 6, 32, 24, 6, 34, 35, 31, 25, 26, 31, 41, 6, 6, 41, 31, 33, 31, 24, 2 };
+    // ---- 兵種的武器是固定的：同一派、同一兵種、同一階級拿的都一樣，升級就換更好的。欄位是新兵、老兵、精銳、王牌
+    static readonly int[][] Foot = { new[] { 2, 6, 26, 27 }, new[] { 2, 6, 26, 27 }, new[] { 2, 32, 26, 27 }, new[] { 2, 24, 26, 27 }, new[] { 2, 6, 26, 27 }, new[] { 34, 6, 26, 27 }, new[] { 2, 6, 35, 27 }, new[] { 2, 31, 26, 27 }, new[] { 2, 6, 26, 26 }, new[] { 2, 41, 26, 27 }, new[] { 2, 31, 26, 27 }, new[] { 2, 41, 26, 27 }, new[] { 2, 6, 26, 27 }, new[] { 2, 6, 26, 26 }, new[] { 2, 41, 26, 27 }, new[] { 2, 31, 26, 27 }, new[] { 33, 6, 26, 27 }, new[] { 2, 31, 26, 27 }, new[] { 24, 24, 38, 38 }, new[] { 2, 6, 26, 26 } };
+    /// <summary>近戰出名的幾派，精兵拿冷兵器；其他派的精兵比步兵早一階拿到連發槍。</summary>
+    static readonly Dictionary<int, int[]> Blade = new Dictionary<int, int[]> { [1] = new[] { 0, 4, 40, 40 }, [4] = new[] { 1, 5, 23, 23 }, [7] = new[] { 0, 4, 23, 23 }, [10] = new[] { 21, 21, 23, 23 }, [14] = new[] { 37, 4, 40, 40 } };
+    static readonly int[] Ride = { 37, 3, 7, 26 }, Sabre = { 0, 37, 40, 40 }, Guard = { 3, 7, 26, 35 };
+    /// <summary>這名士兵該拿什麼武器。隊長一定有連發槍；騎馬的不拿機槍。</summary>
+    public static int ArmOf(int f, int kind, int rank, bool mounted, bool cap = false)
+    {
+        f = Ix(f); rank = Mathf.Clamp(rank, 0, 3); int smg = f == 6 ? 35 : f == 18 && !mounted ? 38 : 26, id;
+        if (kind == 1) id = f == 7 || f == 14 || f == 15 ? Sabre[rank] : Ride[rank]; else if (kind == 2) id = Guard[rank];
+        else if (kind == 3) id = Blade.TryGetValue(f, out var b) ? b[rank] : f == 18 ? new[] { 24, 24, 38, 38 }[rank] : new[] { Foot[f][1], smg, smg, 27 }[rank]; else id = Foot[f][rank];
+        if (mounted && Weapon.All[id].Heavy) id = f == 6 ? 35 : 26; return cap && !Weapon.All[id].auto ? smg : id;
+    }
     /// <summary>雜牌軍底子差，最多練到精銳；正規的軍隊才出得了王牌。</summary>
     static readonly int[] Top = { 2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 2, 3, 3, 3, 3, 3, 1 };
     static int Ix(int f) => f < All.Length ? f : 0;
     public static int TopRank(int f) => Top[Ix(f)]; public static string Ace(int f) => AceName[Ix(f)];
-    /// <summary>升到最高階換上這一派的看家武器；拿著特色武器的人不換。</summary>
-    public static int AceArm(int f, int id) => id > 7 || id % 4 == 3 ? id : id % 4 == 2 ? AceGun[Ix(f)] : AceMelee[Ix(f)];
     /// <summary>升一階：各派往自己的長處長，所以最後練出來的兵都不一樣。</summary>
     public void Grow(ref float h, ref float d, ref float a, ref float s, ref float m)
     { h *= 1.18f + (hp - 1) * .3f; d *= 1.11f + (dmg - 1) * .3f; a *= .94f + (armor - 1) * .15f; s *= .9f + (aim - 1) * .15f; m *= 1 + (melee - 1) * .2f; }

@@ -152,12 +152,17 @@ public class Pad : MonoBehaviour
 
     void Awake() => I = this;
 
+    /// <summary>測試用：假裝手指按在這裡。</summary>
+    public static Vector2? FakeTouch; bool fakeOn; Vector2 fakeAt; public Vector2 TestHome => Home; public void TestScope(bool on) => scope = on;
     struct T { public int id; public Vector2 p; public TouchPhase ph; }
     List<T> Touches()
     {
+        if (FakeTouch.HasValue || fakeOn) { var q = FakeTouch ?? fakeAt; var ph = !fakeOn ? TouchPhase.Began : FakeTouch.HasValue ? TouchPhase.Moved : TouchPhase.Ended; fakeOn = FakeTouch.HasValue; fakeAt = q; return new List<T> { new T { id = 77, p = new Vector2(q.x * u, Screen.height - q.y * u), ph = ph } }; }
         var l = new List<T>(); for (int i = 0; i < E.touchCount; i++) { var t = E.GetTouch(i); l.Add(new T { id = t.fingerId, p = t.position, ph = t.phase }); }
         if (l.Count == 0 && Mouse && (E.GetMouseButton(0) || E.GetMouseButtonUp(0))) l.Add(new T { id = 99, p = E.mousePosition, ph = E.GetMouseButtonDown(0) ? TouchPhase.Began : E.GetMouseButtonUp(0) ? TouchPhase.Ended : TouchPhase.Moved }); return l;
     }
+    /// <summary>移動鍵固定時的位置；不固定時是還沒按下時畫的提示圈。</summary>
+    Vector2 Home => Fix ? new Vector2(x0 + new[] { 104, 140, 190 }[Opt.At(Opt.StickAt)], VH - new[] { 112, 130, 150 }[Opt.At(Opt.StickAt)]) : new Vector2(x0 + 130, VH - 130); static bool Fix => Opt.At(Opt.Stick) == 1;
     Vector2 V(Vector2 px) => new Vector2(px.x / u, (Screen.height - px.y) / u);
 
     void Update()
@@ -177,12 +182,12 @@ public class Pad : MonoBehaviour
             if (t.ph == TouchPhase.Began)
             {
                 if (f != null) fingers.Remove(f); Btn hit = null; float best = 1e9f; foreach (var b in now) { float d = b.wide ? Mathf.Abs(q.y - b.y) < 26 && Mathf.Abs(q.x - b.x) < b.r ? 1 : 1e9f : (new Vector2(b.x, b.y) - q).magnitude - b.r; if (d < (b.wide ? 2 : 9) && d < best) { best = d; hit = b; } }
-                f = new Finger { id = t.id, b = hit, from = q, last = q }; if (hit != null) Press(hit); else if (!modal) { if (q.x < vw * .42f && q.y > VH * .36f && !p.dead) f.stick = true; else f.look = true; } fingers.Add(f);
+                f = new Finger { id = t.id, b = hit, from = q, last = q }; if (hit != null) Press(hit); else if (!modal) { if (!p.dead && (Fix ? (q - Home).magnitude < Stick * 2 : q.x < vw * .42f && q.y > VH * .36f)) { f.stick = true; if (Fix) f.from = Home; } else f.look = true; } fingers.Add(f);
             }
             else if (f != null)
             {
                 var d = q - f.last; f.last = q; if (!modal && (f.look || f.b != null && f.b.key == KeyCode.Mouse0)) Input.Look += new Vector2(d.x, -d.y) / VH * (p.Aiming ? 60 : 80);
-                if (f.stick) { var o = q - f.from; if (o.magnitude > Stick * 1.5f) f.from = q - o.normalized * Stick * 1.5f; o = Vector2.ClampMagnitude(o / Stick, 1.5f); Input.Move = o.magnitude < .22f ? Vector2.zero : new Vector2(Mathf.Clamp(o.x, -1, 1), -Mathf.Clamp(o.y, -1, 1)); Input.Hold(KeyCode.LeftShift, o.magnitude > 1.15f && o.y < .5f); }
+                if (f.stick) { var o = q - f.from; if (!Fix && o.magnitude > Stick * 1.5f) f.from = q - o.normalized * Stick * 1.5f; o = Vector2.ClampMagnitude(o / Stick, 1.5f); Input.Move = o.magnitude < .22f ? Vector2.zero : new Vector2(Mathf.Clamp(o.x, -1, 1), -Mathf.Clamp(o.y, -1, 1)); Input.Hold(KeyCode.LeftShift, o.magnitude > 1.15f && o.y < .5f); }
                 if (t.ph == TouchPhase.Ended || t.ph == TouchPhase.Canceled) { Up(f); fingers.Remove(f); }
             }
         }
@@ -224,6 +229,7 @@ public class Pad : MonoBehaviour
             for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "×", KeyCode.Escape); return;
         }
         if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (rob && p.prompt.Contains("[U]")) { now.Add(new Btn { x = vw / 2 - 96, y = VH - 118, r = 88, s = "搶劫", key = KeyCode.G, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); now.Add(new Btn { x = vw / 2 + 96, y = VH - 118, r = 88, s = "偷竊", key = KeyCode.U, wide = true, c = new Color(.16f, .24f, .34f, .85f) }); } else if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
+        if (HUD.AlarmOn) now.Add(new Btn { x = vw / 2, y = 202, r = 78, s = "標出位置", key = KeyCode.Y, wide = true, c = new Color(.5f, .1f, .06f, .9f) });
         if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;
@@ -247,7 +253,7 @@ public class Pad : MonoBehaviour
         }
         if (u <= 0) return; GUI.matrix = Matrix4x4.Scale(new Vector3(u, u, 1));
         foreach (var f in fingers) if (f.stick) { Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .16f), disc); Round(f.from, Stick * 1.3f, new Color(1, 1, 1, .5f), ring); Round(f.from + Vector2.ClampMagnitude(f.last - f.from, Stick * 1.2f), 26, new Color(1, .96f, .87f, .7f), disc); }
-        if (now.Any(b => b.key == KeyCode.Space && !Player.I.dead) && !fingers.Any(f => f.stick) && !HUD.Modal && !HUD.Live) { var o = new Vector2(x0 + 130, VH - 130); Round(o, Stick * 1.1f, new Color(1, 1, 1, .10f), disc); Round(o, Stick * 1.1f, new Color(1, 1, 1, .35f), ring); st.fontSize = 14; st.normal.textColor = new Color(1, 1, 1, .5f); GUI.Label(new Rect(o.x - 60, o.y - 12, 120, 24), "移動", st); }
+        if (now.Any(b => b.key == KeyCode.Space && !Player.I.dead) && !fingers.Any(f => f.stick) && !HUD.Modal && !HUD.Live) { var o = Home; Round(o, Stick * (Fix ? 1.3f : 1.1f), new Color(1, 1, 1, .10f), disc); Round(o, Stick * (Fix ? 1.3f : 1.1f), new Color(1, 1, 1, .35f), ring); st.fontSize = 14; st.normal.textColor = new Color(1, 1, 1, .5f); GUI.Label(new Rect(o.x - 60, o.y - 12, 120, 24), "移動", st); }
         foreach (var b in now)
         {
             if (!b.draw) continue; bool hot = b.on || fingers.Any(f => f.b != null && f.b.key == b.key); st.normal.textColor = new Color(1, .96f, .87f, .95f);

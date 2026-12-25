@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -46,7 +46,7 @@ public partial class Game
     public bool TakeWare(int i, int to = -1, int n = 1)
     {
         if (i < 0 || i >= stock.Count) return false; var k = stock[i]; var p = Player.I;
-        if (Item.IsWare(k.item)) { n = Mathf.Min(n, CargoMax - CargoCount); if (n <= 0) { HUD.Toast($"貨物最多帶 {CargoMax} 份"); return false; } cargo[k.item - Item.WareBase] += n; return true; }
+        if (Item.IsWare(k.item)) { n = Mathf.Min(n, CargoMax - CargoCount); if (n <= 0) { HUD.Toast($"貨物最多帶 {CargoMax} 份，弟兄越多帶得越多"); return false; } cargo[k.item - Item.WareBase] += n; return true; }
         var h = p.NearHorse; bool inBag = p.bag.Count < Player.BagMax, inSaddle = h && h.bag.Count < Player.SaddleMax; if (to != 2 && to != 3) to = inBag ? 2 : 3;
         if (!(to == 3 ? inSaddle : inBag)) { HUD.Toast((to == 3 ? inBag || h ? "馬鞍袋" : "背包" : "背包") + "滿了，先把東西給他或騰出空位"); return false; }
         (to == 3 ? h.bag : p.bag).Add(k.item); if (k.back || k.lost) stock.RemoveAt(i);

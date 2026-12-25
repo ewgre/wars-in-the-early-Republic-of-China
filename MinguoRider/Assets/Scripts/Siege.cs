@@ -64,6 +64,15 @@ public partial class Game
     /// <summary>城門全部完好，城內城外不通。</summary>
     public bool Shut => holes.Count == 0 && gates.Count > 0 && gates.All(g => g && !g.Broken);
     public SiegeGate MainGate => gates.Count > 0 ? gates[0] : null;
+    /// <summary>攻城時城門或城牆已經開了，還在城外的弟兄要衝進去的地方；不用衝就回傳 null。</summary>
+    public Vector3? Way(Npc n)
+    {
+        var g = battle; if (g == null || !g.live || g.side != 0 || g.site == null || gates.Count == 0 || Shut || n.onWall || n.Climbing) return null; var p = n.transform.position;
+        if (Within(g.site, p) || Flat(p, g.site.Pos) > g.site.half + 60) return null; Vector3 best = default; float far = 1e9f;
+        foreach (var k in gates) if (k && k.Broken && Flat(k.transform.position, p) < far) { far = Flat(k.transform.position, p); best = k.transform.position; }
+        foreach (var h in holes) if (Flat(h.Face, p) < far) { far = Flat(h.Face, p); best = h.Face; }
+        if (far > 1e8f) return null; var into = g.site.Pos - best; into.y = 0; into.Normalize(); int c = party.IndexOf(n); return World.OnNav(best + into * (13 + c % 3 * 2) + new Vector3(into.z, 0, -into.x) * (c % 5 - 2) * 1.6f, 5, out var q) ? q : (Vector3?)null;
+    }
     /// <summary>守城的一方打不壞自己的門。</summary>
     public bool MayBreach(Actor a) => battle != null && (a is Npc n && !n.follower ? n.fac == battle.a || battle.ua.Contains(n) : battle.side != 1);
     static bool Walled(Battle g) => g != null && g.site != null && g.site.kind == SiteKind.Town;
@@ -72,7 +81,7 @@ public partial class Game
     {
         OpenGates(); if (holes.Count > 0 && holes[0].site != g.site) Mend(); if (!Walled(g)) return;
         foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, g.dir)))
-            gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * g.site.half, g.pos.z + d.z * g.site.half), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full * GateMul(g.site)));
+            gates.Add(SiegeGate.Make(World.At(g.pos.x + d.x * g.site.half, g.pos.z + d.z * g.site.half), d, gates.Count == 0 ? g.gateHp : SiegeGate.Full * GateMul(g.site) * SideGate));
         if (Shut) { ManWall(g); LayLadders(g); }
     }
 
@@ -88,20 +97,43 @@ public partial class Game
     void ManWall(Battle g)
     {
         var up = g.ub.Where(n => n && !n.dead && (n.onWall || n.posting)).ToList(); var free = g.ub.Where(n => n && !n.dead && !n.onWall && !n.posting).OrderBy(n => (n.Mounted ? 2 : 0) + (n.w.kind == 2 ? 0 : 1)).ToList();
-        int men = WallMen + Def(g.site, Wall) * 3; for (int i = 0; i < men && free.Count > 0; i++)
+        int men = WallMen + Def(g.site, Wall) * 3, few = Web.Pick(2, 2, 1); void Man(Vector3 dir, int from, int count)
         {
-            if (up.Any(n => n.slot == i)) continue;
-            if (!WallTop(g.site, g.dir, (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f), out var p)) continue;
-            free[0].Post(p, i, g.dir, g.muster > 0); free.RemoveAt(0);
+            for (int i = 0; i < count && free.Count > 0; i++)
+            {
+                if (up.Any(n => n.slot == from + i)) continue;
+                if (!WallTop(g.site, dir, (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f), out var p)) continue;
+                free[0].Post(p, from + i, dir, g.muster > 0); free.RemoveAt(0);
+            }
         }
+        if (up.Count + free.Count >= 6) for (int k = 1; k < gates.Count; k++) if (gates[k]) Man(gates[k].transform.forward, k * 100, few);      // 先留幾個人守側門，其餘全上正門
+        Man(g.dir, 0, men - few * (gates.Count - 1));
     }
 
     /// <summary>城門關著時的部署：攻方打門、壓制城牆；守方補滿城牆。</summary>
     void SiegeOrders(Battle g)
     {
-        int gun = 0, blade = 0; var men = (g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && mode[u.squadId] == Charge && Flat(u.transform.position, MainGate.transform.position) < 140)) : g.ua).Where(n => n && !n.dead).ToList(); LadderOrders(g, men); if (!Shut) return;
-        foreach (var n in men) { if (n.onWall || n.Climbing || Within(g.site, n.transform.position)) continue; n.gate = MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
+        int gun = 0, blade = 0; var men = (g.side == 0 ? g.ua.Concat(party.Where(u => u && !u.dead && mode[u.squadId] == Charge && Flat(u.transform.position, g.pos) < g.site.half + 140)) : g.ua).Where(n => n && !n.dead).ToList(); var away = Shut ? FlankOrders(g) : new HashSet<Npc>(); LadderOrders(g, men.Where(n => !away.Contains(n)).ToList()); if (!Shut) return;
+        var near = gates.OrderBy(k => Flat(k.transform.position, Player.I.transform.position)).First();      // 你帶的弟兄打離你最近的門
+        foreach (var n in men) { if (n.onWall || n.Climbing || away.Contains(n) || Within(g.site, n.transform.position)) continue; n.gate = n.follower ? near : MainGate; n.slot = n.w != null && n.w.ranged ? gun++ : blade++; }
         ManWall(g);
+    }
+
+    /// <summary>側門的耐久是正門的幾成。</summary>
+    const float SideGate = .6f;
+    public static string GateName(Vector3 d) => d.z > .5f ? "北門" : d.x > .5f ? "東門" : d.x < -.5f ? "西門" : "南門";
+    /// <summary>攻方主力打正門，另外約四分之一的人分成小隊繞去打側門；人太少就不分兵。</summary>
+    HashSet<Npc> FlankOrders(Battle g)
+    {
+        var away = new HashSet<Npc>(); if (g.muster > 0 || gates.Count < 2) return away; var men = g.ua.Where(n => n && !n.dead && !n.onWall && !n.Climbing && !Within(g.site, n.transform.position)).ToList();
+        int want = men.Count < 5 ? 0 : Mathf.Max(1, men.Count / 4), sides = want >= 6 ? Mathf.Min(2, gates.Count - 1) : 1; if (want == 0) return away;
+        for (int k = 1; k <= sides; k++)
+        {
+            var at = gates[k]; int need = want / sides, i = 0;
+            foreach (var n in men.Where(n => !away.Contains(n)).OrderBy(n => n.gate == at ? 0 : 1).ThenBy(n => Flat(n.transform.position, at.transform.position)).Take(need).ToList()) { n.gate = at; n.slot = i++; away.Add(n); }
+        }
+        if (!g.flank) { g.flank = true; if (g.side >= 0) { string a = GateName(MainGate.transform.forward), b = GateName(gates[1].transform.forward); if (g.side == 1) HUD.Toast(sides > 1 ? $"敵軍主力打{a}，另有小隊繞去打兩邊的側門" : $"敵軍主力打{a}，另有小隊繞去打{b}"); else HUD.Toast(sides > 1 ? $"我軍主力打{a}，另派小隊去打兩邊的側門" : $"我軍主力打{a}，另派小隊去打{b}"); } }
+        return away;
     }
 
     public void Breached()

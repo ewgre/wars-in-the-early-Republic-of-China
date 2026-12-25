@@ -322,7 +322,7 @@ public partial class Player : Actor
                 if (ammo[slot] <= 0) { Reload(); return; }
                 aiming = true; ammo[slot]--; nextAtk = Time.time + w.rate;
                 float move = velocity.magnitude * (Mounted ? .16f : .25f);
-                Fire(AimPoint(), (Input.GetMouseButton(1) ? 0 : 1.5f) + move);
+                var at = AimPoint(); Fire(at, (Input.GetMouseButton(1) ? 0 : 1.5f) + move, Lean(at));
                 recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f; shake = Mathf.Max(shake, w.auto ? .2f : w.kind == 2 ? .34f : .24f);
             }
             return;
@@ -360,9 +360,21 @@ public partial class Player : Actor
         return r.GetPoint(best);
     }
 
+    /// <summary>槍口被身邊的掩體擋住、但準心看得到目標時，改從探頭的位置開槍。真的隔著牆就不行。</summary>
+    Vector3? Lean(Vector3 at)
+    {
+        if (w.flame || w.lob || Driving) return null; bool Blocked(Vector3 a) { var v = at - a; float d = v.magnitude - .25f; return d > 0 && Physics.Raycast(a, v.normalized, d, Art.StaticMask); }
+        if (!Blocked(Chest + Vector3.up * .2f + (at - Chest).normalized * .7f)) return null; var c = cam.transform.position; var f = cam.transform.forward; var head = Chest + Vector3.up * .35f; float t = Mathf.Max(0, Vector3.Dot(Chest - c, f));
+        for (int i = 2; i >= 0; i--) { var q = c + f * (t * i / 2); if (!Physics.Linecast(head, q, Art.StaticMask) && !Blocked(q)) return q; } return null;
+    }
+
+    bool ghost; float shoulder = .48f;
+    /// <summary>鏡頭貼到身上時把自己藏起來，不擋視線。</summary>
+    void Ghost(bool on) { if (!on && !ghost || on && ghost && Time.frameCount % 10 != 0) return; ghost = on; foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = on; }
+
     void CameraTick()
     {
-        if (dead) CarryPose(); if (FaceCam()) return;
+        if (dead) CarryPose(); if (FaceCam()) { Ghost(false); return; }
         float dt = Time.deltaTime;
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
@@ -375,7 +387,14 @@ public partial class Player : Actor
         fov = Mathf.Lerp(fov, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
         camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
-        var dir = rot * new Vector3(Driving ? 0 : Mathf.Lerp(aiming ? .3f : .12f, .8f, Mathf.InverseLerp(-12, -40, pitch)), 0, -1);      // 抬頭時鏡頭會貼近地面，往旁邊讓開才不會被自己的腿擋住
+        if (!Driving && !horse && !dead)      // 走路：鏡頭在肩膀旁邊，右邊有牆就換到左肩
+        {
+            var right = rot * Vector3.right; float want2 = Mathf.Lerp(aiming ? .68f : .48f, .8f * camDist, Mathf.InverseLerp(-12, -40, pitch)); float Room(Vector3 v) => Physics.SphereCast(focus, .18f, v, out var q, want2, Art.StaticMask) ? q.distance : want2;
+            float r = Room(right), l = r < Mathf.Min(.45f, want2) ? Room(-right) : want2; bool swap = r < .45f && l > r + .1f; shoulder = Mathf.Clamp(Mathf.Lerp(shoulder, swap ? -l : r, 1 - Mathf.Exp(-14 * dt)), -l, r);
+            var side = right * shoulder; float back = Physics.SphereCast(focus + side, .18f, rot * Vector3.back, out var hb, camDist, Art.StaticMask) ? Mathf.Max(.12f, hb.distance) : camDist; var eye = camPos + side - rot * Vector3.forward * back;
+            cam.transform.SetPositionAndRotation(eye, rot * jolt); Ghost((eye - focus).magnitude < (ghost ? .72f : .6f) || aiming && Mathf.Abs(shoulder) < .3f); return;
+        }
+        Ghost(false); var dir = rot * new Vector3(Driving ? 0 : Mathf.Lerp(aiming ? .3f : .12f, .8f, Mathf.InverseLerp(-12, -40, pitch)), 0, -1);      // 抬頭時鏡頭會貼近地面，往旁邊讓開才不會被自己的腿擋住
         float dist = camDist;
         if (Physics.SphereCast(focus, .22f, dir.normalized, out var h, camDist, Art.StaticMask)) dist = Mathf.Max(.5f, h.distance);
         cam.transform.SetPositionAndRotation(camPos + dir.normalized * dist, rot * jolt);
@@ -387,5 +406,5 @@ public partial class Player : Actor
     public void TestLook(float y, float p) { yaw = y; pitch = p; }
     public void TestAttack(int dir) { StartWind(dir); }
     public void TestRelease() => Release();
-    public void TestFire(Vector3 at) { ammo[slot]--; aiming = true; Fire(at, 0); }
+    public void TestFire(Vector3 at) { ammo[slot]--; aiming = true; Fire(at, 0, Lean(at)); } public Vector3 TestAim() => AimPoint(); public bool Ghosted => ghost; public float Shoulder => shoulder;
 }

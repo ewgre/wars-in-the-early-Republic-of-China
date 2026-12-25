@@ -322,40 +322,51 @@ public partial class Game
     static readonly int[] GoodCost = { 80, 160, 110 };
     readonly float[,] price = { { 1.4f, 1, 1.1f }, { 1, 1.1f, 1.6f }, { 1.1f, 1.5f, 1.3f }, { 1.5f, .9f, 1 } };
     public readonly bool[] deals = new bool[4];
-    class Shipment { public float left; public int value; public string text; }
+    class Shipment { public float left; public int value, c, g, n = 1; }
     readonly List<Shipment> shipments = new List<Shipment>(); public int Ships => shipments.Count;
+    /// <summary>海上同時能有多少箱貨：20 箱，每座據點再多 10 箱，最多 120 箱。</summary>
+    public int LoadMax => Mathf.Min(120, 20 + World.Sites.Count(s => s.Capturable && Mine(s)) * 10); public int Loads => shipments.Sum(k => k.n); public bool shipAgain; int lot = 1; static readonly int[] Lots = { 1, 5, 10, 20, 50 };
 
     void TradeMenu()
     {
         var o = new List<(string, Action)>(); string t = "把土產賣到外國，貨船約半天後帶回貨款。行情每天變動。\n日軍仍在時，貨船可能在海上被劫。\n";
         for (int c = 0; c < 4; c++) { t += $"\n{Country[c]}："; for (int g = 0; g < 3; g++) t += $"{Good[g]} {price[c, g] * 100:0}%　"; if (deals[c]) t += "【通商】"; int k = c; o.Add(("與" + Country[c] + "交易", () => CountryMenu(k))); }
-        t += $"\n\n航行中貨船：{shipments.Count}"; o.Add(("返回", LordMenu)); HUD.Menu("對外貿易", t, o.ToArray());
+        t += $"\n\n航行中貨船：{shipments.Count}　　海上的貨 {Loads}/{LoadMax} 箱（據點越多，能運越多）"; o.Add((shipAgain ? "貨船回來後　自動再出航" : "貨船回來後　停在港口", () => { shipAgain = !shipAgain; TradeMenu(); })); o.Add(("返回", LordMenu)); HUD.Menu("對外貿易", t, o.ToArray());
     }
 
     void CountryMenu(int c)
     {
         var o = new List<(string, Action)>(); var p = Player.I;
         void Pay(string s, int cost, Action a) => o.Add(($"{s}　{cost} 大洋", () => { if (money < cost) HUD.Toast("大洋不夠"); else { money -= cost; a(); } CountryMenu(c); }));
-        for (int g = 0; g < 3; g++) { int k = g; Pay($"出口{Good[g]}（預計收回 {GoodCost[g] * price[c, g]:0}）", GoodCost[g], () => Ship(c, k)); }
+        for (int g = 0; g < 3; g++) { int k = g; o.Add(($"出口{Good[g]} ×{lot}（預計收回 {Worth(c, g, lot)}）　{GoodCost[g] * lot} 大洋", () => { Export(c, k, lot); CountryMenu(c); })); }
+        o.Add(($"每次裝 {lot} 箱", () => { lot = Lots[(Array.IndexOf(Lots, lot) + 1) % Lots.Length]; CountryMenu(c); }));
         if (c == 0) Pay("進口步槍子彈 100 發", 55, () => p.reserve[2] += 100);
         if (c == 1 && gear < 1.45f) Pay("進口德造軍械（全軍傷害 +15%）", 260, () => { gear *= 1.15f; foreach (var n in party) n.dmgMul *= 1.15f; HUD.Toast("部隊換上德造軍械"); });
         if (c == 2) Pay("進口西藥 5 份", 70, () => p.meds += 5);
         if (c == 3) Pay("聘請軍事顧問（全隊體力 +30）", 200, () => { foreach (var n in party) { n.maxHp += 30; n.hp += 30; if (n.hero != null) n.hero.extra += 30; } HUD.Toast("部隊完成整訓"); });
         if (!deals[c]) Pay("簽訂通商條約（每日 +45）", 400, () => { deals[c] = true; HUD.Toast($"與{Country[c]}簽訂通商條約"); });
         if (debt[c] + LoanSize <= LoanMax) o.Add(($"借款 {LoanSize} 大洋（每月利息 {LoanSize * Rate:0}，民心 -12）", () => { Borrow(c); CountryMenu(c); })); if (debt[c] > 0) Pay("還款", Mathf.Min(LoanSize, debt[c]), () => { money += Mathf.Min(LoanSize, debt[c]); Repay(c); });
-        o.Add(("返回", TradeMenu)); HUD.Menu("與" + Country[c] + "交易", $"大洋 {money}" + (debt[c] > 0 ? $"　　欠款 {debt[c]}" : ""), o.ToArray());
+        o.Add(("返回", TradeMenu)); HUD.Menu("與" + Country[c] + "交易", $"大洋 {money}　　海上的貨 {Loads}/{LoadMax} 箱" + (debt[c] > 0 ? $"　　欠款 {debt[c]}" : ""), o.ToArray());
     }
 
-    public void Ship(int c, int g)
-    { shipments.Add(new Shipment { left = 240, value = Mathf.RoundToInt(GoodCost[g] * price[c, g] * (deals[c] ? 1.15f : 1)), text = $"{Country[c]}的{Good[g]}貨款" }); HUD.Toast($"{Good[g]}已裝船運往{Country[c]}"); }
+    int Worth(int c, int g, int n) => Mathf.RoundToInt(GoodCost[g] * price[c, g] * (deals[c] ? 1.15f : 1) * n);
+    /// <summary>花錢裝船；海上的貨滿了就裝剩下能裝的。</summary>
+    public bool Export(int c, int g, int n)
+    {
+        n = Mathf.Min(n, LoadMax - Loads); if (n <= 0) { HUD.Toast("貨船都出海了，等一批回來再裝"); return false; } if (money < GoodCost[g] * n) { HUD.Toast("大洋不夠"); return false; }
+        money -= GoodCost[g] * n; Ship(c, g, n); return true;
+    }
+    public void Ship(int c, int g, int n = 1) { shipments.Add(new Shipment { left = 240, value = Worth(c, g, n), c = c, g = g, n = n }); HUD.Toast($"{Good[g]} {n} 箱已裝船運往{Country[c]}"); }
 
+    /// <summary>測試用：海上的貨船馬上到港。</summary>
+    public void LandShips() { foreach (var s in shipments) s.left = 0; ShipTick(); }
     void ShipTick()
     {
         for (int i = shipments.Count - 1; i >= 0; i--)
         {
             var s = shipments[i]; if ((s.left -= 1) > 0) continue; shipments.RemoveAt(i);
-            if (!defeated[(int)Fac.Japan] && Random.value < .12f) { HUD.Toast("壞消息：貨船在海上被日軍劫走了"); continue; }
-            money += s.value; HUD.Toast($"收到{s.text} {s.value} 大洋"); Sfx.Play("coin", Player.I.transform.position);
+            if (!defeated[(int)Fac.Japan] && Random.value < .12f) HUD.Toast("壞消息：貨船在海上被日軍劫走了"); else { money += s.value; HUD.Toast($"收到{Country[s.c]}的{Good[s.g]}貨款 {s.value} 大洋"); Sfx.Play("coin", Player.I.transform.position); }
+            if (shipAgain && Lord && price[s.c, s.g] >= 1.05f && money >= GoodCost[s.g] * s.n) Export(s.c, s.g, s.n);      // 行情太差就先不出航
         }
     }
 

@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class Battle
 {
     public Fac a, b; public Site site; public Vector3 pos, dir; public string name; public int ra, rb, side = -1, kills;   // side：玩家幫 0=a 1=b
-    public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool own, armed; public int inside; public int tanks; public bool live, asked, hard;      // hard：玩家參與進攻，守方會一直補兵，直到城中心被拿下
+    public float muster = 120, wave, shell = 6, t, gateHp = SiegeGate.Full; public bool own, armed, flank; public int inside; public int tanks; public bool live, asked, hard;      // hard：玩家參與進攻，守方會一直補兵，直到城中心被拿下
     public float refill, tail; public float whistle = 14, fought; public int size = 1;      // 野戰規模：0 遭遇戰 1 會戰 2 大會戰 3 決戰
     public static readonly string[] Scale = { "遭遇戰", "會戰", "大會戰", "決戰" }; static readonly int[] MenMin = { 12, 34, 90, 200 }, MenMax = { 24, 60, 160, 320 }; public static readonly int[] Prize = { 120, 250, 450, 800 };
     /// <summary>大多是中小規模；大會戰約兩成，數百人的決戰約一成。</summary>
@@ -60,7 +60,7 @@ public partial class Game
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
         if (Chronicle.AtPeace(g.a, g.b) || Allied(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
-        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆"); }
+        if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆"); if (Shut && g.side == 0) HUD.Toast("正門守軍最多；側門守軍少，城門也比較薄"); }
         else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } TrenchOrders(g, false); }      // 大軍分批列陣，不會一下子卡住
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
@@ -71,7 +71,7 @@ public partial class Game
         {
             int hit = Mathf.Max(1, Mathf.Max(g.Na, g.Nb) / 45);      // 人越多，每秒倒下的也越多
             if (Random.value < .45f + (g.site != null && Mine(g.site) ? DefSum(g.site) * .05f : 0)) g.ra = Mathf.Max(0, g.ra - hit);
-            if (Random.value < .45f) { if (g.rb > 0) g.rb = Mathf.Max(0, g.rb - hit); else if (g.site != null && (g.site.troops > 0 || !GuardHolds(g.site))) g.site.troops--; }
+            if (Random.value < .45f / (g.site != null ? Grip(g.site) : 1)) { if (g.rb > 0) g.rb = Mathf.Max(0, g.rb - hit); else if (g.site != null && (g.site.troops > 0 || !GuardHolds(g.site))) g.site.troops--; }
         }
         if (Mathf.Min(g.own ? 99 : g.Na, g.Nb) <= 3) g.tail++;      // 打到其中一邊輸光；殘兵卡在找不到的地方時，拖久了才判定
         int hold = Mathf.Max(g.Na, g.Nb) >= 8 ? 30 : 90;      // 人數懸殊就不必陪最後幾個人耗
@@ -108,7 +108,7 @@ public partial class Game
                 bool siege = !calm && Random.value < .5f && a != Fac.Player; Site s = null; Vector3 at;
                 if (siege)
                 {
-                    s = World.Sites.Where(k => k.Capturable && k.owner == b).OrderBy(k => (MayTake(k, a, false) ? 0 : 1000) + Flat(k.Pos, ca) * (k.home == a ? .5f : 1)).FirstOrDefault(); if (s == null) continue; at = s.Pos;
+                    s = World.Sites.Where(k => k.Capturable && k.owner == b && k.calm <= 0).OrderBy(k => (MayTake(k, a, false) ? 0 : 1000) + Flat(k.Pos, ca) * (k.home == a ? .5f : 1)).FirstOrDefault(); if (s == null) continue; at = s.Pos;
                 }
                 else at = FieldFor(ca, cb);
                 float score = Flat(at, p) * Random.Range(.6f, 1.6f) * (Chronicle.Front(a, b) ? .5f : 1) * (duty && (a == allegiance || b == allegiance) ? .005f : 1); if (score < best) { best = score; pick = new Battle { a = a, b = b, site = s, pos = at }; }
@@ -128,7 +128,7 @@ public partial class Game
 
     public void StartBattle(Fac a, Fac b, Site site, int size = -1)
     {
-        var g = new Battle { a = a, b = b, site = site, ra = SideTotal + (site != null && site.kind == SiteKind.Town ? 16 + (site.Size == 2 ? 12 : 0) : 0), rb = site != null ? SideTotal - 14 : SideTotal };
+        var g = new Battle { a = a, b = b, site = site, ra = SideTotal + (site != null && site.kind == SiteKind.Town ? 16 + (site.Size == 2 ? 12 : 0) : 0), rb = site != null ? SideTotal - 14 : SideTotal }; if (site != null && Mine(site)) g.ra -= 14;
         if (site == null) { g.size = size >= 0 ? size : AutoTest.Running ? 1 : Battle.RollSize(); if (size >= 0 || !AutoTest.Running) { float k = Random.value; g.ra = Battle.RollMen(g.size, k, Chronicle.Era(a)); g.rb = Battle.RollMen(g.size, k, Chronicle.Era(b)); } }
         if (!Closest(a, b, out var ca, out var cb)) { ca = CenterOf(a); cb = CenterOf(b); }
         if (site != null)
@@ -190,7 +190,7 @@ public partial class Game
         {
             if (aid) { if (g.help-- <= 0) { g.help = 0; return; } } else { if ((A ? g.ra : g.rb) <= 0) return; if (A) g.ra--; else g.rb--; }
             var p = at + right * (((i + off) % wide - (wide - 1) / 2f) * 2.4f) - fwd * ((i + off) / wide * 2.6f); p.y = World.H(p.x, p.z); if (deep || aid) World.OnNav(p, 6, out p);
-            var u = i + off == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); u.squad = true; u.battle = g; u.wander = 3; if (i + off == 0) { u.chief = true; u.title = "帶隊官"; } Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
+            var u = i + off == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); if (!A && !aid && g.site != null && Mine(g.site)) Toughen(u, g.site); if (!A && !aid && g.own && Web.Phone) { u.maxHp = u.hp *= 1.5f; u.dmgMul *= 1.4f; } u.squad = true; u.battle = g; u.wander = 3; if (i + off == 0) { u.chief = true; u.title = "帶隊官"; } Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
         }
     }
 

@@ -2546,3 +2546,61 @@
 守門官	Gatekeeper
 大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Silver dollars {0}\n\nGrenade (have {1})  Explodes after 3 seconds. Best against men, weak against tanks\nAnti-tank grenade (have {2})  Explodes on impact. About three destroy a tank\nAnti-tank mine (have {3})  Buried. Only a tank sets it off\nSatchel charge (have {4})  One man carries it to a tank and will not return. In a siege it breaches the wall\n\nPress Q to use, Z to switch.
 在朋友的世界，由房主來炸城牆	In a friend's world, only the host can breach walls
+{0} {1} 人往{2}，約 {3} 秒	{0} ({1} men) heading for {2}, about {3} s
+{0}佔領了{1}	{0} has taken {1}
+{0}告急！{1} {2} 人正在圍攻	{0} in danger! {1} besieging with {2} men
+{0}大軍	{0} army
+{0}失守！	{0} has fallen!
+{0}正在圍攻{1}	{0} is besieging {1}
+{0}正朝{1}殺來	{0} is marching on {1}
+{0}要攻打{1}	{0} is about to attack {1}
+　　[{0}] 標出位置	    [{0}] Mark on map
+敵軍 {0} 人　守軍 {1} 人	Enemy {0}  Garrison {1}
+敵軍 {0} 人，約 {1} 秒後到　守軍 {2} 人	Enemy {0}, arriving in about {1} s  Garrison {2}
+敵軍約 {0} 人，約 {1} 秒後開戰　守軍 {2} 人	About {0} enemies, battle in about {1} s  Garrison {2}
+危	!
+告急	In danger
+標出告急的據點	Mark the site in danger
+標出位置	Mark on map
+移動鍵	Move stick
+移動鍵位置	Move stick position
+固定	Fixed
+跟著手指	Follows finger
+靠中間	Toward center
+靠邊	Near edge
+{0}　{1} 人　　武器　{2}	{0}  {1} men    Weapon  {2}
+　升級後　{0}	  After upgrade  {0}
+{0}升任隊長，配發{1}	{0} is now a captain and receives: {1}
+\n正在進行：{0}，還要 {1} 個月	\nIn progress: {0}, {1} months left
+{0} 名守軍進駐{1}	{0} guards stationed at {1}
+{0}的守軍練成{1}了	The garrison of {0} is now trained: {1}
+{0}開始精練守軍，{1} 個月後練成	{0} starts training its garrison, ready in {1} months
+守軍練成老兵、精銳、王牌，換上更好的槍	Trains guards into veterans, elites and aces with better guns
+精練守軍	Train garrison
+馬上增派守軍 {0} 人　{1} 大洋	Send {0} more guards now  {1} silver dollars
+\n\n航行中貨船：{0}　　海上的貨 {1}/{2} 箱（據點越多，能運越多）	\n\nShips at sea: {0}    Cargo at sea {1}/{2} crates (more sites, more cargo)
+貨船回來後　自動再出航	When ships return  Sail again automatically
+貨船回來後　停在港口	When ships return  Stay in port
+出口{0} ×{1}（預計收回 {2}）　{3} 大洋	Export {0} ×{1} (expected return {2})  {3} silver dollars
+每次裝 {0} 箱	Load {0} crates each time
+大洋 {0}　　海上的貨 {1}/{2} 箱	Silver dollars {0}    Cargo at sea {1}/{2} crates
+大洋 {0}　　海上的貨 {1}/{2} 箱{3}	Silver dollars {0}    Cargo at sea {1}/{2} crates{3}
+貨船都出海了，等一批回來再裝	All ships are at sea. Wait for one to return
+{0} {1} 箱已裝船運往{2}	{0}, {1} crates shipped to {2}
+收到{0}的{1}貨款 {2} 大洋	Paid by {0} for {1}: {2} silver dollars
+貨物最多帶 {0} 份，弟兄越多帶得越多	You can carry {0} goods. More men carry more
+敵軍主力打{0}，另有小隊繞去打兩邊的側門	The enemy main force is at the {0}. Small squads are going for both side gates
+敵軍主力打{0}，另有小隊繞去打{1}	The enemy main force is at the {0}. A small squad is going for the {1}
+我軍主力打{0}，另派小隊去打兩邊的側門	Our main force is at the {0}. Small squads are going for both side gates
+我軍主力打{0}，另派小隊去打{1}	Our main force is at the {0}. A small squad is going for the {1}
+正門守軍最多；側門守軍少，城門也比較薄	The main gate is the best guarded. Side gates have few guards and are weaker
+北門	north gate
+東門	east gate
+西門	west gate
+南門	south gate
+丟在地上	Drop on ground
+刪除	Delete
+確定刪除？	Really delete?
+{0}已刪除	{0} deleted
+放在地上了，隊友可以撿	On the ground. Friends can pick it up
+帶回 {0} 件撿到的東西	Brought back {0} items you picked up

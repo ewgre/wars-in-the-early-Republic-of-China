@@ -47,7 +47,7 @@ public partial class Game
     bool Promote(int[] u, Npc n)
     {
         if (u == null || Leads(u)) return false; if (Captains >= CaptainMax) { HUD.Toast($"最多只能有 {CaptainMax} 名隊長"); return false; } if (!Pay(CaptainCost)) return false;
-        MateOf(u)[7] = 1; if (n) { Boost(n); Nameplate(n); } HUD.Toast($"{MateName(u)}升任隊長，弟兄們更有主心骨了"); return true;
+        MateOf(u)[7] = 1; FitArm(u, n); if (n) { Boost(n); Nameplate(n); } HUD.Toast($"{MateName(u)}升任隊長，配發{Weapon.All[u[4]].name}"); return true;
     }
 
     /// <summary>部下打倒一名敵人。</summary>

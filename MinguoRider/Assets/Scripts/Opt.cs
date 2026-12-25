@@ -6,8 +6,8 @@ using UnityEngine;
 public static class Opt
 {
     /// <summary>戰場人數、陰影、細節、解析度、張數。</summary>
-    public const int Men = 0, Shade = 1, Detail = 2, Res = 3, Fps = 4; static readonly int[] at = { 1, 2, 1, 0, 0 }; static readonly string[] key = { "men", "shade", "detail", "res", "fps" }, title = { "戰場人數", "陰影", "遠景細節", "解析度", "畫面張數" };
-    static readonly string[][] name = { new[] { "少", "標準", "多", "最多" }, new[] { "低", "中", "高" }, new[] { "低", "標準", "高" }, new[] { "100%", "85%", "70%", "50%" }, new[] { "跟著螢幕", "最高 60", "最高 30", "不限" } };
+    public const int Men = 0, Shade = 1, Detail = 2, Res = 3, Fps = 4, Stick = 5, StickAt = 6; static readonly int[] at = { 1, 2, 1, 0, 0, 0, 1 }; static readonly string[] key = { "men", "shade", "detail", "res", "fps", "stick", "stickat" }, title = { "戰場人數", "陰影", "遠景細節", "解析度", "畫面張數", "移動鍵", "移動鍵位置" };
+    static readonly string[][] name = { new[] { "少", "標準", "多", "最多" }, new[] { "低", "中", "高" }, new[] { "低", "標準", "高" }, new[] { "100%", "85%", "70%", "50%" }, new[] { "跟著螢幕", "最高 60", "最高 30", "不限" }, new[] { "跟著手指", "固定" }, new[] { "靠邊", "標準", "靠中間" } };
     static readonly string[] preset = { "流暢", "均衡", "精緻", "極致" }; static readonly int[][] kit = { new[] { 0, 0, 0, 2 }, new[] { 1, 1, 1, 1 }, new[] { 1, 2, 1, 0 }, new[] { 2, 2, 2, 0 } };
     static float lod;
     /// <summary>場景細節的切換距離以這個為準，玩家調整的倍數另外乘。</summary>
@@ -33,7 +33,7 @@ public static class Opt
     {
         var o = new List<(string, Action)>(); int p = Now(); void Me() => Menu(back);
         if (!Web.On) o.Add(($"整體　{(p < 0 ? "自訂" : preset[p])}", () => { int q = (p + 1) % kit.Length; for (int i = 0; i < 4; i++) Set(i, kit[q][i]); Me(); }));
-        for (int i = 0; i < at.Length; i++) { if (Web.On && i != Men) continue; int k = i; o.Add(($"{title[i]}　{name[i][at[i]]}", () => { Set(k, (at[k] + 1) % name[k].Length); Me(); })); }
+        for (int i = 0; i < at.Length; i++) { if (i >= Stick ? !Web.Phone || i == StickAt && at[Stick] == 0 : Web.On && i != Men) continue; int k = i; o.Add(($"{title[i]}　{name[i][at[i]]}", () => { Set(k, (at[k] + 1) % name[k].Length); Me(); })); }
         if (Web.On && !Web.Phone) o.Add(($"畫質　{Web.LevelName}", () => { Web.NextLevel(); Me(); }));
         o.Add(("返回", back)); HUD.Menu("設定", "遊戲跑得慢時，可以把人數和畫質調低。", o.ToArray()); HUD.back = back;
     }

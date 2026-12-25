@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -41,7 +41,8 @@ public partial class Game
 
     // ============================================================ 跑商
     public static readonly string[] Ware = { "茶葉", "絲綢", "桐油" }; static readonly int[] WareBase = { 8, 24, 14 };
-    public readonly int[] cargo = new int[3]; public const int CargoMax = 20; public int CargoCount => cargo.Sum();
+    public readonly int[] cargo = new int[3]; /// <summary>一趟能帶的貨：自己 40 份，每名弟兄再多背一份，最多 120 份。</summary>
+    public int CargoMax => Mathf.Min(120, 40 + Heads); public int CargoCount => cargo.Sum();
     readonly Dictionary<Site, float[]> local = new Dictionary<Site, float[]>();
 
     /// <summary>各地行情：產地便宜、外地貴，每天浮動。</summary>

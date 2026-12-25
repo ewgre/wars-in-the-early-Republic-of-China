@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>掉在地上的武器或裝備。傳奇武器有光柱而且不會消失。</summary>
@@ -6,7 +6,7 @@ public class Pickup : MonoBehaviour
 {
     public static readonly List<Pickup> All = new List<Pickup>();
     public Weapon w; public int gear = -1; public bool spent;     // spent：玩家丟出來的槍，不再附贈子彈
-    float life = 180; public bool spoils; public float calm;      // spoils：戰死者留下的，停火一陣子後會被勝方撿走（見 Spoils.cs）
+    float life = 180; public int netId; public bool net; public float asked; public int Id => gear >= 0 ? Item.GearBase + gear : w.Id; public bool spoils; public float calm;      // spoils：戰死者留下的，停火一陣子後會被勝方撿走（見 Spoils.cs）
     public string Name => gear >= 0 ? Gear.All[gear].name : w.name;
 
     /// <summary>戰死者留下的裝備包，越便宜的越常見。</summary>
@@ -18,7 +18,10 @@ public class Pickup : MonoBehaviour
         return MakeGear(i, p);
     }
 
-    public static Pickup DropItem(int item, Vector3 p) { var k = Item.IsGear(item) ? MakeGear(item - Item.GearBase, p) : Drop(Weapon.All[item], p); k.spent = true; k.life = 600; return k; }
+    /// <summary>把一件東西放在地上。在朋友的世界裡交給房主放，大家才都看得到。</summary>
+    public static Pickup DropItem(int item, Vector3 p) { if (Coop.Guest) { Coop.Put(item, p); return null; } var k = Lay(item, p); k.spent = true; k.life = 600; return k; }
+    public static bool Real(int item) => item >= 0 && item < Weapon.All.Length || item >= Item.GearBase && item < Item.GearBase + Gear.All.Length;
+    public static Pickup Lay(int item, Vector3 p) => Item.IsGear(item) ? MakeGear(item - Item.GearBase, p) : Drop(Weapon.All[item], p);
 
     static Pickup MakeGear(int i, Vector3 p)
     {
@@ -50,6 +53,6 @@ public class Pickup : MonoBehaviour
     void Update()
     {
         transform.Rotate(0, 50 * Time.deltaTime, 0);
-        if ((gear >= 0 || w.tier < 2) && (life -= Time.deltaTime) < 0) Destroy(gameObject);
+        if (!net && (gear >= 0 || w.tier < 2) && (life -= Time.deltaTime) < 0) Destroy(gameObject);
     }
 }

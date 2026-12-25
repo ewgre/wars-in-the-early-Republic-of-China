@@ -18,12 +18,20 @@ public partial class Game
     public IEnumerable<Npc> Men(int key) => party.Where(n => n && n.unit != null && KeyOf(n.unit) == key);
 
     public static int NextXp(int key) => key % 10 < Trait.TopRank(key / 100) ? RankXp[key % 10] : 0;
+    /// <summary>兵種和階級決定武器。以前隨機拿到比較好的連發槍就留著，不收回。</summary>
+    void FitArm(int[] u, Npc n)
+    {
+        var now = Weapon.All[u[4]]; int id = Trait.ArmOf(u[0], u[1], u[2], u[5] == 1, Leads(u)); var w = Weapon.All[id]; if (now.auto && (!w.auto || now.Heavy && !w.Heavy)) return; u[4] = id; if (n && n.w != w) n.Arm(w);
+    }
+    /// <summary>讀檔後，把舊紀錄裡隨機的武器換成固定的。</summary>
+    void FitAll() { foreach (var n in party) if (n && n.unit != null) FitArm(n.unit, n); foreach (var r in rear) FitArm(r.u, null); foreach (var s in World.Sites) foreach (var u in s.stash) FitArm(u, null); foreach (var h in Heroes) foreach (var u in h.squad) FitArm(u, null); }
+    public static string ArmName(int key, int up = 0) => Weapon.All[Trait.ArmOf(key / 100, key / 10 % 10, key % 10 + up, key / 10 % 10 == 1 || key / 10 % 10 == 2)].name;
     static void RankStats(Npc n, int f) { Trait.Of((Fac)f).Grow(ref n.maxHp, ref n.dmgMul, ref n.armor, ref n.aimMul, ref n.meleeMul); n.maxHp = Mathf.Round(n.maxHp); n.hp = n.maxHp; }
 
     /// <summary>依紀錄把一名士兵重新做出來：兵種、階級、武器與馬都一樣。</summary>
     Npc Raise(int[] u, Vector3 p)
     {
-        var f = (Fac)u[0]; Npc n;
+        FitArm(u, null); var f = (Fac)u[0]; Npc n;
         if (u[1] == 2) { n = GuardRider(f, p); n.Arm(Weapon.All[u[4]]); } else { n = Npc.Make(Factions.Model[u[0]], f, p, Weapon.All[u[4]], u[5] == 1); var (bh, bd) = Trait.Base(u[1] == 0 && u[5] == 1 ? 1 : u[1]); Trait.Of(f).Apply(n, bh, bd); }
         for (int i = 0; i < u[2]; i++) RankStats(n, u[0]); n.elite = u[1] >= 2; n.origin = f; n.kind = u[1]; n.unit = u; if (mates.ContainsKey(u)) { if (IsCaptain(n)) Boost(n); Nameplate(n); } return n;
     }
@@ -47,10 +55,9 @@ public partial class Game
         int k = 0; foreach (var n in Men(key).Where(x => CanUp(x.unit)).ToList())
         {
             if (k >= max || !Pay(UpCost(key))) break; var u = n.unit; u[3] -= RankXp[u[2]]; u[2]++; RankStats(n, u[0]); k++;
-            if (u[2] == 2 && u[4] < 4) { u[4] += 4; n.Arm(Weapon.All[u[4]]); }      // 精銳換上精良武器
-            if (u[2] == RankMax) { u[4] = Trait.AceArm(u[0], u[4]); if (n.w.Id != u[4]) n.Arm(Weapon.All[u[4]]); }
+            FitArm(u, n);      // 每升一階換上那一階的武器
         }
-        foreach (var u in rear.Select(r => r.u).Where(x => KeyOf(x) == key && CanUp(x)).ToList()) { if (k >= max || !Pay(UpCost(key))) break; u[3] -= RankXp[u[2]]; u[2]++; if (u[2] == 2 && u[4] < 4) u[4] += 4; if (u[2] == RankMax) u[4] = Trait.AceArm(u[0], u[4]); k++; }
+        foreach (var u in rear.Select(r => r.u).Where(x => KeyOf(x) == key && CanUp(x)).ToList()) { if (k >= max || !Pay(UpCost(key))) break; u[3] -= RankXp[u[2]]; u[2]++; FitArm(u, null); k++; }
         if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}升為{UnitName(key + 1)}，戰力 {Trait.Might(key)} → {Trait.Might(key + 1)}"); else if (!Units.Any(x => KeyOf(x) == key && CanUp(x))) HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return k;
     }
 
@@ -180,7 +187,7 @@ public partial class HUD
         // 下方動作
         float bx = x + 30, by = y + 770; int key = selKey; int many = key < 0 ? 0 : selHere ? camp != null ? camp.stash.Count(u => Game.KeyOf(u) == key) : 0 : g.CountOf(key); if (many == 0) selKey = key = -1;
         void B(string t, float bw, Action a) { if (GUI.Button(new Rect(bx, by + 44, bw, 46), t, btn)) { a(); Sfx.Play("step", Player.I.transform.position); } bx += bw + 8; }
-        Label(bx, by, 1300, 34, key < 0 ? "點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉" : $"{Game.UnitName(key)}　{many} 人", txt, key < 0 ? new Color(1, 1, 1, .6f) : Gold);
+        Label(bx, by, 1300, 34, key < 0 ? "點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉" : $"{Game.UnitName(key)}　{many} 人　　武器　{Game.ArmName(key)}" + (Game.NextXp(key) > 0 ? $"　升級後　{Game.ArmName(key, 1)}" : ""), txt, key < 0 ? new Color(1, 1, 1, .6f) : Gold);
         if (key >= 0 && selHere) { B("帶走一人", 140, () => g.Fetch(key)); B("全部帶走", 140, () => g.Fetch(key, 99)); }
         else if (key >= 0)
         {

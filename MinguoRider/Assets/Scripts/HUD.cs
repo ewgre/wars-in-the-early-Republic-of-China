@@ -93,7 +93,7 @@ public partial class HUD : MonoBehaviour
         if (opts != null) for (int i = 0; i < Mathf.Min(10, opts.Length); i++) if (Input.RawDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) { Choose(i); break; }
         if (!AutoTest.Running) Time.timeScale = Modal && !Coop.On ? 0 : Game.I.Waiting && Input.GetKey(KeyCode.LeftShift) ? 3 : Slow;      // 昏迷等勝負時，按住 Shift 加快
         bool free = Modal || Web.Phone; var want = free ? CursorLockMode.None : CursorLockMode.Locked; if (Cursor.lockState != want || !Web.On) Cursor.lockState = want; Cursor.visible = free; if (Web.On) TouchTick();
-        hurt = Mathf.MoveTowards(hurt, 0, Time.unscaledDeltaTime * 1.5f);
+        hurt = Mathf.MoveTowards(hurt, 0, Time.unscaledDeltaTime * 1.5f); AlarmTime(); if (!Modal && !Game.I.title && Input.GetKeyDown(KeyCode.Y)) Game.I.GoAlarm();
     }
 
     /// <summary>介面以 1080 高為準；螢幕比較方（平板、4:3）時改用寬度縮小，兩邊的面板才放得下。</summary>
@@ -161,6 +161,7 @@ public partial class HUD : MonoBehaviour
         if (opts != null) { float bs = s * Web.Big; H = Screen.height / bs; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = Screen.height / s; W = Screen.width / s; GUI.matrix = flat; }
         if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn || cmd) return;
         bool low = inv || troops; float y = low ? 996 : live ? 312 : Web.Phone ? 210 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
+        if (alarms.Count > 0 && !Modal) { DrawAlarm(); y += AlarmH; }
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)
         {
             float a = Mathf.Clamp01(4.2f - (Time.unscaledTime - toasts[i].t)); if (a <= 0) continue;
@@ -189,7 +190,7 @@ public partial class HUD : MonoBehaviour
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
         string goal = Coop.Guest ? "" : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None ? Gold : Paper, ga)); }
-        foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
+        DrawThreats(g); foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
         { Label(W / 2 - 250, 60, 500, 34, $"{Factions.Name[(int)x.capturer]}正在佔領{x.name}", center, Paper); Bar(W / 2 - 180, 98, 360, 14, x.progress, Factions.Color[(int)x.capturer]); }
         var bt = g.battle;
         if (bt != null && (bt.live || bt.side >= 0) && Vector3.Distance(bt.pos, p.transform.position) < 320)
@@ -264,7 +265,7 @@ public partial class HUD : MonoBehaviour
         }
         foreach (var a in g.armies) if (a.n > 0 && !a.live) { if (a.Fighting) Char(a.pos, "戰", new Color(1, .7f, .3f)); else Dot(a.pos, Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white, 9); }
         { Vector3? hot = null; float hd = 700; foreach (var a in g.armies) if (a.Fighting) { float q = Vector3.Distance(a.pos, c); if (q < hd) { hd = q; hot = a.pos; } } if (hot.HasValue) Char(hot.Value, "戰", new Color(1, .7f, .3f), true); }      // 最近的一場交戰貼在邊上指方向
-        if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
+        foreach (var r in g.threats) if (Time.unscaledTime % 1 < .6f) Char(r.site.Pos, "危", new Color(1, .3f, .2f), true); if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
         var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
         Char(c + Vector3.forward * 9999, "北", Color.white, true);
         Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw);
@@ -296,7 +297,7 @@ public partial class HUD : MonoBehaviour
             center.fontSize = zoom < 1.5f ? 13 : 18;      // 據點多，縮到最小時只寫城名
             foreach (var s in World.Sites)
             {
-                var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
+                var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; if (g.Threatened(s) && Time.unscaledTime % .8f < .5f) { Box(q.x - z - 9, q.y - z - 9, z * 2 + 18, z * 2 + 18, new Color(1, .2f, .1f, .95f)); Label(q.x - 60, q.y - z - 38, 120, 28, "告急", center, new Color(1, .45f, .35f)); } Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
                 if (zoom < 1.5f && s.kind != SiteKind.Town && !s.dock.HasValue) continue; Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town && zoom >= 1.5f ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
             }
             foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }

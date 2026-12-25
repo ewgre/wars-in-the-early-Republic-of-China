@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>kind：0 刀 1 槍 2 步槍 3 手槍。tier：0 普通 1 精良 2 傳奇。</summary>
@@ -189,10 +189,10 @@ public abstract partial class Actor : MonoBehaviour
     protected virtual bool CanHit(Actor a) => Game.Hostile(this, a);
 
     // ------------------------------------------------------------ 射擊
-    protected void Fire(Vector3 target, float extraSpread)
+    protected void Fire(Vector3 target, float extraSpread, Vector3? from = null)
     {
         shots++; if (w.flame) { Flame(target); return; } if (w.lob) { Bomb.Shell(this, target, w.dmg * dmgMul); return; }
-        var o = Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
+        var o = from ?? Chest + Vector3.up * .2f + (target - Chest).normalized * .7f;
         for (int s = 0; s < w.pellets; s++)      // 獵槍一次打出多顆彈丸
         {
             var dir = Quaternion.LookRotation(target - o) * Quaternion.Euler(Random.insideUnitCircle * ((w.spread + extraSpread) * aimMul)) * Vector3.forward;

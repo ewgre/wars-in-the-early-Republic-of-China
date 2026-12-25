@@ -1,0 +1,93 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public partial class AutoTest
+{
+    /// <summary>兵種固定武器、守軍精練、領地警報、不在場時守不守得住。</summary>
+    IEnumerator PartAlarm()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.skill[2] = 10; G.money = 999999; P.Teleport(Wild()); yield return null; string Nm(int id) => Weapon.All[id].name;
+        // 固定武器
+        for (int i = 0; i < 8; i++) G.Recruit(Fac.Jin); var men = G.party.Where(n => n.unit != null).ToList(); int k0 = Game.KeyOf(men[0].unit); Check("同一兵種拿一樣的槍", men.Select(n => n.w).Distinct().Count() == 1 && !men[0].w.auto, men[0].w.name);
+        var seen = new List<string> { men[0].w.name }; for (int r = 0; r < 3; r++) { foreach (var n in men) n.unit[3] = 999; G.Upgrade(k0 + r, 99); seen.Add(men[0].w.name); Check($"升到{Game.RankOf(r + 1)}全部換槍", men.All(n => n.unit[2] == r + 1 && n.w.Id == Trait.ArmOf(6, 0, r + 1, n.Mounted) && n.w.Id == n.unit[4]), men[0].w.name); }
+        Check("精銳拿湯姆生、王牌拿機槍", seen[2] == Nm(35) && seen[3] == Nm(Weapon.Mg) || men[0].Mounted, string.Join(" → ", seen)); for (int f = 0; f < 19; f++) for (int k = 0; k < 4; k++) for (int r = 0; r < 4; r++) if (Weapon.All[Trait.ArmOf(f, k, r, true)].Heavy) Check("騎馬的不拿機槍", false, $"{f} {k} {r}");
+        var table = Enumerable.Range(0, 19).Select(f => Factions.Name[f] + "　" + string.Join("／", Enumerable.Range(0, 4).Select(k => string.Join("→", Enumerable.Range(0, Trait.TopRank(f) + 1).Select(r => Nm(Trait.ArmOf(f, k, r, k == 1 || k == 2))))))).ToList(); foreach (var t in table) log.Add("INFO " + t); Check("隊長一定有連發槍", Enumerable.Range(0, 19).All(f => Enumerable.Range(0, 4).All(k => Weapon.All[Trait.ArmOf(f, k, 0, k == 1, true)].auto)));
+        var cap = G.Recruit(Fac.Zhi, 3); var was = cap.w; Check("提拔隊長就換連發槍", G.Promote(cap) && cap.w.auto && cap.unit[4] == cap.w.Id, $"{was.name} → {cap.w.name}"); HUD.OpenParty(); yield return W(.2f); yield return Shot("alarm_party"); HUD.Close(); G.OpenFaction(Fac.Jin); HUD.OpenLore(3); yield return W(.2f); yield return Shot("alarm_lore"); HUD.Close();
+        men[0].unit[2] = 0; men[0].unit[4] = 35; G.Save(); G.Load(); yield return W(.3f); HUD.Close(); Check("舊存檔拿到的好槍不收回", G.party.Any(n => n.unit != null && n.unit[2] == 0 && n.w.Id == 35)); Check("隊長讀檔後還是連發槍", G.party.Any(n => Game.IsCaptain(n) && n.w.auto)); foreach (var n in G.party.Where(n => n.unit != null).ToList()) G.Dismiss(Game.KeyOf(n.unit));
+        // 精練守軍
+        var s = G_Site("居庸關"); G.Capture(s, Fac.Player); HUD.Close(); P.Teleport(s.Pos + new Vector3(0, 0, 8)); G.Load(s, true); while (s.filling) yield return null; var g0 = G.Soldier(s.owner, s.Pos, s); float hp0 = g0.maxHp; int m0 = G.money; Check("精練守軍要花很多錢", G.Construct(s, Game.Drill) && m0 - G.money >= 5000 && Game.CostOf(Game.Drill, 2) >= 20000, $"{Game.CostOf(Game.Drill, 0)}、{Game.CostOf(Game.Drill, 1)}、{Game.CostOf(Game.Drill, 2)}");
+        s.def[Game.Drill] = 2; var g2 = G.Soldier(s.owner, s.Pos, s); Check("練過的守軍更強、換連發槍", g2.maxHp > hp0 * 1.15f && g2.w.auto, $"體力 {hp0:0} → {g2.maxHp:0}　{g0.w.name} → {g2.w.name}"); s.building = -1; int c0 = Game.Guards(s); m0 = G.money; Check("馬上增派守軍", Game.Guards(s) >= Game.TroopCap(s) || G.AddGuards(s) && Game.Guards(s) > c0 && G.money == m0 - (Game.Guards(s) - c0) * Game.GuardCost, $"{c0} → {Game.Guards(s)}"); G.WorksAt(s); yield return W(.2f); yield return Shot("alarm_works"); HUD.Close();
+        s.def[Game.Wall] = 2; s.building = Game.Drill; s.buildLeft = 3; s.calm = 77; G.Save(); s.def[Game.Drill] = 0; s.building = -1; s.calm = 0; G.Load(); yield return W(.3f); HUD.Close(); Check("精練與喘息時間會存檔", s.def[Game.Drill] == 2 && s.def[Game.Wall] == 2 && s.building == Game.Drill && s.buildLeft == 3 && s.calm > 60, $"{s.calm:0}"); var old = Game.OldWorks(); Game.ReadWorks(old, World.Sites.Count); Check("舊存檔的工事讀得進來", s.def[Game.Wall] == 2 && s.def[Game.Drill] == 0 && s.building == -1); s.def[Game.Wall] = 0;
+        // 警報
+        P.Teleport(Wild()); yield return W(1.5f); HUD.Quiet(); s.calm = 0; foreach (var x in G.armies) { x.n = 0; x.wait = 1e9f; } var a = G.armies.First(x => x.fac == Fac.Zhi); if (!Game.AtWar(Fac.Player, Fac.Zhi)) G.DeclareWar(Fac.Zhi); HUD.Close(); HUD.Quiet(); G.Unload(s); s.troops = 9; int al = HUD.Alarmed; a.n = 12; a.pos = s.Pos + Vector3.right * 400; a.target = s; G.AlarmTick(); Check("敵軍出發就跳警報", HUD.Alarmed == al + 1 && HUD.AlarmOn && G.Threatened(s) && !G.threats[0].here, HUD.AlarmText + $"　{(G.threats.Count > 0 ? G.threats[0].eta : -1)} 秒"); G.AlarmTick(); Check("同一支不重複吵", HUD.Alarmed == al + 1); yield return W(.6f); yield return Shot("alarm_banner");
+        G.GoAlarm(); Check("按鍵標出位置", G.waypoint.HasValue && Flat(G.waypoint.Value, s.Pos) < 5); a.pos = s.Pos + Vector3.right * 10; G.AlarmTick(); Check("開始圍攻再跳一次", HUD.Alarmed == al + 2 && G.threats[0].here, HUD.AlarmText); HUD.OpenMap(6); yield return W(.2f); yield return Shot("alarm_map"); HUD.Close(); G.Capture(s, Fac.Zhi); Check("失守會明講", HUD.AlarmText.Contains("失守"), HUD.AlarmText); yield return W(.5f); yield return Shot("alarm_lost"); G.Capture(s, Fac.Player); HUD.Close(); Check("剛打下有一段喘息", s.calm > 200); G.SetWaypoint(null);
+        // 不回防的勝率
+        var rate = new List<float>(); foreach (var (nm, tr, wall, bar, drill) in new[] { ("剛打下、沒有工事", 8, 0, 0, 0), ("守軍補滿、沒有工事", 12, 0, 0, 0), ("兵營二城牆二、剛打下", 8, 2, 2, 0), ("兵營二城牆二、守軍 20", 20, 2, 2, 0), ("精練二、守軍 8", 8, 0, 0, 2) }) { float r = G.SimHold(s, a, tr, wall, bar, drill, 300); rate.Add(r); log.Add($"INFO 守住機率　{nm} {r * 100:0}%"); yield return null; }
+        Check("沒工事也有機會、有工事大多守得住", rate[0] > .15f && rate[0] < .6f && rate[2] > .6f && rate[3] > .9f && rate[4] > rate[0] + .2f, string.Join("、", rate.Select(r => $"{r * 100:0}%")));
+    }
+
+    /// <summary>攻城分兵：主力打正門、小隊打側門；側門守軍少、門比較薄；弟兄打離你最近的門。</summary>
+    IEnumerator PartFlank()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.skill[2] = 10; var s = G_Site("保定"); G.Capture(s, Fac.Player); HUD.Close(); if (!Game.AtWar(Fac.Player, Fac.Feng)) G.DeclareWar(Fac.Feng); G.StartBattle(Fac.Feng, Fac.Player, s); var g = G.battle; g.asked = true; P.Teleport(s.Pos + new Vector3(4, 0, 6)); G.Load(s, true); float t0 = Time.time; while (!g.live && Time.time - t0 < 15) yield return null; g.muster = Mathf.Min(g.muster, 2); yield return W(5); HUD.Close();
+        int At(SiegeGate k) => g.ua.Count(n => n && !n.dead && n.gate == k); int Up(SiegeGate k) => g.ub.Count(n => n && !n.dead && (n.onWall || n.posting) && Vector3.Dot((n.transform.position - s.Pos).normalized, k.transform.forward) > .72f);
+        Check("三道城門", G.gates.Count == 3 && G.Shut, $"{G.gates.Count}"); int m = At(G.MainGate), f1 = At(G.gates[1]), f2 = At(G.gates[2]); Check("主力打正門，小隊打側門", m > (f1 + f2) * 1.8f && f1 >= Web.Pick(2, 2, 1), $"正門 {m} 側門 {f1}、{f2}"); Check("有提示往哪打", HUD.Log.Any(q => q.Contains("主力打"))); Check("側門也有人守，但比較少", Up(G.gates[1]) >= 1 && Up(G.gates[1]) < Up(G.MainGate), $"{Up(G.MainGate)}、{Up(G.gates[1])}、{Up(G.gates[2])}"); Check("側門比較薄", G.gates[1].hp < G.MainGate.hp * .75f || G.MainGate.hp < 4000, $"{G.MainGate.hp:0} {G.gates[1].hp:0}");
+        float h1 = G.gates[1].hp; foreach (var n in g.ub) if (n) n.dmgMul = .01f; t0 = Time.time; bool hit = false; while (Time.time - t0 < 50 && !hit && G.Shut) { hit = G.gates[1].hp < h1 - 30; yield return null; } Check("小隊真的打到側門", hit, $"{Time.time - t0:0} 秒 {h1:0} → {(G.gates.Count > 1 ? G.gates[1].hp : 0):0} {string.Join(" ", g.ua.Where(n => n && G.gates.Count > 1 && n.gate == G.gates[1]).Select(n => $"({n.transform.position.x - s.c.x:0},{n.transform.position.z - s.c.y:0})"))}"); G.StopBattle(); WipeAll(); yield return W(.5f);
+        // 自己帶兵從側面打
+        G.Capture(s, Fac.Zhi); HUD.Close(); if (!Game.AtWar(Fac.Player, Fac.Zhi)) G.DeclareWar(Fac.Zhi); var at = World.At(s.c.x + s.half + 46, s.c.y); P.Teleport(at); yield return W(.5f); while (G.Heads < 10) G.Recruit(Fac.Gui); foreach (var n in G.party) { n.maxHp = n.hp = 1e5f; n.JumpTo(at + new Vector3(Random.Range(0f, 6f), 0, Random.Range(-6f, 6f))); } G.Load(s, true); yield return W(.5f); Check("開打", G.Assault(s) || G.battle != null && G.battle.site == s); for (int i = 0; i < G.mode.Length; i++) G.mode[i] = Game.Charge; t0 = Time.time; while (Time.time - t0 < 12) { HUD.Close(); yield return null; } var east = G.gates.FirstOrDefault(k => k && k.transform.forward.x > .5f); Check("弟兄打離你最近的門", east && G.party.Count(n => n && n.gate == east) >= 6, $"{G.party.Count(n => n && n.gate == east)} 人"); yield return Shot("flank_east"); G.StopBattle(); WipeAll();
+    }
+
+    /// <summary>跑商的背貨量、一次出口很多箱、自動再出航、存檔。</summary>
+    IEnumerator PartTrade()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 9; P.maxHp = P.hp = 1e6f; WipeAll(); G.skill[2] = 10; P.Teleport(Wild()); yield return null; Check("一個人能帶 40 份", G.CargoMax == 40, $"{G.CargoMax}"); for (int i = 0; i < 10; i++) G.Recruit(Fac.Zhi); Check("弟兄越多帶越多", G.CargoMax == 50, $"{G.CargoMax}");
+        var town = World.Sites.First(s => s.tavern != null && s.kind == SiteKind.Town); P.Teleport(town.Pos); G.Load(town, true); while (town.filling) yield return null; var shop = Actor.All.OfType<Npc>().First(n => n.role == Role.Merchant && n.site == town); G.money = 5000; G.Talk(shop); Pick("買賣"); yield return W(.2f); int w = G.stock.FindIndex(k => k.item == 201); G.TakeWare(w, -1, 999); Check("裝滿", G.cargo[1] == 50, $"{G.cargo[1]}"); Check("超過就拿不了", !G.TakeWare(w, -1, 1)); yield return Shot("trade_bag"); G.Settle(); HUD.Close(); Check("五十份照價付錢", G.cargo[1] == 50 && G.money == 5000 - 50 * G.WarePrice(town, 1), $"{G.money}");
+        var s0 = G_Site("居庸關"); G.Capture(s0, Fac.Player); HUD.Close(); G.money = 50000; Check("一座據點能運 30 箱", G.LoadMax == 30, $"{G.LoadMax}"); G.LordMenu(); Pick("對外貿易"); yield return W(.2f); yield return Shot("trade_menu"); Check("可以選自動再出航", HUD.Find("貨船回來後　停在港口") >= 0); Pick("貨船回來後"); Check("打開了", G.shipAgain); Pick("與英國交易"); Pick("每次裝 1 箱"); Pick("每次裝 5 箱"); yield return W(.2f); yield return Shot("trade_country"); int m = G.money; Pick("出口茶葉"); Check("一次出口十箱", G.Loads == 10 && m - G.money == 800, $"{G.Loads} 箱 {m - G.money} 大洋"); for (int i = 0; i < 3; i++) Pick("出口茶葉"); Check("滿了就不收錢", G.Loads == 30 && m - G.money == 2400, $"{G.Loads} 箱 {m - G.money}"); HUD.Close();
+        G.Save(); G.shipAgain = false; G.LandShips(); Check("沒開就停在港口", G.Loads == 0); G.Load(); yield return W(.3f); HUD.Close(); Check("海上的貨會存檔", G.Loads == 30 && G.shipAgain && G.Ships == 3, $"{G.Loads} 箱 {G.Ships} 船"); G.SetPrice(0, 0, 1.4f); m = G.money; G.LandShips(); Check("貨船回來自動再出航", G.Loads == 30 && G.money != m, $"{m} → {G.money}"); G.SetPrice(0, 0, .8f); G.LandShips(); Check("行情太差就不出航", G.Loads == 0);
+    }
+
+    /// <summary>瞄準時不會被自己擋住、掩體後打得出去、手機移動鍵可以固定。</summary>
+    IEnumerator PartAim()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; var at = Wild(); foreach (var n in Actor.All.OfType<Npc>().ToArray()) Destroy(n.gameObject); P.Teleport(at); Arm(Weapon.Rifle); P.TestLook(0, 0); var cam = Camera.main;
+        void Aim(bool on) { if (Web.Phone) Pad.I.TestScope(on); else if (on) Input.FakeHeld.Add(KeyCode.Mouse1); else Input.FakeHeld.Remove(KeyCode.Mouse1); }
+        GameObject Wall(Vector3 c, Vector3 size) { var w = GameObject.CreatePrimitive(PrimitiveType.Cube); w.layer = Art.StaticLayer; w.transform.position = P.transform.position + c; w.transform.localScale = size; Physics.SyncTransforms(); return w; }
+        Npc Foe() { var c = cam.transform; var n = G.Soldier(Fac.Bandit, World.At(P.transform.position.x + P.Shoulder, P.transform.position.z + 22), null); n.enabled = false; n.maxHp = n.hp = 1000; Physics.SyncTransforms(); return n; }
+        float Head() { var v = cam.WorldToViewportPoint(P.transform.position + Vector3.up * 1.62f); return v.z < 0 ? 9 : Mathf.Abs(v.x - .5f) * cam.aspect / 1.78f; }      // 頭離畫面正中央多遠，0.5 是 16:9 的畫面邊
+        Aim(true); yield return W(1); Check("空地瞄準頭在旁邊", P.Aiming && Head() > .19f && !P.Ghosted, $"{Head():0.00}"); yield return Shot("aim_open");
+        var back = Wall(new Vector3(0, 1.5f, -.95f), new Vector3(8, 4, .4f)); yield return W(1); Check("背後貼牆頭也不擋", P.Ghosted || Head() > .19f, $"{Head():0.00} 藏 {P.Ghosted}"); yield return Shot("aim_backwall");
+        var side = Wall(new Vector3(.75f, 1.5f, 0), new Vector3(.4f, 4, 6)); yield return W(1); Check("右邊有牆換左肩", P.Shoulder < -.4f && Head() > .19f, $"肩 {P.Shoulder:0.00} 頭 {Head():0.00}"); yield return Shot("aim_left"); var left = Wall(new Vector3(-.75f, 1.5f, 0), new Vector3(.4f, 4, 6)); yield return W(1); Check("夾在窄巷裡看得到前面", P.Ghosted || Head() > .19f, $"{Head():0.00} 藏 {P.Ghosted}"); yield return Shot("aim_alley"); Destroy(side); Destroy(left); Destroy(back); yield return W(1); Check("離開牆邊身體會出現", !P.Ghosted && P.Shoulder > .5f);
+        // 掩體：右緣剛好擋住槍口，鏡頭看得過去
+        var cover = Wall(new Vector3(-1.6f, 1.5f, 1.3f), new Vector3(4, 4, .5f)); yield return W(.5f); var foe = Foe(); yield return null; foe.transform.position = World.At(cam.transform.position.x, P.transform.position.z + 22); Physics.SyncTransforms(); P.TestLook(0, Quaternion.LookRotation(foe.Chest - cam.transform.position).eulerAngles.x > 180 ? Quaternion.LookRotation(foe.Chest - cam.transform.position).eulerAngles.x - 360 : Quaternion.LookRotation(foe.Chest - cam.transform.position).eulerAngles.x); yield return W(.4f);
+        bool gunBlocked = Physics.Linecast(P.Chest + Vector3.up * .2f + (foe.Chest - P.Chest).normalized * .7f, foe.Chest, Art.StaticMask), eyeClear = !Physics.Linecast(cam.transform.position, foe.Chest, Art.StaticMask); float h0 = foe.hp; for (int i = 0; i < 8; i++) P.TestFire(P.TestAim()); Check("掩體後看得到就打得到", gunBlocked && eyeClear && foe.hp < h0, $"槍口被擋 {gunBlocked} 看得到 {eyeClear} 掉血 {h0 - foe.hp:0}"); yield return Shot("aim_cover");
+        cover.transform.localScale = new Vector3(12, 4, .5f); Physics.SyncTransforms(); yield return null; h0 = foe.hp; for (int i = 0; i < 8; i++) P.TestFire(foe.Chest); Check("整面牆打不穿", foe.hp == h0, $"{h0 - foe.hp:0}"); Destroy(cover); Aim(false); yield return W(1);
+        var low = Wall(new Vector3(0, .75f, 1.1f), new Vector3(6, 1.5f, .4f)); yield return W(.4f); var pt = P.TestAim(); Check("矮牆後不會打到牆上", pt.z - P.transform.position.z > 5, $"{pt.z - P.transform.position.z:0.0}"); Destroy(low); Destroy(foe.gameObject);
+        if (Web.Phone)
+        {
+            Opt.Menu(() => HUD.Close()); Check("設定裡有移動鍵", HUD.Find("移動鍵　跟著手指") >= 0 && HUD.Find("移動鍵位置") < 0); Pick("移動鍵　"); Check("可以固定並選位置", Opt.At(Opt.Stick) == 1 && HUD.Find("移動鍵位置　標準") >= 0); HUD.Close(); yield return null; yield return null;
+            var h = Pad.I.TestHome; Pad.FakeTouch = h; yield return null; yield return null; Check("按住中心不動", Input.Move.magnitude < .1f); Pad.FakeTouch = h + new Vector2(50, 0); yield return null; yield return null; Check("往右推就往右走", Input.Move.x > .6f, $"{Input.Move}"); Pad.FakeTouch = h + new Vector2(260, 0); yield return null; yield return null; Pad.FakeTouch = h; yield return null; yield return null; Check("手指滑遠，移動鍵也不跟著跑", Input.Move.magnitude < .1f, $"{Input.Move}"); Pad.FakeTouch = null; yield return null; yield return null;
+            Pad.FakeTouch = h + new Vector2(170, -100); yield return null; Pad.FakeTouch = h + new Vector2(230, -100); yield return null; yield return null; Check("圈外不會誤觸移動", Input.Move == Vector2.zero, $"{Input.Move}"); Pad.FakeTouch = null; yield return null; Opt.Set(Opt.Stick, 0);
+        }
+        else { Opt.Menu(() => HUD.Close()); Check("電腦版不出現移動鍵設定", HUD.Find("移動鍵") < 0); HUD.Close(); }
+    }
+}
+
+public partial class Game
+{
+    /// <summary>測試用：同一支敵軍打這座據點很多次，回傳守住的比例。</summary>
+    public float SimHold(Site s, Army a, int men, int wall, int bar, int drill, int times)
+    {
+        int held = 0; for (int i = 0; i < times; i++)
+        {
+            Capture(s, Fac.Player); s.live = false; s.garrison.Clear(); s.calm = 0; s.def[Wall] = wall; s.def[Barrack] = bar; s.def[Drill] = drill; s.troops = men; s.nextSpawn = 40; a.live = false; a.n = 11; a.fac = Fac.Zhi; a.target = s; a.pos = s.Pos + Vector3.right * 5; a.wait = 0;
+            for (int t = 0; t < 900 && s.owner == Fac.Player && a.target == s && a.n > 0; t++) { ArmyTick(); if ((s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; } } if (s.owner == Fac.Player) held++;
+        }
+        for (int k = 0; k < WorkKinds; k++) s.def[k] = 0; HUD.Quiet(); return held / (float)times;
+    }
+    public void SetPrice(int c, int g, float v) => price[c, g] = v;
+    /// <summary>測試用：還沒有「精練守軍」時的工事存檔（每處七個數字）。</summary>
+    public static int[] OldWorks() => World.Sites.SelectMany(s => s.def.Take(5).Concat(new[] { -1, 0 })).ToArray();
+    public static void ReadWorks(int[] d, int n) => LoadWorks(d, n);
+}

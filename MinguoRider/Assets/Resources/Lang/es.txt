@@ -2546,3 +2546,61 @@
 守門官	Portero
 大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。	Dólares de plata {0}\n\nGranada (tienes {1})  Explota a los 3 segundos. Buena contra hombres, floja contra tanques\nGranada antitanque (tienes {2})  Explota al impactar. Unas tres destruyen un tanque\nMina antitanque (tienes {3})  Se entierra. Solo la activa un tanque\nCarga explosiva (tienes {4})  Un hombre la lleva al tanque y no vuelve. En un asedio abre la muralla\n\nQ para usar, Z para cambiar.
 在朋友的世界，由房主來炸城牆	En el mundo de un amigo, solo el anfitrión puede volar murallas
+{0} {1} 人往{2}，約 {3} 秒	{0} ({1} hombres) va hacia {2}, unos {3} s
+{0}佔領了{1}	{0} ha tomado {1}
+{0}告急！{1} {2} 人正在圍攻	¡{0} en peligro! {1} asedia con {2} hombres
+{0}大軍	Ejército de {0}
+{0}失守！	¡{0} ha caído!
+{0}正在圍攻{1}	{0} asedia {1}
+{0}正朝{1}殺來	{0} marcha sobre {1}
+{0}要攻打{1}	{0} va a atacar {1}
+　　[{0}] 標出位置	    [{0}] Marcar en el mapa
+敵軍 {0} 人　守軍 {1} 人	Enemigos {0}  Guarnición {1}
+敵軍 {0} 人，約 {1} 秒後到　守軍 {2} 人	Enemigos {0}, llegan en unos {1} s  Guarnición {2}
+敵軍約 {0} 人，約 {1} 秒後開戰　守軍 {2} 人	Unos {0} enemigos, batalla en unos {1} s  Guarnición {2}
+危	!
+告急	En peligro
+標出告急的據點	Marcar el lugar en peligro
+標出位置	Marcar
+移動鍵	Palanca de movimiento
+移動鍵位置	Posición de la palanca
+固定	Fija
+跟著手指	Sigue el dedo
+靠中間	Hacia el centro
+靠邊	Junto al borde
+{0}　{1} 人　　武器　{2}	{0}  {1} hombres    Arma  {2}
+　升級後　{0}	  Al ascender  {0}
+{0}升任隊長，配發{1}	{0} asciende a capitán y recibe: {1}
+\n正在進行：{0}，還要 {1} 個月	\nEn curso: {0}, faltan {1} meses
+{0} 名守軍進駐{1}	{0} guardias destinados a {1}
+{0}的守軍練成{1}了	La guarnición de {0} ya es: {1}
+{0}開始精練守軍，{1} 個月後練成	{0} empieza a entrenar a su guarnición, lista en {1} meses
+守軍練成老兵、精銳、王牌，換上更好的槍	Convierte la guarnición en veteranos, élite y ases con mejores armas
+精練守軍	Entrenar guarnición
+馬上增派守軍 {0} 人　{1} 大洋	Enviar {0} guardias ya  {1} dólares de plata
+\n\n航行中貨船：{0}　　海上的貨 {1}/{2} 箱（據點越多，能運越多）	\n\nBarcos en el mar: {0}    Carga en el mar {1}/{2} cajas (más plazas, más carga)
+貨船回來後　自動再出航	Al volver los barcos  Zarpar otra vez
+貨船回來後　停在港口	Al volver los barcos  Quedarse en puerto
+出口{0} ×{1}（預計收回 {2}）　{3} 大洋	Exportar {0} ×{1} (retorno previsto {2})  {3} dólares de plata
+每次裝 {0} 箱	Cargar {0} cajas cada vez
+大洋 {0}　　海上的貨 {1}/{2} 箱	Dólares de plata {0}    Carga en el mar {1}/{2} cajas
+大洋 {0}　　海上的貨 {1}/{2} 箱{3}	Dólares de plata {0}    Carga en el mar {1}/{2} cajas{3}
+貨船都出海了，等一批回來再裝	Todos los barcos están en el mar. Espera a que vuelva uno
+{0} {1} 箱已裝船運往{2}	{0}, {1} cajas enviadas a {2}
+收到{0}的{1}貨款 {2} 大洋	Cobrado de {0} por {1}: {2} dólares de plata
+貨物最多帶 {0} 份，弟兄越多帶得越多	Puedes llevar {0} mercancías. Más hombres, más carga
+敵軍主力打{0}，另有小隊繞去打兩邊的側門	La fuerza principal enemiga ataca: {0}. Pequeños grupos van a las puertas laterales
+敵軍主力打{0}，另有小隊繞去打{1}	La fuerza principal enemiga ataca: {0}. Un grupo pequeño va a: {1}
+我軍主力打{0}，另派小隊去打兩邊的側門	Nuestra fuerza principal ataca: {0}. Pequeños grupos van a las puertas laterales
+我軍主力打{0}，另派小隊去打{1}	Nuestra fuerza principal ataca: {0}. Un grupo pequeño va a: {1}
+正門守軍最多；側門守軍少，城門也比較薄	La puerta principal es la más defendida. Las laterales tienen pocos guardias y son más débiles
+北門	puerta norte
+東門	puerta este
+西門	puerta oeste
+南門	puerta sur
+丟在地上	Dejar en el suelo
+刪除	Eliminar
+確定刪除？	¿Eliminar?
+{0}已刪除	{0} eliminado
+放在地上了，隊友可以撿	En el suelo. Tus amigos pueden recogerlo
+帶回 {0} 件撿到的東西	Trajiste {0} objetos recogidos

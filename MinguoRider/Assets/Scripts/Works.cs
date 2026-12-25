@@ -7,10 +7,10 @@ using Random = UnityEngine.Random;
 /// <summary>防禦工事：領主花錢、花時間替自己的據點加固。地刺和地雷只有開戰時才會傷人。</summary>
 public partial class Game
 {
-    public const int Wall = 0, Spike = 1, Mine0 = 2, Barrack = 3, Gun = 4, WorkKinds = 5, WorkMax = 3;
-    public static readonly string[] WorkName = { "加固城牆", "城外地刺", "地雷陣", "兵營", "反坦克砲" };
-    static readonly string[] WorkNote = { "城門耐久與城牆守軍增加", "敵人踩上去會受傷、走不快", "開戰時敵人踩到才會爆炸，平常不會", "每個月自己招募並訓練守軍", "專門對付戰車，由兩名砲手操作" };
-    static readonly int[,] WorkCost = { { 800, 1800, 4000 }, { 600, 1400, 3000 }, { 900, 2000, 4500 }, { 1200, 2800, 6000 }, { 1500, 3000, 6000 } }, WorkTime = { { 2, 4, 6 }, { 1, 2, 4 }, { 2, 4, 6 }, { 3, 5, 8 }, { 2, 4, 6 } };
+    public const int Wall = 0, Spike = 1, Mine0 = 2, Barrack = 3, Gun = 4, Drill = 5, WorkKinds = 6, WorkMax = 3;
+    public static readonly string[] WorkName = { "加固城牆", "城外地刺", "地雷陣", "兵營", "反坦克砲", "精練守軍" };
+    static readonly string[] WorkNote = { "城門耐久與城牆守軍增加", "敵人踩上去會受傷、走不快", "開戰時敵人踩到才會爆炸，平常不會", "每個月自己招募並訓練守軍", "專門對付戰車，由兩名砲手操作", "守軍練成老兵、精銳、王牌，換上更好的槍" };
+    static readonly int[,] WorkCost = { { 800, 1800, 4000 }, { 600, 1400, 3000 }, { 900, 2000, 4500 }, { 1200, 2800, 6000 }, { 1500, 3000, 6000 }, { 5000, 12000, 26000 } }, WorkTime = { { 2, 4, 6 }, { 1, 2, 4 }, { 2, 4, 6 }, { 3, 5, 8 }, { 2, 4, 6 }, { 3, 5, 8 } };
     public static int CostOf(int k, int lv) => WorkCost[k, lv]; public static int TimeOf(int k, int lv) => WorkTime[k, lv];
 
     /// <summary>這裡的工事等級。別人的城依大小本來就有一些，新手沒那麼容易打下來。</summary>
@@ -20,8 +20,8 @@ public partial class Game
     }
     static int DefSum(Site s) => Enumerable.Range(0, WorkKinds).Sum(k => Def(s, k));
     /// <summary>不在場時最多屯多少守軍。</summary>
-    static int TroopCap(Site s) => Web.Pick(12, 12, 8) + (s.Pill ? Web.Pick(6, 4, 3) : 0) + (Mine(s) ? s.def[Barrack] * 10 : 0);
-    public int WorksPay => World.Sites.Where(Mine).Sum(s => s.def[Barrack] * 15 + s.def[Mine0] * 8 + s.def[Gun] * 8);
+    public static int TroopCap(Site s) => Web.Pick(12, 12, 8) + (s.Pill ? Web.Pick(6, 4, 3) : 0) + (Mine(s) ? s.def[Barrack] * 10 : 0);
+    public int WorksPay => World.Sites.Where(Mine).Sum(s => s.def[Barrack] * 15 + s.def[Mine0] * 8 + s.def[Gun] * 8 + s.def[Drill] * 25);
 
     public void WorksMenu()
     {
@@ -36,20 +36,32 @@ public partial class Game
 
     public void WorksAt(Site s)
     {
-        var o = new List<(string, Action)>(); string t = $"大洋 {money}　　守軍 {(s.live ? s.garrison.Count(n => n && !n.dead) : s.troops)}" + (s.building >= 0 ? $"\n正在蓋：{WorkName[s.building]}，還要 {s.buildLeft} 個月" : "\n目前沒有工程") + "\n";
+        var o = new List<(string, Action)>(); string t = $"大洋 {money}　　守軍 {(s.live ? s.garrison.Count(n => n && !n.dead) : s.troops)}" + (s.building >= 0 ? $"\n正在進行：{WorkName[s.building]}，還要 {s.buildLeft} 個月" : "\n目前沒有工程") + "\n";
         for (int i = 0; i < WorkKinds; i++)
         {
             int k = i; t += $"\n{WorkName[k]}　{s.def[k]}/{WorkMax} 級　{WorkNote[k]}"; if (k == Wall && s.kind != SiteKind.Town || s.def[k] >= WorkMax) continue;
             int c = WorkCost[k, s.def[k]], d = WorkTime[k, s.def[k]]; o.Add(($"{WorkName[k]} 升到 {s.def[k] + 1} 級　{c} 大洋　{d} 個月", () => { Construct(s, k); WorksAt(s); }));
         }
+        int add = Mathf.Min(10, TroopCap(s) - Guards(s)); if (add > 0) o.Add(($"馬上增派守軍 {add} 人　{add * GuardCost} 大洋", () => { AddGuards(s); WorksAt(s); }));
         o.Add(("返回", WorksMenu)); HUD.Menu(s.name + "的防禦工事", t, o.ToArray()); HUD.back = WorksMenu;
     }
 
+    public const int GuardCost = 40; public const float CalmTime = 240;
+    public static int Guards(Site s) => s.live ? s.garrison.Count(n => n && !n.dead) : s.troops;
+    public bool AddGuards(Site s) { int k = Mathf.Min(10, TroopCap(s) - Guards(s)); if (!Mine(s) || k <= 0 || !Pay(k * GuardCost)) return false; if (s.live) for (int i = 0; i < k; i++) Soldier(s.owner, Near(s, 14), s); else s.troops += k; HUD.Toast($"{k} 名守軍進駐{s.name}"); return true; }
+    /// <summary>守軍的底子：兵營加體力和傷害；精練一級就是高一階的兵，槍也換好的。</summary>
+    void Toughen(Npc n, Site s)
+    {
+        float up = 1 + s.def[Barrack] * .12f; n.maxHp *= up; n.dmgMul *= up; n.hp = n.maxHp; for (int i = 0; i < s.def[Drill]; i++) RankStats(n, (int)LocalTroops(s)); DrillArm(n, s);
+    }
+    static void DrillArm(Npc n, Site s) { int lv = s.def[Drill]; if (lv > 0 && n.gun == null) n.Arm(Weapon.All[Trait.ArmOf((int)LocalTroops(s), n.Mounted ? 1 : 0, lv == 3 && Random.value < .6f ? 2 : lv, n.Mounted, lv > 1)]); }
+    /// <summary>不在場時這裡守得多穩：工事一級多 12%，守軍每練一級多 35%。</summary>
+    static float Grip(Site s) => Mine(s) ? 1 + (DefSum(s) - s.def[Drill]) * .12f + s.def[Drill] * .35f : 1;
     public bool Construct(Site s, int k)
     {
         if (!Mine(s) || s.def[k] >= WorkMax) return false; if (s.building >= 0) { HUD.Toast($"{s.name}正在蓋{WorkName[s.building]}，蓋好才能再動工"); return false; }
         int c = WorkCost[k, s.def[k]]; if (money < c) { HUD.Toast($"大洋不夠，要 {c}"); return false; }
-        money -= c; s.building = k; s.buildLeft = WorkTime[k, s.def[k]]; Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"{s.name}開始蓋{WorkName[k]}，{s.buildLeft} 個月後完工"); return true;
+        money -= c; s.building = k; s.buildLeft = WorkTime[k, s.def[k]]; Sfx.Play("coin", Player.I.transform.position); HUD.Toast(k == Drill ? $"{s.name}開始精練守軍，{s.buildLeft} 個月後練成" : $"{s.name}開始蓋{WorkName[k]}，{s.buildLeft} 個月後完工"); return true;
     }
 
     /// <summary>每個月初：工程進度，兵營自己招兵練兵。</summary>
@@ -58,7 +70,7 @@ public partial class Game
         foreach (var s in World.Sites)
         {
             if (!Mine(s)) { s.building = -1; continue; }
-            if (s.building >= 0 && --s.buildLeft <= 0) { s.def[s.building]++; HUD.Toast($"{s.name}的{WorkName[s.building]}完工了（{s.def[s.building]} 級）"); s.building = -1; }
+            if (s.building >= 0 && --s.buildLeft <= 0) { s.def[s.building]++; if (s.building == Drill && s.live) foreach (var n in s.garrison) if (n && !n.dead) { RankStats(n, (int)LocalTroops(s)); DrillArm(n, s); } HUD.Toast(s.building == Drill ? $"{s.name}的守軍練成{RankName[s.def[Drill]]}了" : $"{s.name}的{WorkName[s.building]}完工了（{s.def[s.building]} 級）"); s.building = -1; }
             int lv = s.def[Barrack]; if (lv == 0) continue; int have = s.live ? s.garrison.Count(n => n && !n.dead) : s.troops, add = Mathf.Min(1 + lv * 2, TroopCap(s) - have);
             if (add <= 0) continue; if (s.live) for (int i = 0; i < add; i++) Soldier(s.owner, Near(s, 14), s); else s.troops += add;
         }
@@ -68,9 +80,9 @@ public partial class Game
     static void Wreck(Site s) { for (int k = 0; k < WorkKinds; k++) s.def[k] = Mathf.Max(0, s.def[k] - 1); s.building = -1; }
 
     static int[] WorksState() => World.Sites.SelectMany(s => s.def.Concat(new[] { s.building, s.buildLeft })).ToArray();
-    static void LoadWorks(int[] d)
+    static void LoadWorks(int[] d, int sites)
     {
-        int n = WorkKinds + 2; for (int i = 0; i < World.Sites.Count; i++) { var s = World.Sites[i]; bool ok = d != null && d.Length >= (i + 1) * n; for (int k = 0; k < WorkKinds; k++) s.def[k] = ok ? Mathf.Clamp(d[i * n + k], 0, WorkMax) : 0; s.building = ok ? d[i * n + WorkKinds] : -1; s.buildLeft = ok ? d[i * n + WorkKinds + 1] : 0; }
+        int n = d == null || sites == 0 ? 0 : d.Length / sites, m = n - 2; for (int i = 0; i < World.Sites.Count; i++) { var s = World.Sites[i]; bool ok = n > 2 && d.Length >= (i + 1) * n; for (int k = 0; k < WorkKinds; k++) s.def[k] = ok && k < m ? Mathf.Clamp(d[i * n + k], 0, WorkMax) : 0; s.building = ok ? d[i * n + m] : -1; s.buildLeft = ok ? d[i * n + m + 1] : 0; }
     }
 
     // ============================================================ 現場：地刺、地雷、砲位

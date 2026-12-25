@@ -292,6 +292,7 @@ public partial class Npc : Actor
         aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
         shot -= dt;
         bool hold = dug.HasValue || follower && (Ord == Game.Hold || Ord == Game.GoTo);
+        if (w.ranged && follower && Ord == Game.Charge && d > 9 && Game.I.Way(this) is Vector3 way) { aiming = false; wantKneel = false; if (reload > 0 && (reload -= dt) <= 0) ammo = w.mag; Go(way, Mounted ? 9 : 5.2f); return; }      // 城門開了又下令衝鋒：先衝進城再打
         if (w.ranged)
         {
             bool run = TakeCover(dt, hold); if (reload > 0) { reload -= dt; aiming = false; if (reload <= 0) ammo = w.mag; if (!run) { Halt(); wantKneel = MayKneel; } return; } if (run) return;

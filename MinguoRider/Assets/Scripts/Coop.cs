@@ -11,8 +11,8 @@ using UnityEngine;
 /// <summary>多人連線（電腦版走區域網路，網頁版走房號）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
 public static class Coop
 {
-    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 2; const float See = 160, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
-    enum M : byte { Hello = 1, State, Hit, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full }
+    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 3; const float See = 160, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
+    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
     abstract class Link
@@ -123,14 +123,14 @@ public static class Coop
     }
     static void Enter(Link l)
     {
-        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
+        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); own = !g.title; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
         up.Send(Pack(M.Hello, w => { w.Write(Version); w.Write(MyName); Looks(w); }));
     }
     public static void Stop()
     {
         foreach (var l in links) { l.Close(); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null; if (Web.On) { room = joining = wantRoom = false; Room.Go("stop"); }
     }
-    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; if (Web.On) Room.Go("stop"); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
+    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; if (Web.On) Room.Go("stop"); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); foreach (var k in loot.Values) if (k) UnityEngine.Object.Destroy(k.gameObject); loot.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
     public static void Quit() { bool want = wantRoom; Stop(); wantRoom = want; up?.Close(); up = null; }
 
     // ============================================================ 封包
@@ -163,18 +163,41 @@ public static class Coop
         }
         foreach (var l in links) if (l.ready && !l.body) { l.body = Friend(l.name, l.look, Player.I.transform.position + Vector3.right * 2); l.body.netBack = l; l.told.Clear(); l.Send(Pack(M.Welcome, w => { V(w, l.body.transform.position); w.Write(World.Hour); })); }      // 房主讀了別的進度
         foreach (var a in ids.Keys.Where(a => !a).ToArray()) ids.Remove(a); if ((beat -= dt) > 0 || links.Count == 0) return; beat = Beat; bool lazy = (slow -= Beat) < 0; if (lazy) slow = 2;
-        foreach (var l in links) if (l.ready && l.body) SendWorld(l, lazy);
+        bool floor = (lootT -= Beat) < 0; if (floor) lootT = .4f; foreach (var l in links) if (l.ready && l.body) { SendWorld(l, lazy); if (floor) SendLoot(l); }
     }
     static int Id(Actor a) { if (!ids.TryGetValue(a, out int k)) ids[a] = k = serial = serial % 65000 + 1; return k; }
     static void Say(string s) { HUD.Toast(s); foreach (var l in links) if (l.ready) l.Send(Pack(M.Say, w => w.Write(s))); }
 
     static void SendWorld(Link l, bool lazy)
     {
-        var at = l.body.transform.position; var near = Actor.All.Where(a => a && a != l.body && a.gameObject.activeInHierarchy && !(a is Npc q && (q.below || q.aboard)) && (a is Player || (a.transform.position - at).sqrMagnitude < See * See)).OrderBy(a => a is Player ? -1 : (a.transform.position - at).sqrMagnitude).Take(Most).ToList();
+        var at = l.body.transform.position; var near = Actor.All.Where(a => a && a != l.body && a.gameObject.activeInHierarchy && !(a is Npc q && (q.below || q.aboard)) && (a is Player || (a.transform.position - at).sqrMagnitude < See * See)).OrderBy(a => a is Player ? -1 : a is Npc w && (w.role != Role.None || w.legend || w.hero != null) ? 0 : (a.transform.position - at).sqrMagnitude).Take(Most).ToList();
         foreach (var a in near) { int id = Id(a); if (!l.told.Add(id)) continue; l.Send(Pack(M.Spec, w => Spec(w, id, a))); }
         l.Send(Pack(M.Snap, w => { w.Write(World.Hour); w.Write((byte)near.Count); foreach (var a in near) { w.Write((ushort)Id(a)); Pose(w, a); } }));
         if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); w.Write(Banner.Turned); var hs = Game.I.holes.Take(20).ToList(); w.Write((byte)hs.Count); foreach (var g in hs) { w.Write((byte)World.Sites.IndexOf(g.site)); w.Write((byte)g.site.segs.IndexOf(g)); } }));
     }
+    // ============================================================ 地上的東西：由房主保管，朋友要撿先問房主
+    static readonly Dictionary<int, Pickup> loot = new Dictionary<int, Pickup>(); static int lootId; static float lootT, missT; static readonly List<int> miss = new List<int>(); const float LootSee = 90; const int LootMost = 60; static bool own;
+    public static readonly List<int> Gained = new List<int>(), Given = new List<int>(); public static bool Own => own;
+    static void SendLoot(Link l)
+    {
+        var at = l.body.transform.position; var near = Pickup.All.Where(k => k && (k.transform.position - at).sqrMagnitude < LootSee * LootSee).OrderBy(k => (k.transform.position - at).sqrMagnitude).Take(LootMost).ToList();
+        l.Send(Pack(M.Loot, w => { w.Write((byte)near.Count); foreach (var k in near) { if (k.netId == 0) k.netId = lootId = lootId % 65000 + 1; w.Write((ushort)k.netId); w.Write((short)k.Id); V(w, k.transform.position); w.Write(k.spent); } }));
+    }
+    static void ReadLoot(BinaryReader r)
+    {
+        int n = r.ReadByte(); var have = new HashSet<int>();
+        for (int i = 0; i < n; i++)
+        {
+            int id = r.ReadUInt16(), item = r.ReadInt16(); var p = V(r); bool spent = r.ReadBoolean(); if (!Pickup.Real(item)) continue; have.Add(id);
+            if (loot.TryGetValue(id, out var k) && k && k.Id == item) continue; if (k) UnityEngine.Object.Destroy(k.gameObject); k = Pickup.Lay(item, p); k.net = true; k.netId = id; k.spent = spent; loot[id] = k;
+        }
+        foreach (int id in loot.Keys.Where(q => !have.Contains(q)).ToArray()) { if (loot[id]) UnityEngine.Object.Destroy(loot[id].gameObject); loot.Remove(id); }
+    }
+    public static void Ask(int id) => up?.Send(Pack(M.Take, w => w.Write((ushort)id)));
+    public static void Put(int item, Vector3 p) { Gone(item); up?.Send(Pack(M.Put, w => { w.Write((short)item); V(w, p); })); }
+    /// <summary>朋友身上少了一件：是在這裡撿的就抵銷，是自己帶來的就記下來。</summary>
+    public static void Gone(int item) { if (!Gained.Remove(item)) Given.Add(item); }
+
     static void Spec(BinaryWriter w, int id, Actor a)
     {
         w.Write((ushort)id); var n = a as Npc; bool own = n == null || n.netLook != null; w.Write(own); w.Write(n ? n.name : "CivMan"); w.Write((byte)a.fac); w.Write(n ? n.title ?? "" : MyName); w.Write(n ? n.Known ?? "" : ""); w.Write(n ? n.Coat ?? "" : "Horse"); w.Write(n && n.Look && n.Suit.Kind < 0);
@@ -201,6 +224,13 @@ public static class Coop
         }
         else if (!l.ready) l.dead = true;
         else if (m == M.State) Pose(r, l.body);
+        else if (m == M.Miss) { int n = r.ReadByte(); for (int i = 0; i < n; i++) l.told.Remove(r.ReadUInt16()); }
+        else if (m == M.Take)
+        {
+            int id = r.ReadUInt16(); var k = Pickup.All.FirstOrDefault(x => x && x.netId == id); if (!k || !l.body || l.body.dead || (k.transform.position - l.body.transform.position).sqrMagnitude > 9 * 9) return;
+            int item = k.Id; bool spent = k.spent; Pickup.All.Remove(k); UnityEngine.Object.Destroy(k.gameObject); l.Send(Pack(M.Got, w => { w.Write((short)item); w.Write(spent); })); lootT = 0;
+        }
+        else if (m == M.Put) { int item = r.ReadInt16(); var p = V(r); if (!l.body || !Pickup.Real(item)) return; var at = l.body.transform.position; if ((p - at).sqrMagnitude > 10 * 10) p = at; Pickup.DropItem(item, p); lootT = 0; }
         else if (m == M.Hit)
         {
             int id = r.ReadUInt16(); float d = F(r, 0, 900); var pt = V(r); var dir = V(r); var a = ids.FirstOrDefault(x => x.Value == id).Key; if (!a || a == l.body || a.fac == Fac.Player || (a.transform.position - l.body.transform.position).sqrMagnitude > 260 * 260) return; a.Damage(d, l.body, pt, dir);
@@ -214,11 +244,13 @@ public static class Coop
         Read(l, FromHost); if (up == null) return; if (l.dead) { Leave(Web.On ? "和房主斷線了，選單的「一起玩」可以再加入" : "和房主斷線了"); return; }
         var p = Player.I; if (DownFor > 0 && (DownFor -= dt) <= 0) { var h = puppets.Values.FirstOrDefault(n => n && n.netHost); p.Respawn(h ? h.transform.position + Vector3.right * 2 : p.transform.position); }
         foreach (var k in seen.Where(x => Time.realtimeSinceStartup - x.Value > 1.2f).Select(x => x.Key).ToArray()) { seen.Remove(k); if (puppets.TryGetValue(k, out var n) && n) UnityEngine.Object.Destroy(n.gameObject); puppets.Remove(k); }
-        if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p)));
+        Game.I.LootTick(); if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p)));
     }
     static void FromHost(M m, BinaryReader r)
     {
         if (m == M.Welcome) { var p = V(r); World.Hour = F(r, 0, 24); Player.I.Teleport(p); }
+        else if (m == M.Loot) ReadLoot(r);
+        else if (m == M.Got) { int item = r.ReadInt16(); bool spent = r.ReadBoolean(); if (!Pickup.Real(item)) return; Gained.Add(item); var p = Player.I; if (!(Item.IsGear(item) ? p.PickUpGear(item - Item.GearBase) : p.PickUp(Item.W(item), !spent))) Pickup.DropItem(item, p.transform.position + p.transform.right); }
         else if (m == M.Full) Leave("房間滿了");
         else if (m == M.Say) HUD.Toast(S(r, 40));
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
@@ -230,7 +262,8 @@ public static class Coop
         }
         else if (m == M.Snap)
         {
-            World.Hour = F(r, 0, 24); int n = r.ReadByte(); for (int i = 0; i < n; i++) { int id = r.ReadUInt16(); puppets.TryGetValue(id, out var a); if (a) seen[id] = Time.realtimeSinceStartup; Pose(r, a); }
+            World.Hour = F(r, 0, 24); int n = r.ReadByte(); miss.Clear(); for (int i = 0; i < n; i++) { int id = r.ReadUInt16(); puppets.TryGetValue(id, out var a); if (a) seen[id] = Time.realtimeSinceStartup; else miss.Add(id); Pose(r, a); }
+            if (miss.Count > 0 && Time.realtimeSinceStartup > missT) { missT = Time.realtimeSinceStartup + .5f; up.Send(Pack(M.Miss, w => { w.Write((byte)miss.Count); foreach (int id in miss) w.Write((ushort)id); })); }      // 走遠或網路卡住時替身會收掉，再碰面要請房主重新介紹
         }
     }
     static bool Real(string m) => m.Length > 0 && m.All(char.IsLetterOrDigit) && (Kit.Has(m) || Resources.Load<GameObject>("Models/" + m));
@@ -280,5 +313,6 @@ public partial class Game
     {
         title = false; battle = null; Mend(); ClearField(); foreach (var u in party) if (u) Destroy(u.gameObject); party.Clear(); rear.Clear(); foreach (var s in World.Sites) if (s.live) Unload(s); foreach (var a in Actor.All.ToArray()) if (a is Npc n) Destroy(n.gameObject); foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
     }
-    public void LeaveFriend() { if (AutoTest.Running) return; if (System.IO.File.Exists(SlotPath(slot))) Load(slot); else Title(); }
+    public void LeaveFriend() { if (AutoTest.Running) return; if (!System.IO.File.Exists(SlotPath(slot))) { Title(); return; } var got = new List<int>(Coop.Gained); var gave = Coop.Own ? new List<int>(Coop.Given) : new List<int>(); Coop.Gained.Clear(); Coop.Given.Clear(); Load(slot);
+        int n = Player.I.Settle(got, gave); if (n + gave.Count > 0) Save(); if (n > 0) HUD.Toast($"帶回 {n} 件撿到的東西"); }
 }

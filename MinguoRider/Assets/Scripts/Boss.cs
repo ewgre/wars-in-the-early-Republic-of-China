@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using UnityEngine;
 
 /// <summary>最強的傳奇人物：拿榴彈槍，要帶一百多人才打得死。以及自動拾取與日曆快慢。</summary>
@@ -18,7 +18,7 @@ public partial class Game
         points -= LootCost; autoLoot = autoOn = true; Sfx.Play("coin", Player.I.transform.position); HUD.Toast("學會自動拾取！走過去就會撿，按 N 開關"); return true;
     }
     public void ToggleLoot() { if (!autoLoot) { HUD.Toast($"還沒學會自動拾取：統帥 {LootNeed} 級後，按 I 到技能裡學"); return; } autoOn = !autoOn; HUD.Toast(autoOn ? "自動拾取：開" : "自動拾取：關"); }
-    void LootTick()
+    public void LootTick()
     {
         if (!autoLoot || !autoOn || Time.time < lootT || HUD.Modal || Player.I.dead || Player.I.Driving) return; lootT = Time.time + .3f; var p = Player.I; Pickup best = null; float d = 6;
         foreach (var k in Pickup.All) { if (!k || k.spent) continue; float q = Vector3.Distance(k.transform.position, p.transform.position); if (q < d) { d = q; best = k; } }      // 自己丟掉的不會再撿回來
