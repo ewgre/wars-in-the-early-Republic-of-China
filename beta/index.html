@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>民國亂世 測試版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#17120e;color:#efe4cd;font:18px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:56px 20px}
+main{max-width:620px;margin:auto}h1{font-family:"Noto Serif TC","PMingLiU",serif;font-size:clamp(38px,9vw,64px);line-height:1.15;margin:0}.d{color:#b9a988;margin:6px 0 28px}
+button{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:4px;padding:15px 30px;background:#b8321f;color:#fff;cursor:pointer}button:disabled{opacity:.6;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bar{height:8px;border-radius:4px;background:#3a2f25;overflow:hidden;margin:20px 0 0}#bar i{display:block;height:100%;width:0;background:#b8321f}#msg{min-height:1.7em;margin:10px 0 0}h2{font-size:22px;margin:36px 0 8px}ol{margin:0;padding-left:1.4em}li{margin:6px 0}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>民國亂世</h1><p class="d">Windows 測試版　2026-12-25</p>
+<button id="go">下載（483 MB）</button><div id="bar" hidden><i></i></div><p id="msg" role="status"></p>
+<h2>怎麼開始玩</h2><ol><li>對下載好的 zip 按右鍵 →「解壓縮全部」。</li><li>打開解壓縮後的資料夾，點兩下 MinguoRider.exe。</li><li>出現藍色的「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。</li></ol>
+<h2>電腦需求</h2><p>Windows 10 或 11，64 位元，建議有獨立顯示卡，硬碟留 2 GB。</p>
+<p class="d">這一頁只給受邀的人測試，請不要把連結轉傳出去。</p>
+</main><script>
+const FILES=[{"url": "202612251512_00.bin", "size": 50331676}, {"url": "202612251512_01.bin", "size": 50331676}, {"url": "202612251512_02.bin", "size": 50331676}, {"url": "202612251512_03.bin", "size": 50331676}, {"url": "202612251512_04.bin", "size": 50331676}, {"url": "202612251512_05.bin", "size": 50331676}, {"url": "202612251512_06.bin", "size": 50331676}, {"url": "202612251512_07.bin", "size": 50331676}, {"url": "202612251512_08.bin", "size": 50331676}, {"url": "202612251512_09.bin", "size": 50331676}, {"url": "202612251512_10.bin", "size": 3599133}],TOTAL=506915893,$=q=>document.querySelector(q),say=t=>$('#msg').textContent=t;
+const key=location.hash.slice(1),raw=()=>Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+if(/Android|iPhone|iPad/i.test(navigator.userAgent)){$('#go').disabled=true;say('這是 Windows 版，請用電腦打開這個連結。')}
+else if(key.length<20){$('#go').disabled=true;say('連結不完整，請跟傳給你的人再要一次。')}
+$('#go').onclick=async()=>{
+  $('#go').disabled=true;$('#bar').hidden=false;let got=0;const out=[],show=()=>{$('#bar i').style.width=got/TOTAL*100+'%';say(`下載中 ${Math.floor(got/TOTAL*100)}%，請不要關掉這個分頁`)};
+  let k;try{k=await crypto.subtle.importKey('raw',raw(),'AES-GCM',false,['decrypt'])}catch(e){say('連結不完整，請跟傳給你的人再要一次。');return}
+  try{for(const f of FILES)for(let n=0;;n++){let mine=0,b;
+    try{const r=await fetch(f.url);if(!r.ok)throw Error(r.status);const rd=r.body.getReader();b=new Uint8Array(f.size);for(;;){const{done,value}=await rd.read();if(done)break;b.set(value,mine);mine+=value.length;got+=value.length;show()}if(mine!==f.size)throw Error('size')}
+    catch(e){got-=mine;if(n>=3)throw e;await new Promise(s=>setTimeout(s,1000*(n+1)));continue}
+    try{out.push(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12))]))}catch(e){e.key=true;throw e}break}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(out,{type:'application/zip'}));a.download='MinguoRider-Test-2026-12-25.zip';document.body.append(a);a.click();a.remove();say('完成！檔案在「下載」資料夾。')
+  }catch(e){console.error(e);say(e.key?'連結不正確，請跟傳給你的人再要一次。':'下載中斷了，請再按一次。');$('#bar i').style.width=0}
+  $('#go').disabled=false;
+};
+</script></body></html>
