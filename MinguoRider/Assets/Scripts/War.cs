@@ -35,7 +35,7 @@ public partial class Game
         for (var a = Fac.Zhi; a <= Fac.Red; a++)
         {
             SetWar(a, Fac.Japan, true); SetWar(a, Fac.Bandit, true);
-            for (var b = a + 1; b <= Fac.Red; b++) SetWar(a, b, Vector2.Distance(Seat(a).c, Seat(b).c) < 775 && Random.value < .5f);
+            for (var b = a + 1; b <= Fac.Red; b++) { bool v = Vector2.Distance(Seat(a).c, Seat(b).c) < 775 && Random.value < .5f; if (Patron(a) == a && Patron(b) == b) SetWar(a, b, v); }
         }
         SetWar(Fac.Nra, Fac.Red, true); SetWar(Fac.Zhi, Fac.Wan, true); JapanFriends();
         SetWar(Fac.Bandit, Fac.Japan, true); SetWar(Fac.Bandit, Fac.Civil, true); SetWar(Fac.Japan, Fac.Civil, true);
@@ -100,7 +100,7 @@ public partial class Game
             if (s.owner != Fac.Bandit) Cop(s, Near(s, 9), Weapon.Pistol);
             yield break;
         }
-        EnsureOfficer(s); FillGuard(s);
+        EnsureOfficer(s); FillGuard(s); if (s.owner == Fac.Bandit) PlaceChief(s);
         for (int i = 0; i < s.troops + (s.Size == 2 ? 8 : 0); i++) { if (!s.live) yield break; Soldier(s.owner, Near(s, 16), s); if (Step()) yield return null; } if (s.Pill) Bunker.Garrison(s);
         float B = s.half; int cops = s.owner == Fac.Bandit ? 0 : s.kind == SiteKind.Town ? 4 + s.Size * 2 : 2;
         for (int i = 0; i < cops; i++) { if (!s.live) yield break; Cop(s, s.kind == SiteKind.Town ? (i % 2 == 0 ? Loc(s, Random.Range(15 - B, B - 15), 5) : Loc(s, 5, Random.Range(30 - B, B - 15))) : Near(s, 12), Weapon.Pistol); if (Step()) yield return null; }
@@ -222,7 +222,7 @@ public partial class Game
         for (int i = 0; i < 2; i++)
         {
             var a = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1); var b = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1);
-            if (a == b || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Chronicle.Fixed(a, b, day) || Random.value < .4f) continue;
+            if (a == b || Allied(a, b) || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Chronicle.Fixed(a, b, day) || Random.value < .4f) continue;
             bool w = !war[(int)a, (int)b]; SetWar(a, b, w); HUD.Toast($"號外：{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(w ? "開戰" : "議和")}");
         }
     }

@@ -2297,3 +2297,121 @@
 豆腐腦，熱的！	Hot tofu pudding!
 算命測字，不準不收錢！	Fortunes told! No truth, no fee!
 修鍋補碗！	Pots mended, bowls repaired!
+匪首「老洋人」張慶	Bandit chief Zhang Qing, "Old Foreigner"
+魯山寨	Lushan Stockade
+匪首孫美瑤	Bandit chief Sun Meiyao
+抱犢崮	Baodugu
+匪首「党拐子」党玉琨	Bandit chief Dang Yukun, "Crutch Dang"
+鳳翔寨	Fengxiang Stockade
+{0}死了	{0} is dead
+你除掉了{0}！{1}送來賞金 500 大洋	You brought down {0}! {1} sends a $500 bounty
+任務：臨城劫車案	Quest: The Lincheng train robbery
+臨城劫車案	The Lincheng train robbery
+津浦鐵路上的「藍鋼皮」特快車要從臨城附近過，車上坐著不少洋人和有錢人。\n\n抱犢崮的孫美瑤缺糧缺餉，放話要劫這班車；官府急著找人保住旅客。你站哪一邊？	The "Blue Steel" express will pass near Lincheng on the Tianjin-Pukou line, carrying foreigners and wealthy passengers.\n\nSun Meiyao of Baodugu is short of food and pay, and swears he will rob it. The authorities want someone to protect the passengers. Whose side are you on?
+跟孫美瑤去劫車　450 大洋，官府會記恨	Rob the train with Sun Meiyao  $450, the authorities will hold a grudge
+替官府救人質　380 大洋	Save the hostages for the authorities  $380
+先不管這事	Stay out of it for now
+到臨城的鐵路旁和孫美瑤會合	Meet Sun Meiyao beside the railway at Lincheng
+趕到臨城，藍鋼皮特快被劫了	Hurry to Lincheng: the Blue Steel express has been robbed
+打退劫匪，救出車上的旅客	Drive off the robbers and free the passengers
+藍鋼皮特快停在鐵軌上，匪徒正把旅客趕下車！	The Blue Steel express is stopped on the track and bandits are forcing the passengers off!
+火車來了，等它停下	Here comes the train. Wait for it to stop
+孫美瑤：「鐵軌拆了一截，它跑不掉！」	Sun Meiyao: "We pulled up a length of rail. It's going nowhere!"
+護路兵跳下車了，打退他們！	Railway guards are jumping off. Drive them back!
+打退護路兵：還剩 {0} 人	Drive back the railway guards: {0} left
+走到旅客身邊，把人帶走	Walk up to the passengers and take them away
+劫車成了	The robbery succeeded
+旅客被押上抱犢崮，報紙登了滿滿一版，洋人的公使天天上門抗議。\n\n孫美瑤分給你 450 大洋。從今以後，道上的弟兄見到你不再動手，官府卻記住了你的臉。	The passengers were marched up Baodugu. The story filled the papers and foreign envoys protested daily.\n\nSun Meiyao gives you $450. From now on bandits will not attack you on sight, but the authorities remember your face.
+收下	Take it
+旅客都沒了	All the passengers are lost
+打退劫匪：還剩 {0} 人	Drive off the robbers: {0} left
+走到旅客身邊，替他們鬆綁	Walk up to the passengers and untie them
+把 {0} 名旅客帶回{1}	Bring {0} passengers back to {1}
+旅客得救了，帶他們回去	The passengers are free. Take them back
+旅客平安	Passengers safe
+你帶回了 {0} 名旅客。洋人的報紙登了你的名字，各省督軍都發電報道賀。\n\n官府付你 {1} 大洋。	You brought back {0} passengers. Foreign papers printed your name and governors across the country sent telegrams.\n\nThe authorities pay you ${1}.
+洋人旅客	Foreign passenger
+旅客	Passenger
+{0}攻打{1}	{0} attacks {1}
+劉湘	Liu Xiang
+{0} {1} 處	{0} {1} sites
+川軍內鬥：{0}的{1}	Sichuan infighting: {0} at {1}
+號外：{0}，約一分鐘後開打（按 M 看位置）	Extra: {0}. Fighting starts in about a minute (press M for the location)
+{0}，開打了！	{0}: the fighting has begun!
+川軍內鬥	Sichuan infighting
+{0}的人馬（{1} 人）正要搶{2}的{3}（{4} 人）。\n都是川軍，為了防區打了又和、和了又打。\n\n幫一方打贏可得 180 大洋，每擊倒一人另有 8 大洋。幫哪一邊都不會得罪川軍。	{0}'s men ({1}) are about to seize {3} from {2} ({4}).\nThey are all Sichuan troops, forever fighting and making peace over their territories.\n\nHelp one side win for $180, plus $8 for each man you down. Neither side will hold it against you.
+幫{0}	Help {0}
+你站在{0}這一邊	You side with {0}
+{0}奪下{1}	{0} takes {1}
+{0}守住了{1}	{0} holds {1}
+川軍內鬥：{0}	Sichuan infighting: {0}
+{0}謝你 {1} 大洋{2}	{0} thanks you with ${1}{2}
+，另撥 {0} 名精兵跟你走	, and {0} picked men join you
+你幫的那一方輸了	The side you helped has lost
+{0}統一了四川	{0} has unified Sichuan
+前往川軍內鬥的地方	Go to the Sichuan infighting
+四川大邑人，四川陸軍速成學堂畢業。川軍各部各占防區、連年混戰，他和楊森、劉文輝時打時和。	From Dayi, Sichuan; graduated from the Sichuan army short-course school. Sichuan's armies each held their own territory and fought for years; he was by turns at war and at peace with Yang Sen and Liu Wenhui.
+山東掖縣人，少年闖關東，在海參崴當過工頭。投奔張作霖，靠奉系撐腰督辦山東，部下收了一整隊白俄兵。	From Ye County, Shandong; went to the northeast as a boy and worked as a foreman in Vladivostok. He joined Zhang Zuolin, ran Shandong with Fengtian backing, and kept a whole unit of White Russians.
+山東歷城人，日本陸軍士官學校畢業。直系出身，先據福建、浙江，民國十四年自任東南五省聯軍總司令。	From Licheng, Shandong; graduated from the Japanese army academy. A Zhili man, he first took Fujian and Zhejiang, then in 1925 named himself commander of the five southeastern provinces.
+\n尚未登場：{0}	\nNot yet on the scene: {0}
+\n防區：{0}	\nTerritories: {0}
+尚未登場	Not yet on the scene
+孫傳芳部	Sun Chuanfang's Army
+督軍孫傳芳	Governor Sun Chuanfang
+孫傳芳率軍入閩，督理福建軍務	Sun Chuanfang marches into Fujian and takes charge of its military affairs
+張宗昌在奉系支持下督辦山東軍務	Zhang Zongchang takes over Shandong with Fengtian backing
+國民政府在廣州成立，所屬各軍改稱國民革命軍	The Nationalist government is founded in Guangzhou; its armies become the National Revolutionary Army
+共產黨人起義，在江西山區建立自己的軍隊	The Communists rise up and build their own army in the mountains of Jiangxi
+孫傳芳自任五省聯軍總司令，不再聽直系號令	Sun Chuanfang names himself commander of the five provinces and no longer obeys the Zhili clique
+粵系與南京分道揚鑣	The Guangdong clique parts ways with Nanjing
+史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。\n開局照民國十一年的版圖：孫傳芳、張宗昌、國民革命軍、共軍要到那一年才登場。	Historical: food and ammo cost money, unpaid troops mutiny, loan interest doubles, and enemies field more machine guns and artillery.\nThe map starts as it was in 1922: Sun Chuanfang, Zhang Zongchang, the National Revolutionary Army and the Red Army appear only when their year comes.
+更多差事	Ещё работа
+管理領地	Управление землями
+招募鄉勇	Нанять ополченца
+領用一輛戰車	Получить танк
+找青石村村長談話	Поговорите со старостой деревни Цинши
+睡覺 8 小時	Спать 8 часов
+招募散兵	Нанять бродячего солдата
+回府睡覺 8 小時	Спать дома 8 часов
+任務：{0}	Задание: {0}
+作戰方式：自己找敵人打	Тактика: сам ищет врага
+作戰方式：聽你號令	Тактика: слушает приказы
+技能{0}	Навыки{0}
+往事　名聲 {0}	Прошлое  Репутация {0}
+宣戰並進攻	Объявить войну и напасть
+留下或領回守軍	Оставить бойцов в гарнизоне или забрать
+購買{0}的物品庫　{1} 大洋	Купить склад ({0})  ${1}
+（會離開現在的部隊）	 (это значит покинуть свою армию)
+「有幾件事正缺人手，你看看哪件合意。」	«Рук не хватает. Посмотрите, что вам по душе».
+{0}\n還沒有什麼值得一提的往事。	{0}\nПока рассказывать нечего.
+遊戲跑得慢時，可以把人數和畫質調低。	Если игра тормозит, уменьшите число бойцов и качество.
+總音量　{0}%　　槍聲與爆炸　{1}%	Громкость  {0}%    Стрельба и взрывы  {1}%
+這一仗打到最後，你想變成什麼樣的人？\n看完結局還能接著玩。\n\n名聲　{0}	Кем вы хотите стать, когда всё закончится?\nПосле финала можно играть дальше.\n\nРепутация  {0}
+空的馬欄 {0} 間　　大洋 {1}\n體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。	Свободных стойл {0}    Серебро {1}\nСложение — стойкость, скорость — темп, выносливость — длина галопа. Красивые дороже и поднимают верность ваших земель.
+這是傳奇武器。要賣就拖過去，或按「給他」	Это легендарное оружие. Чтобы продать, перетащите его или нажмите «Отдать»
+把土產賣到外國，貨船約半天後帶回貨款。行情每天變動。\n日軍仍在時，貨船可能在海上被劫。\n	Продавайте товары за границу; деньги придут примерно через полдня. Цены меняются ежедневно.\nПока есть японская армия, корабль могут захватить в море.\n
+進攻據點	Напасть на пункт
+房號　<size=40>{0}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n請讓這個畫面開著，切到別的分頁遊戲會停下來。\n\n{1}	Room  <size=40>{0}</size>\n\nSend the room code or link to your friends. Up to three can join.\nKeep this page open. The game pauses if you switch tabs.\n\n{1}
+分享連結	Share link
+來我的民國亂世一起打天下！	Join me in Warlords of the Republic!
+複製連結	Copy link
+複製這條連結給朋友	Copy this link for your friends
+連結複製好了，傳給朋友就能加入	Link copied. Send it to a friend to let them join
+複製房號	Copy room code
+把房號告訴朋友	Give this room code to your friends
+房號複製好了	Room code copied
+正在開房間……	Opening a room...
+正在找朋友的房間……	Looking for your friend's room...
+{0}和朋友在同一個世界打天下，最多四人。	{0}Fight side by side with friends in one world. Up to four players.
+和朋友在同一個世界打天下，最多四人。	Fight side by side with friends in one world. Up to four players.
+開房間，邀朋友進來	Open a room and invite friends
+輸入房號加入	Join with a room code
+朋友的房號（六個字）	Your friend's room code (6 characters)
+找不到這個房間。房號可能打錯，或朋友已經關掉了。	Room not found. The code may be wrong, or your friend has closed it.
+找到房間，但兩邊的網路連不起來。換成手機熱點或另一個 Wi-Fi 再試。	Room found, but your networks could not connect. Try a phone hotspot or another Wi-Fi.
+這個瀏覽器不支援一起玩，請換成 Chrome、Edge 或 Safari。	This browser does not support playing together. Use Chrome, Edge or Safari.
+連不上配對伺服器，請檢查網路再試一次。	Could not reach the matchmaking server. Check your connection and try again.
+兩邊的遊戲版本不同，重新整理網頁再試	Your game versions differ. Refresh the page and try again
+房主那邊停住了，等他回到遊戲畫面	The host has stopped. Waiting for them to return to the game
+回到遊戲	Вернуться в игру
+贊助 AI token 費	Помочь с оплатой токенов ИИ

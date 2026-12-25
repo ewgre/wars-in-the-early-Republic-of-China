@@ -83,7 +83,7 @@ public static class Sfx
     {
         Action back = () => { if (Game.I.title) Game.I.Title(); else Game.I.PauseMenu(); };
         void To(float a, float g, bool shot = false) { Set(Mathf.Round(a * 10) / 10, Mathf.Round(g * 10) / 10); Play(shot ? "rifle" : "coin", Player.I.transform.position, 1, true); Menu(); }
-        HUD.Menu("聲音", $"總音量　{all * 100:0}%　　槍聲與爆炸　{guns * 100:0}%\n遠處的槍聲會自動變小、變悶；你自己開的槍永遠聽得清楚。", ("聲音大一點", () => To(all + .1f, guns)), ("聲音小一點", () => To(all - .1f, guns)), (all > 0 ? "關閉聲音" : "打開聲音", () => { if (all > 0) { was = all; To(0, guns); } else To(was, guns); }), ("槍聲大一點", () => To(all, guns + .1f, true)), ("槍聲小一點", () => To(all, guns - .1f, true)), ("返回", back)); HUD.back = back;
+        HUD.Menu("聲音", $"總音量　{all * 100:0}%　　槍聲與爆炸　{guns * 100:0}%", ("聲音大一點", () => To(all + .1f, guns)), ("聲音小一點", () => To(all - .1f, guns)), (all > 0 ? "關閉聲音" : "打開聲音", () => { if (all > 0) { was = all; To(0, guns); } else To(was, guns); }), ("槍聲大一點", () => To(all, guns + .1f, true)), ("槍聲小一點", () => To(all, guns - .1f, true)), ("返回", back)); HUD.back = back;
     }
 
     // ------------------------------------------------------------ 播放

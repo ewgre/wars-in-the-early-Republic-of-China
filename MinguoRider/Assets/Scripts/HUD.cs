@@ -188,7 +188,7 @@ public partial class HUD : MonoBehaviour
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
-        string goal = g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0) { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None ? Gold : Paper, ga)); }
+        string goal = Coop.Guest ? "" : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None ? Gold : Paper, ga)); }
         foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
         { Label(W / 2 - 250, 60, 500, 34, $"{Factions.Name[(int)x.capturer]}正在佔領{x.name}", center, Paper); Bar(W / 2 - 180, 98, 360, 14, x.progress, Factions.Color[(int)x.capturer]); }
         var bt = g.battle;
@@ -197,7 +197,7 @@ public partial class HUD : MonoBehaviour
             float m = 46, na = bt.muster > 0 ? 1 : Fresh("battle", bt.name, 8); if (na > 0) Label(W / 2 - 300, 12, 600, 34, bt.muster > 0 ? $"{bt.name}　{bt.muster:0}" : bt.name, center, Fade(Gold, na));
             foreach (int q in new[] { 0, 1 }) { float x = q == 0 ? W / 2 - 310 : W / 2 + 20; var f = q == 0 ? bt.a : bt.b; int left = q == 0 ? bt.Na : bt.Nb; Bar(x, 54, 290, 14, left / m, Factions.Color[(int)f]); if (bt.side == q) Box(x - 2, 72, 294, 3, Gold); Label(x, 74, 290, 28, $"{Factions.Name[(int)f]} {left}", small, bt.side == q ? Gold : Paper); if (bt.live && bt.muster <= 0) Label(x, 74, 290, 28, "士氣" + Game.NerveWord(g.sideNerve[q]), Right(small), Game.NerveColor(g.sideNerve[q])); small.alignment = TextAnchor.UpperLeft; }
         }
-        if (g.Shut && Vector3.Distance(g.battle.pos, p.transform.position) < 320) { float k = g.gates.Min(x => x.hp) / SiegeGate.Full; Box(W / 2 - 180, 98, 360, 40, new Color(0, 0, 0, .5f)); Label(W / 2 - 170, 100, 90, 34, "城門", small, Gold); Bar(W / 2 - 90, 112, 255, 12, k, new Color(.7f, .45f, .2f)); }
+        if (g.Shut && g.battle != null && g.gates.Any(x => x) && Vector3.Distance(g.battle.pos, p.transform.position) < 320) { float k = g.gates.Where(x => x).Min(x => x.hp) / SiegeGate.Full; Box(W / 2 - 180, 98, 360, 40, new Color(0, 0, 0, .5f)); Label(W / 2 - 170, 100, 90, 34, "城門", small, Gold); Bar(W / 2 - 90, 112, 255, 12, k, new Color(.7f, .45f, .2f)); }
         // 準心
         if (!p.dead && !p.Driving)
         {
@@ -263,7 +263,7 @@ public partial class HUD : MonoBehaviour
         }
         foreach (var a in g.armies) if (a.n > 0 && !a.live) { if (a.Fighting) Char(a.pos, "戰", new Color(1, .7f, .3f)); else Dot(a.pos, Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white, 9); }
         { Vector3? hot = null; float hd = 700; foreach (var a in g.armies) if (a.Fighting) { float q = Vector3.Distance(a.pos, c); if (q < hd) { hd = q; hot = a.pos; } } if (hot.HasValue) Char(hot.Value, "戰", new Color(1, .7f, .3f), true); }      // 最近的一場交戰貼在邊上指方向
-        if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true);
+        if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
         var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
         Char(c + Vector3.forward * 9999, "北", Color.white, true);
         Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw);
@@ -303,7 +303,7 @@ public partial class HUD : MonoBehaviour
             var tags = new List<Vector2>();
             foreach (var a in g.armies) if (a.n > 0) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, Lang.Zh || zoom >= 1.5f ? $"{a.lord} {a.n}" : $"{a.n}", center, k); if (a.Fighting && !tags.Any(v => (v - (Vector2)q).magnitude < 60)) { tags.Add(q); Box(q.x - 28, q.y + 8, 56, 24, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 28, q.y + 7, 56, 24, "交戰", center, Color.white); } }
             center.fontSize = 20;
-            if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, $"{g.battle.name} {g.battle.Na}:{g.battle.Nb}", center, Color.white); }
+            if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, $"{g.battle.name} {g.battle.Na}:{g.battle.Nb}", center, Color.white); } if (g.feud != null) { var q = P(g.feud.pos); Box(q.x - 120, q.y - 62, 240, 30, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 120, q.y - 62, 240, 30, $"{g.feud.Title} {g.feud.A}:{g.feud.B}", center, Color.white); }
             if (g.quest != Game.Quest.None) { var q = P(g.questPos); Box(q.x - 8, q.y - 8, 16, 16, Ink); Box(q.x - 6, q.y - 6, 12, 12, new Color(1, .85f, .1f)); }
             if (g.waypoint.HasValue) { var q = P(g.waypoint.Value); Box(q.x - 9, q.y - 9, 18, 18, Color.white); Box(q.x - 6, q.y - 6, 12, 12, g.RouteColor); }
             center.fontSize = 22; GUI.EndGroup();
@@ -314,7 +314,7 @@ public partial class HUD : MonoBehaviour
         float bx = x0 + T + 20, by = H - 514, bw = Mathf.Min(400, W - bx - 20);
         void Go(string s, Action a) { if (GUI.Button(new Rect(bx, by, bw, 46), s, btn)) a(); by += 54; }
         Go("進攻、宣戰、和解、投降", () => g.DiplomacyMenu(1)); Go("前往最近的雜貨鋪", () => g.SetWaypoint(g.NearestShop())); Go("前往最近的酒館", () => g.SetWaypoint(g.NearestTavern())); Go("前往最近的村莊", () => g.SetWaypoint(g.NearestSite(SiteKind.Village))); Go("前往最近的漁村（出海）", () => g.SetWaypoint(g.NearestPort()));
-        if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos));
+        if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos)); if (g.feud != null) Go("前往川軍內鬥的地方", () => g.SetWaypoint(g.feud.pos));
         if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null));
     }
 

@@ -8,37 +8,48 @@ using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
 
-/// <summary>多人連線（雛形，電腦版）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
+/// <summary>多人連線（電腦版走區域網路，網頁版走房號）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
 public static class Coop
 {
-    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 1; const float See = 160, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
+    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 2; const float See = 160, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
     enum M : byte { Hello = 1, State, Hit, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full }
 
-    /// <summary>一條連線：背景執行緒收，主執行緒處理。</summary>
-    class Link
+    /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
+    abstract class Link
     {
-        public TcpClient tcp; public NetworkStream net; public readonly ConcurrentQueue<byte[]> got = new ConcurrentQueue<byte[]>(); readonly BlockingCollection<byte[]> send = new BlockingCollection<byte[]>(400); public volatile bool dead;
+        public readonly ConcurrentQueue<byte[]> got = new ConcurrentQueue<byte[]>(); public volatile bool dead; public abstract void Send(byte[] b); public abstract void Close();
         public Npc body; public Persona look; public string name = "朋友"; public readonly HashSet<int> told = new HashSet<int>(); public bool ready; public float born = Time.realtimeSinceStartup;
-        public Link(TcpClient t)
+    }
+    /// <summary>網頁版：瀏覽器之間直接對傳。</summary>
+    class WebLink : Link
+    {
+        public readonly int id; public WebLink(int k) { id = k; } public override void Send(byte[] b) { if (!dead) Room.Send(id, b); } public override void Close() { dead = true; Room.Go("drop", id.ToString()); }
+    }
+    /// <summary>區域網路：背景執行緒收，主執行緒處理。</summary>
+    class LanLink : Link
+    {
+        public TcpClient tcp; public NetworkStream net; readonly BlockingCollection<byte[]> send = new BlockingCollection<byte[]>(400);
+        public LanLink(TcpClient t)
         {
             tcp = t; t.NoDelay = true; t.SendTimeout = 4000; net = t.GetStream();
             new Thread(() => { try { var h = new byte[4]; while (!dead) { Fill(h, 4); int n = BitConverter.ToInt32(h, 0); if (n < 1 || n > MaxPacket || got.Count > 600) break; var b = new byte[n]; Fill(b, n); got.Enqueue(b); } } catch (Exception) { } dead = true; }) { IsBackground = true }.Start();
             new Thread(() => { try { foreach (var b in send.GetConsumingEnumerable()) { net.Write(BitConverter.GetBytes(b.Length), 0, 4); net.Write(b, 0, b.Length); } } catch (Exception) { } dead = true; }) { IsBackground = true }.Start();
         }
         void Fill(byte[] b, int n) { int i = 0; while (i < n) { int k = net.Read(b, i, n - i); if (k <= 0) throw new IOException(); i += k; } }
-        public void Send(byte[] b) { if (!dead && !send.TryAdd(b)) dead = true; }      // 塞了四百個還送不出去，當作斷線
-        public void Close() { dead = true; try { send.CompleteAdding(); tcp.Close(); } catch (Exception) { } }
+        public override void Send(byte[] b) { if (!dead && !send.TryAdd(b)) dead = true; }      // 塞了四百個還送不出去，當作斷線
+        public override void Close() { dead = true; try { send.CompleteAdding(); tcp.Close(); } catch (Exception) { } }
     }
 
     static TcpListener door; static UdpClient beacon; static readonly List<Link> links = new List<Link>(); static Link up; static float beat, slow; static int serial = 1;
     static readonly Dictionary<Actor, int> ids = new Dictionary<Actor, int>(); static readonly Dictionary<int, Npc> puppets = new Dictionary<int, Npc>(); static readonly Dictionary<int, float> seen = new Dictionary<int, float>();
-    public static bool Host => door != null; public static bool Guest => up != null; public static bool On => Host || Guest; public static int Count => Host ? links.Count(l => l.ready) : puppets.Count; public static float DownFor;
+    static bool room, joining, wantRoom; static string state = ""; static float heard; static Action menuBack; public static bool Host => door != null || room; public static bool Guest => up != null; public static bool On => Host || Guest; public static int Count => Host ? links.Count(l => l.ready) : puppets.Count; public static float DownFor;
     public static IEnumerable<Vector3> Friends => links.Where(l => l.body).Select(l => l.body.transform.position);
-    static string MyName => Game.I.Named ? Game.I.heroName : "無名氏";
+    static string MyName { get { if (Game.I.Named) return Game.I.heroName; string s = Room.Name.Trim(); return s == "" ? "無名氏" : s.Length > 12 ? s.Substring(0, 12) : s; } }
 
     // ============================================================ 選單
     public static void Menu(Action back)
     {
+        if (Web.On) { RoomMenu(back); return; }
         var o = new List<(string, Action)>(); string text;
         if (Host) { text = $"你的位址　{string.Join("　", Mine())}\n同一個網路的朋友會自動找到你。\n\n{(Count == 0 ? "還沒有人加入" : "已加入　" + string.Join("、", links.Where(l => l.ready).Select(l => l.name)))}"; o.Add(("複製位址", () => { GUIUtility.systemCopyBuffer = Mine().FirstOrDefault() ?? ""; Menu(back); })); o.Add(("關閉房間", () => { Stop(); Menu(back); })); }
         else if (Guest) { text = "你在朋友的世界裡。"; o.Add(("離開房間", () => Leave("離開了房間"))); }
@@ -48,6 +59,44 @@ public static class Coop
             o.Add(("加入剪貼簿裡的位址", () => { if (IPAddress.TryParse((GUIUtility.systemCopyBuffer ?? "").Trim(), out var ip)) Join(ip.ToString()); else { HUD.Toast("剪貼簿裡不是位址"); Menu(back); } }));
         }
         o.Add(("返回", back)); HUD.Menu("一起玩", text, o.ToArray()); HUD.back = back;
+    }
+    const string Head = "一起玩";
+    /// <summary>網頁版：開房拿到六個字的房號和連結，朋友輸入房號或點連結就進來。</summary>
+    static void RoomMenu(Action back)
+    {
+        menuBack = back; var o = new List<(string, Action)>(); string text, s = state = Room.State; void Again() => RoomMenu(back);
+        if (room && s.StartsWith("open:"))
+        {
+            text = $"房號　<size=40>{s.Substring(5)}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n請讓這個畫面開著，切到別的分頁遊戲會停下來。\n\n" + (Count == 0 ? "還沒有人加入" : "已加入　" + string.Join("、", links.Where(l => l.ready).Select(l => l.name)));
+            if (Room.CanShare) o.Add(("分享連結", () => { Room.Go("share", Lang.T("來我的民國亂世一起打天下！")); Again(); })); o.Add(("複製連結", () => { Room.Go("link", Lang.T("複製這條連結給朋友")); HUD.Toast("連結複製好了，傳給朋友就能加入"); Again(); }));
+            o.Add(("複製房號", () => { Room.Go("code", Lang.T("把房號告訴朋友")); HUD.Toast("房號複製好了"); Again(); })); o.Add(("關閉房間", () => { Stop(); Again(); }));
+        }
+        else if (room) { text = "正在開房間……"; o.Add(("取消", () => { Stop(); Again(); })); }
+        else if (Guest) { text = "你在朋友的世界裡。"; o.Add(("離開房間", () => Leave("離開了房間"))); }
+        else if (joining) { text = "正在找朋友的房間……"; o.Add(("取消", () => { joining = false; Room.Go("stop"); Again(); })); }
+        else
+        {
+            text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。"; o.Add(("開房間，邀朋友進來", Invite)); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
+        }
+        o.Add(room && s.StartsWith("open:") ? ("回到遊戲", null) : ("返回", back)); HUD.Menu(Head, text, o.ToArray()); HUD.back = back;
+    }
+    static string Why(string s) => s == "err:none" ? "找不到這個房間。房號可能打錯，或朋友已經關掉了。" : s == "err:path" ? "找到房間，但兩邊的網路連不起來。換成手機熱點或另一個 Wi-Fi 再試。" : s == "err:old" ? "這個瀏覽器不支援一起玩，請換成 Chrome、Edge 或 Safari。" : "連不上配對伺服器，請檢查網路再試一次。";
+    /// <summary>在標題畫面開房：先進到自己的世界，再開門讓朋友進來。</summary>
+    static void Invite() { var g = Game.I; if (!g.title) { Open(); RoomMenu(menuBack); return; } wantRoom = true; if (!g.Resume()) g.NewMenu(); }
+    public static void JoinRoom(string code) { if (On || joining) return; joining = true; Room.Go("join", code); RoomMenu(menuBack ?? Game.I.Root); }
+    /// <summary>從朋友給的連結打開遊戲：直接加入。</summary>
+    public static bool Invited() { if (!Web.On || AutoTest.Running) return false; string c = Room.Invite; if (c == "") return false; menuBack = Game.I.Title; JoinRoom(c); return true; }
+
+    static void Pump()
+    {
+        if (wantRoom && !Game.I.title) { wantRoom = false; menuBack = Game.I.PauseMenu; Open(); RoomMenu(menuBack); }
+        while (Room.Next(out int kind, out int id, out var data))
+        {
+            if (kind == 1 && room) { var l = new WebLink(id); if (links.Count >= Guests) { l.Send(Pack(M.Full, w => { })); l.Close(); } else links.Add(l); }
+            else if (kind == 1 && joining) { joining = false; heard = Time.realtimeSinceStartup; Enter(new WebLink(id)); }
+            else { var l = room ? links.FirstOrDefault(x => x is WebLink w && w.id == id) : up is WebLink u && u.id == id ? u : null; if (l == null) continue; if (kind == 2) l.got.Enqueue(data); else if (kind == 3) l.dead = true; }
+        }
+        string s = Room.State; if (s == state) return; state = s; if (s.StartsWith("err:")) { joining = room = false; } if (HUD.LastTitle == Head || s.StartsWith("err:") && !Guest) RoomMenu(menuBack ?? Game.I.Root);
     }
     static IEnumerable<string> Mine() { try { return Dns.GetHostAddresses(Dns.GetHostName()).Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a)).Select(a => a.ToString()).ToArray(); } catch (Exception) { return new string[0]; } }
 
@@ -62,22 +111,27 @@ public static class Coop
     // ============================================================ 開房、加入、離開
     public static bool Open()
     {
-        if (On) return Host; try { door = new TcpListener(AutoTest.Running ? IPAddress.Loopback : IPAddress.Any, Port); door.Start(4); } catch (Exception) { door = null; return false; }
+        if (On) return Host; if (Web.On) { joining = false; room = true; Room.Go("host"); return true; }
+        try { door = new TcpListener(AutoTest.Running ? IPAddress.Loopback : IPAddress.Any, Port); door.Start(4); } catch (Exception) { door = null; return false; }
         if (AutoTest.Running) return true; string me = MyName; try { var b = beacon = new UdpClient(FindPort); new Thread(() => { try { while (true) { var from = new IPEndPoint(IPAddress.Any, 0); var d = b.Receive(ref from); if (System.Text.Encoding.UTF8.GetString(d) == "MINGUO?") { var r = System.Text.Encoding.UTF8.GetBytes("MINGUO!" + me); b.Send(r, r.Length, from); } } } catch (Exception) { } }) { IsBackground = true }.Start(); } catch (Exception) { }
         Application.runInBackground = true; return true;
     }
     public static void Join(string ip)
     {
         if (On) return; TcpClient t = null; try { t = new TcpClient(); if (!t.ConnectAsync(ip, Port).Wait(3000)) throw new IOException(); } catch (Exception) { t?.Close(); HUD.Toast("連不上這個房間"); return; }
-        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = new Link(t); Application.runInBackground = true; DownFor = 0; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
+        Enter(new LanLink(t));
+    }
+    static void Enter(Link l)
+    {
+        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
         up.Send(Pack(M.Hello, w => { w.Write(Version); w.Write(MyName); Looks(w); }));
     }
     public static void Stop()
     {
-        foreach (var l in links) { l.Close(); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null;
+        foreach (var l in links) { l.Close(); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null; if (Web.On) { room = joining = wantRoom = false; Room.Go("stop"); }
     }
-    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
-    public static void Quit() { Stop(); up?.Close(); up = null; }
+    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; if (Web.On) Room.Go("stop"); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
+    public static void Quit() { bool want = wantRoom; Stop(); wantRoom = want; up?.Close(); up = null; }
 
     // ============================================================ 封包
     static byte[] Pack(M m, Action<BinaryWriter> f) { using (var s = new MemoryStream()) using (var w = new BinaryWriter(s)) { w.Write((byte)m); f(w); w.Flush(); return s.ToArray(); } }
@@ -95,13 +149,13 @@ public static class Coop
     // ============================================================ 每一格
     public static void Tick(float dt)
     {
-        if (Host) HostTick(dt); else if (Guest) GuestTick(dt);
+        if (Web.On) Pump(); if (Host) HostTick(dt); else if (Guest) GuestTick(dt);
     }
     static void Read(Link l, Action<M, BinaryReader> f) { int n = 0; while (n++ < 200 && l.got.TryDequeue(out var b)) { try { using (var r = new BinaryReader(new MemoryStream(b))) f((M)r.ReadByte(), r); } catch (Exception e) when (e is IOException || e is FormatException || e is ArgumentException || e is IndexOutOfRangeException) { l.dead = true; return; } } }
 
     static void HostTick(float dt)
     {
-        while (door.Pending()) { var t = door.AcceptTcpClient(); var l = new Link(t); if (links.Count >= Guests) { l.Send(Pack(M.Full, w => { })); l.Close(); } else links.Add(l); }
+        while (door != null && door.Pending()) { var t = door.AcceptTcpClient(); var l = new LanLink(t); if (links.Count >= Guests) { l.Send(Pack(M.Full, w => { })); l.Close(); } else links.Add(l); }
         foreach (var l in links.ToArray())
         {
             Read(l, (m, r) => FromGuest(l, m, r)); if (!l.dead && (l.ready || Time.realtimeSinceStartup - l.born < 8)) continue;
@@ -142,8 +196,8 @@ public static class Coop
     {
         if (m == M.Hello && !l.ready)
         {
-            if (r.ReadInt32() != Version) { l.dead = true; return; } l.name = S(r, 12); var look = l.look = Looks(r); var at = Player.I.transform.position + Vector3.right * 2; l.body = Friend(l.name, look, at); l.body.netBack = l; l.ready = true;
-            l.Send(Pack(M.Welcome, w => { V(w, l.body.transform.position); w.Write(World.Hour); })); Say(l.name + "加入了");
+            if (r.ReadInt32() != Version) { l.Send(Pack(M.Say, w => w.Write("兩邊的遊戲版本不同，重新整理網頁再試"))); l.Close(); return; } l.name = S(r, 12); var look = l.look = Looks(r); var at = Player.I.transform.position + Vector3.right * 2; l.body = Friend(l.name, look, at); l.body.netBack = l; l.ready = true;
+            l.Send(Pack(M.Welcome, w => { V(w, l.body.transform.position); w.Write(World.Hour); })); Say(l.name + "加入了"); if (HUD.LastTitle == Head && Web.On) RoomMenu(menuBack);
         }
         else if (!l.ready) l.dead = true;
         else if (m == M.State) Pose(r, l.body);
@@ -156,7 +210,8 @@ public static class Coop
 
     static void GuestTick(float dt)
     {
-        var l = up; Read(l, FromHost); if (up == null) return; if (l.dead) { Leave("和房主斷線了"); return; }
+        var l = up; if (!l.got.IsEmpty) heard = Time.realtimeSinceStartup; else if (Time.realtimeSinceStartup - heard > 4) { heard = Time.realtimeSinceStartup + 6; HUD.Toast("房主那邊停住了，等他回到遊戲畫面"); }
+        Read(l, FromHost); if (up == null) return; if (l.dead) { Leave("和房主斷線了"); return; }
         var p = Player.I; if (DownFor > 0 && (DownFor -= dt) <= 0) { var h = puppets.Values.FirstOrDefault(n => n && n.netHost); p.Respawn(h ? h.transform.position + Vector3.right * 2 : p.transform.position); }
         foreach (var k in seen.Where(x => Time.realtimeSinceStartup - x.Value > 1.2f).Select(x => x.Key).ToArray()) { seen.Remove(k); if (puppets.TryGetValue(k, out var n) && n) UnityEngine.Object.Destroy(n.gameObject); puppets.Remove(k); }
         if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p)));

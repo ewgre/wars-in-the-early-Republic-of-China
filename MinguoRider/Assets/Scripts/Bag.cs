@@ -158,7 +158,7 @@ public partial class HUD
     {
         var p = Player.I; if (!I.CellAt(at, out int src, out int i)) { if (src >= 0) I.selSrc = -1; return; }
         bool trade = I.buyer, quick = ctrl && button == 0, twice = button == 0 && clicks == 2; I.selSrc = src; I.selIdx = i;
-        if (trade && src != Player.Shop && (quick || twice) && Item.Tier(p.At(src, i)) == 2) { HUD.Toast("傳奇武器怕誤賣：要賣請直接拖過去，或按下面的「給他」"); return; }
+        if (trade && src != Player.Shop && (quick || twice) && Item.Tier(p.At(src, i)) == 2) { HUD.Toast("這是傳奇武器。要賣就拖過去，或按「給他」"); return; }
         if (quick || trade && twice) p.QuickMove(src, i, trade, I.vaultMode);
         else if (I.vaultMode && (button == 1 || twice)) p.MoveItem(src, i, src == 4 ? 2 : 4);
         else if (button == 1) { if (src == Player.Shop) p.Transfer(src, i, -1, 1); else p.MoveItem(src, i, src == 2 ? 3 : 2); }

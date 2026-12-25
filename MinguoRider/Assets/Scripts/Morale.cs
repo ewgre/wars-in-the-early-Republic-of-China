@@ -11,7 +11,7 @@ public partial class Game
     public readonly float[] squadNerve = { NerveBase, NerveBase, NerveBase }, sideNerve = { NerveBase, NerveBase };
     public static string NerveWord(float v) => v >= 76 ? "高昂" : v >= 50 ? "穩定" : v >= 28 ? "動搖" : "快垮了";
     public static Color NerveColor(float v) => v >= 76 ? new Color(.6f, 1, .5f) : v >= 50 ? new Color(.95f, .85f, .4f) : v >= 28 ? new Color(1, .6f, .25f) : new Color(1, .3f, .22f);
-    static bool SameSide(Npc a, Npc b) => a.fac == b.fac || (a.follower || a.ally) && (b.follower || b.ally);
+    static bool SameSide(Npc a, Npc b) => a.fac == b.fac && a.clan == b.clan || (a.follower || a.ally) && (b.follower || b.ally);
     /// <summary>這一帶的頭：隊長、帶隊官、敵將、夥伴。</summary>
     static bool Chief(Npc n) => n.chief || n.hero != null || IsCaptain(n) || n.army != null && n.title == n.army.lord;
 

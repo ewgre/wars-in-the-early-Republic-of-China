@@ -163,14 +163,17 @@ Xin F 塔城 -1260 1110
 Japan T 京城 1580 580
 Japan F 釜山 1590 430
 Japan F 平壤 1540 780
+Bandit F 抱犢崮 795 300
+Bandit F 魯山寨 225 130
+Bandit F 鳳翔寨 -345 185
 """
 OLD = 108                                                                         # 前 108 個據點的順序不能動，舊存檔靠它對照；新據點一律加在後面
 PROV = {p: n.split() for p, n in {
-    "直隸": "北京 居庸關 青石村 塘沽漁村 天津 保定", "河南": "洛陽 虎牢關 白馬寺村 開封 柳家莊", "山西": "太原 大同 雁門關 杏花村 娘子關", "察哈爾": "張家口", "綏遠": "歸綏 包頭", "熱河": "承德 野狼窩",
-    "奉天": "瀋陽 山海關 榆樹屯 葫蘆島漁村 錦州 安東", "吉林": "長春 吉林", "黑龍江": "哈爾濱 松花屯 齊齊哈爾", "關東州": "旅順 漁港村", "山東": "濟南 青島 泰山 梁山屯 石島漁村 臨沂", "江蘇": "南京 上海 鐘山 河口村 連雲港漁村 揚州 徐州",
+    "直隸": "北京 居庸關 青石村 塘沽漁村 天津 保定", "河南": "洛陽 虎牢關 白馬寺村 開封 柳家莊 魯山寨", "山西": "太原 大同 雁門關 杏花村 娘子關", "察哈爾": "張家口", "綏遠": "歸綏 包頭", "熱河": "承德 野狼窩",
+    "奉天": "瀋陽 山海關 榆樹屯 葫蘆島漁村 錦州 安東", "吉林": "長春 吉林", "黑龍江": "哈爾濱 松花屯 齊齊哈爾", "關東州": "旅順 漁港村", "山東": "濟南 青島 泰山 梁山屯 石島漁村 臨沂 抱犢崮", "江蘇": "南京 上海 鐘山 河口村 連雲港漁村 揚州 徐州",
     "安徽": "合肥 蚌埠 安慶", "浙江": "杭州 仙霞關 富春村 寧波漁村", "福建": "福州 泉州漁村 廈門 延平", "江西": "南昌 瑞金 井岡山 梨樹坪 九江", "湖北": "武漢 赤壁村 宜昌 襄陽 黑風寨", "湖南": "長沙 岳陽 湘潭村 衡陽 常德",
     "廣東": "廣州 汕頭 虎門 荔灣村 梅縣村 湛江漁村 韶關", "廣西": "桂林 南寧 鎮南關 石橋村 柳州", "雲南": "昆明 大理 騰衝 茶花寨 曲靖 蒙自 麗江", "貴州": "貴陽 婁山關 苗嶺寨 遵義", "四川": "成都 重慶 劍門關 竹溪村 巴山村 萬縣 瀘州 斷魂谷",
-    "川邊": "打箭爐 巴塘", "陝西": "西安 潼關 延安 漢中", "甘肅": "蘭州 涼州 嘉峪關 天水 甘州 敦煌村 亂石崗", "寧夏": "銀川 沙棗村 大漠寨", "青海": "西寧 湟水村 玉樹", "新疆": "迪化 喀什 哈密 吐魯番村 伊犁 和闐 塔城",
+    "川邊": "打箭爐 巴塘", "陝西": "西安 潼關 延安 漢中 鳳翔寨", "甘肅": "蘭州 涼州 嘉峪關 天水 甘州 敦煌村 亂石崗", "寧夏": "銀川 沙棗村 大漠寨", "青海": "西寧 湟水村 玉樹", "新疆": "迪化 喀什 哈密 吐魯番村 伊犁 和闐 塔城",
     "台灣": "台北 台南 鹿港漁村 安平漁村", "朝鮮": "京城 釜山 平壤", "日本": "福岡 鹿兒島 長崎漁港 廣島 大阪 東京 仙台 橫濱漁港 新潟漁港 高知漁港 札幌 函館漁港"}.items()}
 PROVS = list(PROV); prov = {n: PROVS.index(p) for p, l in PROV.items() for n in l}
 SITES = [(l.split()[2], float(l.split()[3]), float(l.split()[4]), l.split()[1], l.split()[0]) for l in P.strip().splitlines()]
@@ -413,7 +416,7 @@ v = lambda l: ", ".join(f"{a:.0f}, {b:.0f}" for a, b in l)
 kind = {"T": "Town", "F": "Fort", "V": "Village"}
 o = ["// 由 blender/china_map.py 產生，不要手動修改。", "using UnityEngine;", "", "/// <summary>中國大地圖的資料：據點、海岸、河流、道路、橋、會戰地點。</summary>", "public static class ChinaData", "{",
      "    public struct Place { public string name; public float x, z, half; public SiteKind kind; public Fac fac; public int prov; }",
-     "    static Place S(string n, float x, float z, SiteKind k, Fac f, int prov, float half = 0) => new Place { name = n, x = x, z = z, kind = k, fac = f, half = half, prov = prov };", "    /// <summary>省份；Place.prov 是這裡的編號。</summary>", "    public static readonly string[] Prov = { " + ", ".join(f'"{p}"' for p in PROVS) + " };", "    public static readonly Place[] Places =", "    {"]
+     "    static Place S(string n, float x, float z, SiteKind k, Fac f, int prov, float half = 0) => new Place { name = n, x = x, z = z, kind = k, fac = f, half = half, prov = prov };", "    /// <summary>省份；Place.prov 是這裡的編號。</summary>", "    public static readonly string[] Prov = { " + ", ".join(f'"{p}"' for p in PROVS) + " };", '    /// <summary>改成鋼筋混凝土碉堡的據點：關隘、要塞、江防與日軍據點。</summary>', '    public static readonly System.Collections.Generic.HashSet<string> Pill = new System.Collections.Generic.HashSet<string> { "雁門關", "娘子關", "九江", "鐘山", "山海關", "潼關", "虎門", "岳陽", "安東", "釜山", "平壤", "台南" };', "    public static readonly Place[] Places =", "    {"]
 o += [f'        S("{n}", {x:.0f}, {z:.0f}, SiteKind.{kind[k]}, Fac.{f}, {prov[n]}{", " + str(half(n)) if k == "T" else ""}),' for n, x, z, k, f in SITES] + ["    };"]
 o += [f"    public static readonly float[] Coast = {{ {v(COAST)} }};", f"    public static readonly float[][] Islands = {{ {', '.join('new float[] { ' + v(i) + ' }' for i in ISLANDS.values())} }};", f"    public static readonly float[] Border = {{ {v(BORDER)} }};"]
 o += ["    public static readonly float[][] Rivers =", "    {"] + [f"        new float[] {{ {v(r)} }}," for r in RIV] + ["    };"]

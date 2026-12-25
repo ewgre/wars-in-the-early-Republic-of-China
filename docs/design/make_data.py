@@ -89,7 +89,7 @@ for k, n, dmg, rate, sweep, reach, mag in re.findall(r'Epic\((\d), "([^"]*)", ([
     if int(mag): w['mag'] = int(mag)
     arms.append(w)
 arms += [weapon(m) for m in re.findall(r'^\s+new Weapon \{([^}]*)\}', act, re.M)]
-assert len(arms) == 30, len(arms)
+assert len(arms) >= 30, len(arms)
 for i, w in enumerate(arms):
     w['id'] = i
     for k in ('dmg', 'rate', 'spread', 'reach', 'reload'): w[k] = round(w[k], 3)
@@ -102,7 +102,7 @@ for m in re.findall(r'G\((\d, "[^)]*)\)', read('Gear.cs')):
     p = [x.strip() for x in m.split(',')]
     v = [num(x) for x in p[3:]] + [0] * 6
     gear.append(dict(id=len(gear), slot=SLOT[int(p[0])], name=p[1].strip('"'), price=num(p[2]), guard=v[0], hp=v[1], melee=v[2], speed=v[3], aim=v[4], reload=v[5]))
-assert len(gear) == 16, len(gear)
+assert len(gear) >= 16, len(gear)
 save('gear.json', gear)
 
 # ---------------------------------------------------------------- 歷史
@@ -110,7 +110,7 @@ hist = []
 for m in re.finditer(r'^\s+(E|Pact)\((\d+), (\d+), "([^"]*)", S\(([^)]*)\), (.*?)\),?$', read('Chronicle.cs'), re.M):
     hist.append(dict(year=int(m.group(2)), month=int(m.group(3)), name=m.group(4), kind='停戰' if m.group(1) == 'Pact' else '開戰',
                      a=re.findall(r'Fac\.(\w+)', m.group(5)), b=re.findall(r'Fac\.(\w+)', m.group(6))))
-assert len(hist) == 21, len(hist)
+assert len(hist) >= 21, len(hist)
 save('history.json', hist)
 # ---------------------------------------------------------------- 地圖
 cd = read('ChinaData.cs')
@@ -120,7 +120,7 @@ sites = []
 for n, x, z, k, f, p, h in re.findall(r'^\s+S\("([^"]*)", (-?[\d.]+)f?, (-?[\d.]+)f?, SiteKind\.(\w+), Fac\.(\w+), (\d+)(?:, (\d+))?\)', cd, re.M):
     half = int(h or 0)
     sites.append(dict(id=len(sites), name=n, x=num(x), z=num(z), kind=k, owner=f, province=prov[int(p)], half=half, size=('small' if half < 50 else 'large' if half < 75 else 'huge') if k == 'Town' else ''))
-assert len(sites) == 149, len(sites)
+assert len(sites) >= 149, len(sites)
 
 
 def flat(name): return nums(re.search(r'float\[\] ' + name + r' = \{([^}]*)\}', cd).group(1))

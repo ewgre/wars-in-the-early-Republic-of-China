@@ -27,8 +27,8 @@ public partial class Game
     /// <summary>後來才加的據點（漁村、台灣、日本，再來是各省省城）接在名單最後，舊進度補上它們的開局狀態。</summary>
     static void Grow(SaveData d)
     {
-        int n = World.Sites.Count; int had = d?.owners?.Length ?? 0; if (had != 85 && had != 108 || n <= had) return; var f = JsonUtility.FromJson<SaveData>(I.pristine); T[] Pad<T>(T[] a, T[] b) => a == null || a.Length != had ? b : a.Concat(b.Skip(had)).ToArray();
-        d.owners = Pad(d.owners, f.owners); d.loyalty = Pad(d.loyalty, f.loyalty); d.tax = Pad(d.tax, f.tax); d.recruits = Pad(d.recruits, f.recruits); d.troops = Pad(d.troops, f.troops); if (d.vaultAt != null) d.vaultAt = Pad(d.vaultAt, f.vaultAt); if (d.cash != null) d.cash = Pad(d.cash, f.cash);
+        int n = World.Sites.Count; int had = d?.owners?.Length ?? 0; if (had != 85 && had != 108 && had != 149 || n <= had) return; var f = JsonUtility.FromJson<SaveData>(I.pristine); T[] Pad<T>(T[] a, T[] b) => a == null || a.Length != had ? b : a.Concat(b.Skip(had)).ToArray();
+        d.owners = Pad(d.owners, f.owners); d.loyalty = Pad(d.loyalty, f.loyalty); d.tax = Pad(d.tax, f.tax); d.recruits = Pad(d.recruits, f.recruits); d.troops = Pad(d.troops, f.troops); if (d.vaultAt != null) d.vaultAt = Pad(d.vaultAt, f.vaultAt); if (d.cash != null) d.cash = Pad(d.cash, f.cash); if (d.gov != null) d.gov = Pad(d.gov, f.gov); if (d.plot != null) d.plot = Pad(d.plot, f.plot);
     }
 
     /// <summary>第 5 版把地圖放大了：人在據點附近就留在據點旁的同一個位置，其他地方照比例換算。</summary>
@@ -75,20 +75,22 @@ public partial class Game
         Coop.Quit(); title = true; int last = Latest(); var o = new List<(string, Action)>();
         if (last >= 0) o.Add(("繼續　" + Describe(last), () => Load(last)));
         o.Add(("開新遊戲", NewMenu)); if (last >= 0) o.Add(("讀取存檔", LoadMenu));
-        if (!Web.On) o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title))); if (Web.On && !Web.Phone) o.Add(("下載 Windows 高畫質版", () => { Web.Download(); Title(); })); if (Web.HasSupport) o.Add(("贊助開發", () => { Web.Support(); Title(); })); if (!Web.On) o.Add(("離開遊戲", Application.Quit));
+        o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title))); if (Web.On && !Web.Phone) o.Add(("下載 Windows 高畫質版", () => { Web.Download(); Title(); })); if (Web.HasSupport) o.Add(("贊助 AI token 費", () => { Web.Support(); Title(); })); if (!Web.On) o.Add(("離開遊戲", Application.Quit));
         HUD.Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。", o.ToArray()); HUD.back = Title;
     }
 
     public void PauseMenu()
     {
-        var o = new List<(string, Action)> { ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), (Web.On ? "操作說明" : "一起玩", () => { if (Web.On) HUD.ShowHelp(); else Coop.Menu(PauseMenu); }), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
+        var o = new List<(string, Action)> { ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("一起玩", () => Coop.Menu(PauseMenu)), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
             ("靈敏度 +", () => { HUD.sens = Mathf.Min(6, HUD.sens + .4f); PauseMenu(); }), ("靈敏度 -", () => { HUD.sens = Mathf.Max(.4f, HUD.sens - .4f); PauseMenu(); }),
             ("存檔並回到開始畫面", () => { if (Save()) Title(); }), (Web.On ? "不存檔，回到開始畫面" : "存檔並離開遊戲", () => { if (Web.On) Title(); else if (Save()) Application.Quit(); }), (Web.On ? "返回遊戲" : "不存檔，直接離開", () => { if (!Web.On) Application.Quit(); }) };
-        if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助開發", () => { Web.Support(); PauseMenu(); }));
+        if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助 AI token 費", () => { Web.Support(); PauseMenu(); }));
         HUD.Menu("暫停", $"目前使用：{SlotName(slot)}　　滑鼠靈敏度　{HUD.sens:0.0}", o.ToArray());
     }
 
-    void Root() { if (title) Title(); else PauseMenu(); }
+    /// <summary>接著最近的進度玩；沒有存檔就回 false。</summary>
+    public bool Resume() { int k = Latest(); if (k < 0) return false; Load(k); return !title; }
+    public void Root() { if (title) Title(); else PauseMenu(); }
     string Unsaved => title ? "" : "\n目前還沒存檔的進度會消失。";
 
     void SlotMenu(string head, string text, bool auto, bool filled, Action<int> pick, (string, Action)? first = null)
@@ -100,7 +102,7 @@ public partial class Game
 
     public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }));
     public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k));
-    public void NewMenu() => SlotMenu("開新遊戲", (newMode == 0 ? "標準：照平常的難度。" : "史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。") + "\n選一個欄位開始。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)), ("模式　" + ModeName[newMode], () => { newMode = 1 - newMode; NewMenu(); }));
+    public void NewMenu() => SlotMenu("開新遊戲", (newMode == 0 ? "標準：照平常的難度。" : "史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。\n開局照民國十一年的版圖：孫傳芳、張宗昌、國民革命軍、共軍要到那一年才登場。") + "\n選一個欄位開始。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)), ("模式　" + ModeName[newMode], () => { newMode = 1 - newMode; NewMenu(); }));
 
     void Overwrite(int k, bool ask, Action go)
     {
@@ -110,7 +112,7 @@ public partial class Game
 
     public void NewGame(int k)
     {
-        Coop.Quit(); slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); rule = newMode; foreach (var h in Heroes) h.metBefore = false;
+        Coop.Quit(); slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); rule = newMode; if (Hist) StartHist(); foreach (var h in Heroes) h.metBefore = false;
         title = false; Write(k); EditFace(() => { Write(k); HUD.Intro(); });
     }
 
@@ -151,7 +153,7 @@ public partial class Game
         foreach (var h in Horse.All.ToArray()) Destroy(h.gameObject);
         foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
         foreach (var k in Pickup.All.ToArray()) Destroy(k.gameObject);
-        Pickup.All.Clear(); wildlings.Clear(); shipments.Clear(); battle = null; battleCd = 100; fallCd = 120; autoT = 0; order = 0; lastSeen = -99; p.stamina = 100; HUD.ClearLog();
+        Pickup.All.Clear(); wildlings.Clear(); shipments.Clear(); battle = null; feud = null; if (train != null) { train.Clear(); train = null; } battleCd = 100; fallCd = 120; autoT = 0; order = 0; lastSeen = -99; p.stamina = 100; HUD.ClearLog();
         foreach (var a in armies) a.wait = UnityEngine.Random.Range(20, 120);
     }
 }

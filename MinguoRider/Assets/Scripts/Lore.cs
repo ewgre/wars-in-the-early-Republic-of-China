@@ -57,7 +57,7 @@ public partial class HUD
     {
         if (a > b) { int q = a; a = b; b = q; } if (a > 0 && (g.defeated[a] || g.defeated[b]) || a == 0 && g.defeated[b]) return 0;
         if (a == 0) return g.allegiance == (Fac)b ? 2 : Game.AtWar(Fac.Player, (Fac)b) ? 1 : g.rel[b] >= Game.FriendRel ? 3 : 0;
-        if (Game.AtWar((Fac)a, (Fac)b)) return 1; return b == (int)Fac.Japan && (a == (int)Fac.Feng || a == (int)Fac.Wan) || a == (int)Fac.Nra && b == (int)Fac.Red ? 3 : 0;
+        if (Game.AtWar((Fac)a, (Fac)b)) return 1; return b == (int)Fac.Japan && (a == (int)Fac.Feng || a == (int)Fac.Wan) || a == (int)Fac.Nra && b == (int)Fac.Red || g.Allied((Fac)a, (Fac)b) ? 3 : 0;
     }
     static readonly Color WarC = new Color(.95f, .28f, .22f), PalC = new Color(.4f, .85f, .5f), OwnC = new Color(1, .8f, .35f);
 
@@ -80,7 +80,7 @@ public partial class HUD
             Box(x, y, 780, 86, new Color(1, 1, 1, Event.current.mousePosition.x > x && Event.current.mousePosition.x < x + 780 && Event.current.mousePosition.y > y && Event.current.mousePosition.y < y + 86 ? .1f : .045f)); DrawBadge(k, x + 44, y + 43, 58, gone ? .35f : 1);
             Label(x + 86, y + 8, 200, 32, Factions.Name[k], txt, gone ? new Color(1, 1, 1, .4f) : Gold); Label(x + 86, y + 44, 230, 28, Lore.Short(Factions.Nations[k - 1].ruler) + $"　據點 {World.Sites.Count(s => s.Capturable && s.owner == f)}", small, Paper);
             float bx = x + 330, bw = 300, by = y + 48; Box(bx - 2, by - 2, bw + 4, 18, Ink); Box(bx, by, bw, 14, new Color(1, 1, 1, .12f)); float mid = bx + bw / 2, len = v / 100 * bw / 2; Box(len < 0 ? mid + len : mid, by, Mathf.Abs(len), 14, RelTone(v)); Box(mid - 1, by - 4, 2, 22, Paper); Box(mid + Game.FriendRel / 100f * bw / 2 - 1, by - 4, 3, 22, Gold);
-            string st = gone ? "已覆滅" : g.allegiance == f ? g.vassal ? "你的主公" : "你在此從軍" : Game.AtWar(Fac.Player, f) ? "交戰中" : g.CanSwear(f) ? "可以投靠" : "和平"; Label(bx, y + 10, 300, 30, $"{RelWord(v)}　{v:+0;-0;0}", txt, RelTone(v)); Label(x + 648, y + 28, 130, 30, st, small, gone ? new Color(1, 1, 1, .4f) : st == "交戰中" ? WarC : st == "和平" ? Paper : PalC);
+            string st = gone ? Game.Gone(k) : g.allegiance == f ? g.vassal ? "你的主公" : "你在此從軍" : Game.AtWar(Fac.Player, f) ? "交戰中" : g.CanSwear(f) ? "可以投靠" : "和平"; Label(bx, y + 10, 300, 30, $"{RelWord(v)}　{v:+0;-0;0}", txt, RelTone(v)); Label(x + 648, y + 28, 130, 30, st, small, gone ? new Color(1, 1, 1, .4f) : st == "交戰中" ? WarC : st == "和平" ? Paper : PalC);
             if (!gone && Hit(x, y, 780, 86)) { g.OpenFaction(f); return; }
         }
     }
@@ -101,7 +101,7 @@ public partial class HUD
         center.fontSize = 22; float x = x0 + 1130, y = y0 + 14; Label(x, y, 480, 56, Factions.Name[sel], big, Gold); y += 60;
         string Names2(int t) { var l = Enumerable.Range(0, (int)Fac.Japan + 1).Where(k => k != sel && Tie(g, sel, k) == t).Select(k => Factions.Name[k]).ToList(); return l.Count > 0 ? string.Join("、", l) : "沒有"; }
         void Para(string head, string body2, Color k) { Label(x, y, 480, 30, head, txt, k); y += 32; float h = txt.CalcHeight(new GUIContent(body2), 480); Label(x, y, 480, h + 4, body2, txt, Paper); y += h + 16; }
-        if (sel > 0) Para("首領", Factions.Nations[sel - 1].ruler + (g.defeated[sel] ? "（已覆滅）" : ""), Gold); Para("據點", $"{World.Sites.Count(s => s.Capturable && (int)s.owner == sel)} 座城與關隘", Gold);
+        if (sel > 0) Para("首領", Factions.Nations[sel - 1].ruler + (g.defeated[sel] ? $"（{Game.Gone(sel)}）" : ""), Gold); Para("據點", $"{World.Sites.Count(s => s.Capturable && (int)s.owner == sel)} 座城與關隘", Gold);
         Para("交戰中", Names2(1), WarC); Para(sel == 0 ? "友好" : "友好、合作", Names2(3), PalC); if (Names2(2) != "沒有") Para(sel == 0 ? "你效力的一派" : "為他們效力", Names2(2), OwnC);
         if (sel > 0) { Para("對你的好感", $"{RelWord(g.rel[sel])}　{g.rel[sel]:+0;-0;0}", RelTone(g.rel[sel])); Para("軍隊特色", Trait.Of((Fac)sel).note + "\n" + EraText(sel), Gold); }
         float ly = y0 + 860; Stroke(new Vector2(x, ly), new Vector2(x + 50, ly), 4, WarC); Label(x + 60, ly - 13, 90, 28, "交戰", small, Paper); Stroke(new Vector2(x + 140, ly), new Vector2(x + 190, ly), 4, PalC, true); Label(x + 200, ly - 13, 90, 28, "友好", small, Paper); Stroke(new Vector2(x + 280, ly), new Vector2(x + 330, ly), 4, OwnC); Label(x + 340, ly - 13, 120, 28, "效力", small, Paper);
@@ -129,7 +129,7 @@ public partial class HUD
         }
         else
         {
-            var n = Factions.Nations[sel - 1]; var lg = g.legends[sel - 1]; Card(mid, y, 220, Lore.Short(n.ruler), $"{Factions.Name[sel]}首領{(g.defeated[sel] ? "（已覆滅）" : "")}", Factions.Color[sel]);
+            var n = Factions.Nations[sel - 1]; var lg = g.legends[sel - 1]; Card(mid, y, 220, Lore.Short(n.ruler), $"{Factions.Name[sel]}首領{(g.defeated[sel] ? $"（{Game.Gone(sel)}）" : "")}", Factions.Color[sel]);
             for (int i = 0; i < 2; i++)
             {
                 var (b, t) = Lore.Lords[sel - 1][i]; float hx = x + 140 + i * 320; var k = Lore.Tone(b); Stroke(new Vector2(mid, y + 27), new Vector2(hx, y + 113), 3, k); Card(hx, y + 140, 200, n.lords[i], "將領・" + b, k); txt.fontSize = 17; txt.alignment = TextAnchor.UpperCenter; Label(hx - 145, y + 172, 290, 52, t, txt, Paper);

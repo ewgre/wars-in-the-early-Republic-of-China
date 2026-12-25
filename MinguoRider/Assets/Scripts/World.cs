@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 public enum SiteKind { Town, Village, Fort }
 
-public class Site
+public partial class Site
 {
     public string name; public int prov; public string Prov => ChinaData.Prov[prov]; public Vector2 c; public float r, h, half;      // half：城牆半寬，只有城鎮有
     /// <summary>0 小城 1 普通城 2 超大城；營寨與村莊是 -1。</summary>

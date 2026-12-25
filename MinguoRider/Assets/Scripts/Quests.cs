@@ -19,7 +19,7 @@ public partial class Game
     void OddMenu(Npc n)
     {
         var o = Today(n.site).Select(q => ($"{OddName(q)}{(OddPay(q) > 0 ? $"　{OddPay(q)} 大洋" : "　報酬是市價的兩倍多")}", (Action)(() => Begin(q, n)))).ToList(); o.Add(("返回", () => Talk(n)));
-        HUD.Menu($"{n.site.name}今天的差事", "每天換三件，各地都不一樣。", o.ToArray()); HUD.back = () => Talk(n);
+        HUD.Menu($"{n.site.name}今天的差事", "「有幾件事正缺人手，你看看哪件合意。」", o.ToArray()); HUD.back = () => Talk(n);
     }
 
     static bool Reach(Vector3 a, Vector3 b) { var p = new NavMeshPath(); return World.OnNav(a, 6, out var u) && World.OnNav(b, 4, out var v) && NavMesh.CalculatePath(u, v, NavMesh.AllAreas, p) && p.status == NavMeshPathStatus.PathComplete; }
@@ -40,6 +40,7 @@ public partial class Game
         var s = questSite; cast.Clear(); gates2.Clear(); rival = null; stray = null; stage = 0; questReward = OddPay(q);
         switch (q)
         {
+            case Quest.Train: BeginTrain(); break;
             case Quest.Hunt:
                 questPos = WildSpot(s, 170, 320); rival = Cast(Npc.Make("Bandit", Fac.Bandit, questPos, Weapon.All[Random.value < .5f ? 21 : 25]), true); rival.title = "匪首「" + Crook[Random.Range(0, Crook.Length)] + "」"; rival.maxHp = rival.hp = 420; rival.dmgMul = 1.3f;
                 for (int i = 0; i < 5; i++) Cast(Soldier(Fac.Bandit, questPos + new Vector3(i * 2 - 4, 0, 4), null), true); questText = $"緝拿{rival.title}"; break;
@@ -88,7 +89,7 @@ public partial class Game
                 if (stage > 0) questText = $"賽馬：第 {stage}/{gates2.Count} 站　剩 {until - Time.time:0} 秒";
                 if (!p.horse || Flat(at, questPos) > 17) break; if (stage == 0) { float len = 0; for (int i = 1; i < gates2.Count; i++) len += Flat(gates2[i - 1], gates2[i]); until = Time.time + len / 6 + 14; HUD.Toast("開跑！"); }
                 Sfx.Play("coin", at); if (++stage >= gates2.Count) QuestDone(); else questPos = gates2[stage]; break;
-            case Quest.Stand: StandTick(); break;
+            case Quest.Stand: StandTick(); break; case Quest.Train: TrainTick(); break;
             case Quest.Duel: if (!rival || rival.dead) QuestDone(); else if (Flat(at, rival.transform.position) > 90) Fail("你離開了擂台"); break;
             case Quest.Waves: if (Flat(at, questSite.Pos) > 230) Fail("你丟下村子跑了"); else if (cast.All(c => !c || c.dead)) { if (stage >= 3) QuestDone(); else NextWave(); } break;
             case Quest.Stray: if (!stray || stray.dead) Fail("馬死了"); else if (p.horse == stray) { questPos = questSite.Pos; if (home) { var h = stray; p.Dismount(false); QuestDone(); Destroy(h.gameObject); } } else questPos = stray.transform.position; break;

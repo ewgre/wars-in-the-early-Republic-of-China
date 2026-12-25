@@ -97,7 +97,7 @@ public partial class Game
     void FateMenu()
     {
         var o = new List<(string, Action)>(); for (int i = 0; i < 4; i++) { int k = i; o.Add(($"{FateName[k]}{((fates >> k & 1) == 1 ? "　【看過】" : "")}　{(FateOpen(k) ? "可以選了" : FateNeed[k])}", () => { if (FateOpen(k)) Fate(k); else { HUD.Toast("還沒到那一步：" + FateNeed[k]); FateMenu(); } })); }
-        o.Add(("返回", LordMenu)); HUD.Menu("歸宿", $"這一仗打到最後，你想變成什麼樣的人？\n看完結局還能接著玩，不會少掉任何東西。\n\n名聲　{KarmaWord(karma)}", o.ToArray()); HUD.back = LordMenu;
+        o.Add(("返回", LordMenu)); HUD.Menu("歸宿", $"這一仗打到最後，你想變成什麼樣的人？\n看完結局還能接著玩。\n\n名聲　{KarmaWord(karma)}", o.ToArray()); HUD.back = LordMenu;
     }
     public static readonly string[] FateTale =
     {

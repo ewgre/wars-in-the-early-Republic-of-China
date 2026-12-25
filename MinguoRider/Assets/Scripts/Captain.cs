@@ -30,7 +30,7 @@ public partial class Game
     void HeroOrders(Hero h, List<(string, Action)> o)
     {
         o.Add(($"讓他帶兵　{MenOf(h).Count()}/{CapOf(h)}", () => SquadMenu(h)));
-        o.Add((h.free ? "作戰方式：自己找敵人打　（改成聽你號令）" : "作戰方式：聽你號令　（改成自己找敵人打）", () => { h.free = !h.free; HeroMenu(h); }));
+        o.Add((h.free ? "作戰方式：自己找敵人打" : "作戰方式：聽你號令", () => { h.free = !h.free; HeroMenu(h); }));
         o.Add(("派他去保護城鎮", () => GuardPick(h)));
     }
 

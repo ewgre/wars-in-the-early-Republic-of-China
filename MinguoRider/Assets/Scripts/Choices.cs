@@ -63,13 +63,14 @@ public partial class Game
     };
     static string Told(string t, Site s) => t.Replace("{0}", s.name).Replace("{1}", Factions.Name[(int)s.owner]).Replace("{2}", Factions.Name[(int)Rival(s)]);
 
+    public string KnotName(Site s) => Knots[KnotAt(s, false)].name;
     /// <summary>這個地方現在有沒有事要你拿主意：一處最多半年一件，同一件事一年內不重複。</summary>
     public int KnotAt(Site s, bool keeper)
     {
         int i = World.Sites.IndexOf(s); if (deeds.Any(d => d[0] >= 0 && d[2] == i && day - d[3] < 6)) return -1; var r = new System.Random((day / 3) * 977 + i * 31 + (keeper ? 5 : 0)); if (r.NextDouble() > .7) return -1;
         var l = Enumerable.Range(0, Knots.Length).Where(k => Knots[k].keeper == keeper && Knots[k].when(s) && !deeds.Any(d => d[0] == k && day - d[3] < 12)).ToList(); return l.Count == 0 ? -1 : l[r.Next(l.Count)];
     }
-    void KnotOption(Npc n, List<(string, Action)> o) { int k = KnotAt(n.site, n.role == Role.Keeper); if (k >= 0) o.Add(($"任務：{Knots[k].name}（要你拿主意）", () => KnotMenu(k, n))); }
+    void KnotOption(Npc n, List<(string, Action)> o) { int k = KnotAt(n.site, n.role == Role.Keeper); if (k >= 0) o.Add(($"任務：{Knots[k].name}", () => KnotMenu(k, n))); }
     public void KnotMenu(int k, Npc n)
     {
         var s = n.site; var q = Knots[k]; var o = new List<(string, Action)>(); for (int i = 0; i < q.pick.Length; i++) { int c = i; o.Add((q.pick[i].say, () => { if (!Decide(k, c, s)) KnotMenu(k, n); })); } o.Add(("讓我再想想", () => Talk(n)));
@@ -98,7 +99,7 @@ public partial class Game
     {
         var o = new List<(string, Action)> { ("返回", () => Codex()) }; var l = deeds.Where(d => d[0] >= 0).Reverse().Take(8).ToList(); string t = $"名聲　{KarmaWord(karma)}\n";
         foreach (var d in l) { var p = Knots[d[0]].pick[d[1]]; t += $"\n{Chronicle.Date(d[3])}　{World.Sites[d[2]].name}　{Knots[d[0]].name}\n{p.say}" + (d[5] == 1 && p.echo != null ? "\n" + Told(p.echo, World.Sites[d[2]]) : "") + "\n"; }
-        HUD.Menu("往事", l.Count == 0 ? t + "\n還沒有要你拿主意的事。村長和掌櫃有時候會找你。" : t, o.ToArray()); HUD.back = () => Codex();
+        HUD.Menu("往事", l.Count == 0 ? t + "\n還沒有什麼值得一提的往事。" : t, o.ToArray()); HUD.back = () => Codex();
     }
     void SaveDeeds(SaveData d) { d.karma = karma; d.mood = mood; d.deeds = Flat6(deeds); }
     void LoadDeeds(SaveData d) { karma = d.karma; mood = d.mood; deeds.Clear(); if (d.deeds != null) for (int i = 0; i < d.deeds.Length / DeedLen; i++) deeds.Add(d.deeds.Skip(i * DeedLen).Take(DeedLen).ToArray()); }

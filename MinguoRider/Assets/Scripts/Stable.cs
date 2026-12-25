@@ -163,7 +163,7 @@ public partial class Game
     {
         var s = n.site; var o = new List<(string, Action)>(); Action me = () => BuyHorseMenu(n);
         foreach (var x in ForSale(s)) { var k = x; o.Add(($"{k.Title}　{k.Value} 大洋\n{k.Stats}", () => { if (!Vacant(s, Stall)) { HUD.Toast("馬欄滿了，先多買一間"); me(); return; } Pay(k.Value, () => { ForSale(s).Remove(k); Enroll(k, s); if (InUse(s, Stall) == 1) marked = k.id; HUD.Toast($"「{k.Name}」是你的了，已經牽進馬欄"); }, me); })); }
-        o.Add(("返回", () => StableMenu(n))); HUD.Menu("買馬", $"空的馬欄 {Rooms(s)[Stall] - InUse(s, Stall)} 間　　大洋 {money}\n每兩天換一批馬。體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。", o.ToArray()); HUD.back = () => StableMenu(n);
+        o.Add(("返回", () => StableMenu(n))); HUD.Menu("買馬", $"空的馬欄 {Rooms(s)[Stall] - InUse(s, Stall)} 間　　大洋 {money}\n體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。", o.ToArray()); HUD.back = () => StableMenu(n);
     }
     string StateText(Steed k) => k.state == Steed.Home ? "在馬欄" : k.state == Steed.Out ? "在外面" : k.state == Steed.Hurt ? $"休養中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Mating ? $"配種中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Carrying ? (Clock >= k.until ? "要生了，等空的產駒房" : $"懷孕中，還要 {Hours(k.until - Clock)}") : Clock >= k.until ? "長大了，等空的馬欄" : $"小馬，還要 {Hours(k.until - Clock)} 長大";
     void MyHorses(Npc n)

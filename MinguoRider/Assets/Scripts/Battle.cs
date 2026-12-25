@@ -44,7 +44,7 @@ public partial class Game
         fallCd -= 1;
         foreach (var s in World.Sites)
         {
-            if (!s.Capturable || s.owner == s.home || s.owner == Fac.Player || defeated[(int)s.home]) continue;
+            if (!s.Capturable || s.owner == s.home || s.owner == Fac.Player || defeated[(int)s.home] || Allied(s.owner, s.home) || TooEarly(s)) continue;
             if ((s.hold -= 1) > 0 || s.live || (battle != null && battle.site == s)) continue;
             s.hold = Random.Range(180, 420); if (Random.value > (s.owner == Fac.Japan ? Chronicle.JapanWar ? .1f : Chronicle.Won ? .9f : .5f : .5f) || LastStand(s)) continue;      // 抗戰時期淪陷區很難收復，反攻後很快
             Capture(s, s.home); s.troops = 7; HUD.News($"{Factions.Name[(int)s.home]}收復{s.name}");
@@ -57,7 +57,7 @@ public partial class Game
         if (battle == null) { if (gates.Count > 0) OpenGates(); if (!AutoTest.Running && (battleCd -= 1) <= 0) { battleCd = 25; PickBattle(); } return; }
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
-        if (Chronicle.AtPeace(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
+        if (Chronicle.AtPeace(g.a, g.b) || Allied(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
         if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
         if (d < 200 && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！要打破城門才進得去"); }
         else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } TrenchOrders(g, false); }      // 大軍分批列陣，不會一下子卡住
@@ -87,7 +87,7 @@ public partial class Game
         for (var f = Fac.Zhi; f <= Fac.Japan; f++)
         {
             if (f == me || defeated[(int)f] || !Closest(me, f, out var x, out var y)) continue; float d = Flat(x, y); if (AtWar(me, f) && d < 650) return;
-            if (f == Fac.Japan || AtWar(me, f) || me >= Fac.Nra && f >= Fac.Nra || Chronicle.Fixed(me, f, day)) continue; if (d < best) { best = d; pick = f; }
+            if (f == Fac.Japan || AtWar(me, f) || Allied(me, f) || me >= Fac.Nra && f >= Fac.Nra || Chronicle.Fixed(me, f, day)) continue; if (d < best) { best = d; pick = f; }
         }
         if (pick == me || Chronicle.AtPeace(me, pick)) return; SetWar(me, pick, true); rel[(int)pick] = Mathf.Min(rel[(int)pick], -30); HUD.Toast($"號外：{Factions.Name[(int)me]}向{Factions.Name[(int)pick]}開戰！");
     }
@@ -166,7 +166,7 @@ public partial class Game
     /// <summary>野戰場地的地形，例如巷戰、遺跡、叢林。</summary>
     static string GroundOf(Battle g) { int i = World.FieldAt(g.pos, 5); return i < 0 ? "空地" : World.KindName[(int)World.Kinds[i]]; }
 
-    string Quit(Fac foe) => allegiance != Fac.Player && allegiance == foe ? "（等於離開自己的部隊）" : "";
+    string Quit(Fac foe) => allegiance != Fac.Player && allegiance == foe ? "（會離開現在的部隊）" : "";
 
     public void TakeSide(int k)
     {
