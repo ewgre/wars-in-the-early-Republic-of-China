@@ -1,8 +1,8 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero }
+public enum Role { None, Merchant, Stable, Chief, Officer, Elder, Keeper, Hero, Dealer }
 
 /// <summary>NPC：平民、駐軍、行軍隊伍、巡警、玩家部下共用一套行為。</summary>
 public partial class Npc : Actor

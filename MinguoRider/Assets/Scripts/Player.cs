@@ -181,7 +181,7 @@ public partial class Player : Actor
         {
             float d = Vector3.Distance(me, v.transform.position) - 1.3f;
             if (d < best && !v.wreck && v.tank && (v.crew || Game.I.allegiance != Fac.Japan)) { best = d; prompt = "日軍的戰車，只有日軍開得走"; use = () => HUD.Toast("這是日軍的戰車，你開不走"); continue; }
-            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.tank ? "[F] 進入戰車" : prompt; if (v.tank) { use = () => EnterVehicle(k); continue; } prompt = v.traffic ? "[F] 搶車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
+            if (d < best && !v.wreck) { best = d; var k = v; prompt = v.tank ? "[F] 進入戰車" : prompt; if (v.tank) { use = () => EnterVehicle(k); continue; } prompt = v.traffic ? "[F] 搶車" : v.owned ? "[F] 開自己的車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
         }
         foreach (var g in AtGun.All) { float d = Vector3.Distance(me, g.transform.position); if (d < Mathf.Min(best, 2.8f) && !Game.AtWar(Fac.Player, g.fac)) { best = d; var q = g; prompt = g.Ready ? "[F] 開砲" : "正在裝填……"; use = () => { if (q.Ready) q.Shoot(AimPoint(), this); }; } }
         foreach (var k in Pickup.All)
@@ -193,7 +193,7 @@ public partial class Player : Actor
         foreach (var b in Boat.All) if (b.Gap(me) < (World.Shore(me.x, me.z) < 6 ? 14 : 26)) { int men = Game.I.party.FindAll(n => n && !n.dead).Count + Game.I.rear.Count; prompt = men > 0 ? $"[F] 上船出海（全隊 {men} 人一起）" : "[F] 上船出海"; use = () => Game.I.Board(b); return; }
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.fac == Fac.Civil && n.role == Role.None && Vector3.Distance(me, n.transform.position) < 2.4f)
-            { if (n.Broke) { prompt = "剛被搶過，身上沒錢了"; continue; } prompt = "[G] 搶劫路人"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); return; }
+            { if (n.Broke) { prompt = "他身上沒錢了"; continue; } prompt = Game.I.StealOdds(n) < .4f ? "[G] 搶劫　　[U] 偷竊（容易被發現）" : "[G] 搶劫　　[U] 偷竊"; if (Input.GetKeyDown(KeyCode.G)) Game.I.Rob(n); else if (Input.GetKeyDown(KeyCode.U)) Game.I.Steal(n); return; }
     }
 
     public void TestUse() => use?.Invoke();

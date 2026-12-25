@@ -18,7 +18,8 @@ public class Battle
     public readonly List<Npc> ua = new List<Npc>(), ub = new List<Npc>();
     static int Alive(List<Npc> l) => l.Count(n => n && !n.dead && !n.routed);
     public int Garrison => site == null ? 0 : Game.I.GuardMen(site) + Posted; int Posted => site.live ? Alive(site.garrison) : site.troops;
-    public int Na => own ? Game.I.Raiders(this) : ra + Alive(ua); public int Nb => rb + Alive(ub) + Garrison;
+    public Fac aid; public int help;      // 請來的盟友，還有幾人沒到
+    public int Na => (own ? Game.I.Raiders(this) + Alive(ua) : ra + Alive(ua)) + (side == 0 ? help : 0); public int Nb => rb + Alive(ub) + Garrison + (side == 1 ? help : 0);
 }
 
 public partial class Game
@@ -159,9 +160,11 @@ public partial class Game
     void AskSide(Battle g)
     {
         g.asked = true; string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
-        HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{g.Nb} 人）。{(g.site == null ? $"戰場是{GroundOf(g)}。" : "")}\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
-            ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null));
+        HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{(g.site != null ? "約 " + Few(g) : g.Nb + "")} 人）。{(g.site == null ? $"戰場是{GroundOf(g)}。" : "")}\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
+            ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null), ("撤退", () => Withdraw(g.pos)));
     }
+
+    string Few(Battle g) { var (x, y) = Round(g.Nb, g.hard ? 0 : Muscle(g.site) + Mathf.Min(40, PoolOf(g.site))); return $"{x}～{y}"; }
 
     /// <summary>野戰場地的地形，例如巷戰、遺跡、叢林。</summary>
     static string GroundOf(Battle g) { int i = World.FieldAt(g.pos, 5); return i < 0 ? "空地" : World.KindName[(int)World.Kinds[i]]; }
@@ -182,11 +185,11 @@ public partial class Game
 
     void Deploy(Battle g, bool A, int n, int off = 0)
     {
-        var l = A ? g.ua : g.ub; var f = A ? g.a : g.b; var at = Base(g, A); var fwd = A ? -g.dir : g.dir; var right = Vector3.Cross(Vector3.up, fwd); int wide = g.site != null && !A ? 5 : g.site == null && g.size > 1 ? 10 + g.size * 4 : 10;
+        bool aid = g.help > 0 && g.side == (A ? 0 : 1); var l = A ? g.ua : g.ub; var f = aid ? g.aid : A ? g.a : g.b; bool deep = !A && g.site != null && g.hard && !Shut && g.muster <= 0; var at = aid && A ? Behind(Player.I, 38) : deep ? Inside(g.site, g.dir) : Base(g, A); var fwd = A ? -g.dir : g.dir; var right = Vector3.Cross(Vector3.up, fwd); int wide = g.site != null && !A ? 5 : g.site == null && g.size > 1 ? 10 + g.size * 4 : 10;
         for (int i = 0; i < n; i++)
         {
-            if ((A ? g.ra : g.rb) <= 0) return; if (A) g.ra--; else g.rb--;
-            var p = at + right * (((i + off) % wide - (wide - 1) / 2f) * 2.4f) - fwd * ((i + off) / wide * 2.6f); p.y = World.H(p.x, p.z);
+            if (aid) { if (g.help-- <= 0) { g.help = 0; return; } } else { if ((A ? g.ra : g.rb) <= 0) return; if (A) g.ra--; else g.rb--; }
+            var p = at + right * (((i + off) % wide - (wide - 1) / 2f) * 2.4f) - fwd * ((i + off) / wide * 2.6f); p.y = World.H(p.x, p.z); if (deep || aid) World.OnNav(p, 6, out p);
             var u = i + off == 0 && Factions.Warlord(f) ? GuardRider(f, p) : Soldier(f, p, null, i % 8 == 7); u.squad = true; u.battle = g; u.wander = 3; if (i + off == 0) { u.chief = true; u.title = "帶隊官"; } Flag(g, u, A ? 0 : 1); u.transform.rotation = Quaternion.LookRotation(fwd); l.Add(u);
         }
     }

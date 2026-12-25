@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -223,13 +223,13 @@ public class Pad : MonoBehaviour
             float k = 1 / 1.8f, cx = vw / 2, cy = VH - 270 * k; for (int i = 0; i < HUD.LiveKey.Length; i++) { float a = i * 360f / HUD.LiveKey.Length * Mathf.Deg2Rad; Add(cx + Mathf.Sin(a) * HUD.RingR * k, cy - Mathf.Cos(a) * HUD.RingR * k, 26, "", HUD.LiveKey[i], false, false, false); }
             for (int i = 0; i < 3; i++) Add(vw / 2 + (i - 1) * 152 * k, 220 * k, 40, "", KeyCode.Alpha1 + i, false, false, false); Add(vw / 2 + 150, 122, 27, "全軍", KeyCode.Alpha4); Add(vw / 2 + 212, 122, 27, "隊形", KeyCode.V); Add(R - 40, 42, 28, "×", KeyCode.Escape); return;
         }
-        if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
+        if (p.prompt != null) { bool rob = p.prompt.Contains("[G]"), can = rob || p.prompt.Contains("[F]"); if (rob && p.prompt.Contains("[U]")) { now.Add(new Btn { x = vw / 2 - 96, y = VH - 118, r = 88, s = "搶劫", key = KeyCode.G, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); now.Add(new Btn { x = vw / 2 + 96, y = VH - 118, r = 88, s = "偷竊", key = KeyCode.U, wide = true, c = new Color(.16f, .24f, .34f, .85f) }); } else if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
         if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;
         Add(R - 92, VH - 104, 56, gun ? "開火" : "攻擊", KeyCode.Mouse0, true); if (gun) { Add(R - 208, VH - 66, 40, "瞄", KeyCode.Mouse1, false, scope); Add(R - 196, VH - 162, 33, "換彈", KeyCode.R); } else Add(R - 208, VH - 72, 42, "格擋", KeyCode.Mouse1, true);
         Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
-        if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true); else Add(R - 156, VH - 226, 25, "哨", KeyCode.J);
+        if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true); else Add(R - 156, VH - 226, 25, "哨", KeyCode.J); if (!p.horse && g.auto != null) Add(R - 216, VH - 226, 25, "車", KeyCode.K);
         for (int i = 0; i < 4; i++) if (p.slots[i] != null) Add(R - 38 - (3 - i) * 58, 212, 25, new[] { "刀", "槍", "步槍", "短槍" }[i], KeyCode.Alpha1 + i, false, p.slot == i);
         if (g.autoLoot) Add(R - 38 - 4 * 58, 212, 25, "拾取", KeyCode.N, false, g.autoOn);
     }

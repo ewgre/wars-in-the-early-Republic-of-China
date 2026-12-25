@@ -72,7 +72,7 @@ public partial class HUD : MonoBehaviour
         center.fontSize = 18; Label(x - 100, y + 12, 200, 26, $"{far:0} 公尺", center, Paper); if (g.Guiding) { center.fontSize = 22; Label(x - 100, y - 44, 200, 30, g.GuideWord, center, c); } center.fontSize = 22;
     }
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
-        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
+        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
         $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
@@ -234,7 +234,7 @@ public partial class HUD : MonoBehaviour
     static GUIStyle Right(GUIStyle s) { s.alignment = TextAnchor.UpperRight; return s; }
     static GUIStyle Center(GUIStyle s) { s.alignment = TextAnchor.MiddleCenter; return s; }
 
-    static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友" }[(int)n.role];
+    static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友", "車" }[(int)n.role];
 
     /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
     void MiniMap(Player p, Game g)
@@ -256,6 +256,7 @@ public partial class HUD : MonoBehaviour
         foreach (var s in World.Sites) if (s.Capturable) Dot(s.FlagPos, Factions.Color[(int)s.owner], 11);
         foreach (var b in Boat.All) if (!b.helm) Char(b.transform.position, "船", new Color(.62f, .86f, 1));
         foreach (var h in Horse.All) if (h.Mine && !h.rider) Char(h.transform.position, "騎", new Color(1, .8f, .55f));
+        if (g.auto != null && g.auto.obj && !g.auto.obj.driver) Char(g.auto.obj.transform.position, "車", new Color(.62f, .86f, 1));
         foreach (var a in Actor.All)
         {
             if (a.dead || a == p) continue; var n = a as Npc;

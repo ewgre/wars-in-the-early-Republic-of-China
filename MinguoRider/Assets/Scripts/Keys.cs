@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -13,7 +13,7 @@ public static class Keys
         (KeyCode.W, "前進"), (KeyCode.S, "後退"), (KeyCode.A, "向左"), (KeyCode.D, "向右"), (KeyCode.LeftShift, "疾跑、疾馳"), (KeyCode.Space, "跳躍、手煞車"),
         (KeyCode.Mouse0, "攻擊、開火"), (KeyCode.Mouse1, "格擋、瞄準"), (KeyCode.R, "換彈"), (KeyCode.T, "金創藥"), (KeyCode.Q, "投手榴彈"), (KeyCode.Z, "換一種手榴彈"),
         (KeyCode.Alpha1, "武器一　刀"), (KeyCode.Alpha2, "武器二　長兵器"), (KeyCode.Alpha3, "武器三　長槍械"), (KeyCode.Alpha4, "武器四　手槍"),
-        (KeyCode.F, "互動、上馬、上車"), (KeyCode.G, "搶劫路人"), (KeyCode.H, "喇叭"), (KeyCode.J, "吹哨叫馬"), (KeyCode.N, "自動拾取開關"),
+        (KeyCode.F, "互動、上馬、上車"), (KeyCode.G, "搶劫路人"), (KeyCode.U, "偷竊"), (KeyCode.H, "喇叭"), (KeyCode.J, "吹哨叫馬"), (KeyCode.K, "叫車"), (KeyCode.N, "自動拾取開關"),
         (KeyCode.E, "庫存"), (KeyCode.P, "部隊"), (KeyCode.I, "資料庫"), (KeyCode.M, "地圖"), (KeyCode.L, "領地"),
         (KeyCode.F1, "打開指揮"), (KeyCode.F2, "全軍隨我來"), (KeyCode.F3, "全軍衝鋒"), (KeyCode.F4, "全軍前進"), (KeyCode.F6, "全軍立定"), (KeyCode.B, "插旗"),
         (KeyCode.F5, "快速存檔"), (KeyCode.F9, "快速讀檔"),

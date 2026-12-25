@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -107,7 +107,7 @@ public partial class Game
         if (s.kind != SiteKind.Town) { AddHorse(s, 9, -12); yield break; }
         Special("CivMan", Fac.Civil, s, Loc(s, 22, -21), Role.Merchant, "雜貨鋪掌櫃"); Special("Farmer", Fac.Civil, s, Loc(s, -21, -20), Role.Stable, "馬販子");
         if (s.owner != Fac.Bandit) Special("Police", Fac.Police, s, Loc(s, -21, 21), Role.Chief, "巡警局長");
-        AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
+        Special("CivGent", Fac.Civil, s, Loc(s, B - 21, 9), Role.Dealer, "車行老闆"); AddHorse(s, -24, -20); AddHorse(s, -20, -24); yield return null;
         string[] civ = { "CivMan", "CivGent", "CivWoman", "Farmer" };
         for (int i = 0; i < 12 + s.Size * 8; i++)
         {
@@ -146,7 +146,7 @@ public partial class Game
                 if (home == null) { a.wait = 30; continue; }
                 bool sweep = a.fac == Fac.Japan && Chronicle.JapanWar; a.n = Mathf.RoundToInt((sweep ? 11 : 8) * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
             }
-            if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
+            if (Relieved(a)) continue; if (Flat(a.pos, pl) < 190 && World.Shore(a.pos.x, a.pos.z) > 24) { Materialize(a); continue; }      // 在海上的部隊等靠岸才現身
             Army foe = null; float near = 170; foreach (var b in armies) if (b != a && !b.live && b.n > 0 && AtWar(a.fac, b.fac)) { float q = Flat(a.pos, b.pos); if (q < near) { near = q; foe = b; } }
             if (foe != null && near >= 25 && a.n >= 6 && (a.fac != Fac.Japan || near < 70 || Chronicle.Attacks(foe.fac)) && !World.OverSea(new Vector2(a.pos.x, a.pos.z), new Vector2(foe.pos.x, foe.pos.z))) { a.pos = Vector3.MoveTowards(a.pos, foe.pos, 6); continue; }      // 看到敵軍就迎上去
             if (foe != null && near < 25)

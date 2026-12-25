@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
@@ -63,7 +63,7 @@ public partial class Game
     public bool Shut => gates.Count > 0 && gates.All(g => g && !g.Broken);
     public SiegeGate MainGate => gates.Count > 0 ? gates[0] : null;
     /// <summary>守城的一方打不壞自己的門。</summary>
-    public bool MayBreach(Actor a) => battle != null && (a is Npc n && !n.follower ? n.fac == battle.a : battle.side != 1);
+    public bool MayBreach(Actor a) => battle != null && (a is Npc n && !n.follower ? n.fac == battle.a || battle.ua.Contains(n) : battle.side != 1);
     static bool Walled(Battle g) => g != null && g.site != null && g.site.kind == SiteKind.Town;
 
     void CloseGates(Battle g)
@@ -129,7 +129,7 @@ public partial class Game
     // ============================================================ 死守：沒拿下城中心，守軍就一直補上來
     const float CoreR = 20, SeizeTime = 8; static int HardMax => Web.Pick(36, 22, 12);
 
-    void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += z == 2 ? 60 : z == 1 ? 24 : 12; if (!g.own) g.ra += z == 2 ? 40 : z == 1 ? 40 : 32; }
+    void Harden(Battle g) { if (g.hard || g.site == null || g.side != 0) return; g.hard = true; int z = g.site.Size; g.rb += Muscle(g.site); if (!g.own) g.ra += z == 2 ? 40 : z == 1 ? 40 : 32; }
     static float GateMul(Site s) => (s.Size == 2 ? 1.7f : s.Size == 1 ? 1 : .7f) * (1 + .35f * (Mine(s) ? s.def[Wall] : 0));
     /// <summary>還能調多少援兵：超大城源源不絕，普通城兩三批，小城和營寨一批就沒了。</summary>
     static int PoolOf(Site s) => s.Size == 2 ? 100000 : s.Size == 1 ? 30 : 16;
@@ -149,11 +149,11 @@ public partial class Game
         if (!s.seized && s.seize >= SeizeTime) { s.seized = true; if (siege) battle.rb = Mathf.Min(battle.rb, 6); HUD.Toast($"拿下{s.name}中心！守軍斷了援兵，把剩下的清掉"); Sfx.Play("gong", Player.I.transform.position, .7f); }
         else if (s.seized && s.seize <= 0) { s.seized = false; HUD.Toast($"守軍奪回{s.name}中心，又開始調兵了"); }
         if (siege || s.seized || (s.wave -= dt) > 0) return;
-        bool town = s.kind == SiteKind.Town; int z = s.Size; s.wave = z == 2 ? 5 : 8; int max = z == 2 ? 38 : z == 1 ? 30 : 22, k = Mathf.Min(s.pool, z == 2 ? 6 : 4); float hq = Mathf.Min(60, s.half); var at = town ? Random.value < .5f ? new Vector3(-.6f * hq, 0, -.7f * hq) : new Vector3(9, 0, -.73f * hq) : new Vector3(0, 0, 25); var pl = Player.I.transform.position;
+        int z = s.Size; s.wave = z == 2 ? 5 : 8; int max = z == 2 ? 38 : z == 1 ? 30 : 22, k = Mathf.Min(s.pool, z == 2 ? 6 : 4); var pl = Player.I.transform.position; var at = Inside(s, pl - s.Pos);
         for (int i = 0; i < k && s.garrison.Count < max; i++)
         {
             s.pool--;
-            World.OnNav(World.At(s.c.x + at.x + i * 1.5f, s.c.y + at.z), 8, out var p); var n = Soldier(s.owner, p, s); n.home = s.Pos; n.march = i % 2 == 0 || Flat(pl, s.Pos) > 80 ? s.Pos : pl;
+            World.OnNav(World.At(at.x + i % 2 * 1.4f, at.z + i / 2 * 1.4f), 5, out var p); var n = Soldier(s.owner, p, s); n.home = s.Pos; n.march = i % 2 == 0 || Flat(pl, s.Pos) > 80 ? s.Pos : pl;
         }
     }
 

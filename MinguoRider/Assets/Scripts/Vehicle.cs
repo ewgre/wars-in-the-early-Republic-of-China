@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>汽車與軍用卡車：射線懸吊 + 側向抓地。AI 會沿道路行駛，玩家可以搶車。</summary>
@@ -128,7 +128,7 @@ public partial class Vehicle : MonoBehaviour
         var pl = Player.I;
         bool far = pl && (pl.transform.position - transform.position).sqrMagnitude > 260 * 260;
         if (tank) TankTick(Time.fixedDeltaTime);
-        if (!driver && !traffic && !crew) { throttle = 0; steer = 0; brake = true; }
+        if (coming && !wreck) Fetch(); else if (!driver && !traffic && !crew) { throttle = 0; steer = 0; brake = true; }
         else if (traffic) AI();
         float dt = Time.fixedDeltaTime, v = Speed;
         if (driver && (roadT -= dt) <= 0) { roadT = .2f; onRoad = World.RoadDist(transform.position.x, transform.position.z) < 6; }
@@ -155,7 +155,7 @@ public partial class Vehicle : MonoBehaviour
                 float top = tank ? 8.5f : truck ? Mathf.Lerp(20, 40, fast) : Mathf.Lerp(26, 54, fast), f = wreck ? 0 : throttle * load * (tank ? .95f : Mathf.Lerp(.55f, .8f, fast)) *      // 走公路快一倍以上，跨省省時間
                      (throttle > 0 ? Mathf.Clamp01(1 - v / top) * 1.5f : v > 1 ? 1.4f : Mathf.Clamp01(1 + v / 6));
                 float roll = -Vector3.Dot(pv, dir) * rb.mass / 4 * (brake || wreck ? 6 : Mathf.Lerp(.12f, .04f, fast));
-                if (!driver && !traffic && !crew) roll = Mathf.Clamp(-Vector3.Dot(pv, dir) * rb.mass / 4 / dt * .3f, -load, load);
+                if (!driver && !traffic && !crew && !coming) roll = Mathf.Clamp(-Vector3.Dot(pv, dir) * rb.mass / 4 / dt * .3f, -load, load);
                 rb.AddForceAtPosition(side * lat + dir * (f + Mathf.Clamp(roll, -load, load)), h.point + transform.up * .25f);
             }
             wheel[i].position = Vector3.Lerp(wheel[i].position, transform.TransformPoint(wp[i] + Vector3.up * (comp - .15f)), .6f);
@@ -166,8 +166,8 @@ public partial class Vehicle : MonoBehaviour
             transform.SetPositionAndRotation(transform.position + Vector3.up, Quaternion.Euler(0, transform.eulerAngles.y, 0));
         if (transform.position.y < -40) { transform.position = World.At(transform.position.x, transform.position.z) + Vector3.up; rb.linearVelocity = Vector3.zero; }
         if (World.Drown(transform.position)) { transform.position = dry + Vector3.up * .3f; rb.linearVelocity = Vector3.zero; } else if (grounded) dry = transform.position;      // 不能開進海裡
-        if (Mathf.Abs(v) > 3.5f) RunOver(v);
-        bool on = (driver || traffic || crew && !wreck) && !far;
+        if (Mathf.Abs(v) > 3.5f && !coming) RunOver(v);
+        bool on = (driver || traffic || coming || crew && !wreck) && !far;
         if (on != eng.isPlaying) { if (on) eng.Play(); else eng.Stop(); }
         eng.pitch = .8f + 2.1f * (1 - Mathf.Exp(-Mathf.Abs(v) / 20)) + Mathf.Abs(throttle) * .15f;
         if (hp < 120 && !wreck && Random.value < dt * 8) Art.Puff(transform.TransformPoint(0, 1.2f, 1.4f), new Color(.2f, .2f, .2f, .5f), 1, .6f, 1, 1.4f);

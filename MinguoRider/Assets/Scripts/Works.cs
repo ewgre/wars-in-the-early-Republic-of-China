@@ -108,14 +108,14 @@ public partial class Game
         if (s.kind != SiteKind.Town || Mine(s)) return false; if (battle != null) { if (battle.live || battle.side >= 0) return false; FinishBattle(battle, -1); }
         var p = Player.I.transform.position - s.Pos; if (Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) < s.half + 2) return false;      // 人已經在城裡，來不及關門
         var d = new[] { Vector3.forward, Vector3.right, Vector3.left }.OrderByDescending(k => Vector3.Dot(k, p)).First();
-        var g = new Battle { a = Fac.Player, b = s.owner, site = s, own = true, side = 0, asked = true, muster = 3, pos = s.Pos, dir = d, name = s.name + "攻城戰", ra = 0, rb = s.Size == 2 ? 66 : s.Size == 1 ? 56 : 48, gateHp = SiegeGate.Full * GateMul(s) }; s.pool = PoolOf(s); battle = g; Harden(g);
-        int men = Heads + 1; HUD.Toast($"{s.name}關上城門！守軍約 {g.Nb} 人，你們只有 {men} 人" + (men < g.Nb ? "。最好多帶人，或先調集大軍（按 L）" : "")); Sfx.Play("gong", Player.I.transform.position, .7f); return true;
+        var g = new Battle { a = Fac.Player, b = s.owner, site = s, own = true, side = 0, asked = true, muster = 3, pos = s.Pos, dir = d, name = s.name + "攻城戰", ra = 0, rb = OwnGuard(s), gateHp = SiegeGate.Full * GateMul(s) }; s.pool = PoolOf(s); battle = g; Harden(g);
+        int men = Heads + 1; HUD.Toast($"{s.name}關上城門！{GuessText(s, false)}，你們有 {men} 人" + (men < g.Nb ? "。最好多帶人，或先調集大軍（按 L）" : "")); Sfx.Play("gong", Player.I.transform.position, .7f); return true;
     }
     /// <summary>帶著部隊逼近敵城，守軍遠遠看到就會關門。</summary>
     void AssaultTick()
     {
         if (AutoTest.Running && !testAssault || battle != null && (battle.live || battle.side >= 0) || Player.I.dead || Player.I.boat) return; var p = Player.I.transform.position; int near = party.Count(n => n && !n.dead && Flat(n.transform.position, p) < 60); if (near < 5) return;
-        foreach (var s in World.Sites) if (s.live && s.kind == SiteKind.Town && !Mine(s) && AtWar(Fac.Player, s.owner) && s.owner != Fac.Bandit) { float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (m < s.half + 55 && m > s.half + 4) { Assault(s); return; } }
+        foreach (var s in World.Sites) if (s.live && s.kind == SiteKind.Town && !Mine(s) && AtWar(Fac.Player, s.owner) && s.owner != Fac.Bandit) { float m = Mathf.Max(Mathf.Abs(p.x - s.c.x), Mathf.Abs(p.z - s.c.y)); if (m < s.half + 55 && m > s.half + 4) { if (AutoTest.Running && !testAsk) Assault(s); else if (HUD.Modal) return; else if (asked == s && Time.time < askTill) { if (m < s.half + 14) Assault(s); } else AskAssault(s); return; } }
     }
     public bool testAssault; public void JoinHeroTest(Hero h) => JoinHero(h);
 }
