@@ -35,13 +35,13 @@ public partial class Game
 
     // ============================================================ 每月開銷與兵變
     /// <summary>史實模式：隊伍的糧食和子彈也要錢。</summary>
-    public int Supply => Hist ? party.Count * 2 + World.Sites.Where(Mine).Sum(s => s.live ? s.garrison.Count(n => n && !n.dead) : s.troops) : 0;
+    public int Supply => Hist ? Heads * 2 + World.Sites.Where(Mine).Sum(s => s.live ? s.garrison.Count(n => n && !n.dead) : s.troops) : 0;
     /// <summary>發不出餉：三成多的人當場倒戈。</summary>
     public int Mutiny()
     {
-        var men = party.Where(n => n && !n.dead && n.hero == null).OrderBy(_ => Random.value).ToList(); int k = Mathf.CeilToInt(men.Count * .35f); if (k == 0) return 0; var pl = Player.I;
+        var men = party.Where(n => n && !n.dead && n.hero == null).OrderBy(_ => Random.value).ToList(); int k = Mathf.CeilToInt(men.Count * .35f), b = Mathf.FloorToInt(rear.Count * .35f); if (k + b == 0) return 0; for (int i = 0; i < b; i++) rear.RemoveAt(Random.Range(0, rear.Count)); var pl = Player.I;
         foreach (var n in men.Take(k)) { var at = n.transform.position; bool near = Flat(at, pl.transform.position) < 120; party.Remove(n); var w = n.w; Destroy(n.gameObject); if (!near) continue; var r = Soldier(Fac.Bandit, at, null); if (w != null && !r.Mounted) r.Arm(w); r.questTarget = true; r.squad = true; r.target = pl; }
-        HUD.Toast($"欠餉兵變！{k} 人倒戈"); Sfx.Play("gong", pl.transform.position); foreach (var s in World.Sites.Where(Mine)) s.loyalty = Mathf.Max(0, s.loyalty - 10); return k;
+        HUD.Toast($"欠餉兵變！{k + b} 人倒戈"); Sfx.Play("gong", pl.transform.position); foreach (var s in World.Sites.Where(Mine)) s.loyalty = Mathf.Max(0, s.loyalty - 10); return k + b;
     }
 
     // ============================================================ 編制

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -17,7 +17,7 @@ public partial class Game
     public static int Need(int lv) => 60 + (lv - 1) * 45 + (lv - 1) * (lv - 1);
     public int SkillHp => skill[0] * 15; public float SkillDmg => 1 + skill[1] * .06f; public float SkillGuard => skill[3] * .02f;
     /// <summary>部隊規模只看統帥技能：10 人起，練滿可帶 200 人。</summary>
-    public int PartyMax => Mathf.Min(Web.Pick(260, 60, 60), BaseMax + party.Count(n => n && n.lead != null)); public int BaseMax => 10 + Mathf.Min(skill[2], 10) * 5 + Mathf.Max(0, skill[2] - 10) * 7;
+    public int PartyMax => Mathf.Min(Web.Pick(260, 60, 60), BaseMax + party.Count(n => n && n.lead != null) + rear.Count(r => r.lead != null)); public int BaseMax => 10 + Mathf.Min(skill[2], 10) * 5 + Mathf.Max(0, skill[2] - 10) * 7;
 
     /// <summary>越強的敵人經驗越多；平民幾乎沒有。</summary>
     static int XpOf(Npc n) => Boss(n) ? 4000 : n.legend ? 300 : n.fac == Fac.Civil ? 2 : Mathf.RoundToInt(n.maxHp / 5 * (n.army != null && n.title == n.army.lord ? 2 : 1));

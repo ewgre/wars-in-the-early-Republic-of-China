@@ -3,7 +3,11 @@
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='minguo-rider-',SERVER='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4',ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]},MAX=65536;
 const local=location.hostname==='localhost',query=new URLSearchParams(location.search),clean=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
-let ws=null,me='',token='',role='',state='',code='',next=1,beat=0,tries=0,again=0,limit=0,serial=0;const peers=new Map(),inbox=[];
+let ws=null,me='',token='',role='',state='',code='',next=1,beat=0,tries=0,again=0,limit=0,serial=0,redo=0,since=0,left=0,free=null;const peers=new Map(),inbox=[];
+// 房號記在這台裝置上：房主離開再回來，還是同一間房。同時開兩個分頁時，第二個分頁另外抽一個號碼
+const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+const mine=()=>{let r=keep('minguo-room');if(!r||!/^[A-Z0-9]{6}$/.test(r.code)||!r.token)keep('minguo-room',r={code:rnd(6),token:rnd(12)});return r};
+const claim=c=>new Promise(ok=>{if(!navigator.locks)return ok(true);navigator.locks.request('minguo-room-'+c,{ifAvailable:true},l=>{ok(!!l);return l?new Promise(x=>free=x):null}).catch(()=>ok(true))});
 const link=()=>location.origin+location.pathname+'?room='+code;
 const signal=(type,dst,payload)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type,dst,payload}))};
 const by=(src,c)=>[...peers.values()].find(p=>p.src===src&&p.conn===c);
@@ -15,25 +19,29 @@ function open(){
 }
 function handle(m){
   const d=m.payload||{};
-  if(m.type==='OPEN'){tries=0;clearInterval(beat);beat=setInterval(()=>signal('HEARTBEAT'),5000);if(role==='host')state='open:'+code;else dial()}
-  else if(m.type==='ID-TAKEN'){const s=ws;ws=null;s.close();if(role==='host'&&!state.startsWith('open'))begin('host');else if(role==='host')again=setTimeout(open,5000);else fail('net')}
+  if(m.type==='OPEN'){tries=0;clearInterval(beat);beat=setInterval(()=>signal('HEARTBEAT'),5000);if(role==='host')state='open:'+code;else{since=since||Date.now();dial()}}
+  else if(m.type==='ID-TAKEN'){const s=ws;ws=null;s.close();if(role==='host'&&!state.startsWith('open')){code=rnd(6);me=PRE+code;open()}else if(role==='host')again=setTimeout(open,5000);else fail('net')}
   else if(m.type==='ERROR'||m.type==='INVALID-KEY')fail('net');
-  else if(m.type==='EXPIRE'){if(role==='guest'&&state==='joining')fail('none')}
+  else if(m.type==='EXPIRE'){if(role==='guest'&&state.startsWith('joining')&&by(m.src,d.connectionId||[...peers.values()][0]?.conn))wait()}
   else if(m.type==='OFFER'&&role==='host'&&d.sdp){if([...peers.values()].filter(p=>!p.up).length>6)return;const p=peer(m.src,String(d.connectionId));p.pc.ondatachannel=e=>channel(p,e.channel);
     p.late=setTimeout(()=>{if(!p.up)drop(p)},25000);p.pc.setRemoteDescription(d.sdp).then(()=>{flush(p);return p.pc.createAnswer()}).then(a=>p.pc.setLocalDescription(a)).then(()=>signal('ANSWER',p.src,{type:'data',connectionId:p.conn,sdp:p.pc.localDescription})).catch(()=>drop(p))}
   else if(m.type==='ANSWER'&&role==='guest'&&d.sdp){const p=by(m.src,d.connectionId);if(p)p.pc.setRemoteDescription(d.sdp).then(()=>flush(p)).catch(()=>fail('path'))}
   else if(m.type==='CANDIDATE'&&d.candidate){const p=by(m.src,d.connectionId);if(!p)return;if(p.pc.remoteDescription)p.pc.addIceCandidate(d.candidate).catch(()=>{});else if(p.wait.length<60)p.wait.push(d.candidate)}
 }
+// 房主可能剛好切出去貼連結：每隔幾秒再敲一次門，一分半鐘都沒人應才放棄
+function wait(){clearTimeout(limit);for(const p of [...peers.values()])drop(p);if(Date.now()-since>90000){fail('none');return}state='joining:wait';clearTimeout(redo);redo=setTimeout(()=>{if(role!=='guest')return;if(ws&&ws.readyState===1)dial();else if(!ws){clearTimeout(again);open()}},2500)}
 function flush(p){for(const c of p.wait.splice(0))p.pc.addIceCandidate(c).catch(()=>{})}
 function peer(src,conn){
   const p={id:next++,src,conn,pc:new RTCPeerConnection(ICE),ch:null,wait:[],up:false,dead:false,late:0};peers.set(p.id,p);
   p.pc.onicecandidate=e=>{if(e.candidate)signal('CANDIDATE',src,{type:'data',connectionId:conn,candidate:e.candidate})};
-  p.pc.onconnectionstatechange=()=>{if(p.pc.connectionState==='failed'){if(role==='guest'&&!p.up)fail('path');else drop(p)}};
+  p.pc.onconnectionstatechange=()=>{if(p.pc.connectionState==='failed'){if(role==='guest'&&!p.up)lost();else drop(p)}};
   return p;
 }
+// 第一次打洞沒成功很常見，再試一次才說連不起來
+let holes=0;function lost(){if(++holes>2){fail('path');return}clearTimeout(limit);for(const p of [...peers.values()])drop(p);clearTimeout(redo);redo=setTimeout(()=>{if(role==='guest'&&ws&&ws.readyState===1)dial()},800)}
 function channel(p,ch){
   p.ch=ch;ch.binaryType='arraybuffer';
-  const up=()=>{if(p.up||p.dead)return;p.up=true;clearTimeout(p.late);inbox.push([1,p.id,null]);if(role==='guest'){clearTimeout(limit);state='joined';const s=ws;ws=null;clearInterval(beat);if(s)s.close()}};
+  const up=()=>{if(p.up||p.dead)return;p.up=true;clearTimeout(p.late);inbox.push([1,p.id,null]);if(role==='guest'){clearTimeout(limit);clearTimeout(redo);state='joined';keep('minguo-last',code);const s=ws;ws=null;clearInterval(beat);if(s)s.close()}};
   ch.onopen=up;if(ch.readyState==='open')up();ch.onclose=()=>drop(p);
   ch.onmessage=e=>{
     if(p.dead||!(e.data instanceof ArrayBuffer))return;const b=new Uint8Array(e.data);if(!b.length||b.length>MAX){drop(p);return}
@@ -42,19 +50,22 @@ function channel(p,ch){
     if(inbox.length>4000){drop(p);return}inbox.push([2,p.id,b])};
 }
 function drop(p){if(p.dead)return;p.dead=true;clearTimeout(p.late);peers.delete(p.id);if(p.up)inbox.push([3,p.id,null]);setTimeout(()=>{try{p.pc.close()}catch(e){}},400)}
-function dial(){if(peers.size)return;const p=peer(PRE+code,'dc_'+rnd(10));channel(p,p.pc.createDataChannel('game',{ordered:true}));p.pc.createOffer().then(o=>p.pc.setLocalDescription(o)).then(()=>signal('OFFER',p.src,{type:'data',connectionId:p.conn,label:'game',reliable:true,serialization:'raw',sdp:p.pc.localDescription})).catch(()=>fail('path'))}
+function dial(){if(peers.size)return;clearTimeout(limit);limit=setTimeout(()=>{if(role==='guest'&&state.startsWith('joining'))lost()},20000);const p=peer(PRE+code,'dc_'+rnd(10));channel(p,p.pc.createDataChannel('game',{ordered:true}));p.pc.createOffer().then(o=>p.pc.setLocalDescription(o)).then(()=>signal('OFFER',p.src,{type:'data',connectionId:p.conn,label:'game',reliable:true,serialization:'raw',sdp:p.pc.localDescription})).catch(()=>fail('path'))}
 function fail(why){stop();state='err:'+why}
-function stop(){role='';state='';clearTimeout(again);clearTimeout(limit);clearInterval(beat);const s=ws;ws=null;if(s)s.close();for(const p of [...peers.values()])drop(p);inbox.length=0;tries=0}
+function stop(){role='';state='';since=holes=0;clearTimeout(redo);if(free){free();free=null}clearTimeout(again);clearTimeout(limit);clearInterval(beat);const s=ws;ws=null;if(s)s.close();for(const p of [...peers.values()])drop(p);inbox.length=0;tries=0}
 function begin(what,c){
-  stop();if(!window.RTCPeerConnection||!window.WebSocket){state='err:old';return}role=what==='host'?'host':'guest';token=rnd(12);code=what==='host'?(local&&clean(query.get('code')))||rnd(6):clean(c);
-  if(what==='host'){me=PRE+code;state='opening'}else{if(code.length!==6){role='';state='err:none';return}me=PRE+'g-'+rnd(16);state='joining';const n=++serial;limit=setTimeout(()=>{if(n===serial&&state==='joining')fail(peers.size?'path':'net')},22000)}
+  stop();if(!window.RTCPeerConnection||!window.WebSocket){state='err:old';return}role=what==='host'?'host':'guest';token=rnd(12);code=what==='host'?'':clean(c);const n=++serial;
+  if(what==='host'){state='opening';const r=mine(),fix=local&&clean(query.get('code'));claim(r.code).then(ok=>{if(n!==serial||role!=='host')return;if(fix)code=fix;else if(ok){code=r.code;token=r.token}else code=rnd(6);me=PRE+code;open()});return}else{if(code.length!==6){role='';state='err:none';return}me=PRE+'g-'+rnd(16);state='joining';limit=setTimeout(()=>{if(n===serial&&state==='joining')fail('net')},22000)}
   open();
 }
 async function copy(t,ask){try{await navigator.clipboard.writeText(t)}catch(e){window.prompt(ask,t)}}
 addEventListener('pagehide',()=>stop());
+// 手機切到別的 App 時配對連線會悄悄斷掉：回來就重新報到，房號不變，已經連上的朋友不受影響
+const back=()=>{if(role!=='host'||!state.startsWith('open'))return;const s=ws;ws=null;if(s)s.close();clearTimeout(again);tries=0;open()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>8000)back()});addEventListener('online',back);
 window.minguoNet={
-  state:()=>state,room:()=>clean(query.get('room')),name:()=>{try{return localStorage.getItem('minguo-name')||''}catch(e){return ''}},
-  go(what,arg){if(what==='host'||what==='join')begin(what,arg);else if(what==='stop')stop();else if(what==='drop'){const p=peers.get(+arg);if(p)drop(p)}else if(what==='name'){try{localStorage.setItem('minguo-name',arg)}catch(e){}}
+  state:()=>state,room:()=>clean(query.get('room')),last:()=>keep('minguo-last')||'',name:()=>{try{return localStorage.getItem('minguo-name')||''}catch(e){return ''}},
+  go(what,arg){if(what==='host'||what==='join')begin(what,arg);else if(what==='stop')stop();else if(what==='fresh'){keep('minguo-room',{code:rnd(6),token:rnd(12)});begin('host')}else if(what==='drop'){const p=peers.get(+arg);if(p)drop(p)}else if(what==='name'){try{localStorage.setItem('minguo-name',arg)}catch(e){}}
     else if(what==='code')copy(code,arg);else if(what==='link')copy(link(),arg);else if(what==='share'){if(navigator.share)navigator.share({title:document.title,text:arg,url:link()}).catch(()=>{});else copy(link(),arg)}},
   canShare:()=>!!navigator.share,
   poll:()=>inbox.shift()||null,

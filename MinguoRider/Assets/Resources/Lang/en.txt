@@ -2417,3 +2417,9 @@
 贊助 AI token 費	Help pay for AI tokens
 統帥已練滿，退回 {0} 點技能點	Leadership is at its maximum. {0} skill points returned
 東北易幟，各地改掛青天白日滿地紅旗	The Northeast changes its flag: the Blue Sky, White Sun and Red Field now flies across the country
+房號　<size=40>{0}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n{1}	Room code  <size=40>{0}</size>\n\nSend friends the code or the link. Up to three can join.\nThis code is yours: it stays the same next time.\nAfter sending it, come back to this screen so friends can get in.\n\n{1}
+換一個房號	Get a new code
+房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。	The host is away, perhaps on another screen.\nAsk them to return to the game. Trying again automatically...\n\nIf it never works, check the room code.
+回到朋友的房間　{0}	Return to your friend's room  {0}
+和房主斷線了，選單的「一起玩」可以再加入	Lost the host. Use Play together in the menu to rejoin
+（後備 {0}）	 (reserve {0})

@@ -2417,3 +2417,9 @@
 贊助 AI token 費	Apoiar o custo de tokens de IA
 統帥已練滿，退回 {0} 點技能點	Liderança no máximo. {0} pontos de habilidade devolvidos
 東北易幟，各地改掛青天白日滿地紅旗	O Nordeste troca de bandeira: por todo o país hasteia-se a do céu azul, sol branco e terra vermelha
+房號　<size=40>{0}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n{1}	Código  <size=40>{0}</size>\n\nEnvie o código ou o link aos amigos. Até três podem entrar.\nEste código é seu e será o mesmo da próxima vez.\nDepois de enviar, volte a esta tela para que eles consigam entrar.\n\n{1}
+換一個房號	Trocar o código
+房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。	O anfitrião está ausente; talvez em outra tela.\nPeça para ele voltar ao jogo. Tentando de novo automaticamente...\n\nSe nunca funcionar, confira o código.
+回到朋友的房間　{0}	Voltar à sala do amigo  {0}
+和房主斷線了，選單的「一起玩」可以再加入	Conexão perdida. Entre de novo em Jogar juntos no menu
+（後備 {0}）	 (reserva {0})

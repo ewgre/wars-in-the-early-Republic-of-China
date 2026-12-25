@@ -2417,3 +2417,9 @@
 贊助 AI token 費	KI-Token-Kosten unterstützen
 統帥已練滿，退回 {0} 點技能點	Führung ist ausgebaut. {0} Fertigkeitspunkte zurückerstattet
 東北易幟，各地改掛青天白日滿地紅旗	Der Nordosten wechselt die Flagge: Überall weht nun Blauer Himmel, Weiße Sonne, Rote Erde
+房號　<size=40>{0}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n{1}	Raumcode  <size=40>{0}</size>\n\nSchick Freunden den Code oder den Link. Bis zu drei können beitreten.\nDieser Code gehört dir und bleibt beim nächsten Mal gleich.\nKomm danach zu diesem Bildschirm zurück, sonst kommen sie nicht hinein.\n\n{1}
+換一個房號	Neuen Code holen
+房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。	Der Gastgeber ist gerade weg, vielleicht auf einem anderen Bildschirm.\nBitte ihn, zum Spiel zurückzukehren. Neuer Versuch läuft automatisch...\n\nKlappt es nie, prüfe den Raumcode.
+回到朋友的房間　{0}	Zurück in den Raum des Freundes  {0}
+和房主斷線了，選單的「一起玩」可以再加入	Verbindung verloren. Über Zusammen spielen im Menü kommst du zurück
+（後備 {0}）	 (Reserve {0})

@@ -2417,3 +2417,9 @@
 贊助 AI token 費	Soutenir les frais de tokens IA
 統帥已練滿，退回 {0} 點技能點	Commandement au maximum. {0} points de compétence rendus
 東北易幟，各地改掛青天白日滿地紅旗	Le Nord-Est change de drapeau : partout flotte désormais le Ciel bleu, Soleil blanc et Terre rouge
+房號　<size=40>{0}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n{1}	Code  <size=40>{0}</size>\n\nEnvoyez le code ou le lien à vos amis. Trois peuvent entrer au maximum.\nCe code est le vôtre et restera le même la prochaine fois.\nRevenez ensuite sur cet écran pour qu'ils puissent entrer.\n\n{1}
+換一個房號	Changer de code
+房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。	L'hôte est absent, peut-être sur un autre écran.\nDemandez-lui de revenir au jeu. Nouvel essai automatique...\n\nSi cela ne marche jamais, vérifiez le code.
+回到朋友的房間　{0}	Retourner dans le salon de votre ami  {0}
+和房主斷線了，選單的「一起玩」可以再加入	Connexion perdue. Rejoignez la partie via Jouer ensemble dans le menu
+（後備 {0}）	 (réserve {0})

@@ -26,7 +26,7 @@ public partial class Game
     /// <summary>換縣長；原本是老部下的話會回到隊伍。</summary>
     public void Appoint(Site s, int k, Npc man = null)
     {
-        if (s.govUnit != null) { var u = s.govUnit; s.govUnit = null; if (party.Count < PartyMax) { var n = Raise(u, Player.I.transform.position + Vector3.right * 2); Enlist(n); } else ward.Add(new Hurt2 { unit = u, back = day }); }
+        if (s.govUnit != null) { var u = s.govUnit; s.govUnit = null; if (Heads < PartyMax) { var n = Raise(u, Player.I.transform.position + Vector3.right * 2); Enlist(n); } else ward.Add(new Hurt2 { unit = u, back = day }); }
         s.gov = k; s.plot = 0; if (k == 3) { if (!man || man.unit == null) { s.gov = 0; return; } s.govUnit = man.unit; MateOf(man.unit); party.Remove(man); Destroy(man.gameObject); }
         HUD.Toast(k == 0 ? $"{s.name}的縣長撤了" : $"{GovText(s)}到{s.name}上任"); Sfx.Play("coin", Player.I.transform.position);
     }

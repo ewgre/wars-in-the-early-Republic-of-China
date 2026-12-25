@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 /// <summary>網頁版的房號連線，實際工作在 web/net.js。電腦版沒有這條路，全部是空的。</summary>
 public static class Room
@@ -10,7 +10,7 @@ public static class Room
 #endif
     static readonly byte[] box = new byte[70000];
     /// <summary>空的、opening、open:房號、joining、joined、err:原因。</summary>
-    public static string State => MinguoNetText("state"); public static string Invite => MinguoNetText("room"); public static string Name { get => MinguoNetText("name"); set => MinguoNetGo("name", value); } public static bool CanShare => MinguoNetText("share") != "";
+    public static string State => MinguoNetText("state"); public static string Invite => MinguoNetText("room"); public static string Name { get => MinguoNetText("name"); set => MinguoNetGo("name", value); } public static string Last => MinguoNetText("last"); public static bool CanShare => MinguoNetText("share") != "";
     public static void Go(string what, string arg = "") => MinguoNetGo(what, arg);
     public static void Send(int id, byte[] b) => MinguoNetSend(id, b, b.Length);
     /// <summary>拿下一件事：1 有人連上、2 收到資料、3 斷線。</summary>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -15,21 +15,24 @@ public partial class Game
     /// <summary>撥 k 名某種士兵給夥伴帶。</summary>
     public int Assign(Hero h, int key, int k)
     {
-        int n = 0, room = CapOf(h) - MenOf(h).Count(); foreach (var m in Men(key).Where(x => x.lead == null).Take(Mathf.Min(k, room)).ToList()) { m.lead = h; n++; }
+        int n = 0, room = Mathf.Min(k, CapOf(h) - LedBy(h)); foreach (var m in Men(key).Where(x => x.lead == null).Take(room).ToList()) { m.lead = h; n++; } foreach (var r in rear) if (n < room && r.lead == null && KeyOf(r.u) == key) { r.lead = h; n++; }
         HUD.Toast(n > 0 ? $"撥了 {n} 名{UnitName(key)}給{h.name}" : $"{h.name}帶不了更多人了，讓他多殺敵升級"); return n;
     }
 
+    /// <summary>還沒撥給夥伴、直接聽你的士兵。</summary>
+    IEnumerable<int[]> Loose => party.Where(n => n && n.unit != null && n.lead == null).Select(n => n.unit).Concat(rear.Where(r => r.lead == null).Select(r => r.u));
+
     void SquadMenu(Hero h)
     {
-        var o = new List<(string, Action)>(); int have = MenOf(h).Count();
-        foreach (var g in party.Where(n => n && n.unit != null && n.lead == null).GroupBy(n => KeyOf(n.unit)).OrderByDescending(g => g.Count()).Take(6)) { int key = g.Key; o.Add(($"撥 5 名{UnitName(key)}給他（你有 {g.Count()} 名）", () => { Assign(h, key, 5); SquadMenu(h); })); }
-        if (have > 0) o.Add(("把兵全部收回來", () => { foreach (var m in MenOf(h).ToList()) m.lead = null; SquadMenu(h); }));
-        o.Add(("返回", () => HeroMenu(h))); HUD.Menu($"{h.name}的部隊", $"帶兵 {have}/{CapOf(h)}　　你自己還有 {party.Count(n => n && n.unit != null && n.lead == null)} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。", o.ToArray()); HUD.back = () => HeroMenu(h);
+        var o = new List<(string, Action)>(); int have = LedBy(h);
+        foreach (var g in Loose.GroupBy(KeyOf).OrderByDescending(g => g.Count()).Take(6)) { int key = g.Key; o.Add(($"撥 5 名{UnitName(key)}給他（你有 {g.Count()} 名）", () => { Assign(h, key, 5); SquadMenu(h); })); }
+        if (have > 0) o.Add(("把兵全部收回來", () => { foreach (var m in MenOf(h).ToList()) m.lead = null; foreach (var r in rear) if (r.lead == h) r.lead = null; SquadMenu(h); }));
+        o.Add(("返回", () => HeroMenu(h))); HUD.Menu($"{h.name}的部隊", $"帶兵 {have}/{CapOf(h)}　　你自己還有 {Loose.Count()} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。", o.ToArray()); HUD.back = () => HeroMenu(h);
     }
 
     void HeroOrders(Hero h, List<(string, Action)> o)
     {
-        o.Add(($"讓他帶兵　{MenOf(h).Count()}/{CapOf(h)}", () => SquadMenu(h)));
+        o.Add(($"讓他帶兵　{LedBy(h)}/{CapOf(h)}", () => SquadMenu(h)));
         o.Add((h.free ? "作戰方式：自己找敵人打" : "作戰方式：聽你號令", () => { h.free = !h.free; HeroMenu(h); }));
         o.Add(("派他去保護城鎮", () => GuardPick(h)));
     }
@@ -38,13 +41,13 @@ public partial class Game
     {
         var p = Player.I.transform.position; var l = World.Sites.Where(s => s.Capturable && Mine(s)).OrderBy(s => Flat(s.Pos, p)).Take(8).ToList(); if (l.Count == 0) { HUD.Toast("你還沒有自己的城鎮"); return; }
         var o = l.Select(x => { var s = x; string who = string.Join("、", Heroes.Where(k => k.guard == s).Select(k => k.name)); return ($"{s.name}　距離 {Flat(s.Pos, p):0} 公尺{(who != "" ? "　已有" + who + "鎮守" : "")}", (Action)(() => { Station(h, s); HUD.OpenParty(); })); }).ToList();
-        o.Add(("返回", () => HeroMenu(h))); HUD.Menu("派去保護哪裡？", $"{h.name}會帶著他的 {MenOf(h).Count()} 名士兵過去駐守，敵人來攻就幫忙守城。\n要他歸隊，得到那座城去叫他。", o.ToArray()); HUD.back = () => HeroMenu(h);
+        o.Add(("返回", () => HeroMenu(h))); HUD.Menu("派去保護哪裡？", $"{h.name}會帶著他的 {LedBy(h)} 名士兵過去駐守，敵人來攻就幫忙守城。\n要他歸隊，得到那座城去叫他。", o.ToArray()); HUD.back = () => HeroMenu(h);
     }
 
     /// <summary>帶著自己的兵去鎮守；人不在附近時只留下紀錄，靠近才出現。</summary>
     public void Station(Hero h, Site s)
     {
-        h.squad.Clear(); foreach (var m in MenOf(h).ToList()) { h.squad.Add(m.unit); party.Remove(m); Destroy(m.gameObject); }
+        h.squad.Clear(); foreach (var m in MenOf(h).ToList()) { h.squad.Add(m.unit); party.Remove(m); Destroy(m.gameObject); } foreach (var r in rear.Where(x => x.lead == h).ToList()) { h.squad.Add(r.u); rear.Remove(r); }
         if (h.npc) { party.Remove(h.npc); Destroy(h.npc.gameObject); } h.npc = null; h.guard = s; HUD.Toast($"{h.name}帶著 {h.squad.Count} 名士兵去鎮守{s.name}"); if (s.live) FillGuard(s);
     }
 
@@ -89,7 +92,7 @@ public partial class Game
         foreach (var h in Heroes) if (h.guard == s && h.squad.Count > 0) { h.squad.RemoveAt(h.squad.Count - 1); s.troops = 1; return true; } return false;
     }
 
-    int[] LeadState() => party.Where(n => n.hero == null).Select(n => n.lead == null ? -1 : Array.IndexOf(Heroes, n.lead)).ToArray();
+    int[] LeadState() => party.Where(n => n.hero == null).Select(n => n.lead == null ? -1 : Array.IndexOf(Heroes, n.lead)).Concat(rear.Select(r => r.lead == null ? -1 : Array.IndexOf(Heroes, r.lead))).ToArray();
     void SaveGuards(SaveData d)
     {
         d.lead = LeadState(); d.met = Heroes.Select(h => h.metBefore).ToArray(); d.heroFree = Heroes.Select(h => h.free).ToArray(); d.guard = Heroes.Select(h => h.guard == null ? -1 : World.Sites.IndexOf(h.guard)).ToArray();
@@ -99,7 +102,7 @@ public partial class Game
     void LoadGuards(SaveData d)
     {
         if (d.met != null && d.met.Length == Heroes.Length) for (int i = 0; i < Heroes.Length; i++) { Heroes[i].metBefore = d.met[i]; Heroes[i].free = d.heroFree[i]; }
-        var men = party.Where(n => n.hero == null).ToList(); if (d.lead != null && d.lead.Length == men.Count) for (int i = 0; i < men.Count; i++) if (d.lead[i] >= 0) men[i].lead = Heroes[d.lead[i]];
+        var men = party.Where(n => n.hero == null).ToList(); if (d.lead != null && d.lead.Length == men.Count + rear.Count) for (int i = 0; i < d.lead.Length; i++) if (d.lead[i] >= 0) { var by = Heroes[d.lead[i]]; if (i < men.Count) men[i].lead = by; else rear[i - men.Count].lead = by; }
         if (d.guard == null || d.guard.Length != Heroes.Length) return; int at = 0;
         for (int i = 0; i < Heroes.Length; i++)
         {

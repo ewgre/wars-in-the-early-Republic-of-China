@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -82,7 +82,7 @@ public partial class Game
         p.Respawn(wake); if (h) h.JumpTo(p.transform.position + new Vector3(4, 0, 3));
         int k = 0; foreach (var n in party) if (n && !n.dead) { float a = k++ * 2.4f; n.target = null; n.JumpTo(p.transform.position + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (3 + Mathf.Sqrt(k) * 1.2f)); }
         Rest(); lastLocal = null; World.Hour += 6; if (World.Hour >= 24) World.Hour -= 24;
-        if (to != null) HUD.Menu("逃出來了", $"{who}扛著你一路殺出重圍，逃進了{to.name}。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {party.Count} 名部下跟著你", ("繼續", null));
-        else HUD.Menu("在旅館醒來", $"你昏迷後，{(war ? "我方大軍打贏了這場會戰" : downFoes == 0 ? "弟兄們打退了敵人" : "弟兄們占了上風，把你搶了出來")}，送你到{name}養傷。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {party.Count} 名部下跟著你", ("繼續", null));
+        if (to != null) HUD.Menu("逃出來了", $"{who}扛著你一路殺出重圍，逃進了{to.name}。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {Heads} 名部下跟著你", ("繼續", null));
+        else HUD.Menu("在旅館醒來", $"你昏迷後，{(war ? "我方大軍打贏了這場會戰" : downFoes == 0 ? "弟兄們打退了敵人" : "弟兄們占了上風，把你搶了出來")}，送你到{name}養傷。\n\n・生命與體力全滿\n・{money} 大洋、裝備和物品都還在\n・還有 {Heads} 名部下跟著你", ("繼續", null));
     }
 }

@@ -57,9 +57,22 @@ public partial class AutoTest
         yield return W(.5f); HUD.Close(); World.Hour = 10; P.maxHp = P.hp = 1e6f; WipeAll(); P.Teleport(Wild()); int top = Game.CapOf(2);
         for (int k = 0; k <= top; k++) { G.skill[2] = k; if (G.PartyMax != G.BaseMax) { Check($"統帥 {k} 級帶得滿", false, $"說 {G.BaseMax} 實際 {G.PartyMax}"); break; } } Check("每一級寫的人數都是真的", G.PartyMax == G.BaseMax, $"{top} 級 {G.PartyMax} 人");
         G.points = 99; Check("練滿就不收點數", !G.Learn(2) && G.points == 99);
-        for (int i = 0; i < 24; i++) G.Recruit(Fac.Zhi); yield return W(2); yield return Meter("帶24人"); int want = Mathf.Min(60, G.PartyMax); while (G.party.Count < want) { G.Recruit(Fac.Zhi); if (G.party.Count % 10 == 0) yield return null; } Check("帶得了 60 人", G.party.Count == want && want == 60, $"{G.party.Count}/{G.PartyMax}"); yield return W(2); yield return Meter("帶60人站著"); P.testWalk = true; yield return Meter("帶60人行軍"); P.testWalk = false; yield return Shot("cap_60");
+        for (int i = 0; i < 24; i++) G.Recruit(Fac.Zhi); yield return W(2); yield return Meter("帶24人"); int want = Mathf.Min(60, G.PartyMax); while (G.Heads < want) { G.Recruit(Fac.Zhi); if (G.Heads % 10 == 0) yield return null; } Check("帶得了 60 人", G.Heads == want && want == 60, $"{G.Heads}/{G.PartyMax}"); yield return W(2); yield return Meter("帶60人站著"); P.testWalk = true; yield return Meter("帶60人行軍"); P.testWalk = false; yield return Shot("cap_60");
         if (Web.On) { G.skill[2] = 14; G.points = 0; G.Save(); G.Load(); HUD.Close(); Check("多花的點數退回來", G.skill[2] == 10 && G.points > 0, $"退 {G.points} 點"); }
         yield return W(.5f);
+    }
+    /// <summary>手機後備：畫面上人數有上限，總人數、名冊、軍餉、存檔都不少；順便量記憶體。</summary>
+    IEnumerator PartRear()
+    {
+        long Mem(string n) { System.GC.Collect(); long v = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(); log.Add($"INFO {n}  {v / 1048576f:0} MB  網格 {Resources.FindObjectsOfTypeAll<Mesh>().Length}  貼圖 {Resources.FindObjectsOfTypeAll<Texture>().Length}  材質 {Resources.FindObjectsOfTypeAll<Material>().Length}"); Debug.Log("PERF " + log[log.Count - 1]); return v; }
+        yield return W(.5f); HUD.Close(); World.Hour = 10; P.maxHp = P.hp = 1e6f; WipeAll(); P.Teleport(Wild()); G.skill[2] = 10; G.money = 99999; yield return W(1); long m0 = Mem("沒帶兵");
+        Game.BodyTest = 24; for (int i = 0; i < 60; i++) { G.Recruit(i % 3 == 0 ? Fac.Gui : Fac.Zhi, i % 5 == 0 ? 1 : 0); if (i % 10 == 9) yield return W(.2f); } yield return W(1); long m1 = Mem("60 人、場上 24"); Check("總數 60、場上不超過 24", G.Heads == 60 && G.party.Count <= 24, $"{G.party.Count}+{G.rear.Count}"); Check("滿了不能再招", G.Heads >= G.PartyMax);
+        int key = G.Units.GroupBy(Game.KeyOf).OrderByDescending(g => g.Count()).First().Key, c0 = G.CountOf(key); G.Dismiss(key); Check("可以解散後備", G.Heads == 59 && G.CountOf(key) == c0 - 1);
+        foreach (var u in G.Units) u[3] = 60; int up = G.Upgrade(key, 99); Check("後備也能升級", up == c0 - 1 && G.CountOf(key) == 0, $"{up}"); var name = G.rear[0]; string who = G.MateName(name.u); HUD.OpenParty(); yield return W(.3f); yield return Shot("rear_party"); HUD.Close(); G.Roster(); yield return W(.2f); yield return Shot("rear_roster"); HUD.Close();
+        var h = G.Heroes[3]; G.JoinHeroTest(h); G.Assign(h, key + 1, 99); int led = G.LedBy(h); Check("夥伴帶得到後備", led == Game.CapOf(h), $"{led}"); yield return W(.5f);
+        int f = G.Heads; for (int i = 0; i < 6; i++) { var n = G.party.First(x => x && x.unit != null && !x.dead); n.Damage(9999, null, n.Chest, Vector3.forward); } int now = G.party.Count; yield return W(9); Check("倒下就有人補上", G.Heads == f - 6 && G.party.Count == 24, $"{now}→{G.party.Count}，共 {G.Heads}");
+        int[] sig = G.Units.Select(Game.KeyOf).OrderBy(x => x).ToArray(); int heads = G.Heads; led = G.LedBy(h); G.Save(); G.Load(); HUD.Close(); Check("存檔讀檔一個不少", G.Heads == heads && G.Units.Select(Game.KeyOf).OrderBy(x => x).SequenceEqual(sig) && G.party.Count <= 24, $"{G.Heads} 場上 {G.party.Count}"); Check("帶兵與姓名都在", G.LedBy(h) == led && G.Units.Any(u => G.MateName(u) == who), $"{G.LedBy(h)}/{led}");
+        int pay = G.Upkeep; Game.BodyTest = 60; yield return W(40); long m2 = Mem("場上 60 人"); Check("上限放寬就全部出來", G.rear.Count == 0 && G.party.Count == heads, $"{G.party.Count}"); Check("後備的軍餉一樣多", pay == G.Upkeep, $"{pay}/{G.Upkeep}"); log.Add($"INFO 每名士兵約 {(m2 - m1) / 1048576f / 36:0.00} MB"); Debug.Log("PERF " + log[log.Count - 1]); G.Save(); Game.BodyTest = 24; G.Load(); HUD.Close(); Check("滿員的存檔在手機打開", G.Heads == heads && G.party.Count <= 24, $"{G.party.Count}"); Game.BodyTest = 0; WipeAll();
     }
     /// <summary>土匪頭子與臨城劫車案。</summary>
     IEnumerator PartTrain()

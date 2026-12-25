@@ -67,16 +67,16 @@ public static class Coop
         menuBack = back; var o = new List<(string, Action)>(); string text, s = state = Room.State; void Again() => RoomMenu(back);
         if (room && s.StartsWith("open:"))
         {
-            text = $"房號　<size=40>{s.Substring(5)}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n請讓這個畫面開著，切到別的分頁遊戲會停下來。\n\n" + (Count == 0 ? "還沒有人加入" : "已加入　" + string.Join("、", links.Where(l => l.ready).Select(l => l.name)));
+            text = $"房號　<size=40>{s.Substring(5)}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n" + (Count == 0 ? "還沒有人加入" : "已加入　" + string.Join("、", links.Where(l => l.ready).Select(l => l.name)));
             if (Room.CanShare) o.Add(("分享連結", () => { Room.Go("share", Lang.T("來我的民國亂世一起打天下！")); Again(); })); o.Add(("複製連結", () => { Room.Go("link", Lang.T("複製這條連結給朋友")); HUD.Toast("連結複製好了，傳給朋友就能加入"); Again(); }));
-            o.Add(("複製房號", () => { Room.Go("code", Lang.T("把房號告訴朋友")); HUD.Toast("房號複製好了"); Again(); })); o.Add(("關閉房間", () => { Stop(); Again(); }));
+            o.Add(("複製房號", () => { Room.Go("code", Lang.T("把房號告訴朋友")); HUD.Toast("房號複製好了"); Again(); })); o.Add(("換一個房號", () => { Stop(); room = true; Room.Go("fresh"); Again(); })); o.Add(("關閉房間", () => { Stop(); Again(); }));
         }
         else if (room) { text = "正在開房間……"; o.Add(("取消", () => { Stop(); Again(); })); }
         else if (Guest) { text = "你在朋友的世界裡。"; o.Add(("離開房間", () => Leave("離開了房間"))); }
-        else if (joining) { text = "正在找朋友的房間……"; o.Add(("取消", () => { joining = false; Room.Go("stop"); Again(); })); }
+        else if (joining) { text = s == "joining:wait" ? "房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。" : "正在找朋友的房間……"; o.Add(("取消", () => { joining = false; Room.Go("stop"); Again(); })); }
         else
         {
-            text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。"; o.Add(("開房間，邀朋友進來", Invite)); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
+            text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。"; o.Add(("開房間，邀朋友進來", Invite)); string last = Room.Last; if (last.Length == 6) o.Add(($"回到朋友的房間　{last}", () => JoinRoom(last))); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
         }
         o.Add(room && s.StartsWith("open:") ? ("回到遊戲", null) : ("返回", back)); HUD.Menu(Head, text, o.ToArray()); HUD.back = back;
     }
@@ -211,7 +211,7 @@ public static class Coop
     static void GuestTick(float dt)
     {
         var l = up; if (!l.got.IsEmpty) heard = Time.realtimeSinceStartup; else if (Time.realtimeSinceStartup - heard > 4) { heard = Time.realtimeSinceStartup + 6; HUD.Toast("房主那邊停住了，等他回到遊戲畫面"); }
-        Read(l, FromHost); if (up == null) return; if (l.dead) { Leave("和房主斷線了"); return; }
+        Read(l, FromHost); if (up == null) return; if (l.dead) { Leave(Web.On ? "和房主斷線了，選單的「一起玩」可以再加入" : "和房主斷線了"); return; }
         var p = Player.I; if (DownFor > 0 && (DownFor -= dt) <= 0) { var h = puppets.Values.FirstOrDefault(n => n && n.netHost); p.Respawn(h ? h.transform.position + Vector3.right * 2 : p.transform.position); }
         foreach (var k in seen.Where(x => Time.realtimeSinceStartup - x.Value > 1.2f).Select(x => x.Key).ToArray()) { seen.Remove(k); if (puppets.TryGetValue(k, out var n) && n) UnityEngine.Object.Destroy(n.gameObject); puppets.Remove(k); }
         if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p)));
@@ -278,7 +278,7 @@ public partial class Game
     /// <summary>進朋友的世界：自己的世界先收起來，離開時從存檔回來。</summary>
     public void EnterFriend()
     {
-        title = false; battle = null; ClearField(); foreach (var u in party) if (u) Destroy(u.gameObject); party.Clear(); foreach (var s in World.Sites) if (s.live) Unload(s); foreach (var a in Actor.All.ToArray()) if (a is Npc n) Destroy(n.gameObject); foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
+        title = false; battle = null; ClearField(); foreach (var u in party) if (u) Destroy(u.gameObject); party.Clear(); rear.Clear(); foreach (var s in World.Sites) if (s.live) Unload(s); foreach (var a in Actor.All.ToArray()) if (a is Npc n) Destroy(n.gameObject); foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
     }
     public void LeaveFriend() { if (AutoTest.Running) return; if (System.IO.File.Exists(SlotPath(slot))) Load(slot); else Title(); }
 }

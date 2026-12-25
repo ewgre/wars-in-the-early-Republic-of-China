@@ -173,7 +173,7 @@ public partial class HUD : MonoBehaviour
     void Status(Player p, Game g)
     {
         FlagMarks(g, p); Marker(p, g);      // 左下：體力
-        var keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, $"大洋 {g.money}　　部隊 {g.party.Count}/{g.PartyMax}", txt, Paper);
+        var keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, $"大洋 {g.money}　　部隊 {g.Heads}/{g.PartyMax}", txt, Paper);
         Bar(42, H - 130, 320, 16, p.hp / p.maxHp, Red);
         if (p.horse) { Bar(42, H - 106, 320, 8, p.horse.hp / p.horse.maxHp, new Color(.6f, .4f, .2f)); if (p.horse.stamina < 98) Bar(42, H - 90, 320, 6, p.horse.stamina / 100, Gold); }
         else if (p.car) Bar(42, H - 106, 320, 8, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); else if (!p.boat && p.stamina < 98) Bar(42, H - 106, 320, 6, p.stamina / 100, Gold);

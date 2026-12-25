@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -154,7 +154,7 @@ public partial class HUD
             for (int r = 0; r <= 3; r++)
             {
                 int key = f * 100 + kind * 10 + r; float x = x0 + 130 + r * 262; if (r > top) { if (r == top + 1) Label(x + 6, y + 44, 200, 30, "最高練到這裡", small, new Color(1, 1, 1, .45f)); continue; }
-                int mine = g.party.Count(u => u && u.unit != null && Game.KeyOf(u.unit) == key), m = Trait.Might(key); Box(x, y, 196, 130, new Color(.2f, .16f, .12f, .95f)); Box(x, y, 196, 5, r == top ? Gold : Factions.Color[f]);
+                int mine = g.CountOf(key), m = Trait.Might(key); Box(x, y, 196, 130, new Color(.2f, .16f, .12f, .95f)); Box(x, y, 196, 5, r == top ? Gold : Factions.Color[f]);
                 Label(x + 12, y + 12, 180, 30, r == top ? Trait.Ace(f) : Game.RankOf(r), txt, r == top ? Gold : Paper); Label(x + 12, y + 44, 180, 28, $"戰力 {m}", small, Paper); Bar(x + 14, y + 74, 168, 10, m / 1000f, r == top ? Gold : new Color(.75f, .45f, .25f)); Label(x + 12, y + 92, 180, 28, mine > 0 ? $"你有 {mine} 名" : "", small, PalC);
                 if (r < top) { Stroke(new Vector2(x + 198, y + 65), new Vector2(x + 250, y + 65), 4, Gold); var a = new Vector2(x + 254, y + 65); Arrow(a, 18, 90); center.fontSize = 15; Label(x + 190, y + 32, 76, 24, $"經驗 {Game.NextXp(key)}", center, Paper); Label(x + 190, y + 76, 76, 24, $"{Game.UpCost(key)} 大洋", center, Gold); center.fontSize = 22; }
             }

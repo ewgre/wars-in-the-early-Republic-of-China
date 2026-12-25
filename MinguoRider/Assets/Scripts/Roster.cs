@@ -34,7 +34,7 @@ public partial class Game
     }
     public string MateName(int[] u) { var m = MateOf(u); return FullName(m[0], m[1]); }
     public static bool IsCaptain(Npc n) => n && n.unit != null && I.mates.TryGetValue(n.unit, out var m) && m[7] == 1;
-    public int Captains => party.Count(IsCaptain);
+    public int Captains => Units.Count(Leads); bool Leads(int[] u) => mates.TryGetValue(u, out var m) && m[7] == 1;
 
     /// <summary>頭上顯示名字：隊長和殺敵十人以上的老兵。</summary>
     void Nameplate(Npc n) { var m = MateOf(n.unit); if (m[7] == 1) n.title = "隊長 " + FullName(m[0], m[1]); else if (m[3] >= 10) n.title = FullName(m[0], m[1]); }
@@ -42,14 +42,18 @@ public partial class Game
     /// <summary>提拔成隊長：血更厚、同隊的人士氣更穩；他要是陣亡，全隊會動搖。</summary>
     public bool Promote(Npc n)
     {
-        if (!n || n.unit == null || IsCaptain(n)) return false; if (Captains >= CaptainMax) { HUD.Toast($"最多只能有 {CaptainMax} 名隊長"); return false; } if (!Pay(CaptainCost)) return false;
-        MateOf(n.unit)[7] = 1; Boost(n); Nameplate(n); HUD.Toast($"{MateName(n.unit)}升任隊長，弟兄們更有主心骨了"); return true;
+        return n && Promote(n.unit, n);
+    }
+    bool Promote(int[] u, Npc n)
+    {
+        if (u == null || Leads(u)) return false; if (Captains >= CaptainMax) { HUD.Toast($"最多只能有 {CaptainMax} 名隊長"); return false; } if (!Pay(CaptainCost)) return false;
+        MateOf(u)[7] = 1; if (n) { Boost(n); Nameplate(n); } HUD.Toast($"{MateName(u)}升任隊長，弟兄們更有主心骨了"); return true;
     }
 
     /// <summary>部下打倒一名敵人。</summary>
     void Merit(Npc n) { var m = MateOf(n.unit); m[3]++; if (m[3] == 10 || m[3] % 25 == 0) { Nameplate(n); HUD.Toast($"{MateName(n.unit)}（{HomeName(m[2])}人）累計殺敵 {m[3]} 人"); } }
     /// <summary>打完一場仗，在場的人都記一筆。</summary>
-    void Served() { foreach (var n in party) if (n && !n.dead && n.unit != null) MateOf(n.unit)[4]++; }
+    void Served() { foreach (var u in Units.ToList()) MateOf(u)[4]++; }
 
     float lossTold = -99;
     /// <summary>部下倒下：可能只是重傷，抬下去養一個月就回來；救不回來的記進陣亡名冊。</summary>
@@ -77,9 +81,9 @@ public partial class Game
     {
         foreach (var h in ward.Where(h => day >= h.back).ToList())
         {
-            if (party.Count >= PartyMax) break; ward.Remove(h); var n = Raise(h.unit, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Enlist(n); Nameplate(n); HUD.Toast($"{MateName(h.unit)}傷好了，回到隊伍");
+            if (Heads >= PartyMax) break; ward.Remove(h); var n = Raise(h.unit, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Enlist(n); Nameplate(n); HUD.Toast($"{MateName(h.unit)}傷好了，回到隊伍");
         }
-        foreach (var k in kin) if (party.Count < PartyMax) { var n = Recruit(Fac.Player); var m = MateOf(n.unit); m[0] = k[0]; m[2] = k[1]; HUD.Toast($"{HomeName(k[1])}來信：收到撫卹金，{MateName(n.unit)}替哥哥來投軍"); } kin.Clear();
+        foreach (var k in kin) if (Heads < PartyMax) { var n = Recruit(Fac.Player); var m = MateOf(n.unit); m[0] = k[0]; m[2] = k[1]; HUD.Toast($"{HomeName(k[1])}來信：收到撫卹金，{MateName(n.unit)}替哥哥來投軍"); } kin.Clear();
         int late = fallen.Count(f => f[7] == 0 && day - f[6] >= 2); if (late > 0) HUD.Toast($"還有 {late} 名陣亡弟兄沒有撫卹，軍中有人寒心");
     }
 
@@ -87,24 +91,25 @@ public partial class Game
     string MateLine(int[] u) { var m = MateOf(u); return $"{(m[7] == 1 ? "【隊長】" : "")}{MateName(u)}　{HomeName(m[2])}人　{UnitName(KeyOf(u))}　殺敵 {m[3]}"; }
     public void Roster(int page = 0)
     {
-        const int per = 12; var l = party.Where(n => n && !n.dead && n.unit != null).OrderByDescending(n => MateOf(n.unit)[7]).ThenByDescending(n => MateOf(n.unit)[3]).ThenByDescending(n => n.unit[2]).ToList(); int pages = Mathf.Max(1, (l.Count + per - 1) / per); page = Mathf.Clamp(page, 0, pages - 1);
+        const int per = 12; var l = Units.ToList().OrderByDescending(u => MateOf(u)[7]).ThenByDescending(u => MateOf(u)[3]).ThenByDescending(u => u[2]).ToList(); int pages = Mathf.Max(1, (l.Count + per - 1) / per); page = Mathf.Clamp(page, 0, pages - 1);
         var o = new List<(string, Action)> { ($"陣亡名冊　{fallen.Count} 人{(Unpaid > 0 ? $"　還有 {Unpaid} 人沒有撫卹" : "")}", () => Memorial()) };
-        foreach (var n in l.Skip(page * per).Take(per)) { var k = n; int pg = page; o.Add((MateLine(n.unit), () => MateMenu(k, pg))); }
+        foreach (var u in l.Skip(page * per).Take(per)) { var k = u; int pg = page; o.Add((MateLine(u), () => MateMenu(k, pg))); }
         if (pages > 1) { int pg = page; o.Add(("下一頁", () => Roster((pg + 1) % pages))); } o.Add(("返回部隊", HUD.OpenParty));
         string sp = Spirit >= 4 ? "高昂" : Spirit <= -10 ? "低落" : Spirit < 0 ? "有怨言" : "平穩";
         HUD.Menu("老兵名冊", $"隨身弟兄 {l.Count} 人　　隊長 {Captains}/{CaptainMax}　　養傷中 {ward.Count} 人　　軍心 {sp}\n點一個名字可以看他的來歷、提拔他當隊長。{(pages > 1 ? $"\n第 {page + 1}/{pages} 頁" : "")}", o.ToArray()); HUD.back = HUD.OpenParty;
     }
-    void MateMenu(Npc n, int page)
+    void MateMenu(int[] u, int page)
     {
-        if (!n || n.dead || n.unit == null) { Roster(page); return; } var u = n.unit; var m = MateOf(u); var o = new List<(string, Action)>();
-        if (m[7] == 0) o.Add(($"提拔為隊長　{CaptainCost} 大洋", () => { Promote(n); MateMenu(n, page); })); o.Add(($"給他盤纏，讓他平安回鄉　{RetireCost} 大洋", () => { Retire(n); Roster(page); })); o.Add(("返回名冊", () => Roster(page)));
+        var n = party.FirstOrDefault(x => x && !x.dead && x.unit == u); if (!n && rear.All(r => r.u != u)) { Roster(page); return; } var m = MateOf(u); var o = new List<(string, Action)>();
+        if (m[7] == 0) o.Add(($"提拔為隊長　{CaptainCost} 大洋", () => { Promote(u, n); MateMenu(u, page); })); o.Add(($"給他盤纏，讓他平安回鄉　{RetireCost} 大洋", () => { Retire(u, n); Roster(page); })); o.Add(("返回名冊", () => Roster(page)));
         HUD.Menu(MateName(u), $"{HomeName(m[2])}人　{UnitName(KeyOf(u))}{(m[7] == 1 ? "　隊長" : "")}\n{Chronicle.Date(m[6])}入伍\n打過 {m[4]} 場仗　殺敵 {m[3]} 人　負傷 {m[5]} 次\n{Quirk[(m[0] * 7 + m[1]) % Quirk.Length]}\n\n隊長的血更厚，同隊的人士氣更穩；但他要是陣亡，全隊都會動搖。", o.ToArray()); HUD.back = () => Roster(page);
     }
     public const int RetireCost = 30;
     /// <summary>送老兵回鄉：他會在家鄉替你說好話，那裡多幾個人願意投軍。</summary>
-    public bool Retire(Npc n)
+    public bool Retire(Npc n) => n && Retire(n.unit, n);
+    bool Retire(int[] u, Npc n)
     {
-        if (!Pay(RetireCost)) return false; var u = n.unit; var m = MateOf(u); string who = MateName(u); party.Remove(n); mates.Remove(u); Destroy(n.gameObject); if (m[2] >= 0) { var s = World.Sites[m[2]]; s.recruits = Mathf.Min(10, s.recruits + 1 + m[3] / 10); if (Mine(s)) s.loyalty = Mathf.Min(100, s.loyalty + 4); }
+        if (!Pay(RetireCost)) return false; var m = MateOf(u); string who = MateName(u); if (n) { party.Remove(n); Destroy(n.gameObject); } else rear.RemoveAll(r => r.u == u); mates.Remove(u); if (m[2] >= 0) { var s = World.Sites[m[2]]; s.recruits = Mathf.Min(10, s.recruits + 1 + m[3] / 10); if (Mine(s)) s.loyalty = Mathf.Min(100, s.loyalty + 4); }
         HUD.Toast($"{who}回{HomeName(m[2])}去了，逢人就說你的好話"); return true;
     }
     void Memorial(int page = 0)
@@ -121,7 +126,7 @@ public partial class Game
     int[] MatesFor(IEnumerable<int[]> us) => us.SelectMany(MateOf).ToArray();
     void SaveMates(SaveData d)
     {
-        d.mates = MatesFor(party.Where(n => n.unit != null).Select(n => n.unit)); d.stashMates = MatesFor(World.Sites.SelectMany(s => s.stash)); d.guardMates = MatesFor(Heroes.SelectMany(h => h.squad));
+        d.mates = MatesFor(Units.ToList()); d.stashMates = MatesFor(World.Sites.SelectMany(s => s.stash)); d.guardMates = MatesFor(Heroes.SelectMany(h => h.squad));
         d.fallen = Flat6(fallen); d.hurt = Flat6(ward.Select(h => h.unit)); d.hurtMates = MatesFor(ward.Select(h => h.unit)); d.hurtBack = ward.Select(h => h.back).ToArray(); d.kin = Flat6(kin);
     }
     /// <summary>舊存檔沒有這些資料：每個人的來歷在第一次用到時補上。</summary>
@@ -129,7 +134,7 @@ public partial class Game
     {
         mates.Clear(); fallen.Clear(); ward.Clear(); kin.Clear(); int[] Part(int[] a, int i, int n) => a.Skip(i * n).Take(n).ToArray();
         void Give(List<int[]> us, int[] a) { if (a == null || a.Length != us.Count * MateLen) return; for (int i = 0; i < us.Count; i++) mates[us[i]] = Part(a, i, MateLen); }
-        var men = party.Where(n => n.unit != null).ToList(); Give(men.Select(n => n.unit).ToList(), d.mates); foreach (var n in men) { if (IsCaptain(n)) Boost(n); Nameplate(n); } Give(World.Sites.SelectMany(s => s.stash).ToList(), d.stashMates); Give(Heroes.SelectMany(h => h.squad).ToList(), d.guardMates);
+        var men = party.Where(n => n.unit != null).ToList(); Give(Units.ToList(), d.mates); foreach (var n in men) { if (IsCaptain(n)) Boost(n); Nameplate(n); } Give(World.Sites.SelectMany(s => s.stash).ToList(), d.stashMates); Give(Heroes.SelectMany(h => h.squad).ToList(), d.guardMates);
         if (d.fallen != null) for (int i = 0; i < d.fallen.Length / FallenLen; i++) fallen.Add(Part(d.fallen, i, FallenLen)); if (d.kin != null) for (int i = 0; i < d.kin.Length / 2; i++) kin.Add(Part(d.kin, i, 2));
         if (d.hurtBack != null && d.hurt != null && d.hurt.Length == d.hurtBack.Length * UnitLen) { for (int i = 0; i < d.hurtBack.Length; i++) ward.Add(new Hurt2 { unit = Cut(d.hurt, i), back = d.hurtBack[i] }); Give(ward.Select(h => h.unit).ToList(), d.hurtMates); }
     }

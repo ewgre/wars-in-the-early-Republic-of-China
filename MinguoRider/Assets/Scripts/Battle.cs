@@ -123,7 +123,7 @@ public partial class Game
     int Cap(Battle g) => g.site != null || g.size < 2 ? FieldMax : Mathf.Min(Opt.Scale(Web.On ? Web.Phone ? 12 : 26 : g.size == 2 ? 46 : 70), Mathf.Max(FieldMax, (300 - party.Count) / 2));
 
     /// <summary>自己帶兵攻城時，還站著的有幾人。</summary>
-    public int Raiders(Battle g) => (Player.I.dead ? 0 : 1) + party.Count(n => n && !n.dead && Flat(n.transform.position, g.pos) < 260);
+    public int Raiders(Battle g) => (Player.I.dead ? 0 : 1) + party.Count(n => n && !n.dead && Flat(n.transform.position, g.pos) < 260) + rear.Count;
 
     public void StartBattle(Fac a, Fac b, Site site, int size = -1)
     {

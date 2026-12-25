@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -33,7 +33,7 @@ public partial class Game
     public int JapanGone()
     {
         bool J(int[] u) => u != null && u[0] == (int)Fac.Japan; int k = 0;
-        foreach (var n in party.ToArray()) if (n && J(n.unit)) { party.Remove(n); Destroy(n.gameObject); k++; }
+        foreach (var n in party.ToArray()) if (n && J(n.unit)) { party.Remove(n); Destroy(n.gameObject); k++; } k += rear.RemoveAll(r => J(r.u));
         foreach (var s in World.Sites) k += s.stash.RemoveAll(J); foreach (var h in Heroes) k += h.squad.RemoveAll(J);
         foreach (var a in Actor.All.ToArray()) if (a is Npc n && !n.dead && J(n.unit) && (n.post != null || n.ward != null)) { n.site?.npcs.Remove(n); Destroy(n.gameObject); }
         if (k > 0) HUD.Toast($"{k} 名日軍士兵離開了你"); return k;
@@ -77,7 +77,7 @@ public partial class Game
     {
         var f = allegiance; string n = Factions.Name[(int)f]; var o = new List<(string, Action)>(); int k = Fiefs;
         if (k > 0) o.Add(($"帶著 {k} 座封地獨立，自創一派（會和{n}開戰）", () => Leave(true))); o.Add((k > 0 ? "交還封地，和平離開" : "離開", () => Leave(false))); o.Add(("留下來", back));
-        int j = f == Fac.Japan ? party.Count(x => x && x.unit != null && x.unit[0] == (int)f) : 0; HUD.Menu($"離開{n}？", "離開後你就是自由之身，打下的城都歸你自己。" + (f == Fac.Japan ? $"\n手下的日軍士兵會全部離去（隊伍裡有 {j} 名）。" : ""), o.ToArray()); HUD.back = back;
+        int j = f == Fac.Japan ? Units.Count(u => u[0] == (int)f) : 0; HUD.Menu($"離開{n}？", "離開後你就是自由之身，打下的城都歸你自己。" + (f == Fac.Japan ? $"\n手下的日軍士兵會全部離去（隊伍裡有 {j} 名）。" : ""), o.ToArray()); HUD.back = back;
     }
 
     public void Leave(bool keep)
