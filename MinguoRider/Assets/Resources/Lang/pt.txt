@@ -2611,3 +2611,12 @@
 每月自動撫卹　開	Pagar pensões todo mês: Sim
 每月自動撫卹　關	Pagar pensões todo mês: Não
 再過去是外洋，船上的水和糧不夠，掉頭吧	Adiante é mar aberto. Não há água nem comida suficientes, dê meia-volta
+他走遠了	A pessoa se afastou
+他不想跟你說話	Não quer falar com você
+「朋友的馬都備好了，吹聲哨子就會過來。」	"Seu cavalo está pronto. Assobie e ele virá."
+「買車是大事，請你們當家的來談。」	"Um carro é uma compra séria. Peça ao seu líder para vir."
+立場、領地和倉庫的事，要由房主來談。	Só o anfitrião pode tratar de alianças, terras e depósito.
+{0}用了 {1} 大洋	{0} gastou {1} de prata
+這是房主的馬	Este cavalo é do anfitrião
+馬來了	Seu cavalo chegou
+馬還在路上，等一下再吹	O cavalo está a caminho. Assobie de novo em instantes

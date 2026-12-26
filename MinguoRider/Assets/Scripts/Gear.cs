@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -56,7 +56,7 @@ public partial class Game
 
     void MerchantTalk(Npc n, List<(string, Action)> o, Action<string, int, Action> Buy)
     {
-        o.Add((n.site != null && n.site.lost.Count > 0 ? $"買賣（有你的 {n.site.lost.Count} 件東西）" : "買賣", () => HUD.OpenBag(n)));
+        o.Add((!Coop.Guest && n.site != null && n.site.lost.Count > 0 ? $"買賣（有你的 {n.site.lost.Count} 件東西）" : "買賣", () => HUD.OpenBag(n)));
         TradeOptions(n, o);
     }
 

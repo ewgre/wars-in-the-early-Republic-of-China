@@ -2611,3 +2611,12 @@
 每月自動撫卹　開	Renten monatlich zahlen: An
 每月自動撫卹　關	Renten monatlich zahlen: Aus
 再過去是外洋，船上的水和糧不夠，掉頭吧	Dahinter liegt das offene Meer. Wasser und Proviant reichen nicht, kehrt um
+他走遠了	Die Person ist weggegangen
+他不想跟你說話	Diese Person will nicht mit dir reden
+「朋友的馬都備好了，吹聲哨子就會過來。」	„Dein Pferd steht bereit. Pfeif einfach, dann kommt es.“
+「買車是大事，請你們當家的來談。」	„Ein Auto ist eine große Sache. Schick euren Anführer.“
+立場、領地和倉庫的事，要由房主來談。	Über Bündnisse, Land und Lager verhandelt nur der Gastgeber.
+{0}用了 {1} 大洋	{0} hat {1} Silber ausgegeben
+這是房主的馬	Das Pferd gehört dem Gastgeber
+馬來了	Dein Pferd ist da
+馬還在路上，等一下再吹	Dein Pferd ist unterwegs. Pfeif gleich noch einmal

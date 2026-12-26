@@ -2611,3 +2611,12 @@
 每月自動撫卹　開	Pay pensions every month: On
 每月自動撫卹　關	Pay pensions every month: Off
 再過去是外洋，船上的水和糧不夠，掉頭吧	Open ocean ahead. There is not enough food and water aboard, turn back
+他走遠了	They walked away
+他不想跟你說話	They do not want to talk to you
+「朋友的馬都備好了，吹聲哨子就會過來。」	"A horse is ready for you. Just whistle and it will come."
+「買車是大事，請你們當家的來談。」	"A car is a big purchase. Have your leader come and talk."
+立場、領地和倉庫的事，要由房主來談。	Only the host can discuss allegiance, land and storage.
+{0}用了 {1} 大洋	{0} spent {1} silver
+這是房主的馬	This is the host's horse
+馬來了	Your horse is here
+馬還在路上，等一下再吹	Your horse is on the way. Whistle again in a moment

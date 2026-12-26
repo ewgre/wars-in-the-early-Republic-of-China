@@ -17,8 +17,8 @@ public partial class Game
         stock.Clear(); shop = n ? n.site : null; if (n == null) { Mark(); return; }
         if (shop != null)
         {
-            foreach (int i in shop.lost) stock.Add(new Goods { item = i, price = Item.Price(i), lost = true });      // 你的東西放最前面
-            if (local.ContainsKey(shop)) for (int g = 0; g < 3; g++) stock.Add(new Goods { item = Item.WareBase + g, price = WarePrice(shop, g) });
+            if (!Coop.Guest) foreach (int i in shop.lost) stock.Add(new Goods { item = i, price = Item.Price(i), lost = true });      // 你的東西放最前面
+            if (!Coop.Guest && local.ContainsKey(shop)) for (int g = 0; g < 3; g++) stock.Add(new Goods { item = Item.WareBase + g, price = WarePrice(shop, g) });
             if (n.role == Role.Keeper) { Mark(); return; }      // 酒館只收售貨物
             foreach (int i in Trait.Of(shop.owner).goods) if (!Weapon.All[i].Heavy || SellsMg(shop)) stock.Add(new Goods { item = i, price = Weapon.All[i].price });      // 本地特產
         }
@@ -68,7 +68,7 @@ public partial class Game
     public bool Settle()
     {
         if (!Dealing) return false; var p = Player.I; int due = Giving - Taking; if (money + due < 0) { HUD.Toast($"大洋不夠，還差 {-due - money}"); return false; }
-        money += due; if (shop != null) { shop.lost.Clear(); shop.lost.AddRange(stock.Where(k => k.lost).Select(k => k.item)); }
+        money += due; if (Coop.Guest) Coop.Deal(due, got.Select(k => k.item), sold, extra); else if (shop != null) { shop.lost.Clear(); shop.lost.AddRange(stock.Where(k => k.lost).Select(k => k.item)); }
         p.reserve[2] += extra[0] * 20; p.reserve[3] += extra[1] * 40; p.meds += extra[2];
         foreach (var k in got) { bool fresh = !k.back && !k.lost; if (fresh && !Item.IsGear(k.item) && Item.W(k.item).ranged) p.reserve[Item.W(k.item).kind] += Item.W(k.item).mag * 2; p.WearNew(k.item, fresh); }
         Sfx.Play("coin", p.transform.position); HUD.Toast(due > 0 ? $"成交！他付你 {due} 大洋" : due < 0 ? $"成交！你付他 {-due} 大洋" : "成交！兩不相欠"); Mark(); return true;

@@ -314,6 +314,7 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 對話
     public void Talk(Npc n)
     {
+        if (Coop.Guest && n.role != Role.Merchant) { Coop.Talk(n); return; }      // 在朋友的世界：由房主那邊回話
         var o = new List<(string, Action)>(); var s = n.site; var p = Player.I;
         void Buy(string t, int c, Action a) => o.Add(($"{t}　{c} 大洋", () => { if (money < c) { HUD.Toast("大洋不夠"); Talk(n); return; } money -= c; Sfx.Play("coin", p.transform.position); a(); Talk(n); }));
         string text = "";

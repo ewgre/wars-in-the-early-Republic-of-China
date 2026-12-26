@@ -70,7 +70,7 @@ public partial class Game
     void TradeOptions(Npc n, List<(string, Action)> o)
     {
         if (n.role == Role.Keeper) o.Add((n.site != null && n.site.lost.Count > 0 ? $"買賣（有你的 {n.site.lost.Count} 件東西）" : "買賣", () => HUD.OpenBag(n)));
-        if (quest == Quest.None) o.Add(("加入商隊當護衛（100 大洋）", () => StartCaravan(n.site)));
+        if (quest == Quest.None && !Coop.Guest) o.Add(("加入商隊當護衛（100 大洋）", () => StartCaravan(n.site)));
     }
 
     bool penned; bool Pent(Vector3 p) => battle.site != null && Mathf.Max(Mathf.Abs(p.x - battle.site.c.x), Mathf.Abs(p.z - battle.site.c.y)) < battle.site.half + 2;

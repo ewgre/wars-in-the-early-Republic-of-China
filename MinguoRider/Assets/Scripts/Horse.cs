@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>可騎的馬：有慣性、轉彎半徑隨速度變大、會跳躍、有體力。</summary>
@@ -18,12 +18,12 @@ public class Horse : MonoBehaviour
     public static readonly string[] Coats = { "Horse", "HorseBlack", "HorseGold", "HorseWhite" };
     public static string AnyCoat => Coats[Random.Range(0, 4)]; public Site site;
 
-    public static Horse Make(Vector3 p, float yaw, bool owned, Steed steed = null)
+    public static Horse Make(Vector3 p, float yaw, bool owned, Steed steed = null, int coat = -1)
     {
         World.OnNav(p, 6, out p);
         var go = new GameObject("Horse"); go.transform.SetPositionAndRotation(p + Vector3.up * .1f, Quaternion.Euler(0, yaw, 0));
         var h = go.AddComponent<Horse>();
-        h.owned = owned; h.steed = steed; h.coat = steed?.coat ?? Random.Range(0, 4);
+        h.owned = owned; h.steed = steed; h.coat = steed?.coat ?? (coat >= 0 ? coat : Random.Range(0, 4));
         h.body = Art.Spawn(Coats[h.coat], go.transform.position, yaw, go.transform).transform;
         Art.SetLayer(go, Art.VehicleLayer);
         h.rig = new HorseRig(h.body);
@@ -67,9 +67,15 @@ public class Horse : MonoBehaviour
     public void Unstow(Vector3 at) { stowed = false; transform.SetParent(null); transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0); JumpTo(at); }
     public void JumpTo(Vector3 p) { World.OnNav(p, 8, out p); cc.enabled = false; transform.position = p + Vector3.up * .1f; cc.enabled = true; speed = vy = 0; }
 
+    // 連線：net 是朋友電腦上的替身，由房主決定牠在哪裡；friend 是借給朋友騎的，走遠了也不收掉
+    public bool net, free, friend; public int netId; Vector3 netPos; float netYaw, netSpd; public bool Stowed => stowed;
+    public void Net(int id, bool wild, bool foal) { net = true; netId = id; young = foal; cc.enabled = false; Kit.Tack(body, !wild && !foal); if (foal) body.localScale = Vector3.one * .62f; }
+    public void NetMove(Vector3 p, float yaw, float spd) { if ((p - transform.position).sqrMagnitude > 400) transform.position = p; netPos = p; netYaw = yaw; netSpd = spd; }
+    void NetTick(float dt) { transform.position = Vector3.Lerp(transform.position, netPos, 1 - Mathf.Exp(-dt * 9)); transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, netYaw, 0), 1 - Mathf.Exp(-dt * 9)); speed = netSpd; bob = rig.Gait(speed, dt, transform.position); }
+
     public void Damage(float d, Actor from)
     {
-        if (dead) return;
+        if (dead || net) return;
         hp -= d; Sfx.Play("hit", transform.position + Vector3.up, .8f);
         Art.Puff(transform.position + Vector3.up * 1.2f, new Color(.42f, .06f, .05f, .8f), 5, .15f, 1.5f, .4f);
         if (hp > 0) return;
@@ -118,7 +124,7 @@ public class Horse : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; if (stowed && !dead) { rig.Gait(0, dt, transform.position); return; }
+        float dt = Time.deltaTime; if (net) { NetTick(dt); return; } if (stowed && !dead) { rig.Gait(0, dt, transform.position); return; }
         if (dead)
         {
             deadT = Mathf.Min(1, deadT + dt * 1.6f);
@@ -129,7 +135,7 @@ public class Horse : MonoBehaviour
         if (!rider)
         {
             if (led) Follow(dt); else if (called >= 0) Come(dt); else if (Wild) { if (cam < 150 * 150) Graze(dt); } else { if (tow) { if (cam > 60 * 60) { Destroy(gameObject); return; } Freed(); } speed = Mathf.MoveTowards(speed, 0, dt * 6); }      // 牽走牠的部隊離開了，馬也跟著離開
-            if (cam > 150 * 150) { if (lent && Game.I.stray != this) Destroy(gameObject); return; }
+            if (cam > 150 * 150) { if (lent && !friend && Game.I.stray != this) Destroy(gameObject); return; }
         }
         vy -= 18 * dt;
         var before = transform.position;

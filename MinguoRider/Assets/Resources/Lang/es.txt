@@ -2611,3 +2611,12 @@
 每月自動撫卹　開	Pagar pensiones cada mes: Sí
 每月自動撫卹　關	Pagar pensiones cada mes: No
 再過去是外洋，船上的水和糧不夠，掉頭吧	Más allá está el océano. No hay agua ni comida suficientes, da la vuelta
+他走遠了	Se ha alejado
+他不想跟你說話	No quiere hablar contigo
+「朋友的馬都備好了，吹聲哨子就會過來。」	«Tu caballo está listo. Silba y vendrá.»
+「買車是大事，請你們當家的來談。」	«Un coche es una gran compra. Que venga vuestro jefe.»
+立場、領地和倉庫的事，要由房主來談。	Solo el anfitrión puede tratar alianzas, tierras y almacén.
+{0}用了 {1} 大洋	{0} gastó {1} de plata
+這是房主的馬	Es el caballo del anfitrión
+馬來了	Tu caballo ha llegado
+馬還在路上，等一下再吹	El caballo está en camino. Silba de nuevo en un momento

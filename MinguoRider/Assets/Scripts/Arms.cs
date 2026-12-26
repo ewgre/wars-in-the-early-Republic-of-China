@@ -209,7 +209,7 @@ public partial class Game
 
     void BombShop(Npc n)
     {
-        var p = Player.I; var o = new List<(string, Action)>(); for (int i = 0; i < 4; i++) { int k = i; foreach (int q in new[] { 1, 5 }) { int c = q; o.Add(($"{Player.BombName[k]} ×{c}　{Player.BombPrice[k] * c} 大洋", () => { if (Pay(Player.BombPrice[k] * c)) { p.bombs[k] += c; Sfx.Play("coin", p.transform.position); } BombShop(n); })); } }
+        var p = Player.I; var o = new List<(string, Action)>(); for (int i = 0; i < 4; i++) { int k = i; foreach (int q in new[] { 1, 5 }) { int c = q; o.Add(($"{Player.BombName[k]} ×{c}　{Player.BombPrice[k] * c} 大洋", () => { if (Pay(Player.BombPrice[k] * c)) { p.bombs[k] += c; if (Coop.Guest) Coop.Bomb(k, c, Player.BombPrice[k] * c); Sfx.Play("coin", p.transform.position); } BombShop(n); })); } }
         o.Add(("返回", () => Talk(n))); HUD.Menu("爆破器材", $"大洋 {money}\n\n手榴彈（有 {p.bombs[0]}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {p.bombs[1]}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {p.bombs[2]}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {p.bombs[3]}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。", o.ToArray()); HUD.back = () => Talk(n);
     }
 }

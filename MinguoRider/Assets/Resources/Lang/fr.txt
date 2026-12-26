@@ -2611,3 +2611,12 @@
 每月自動撫卹　開	Pensions payées chaque mois : Oui
 每月自動撫卹　關	Pensions payées chaque mois : Non
 再過去是外洋，船上的水和糧不夠，掉頭吧	Au-delà, c'est le large. L'eau et les vivres manquent, faites demi-tour
+他走遠了	La personne s'est éloignée
+他不想跟你說話	Cette personne ne veut pas vous parler
+「朋友的馬都備好了，吹聲哨子就會過來。」	« Votre cheval est prêt. Sifflez et il viendra. »
+「買車是大事，請你們當家的來談。」	« Une voiture, c'est sérieux. Que votre chef vienne me voir. »
+立場、領地和倉庫的事，要由房主來談。	Seul l'hôte peut parler d'allégeance, de terres et d'entrepôt.
+{0}用了 {1} 大洋	{0} a dépensé {1} d'argent
+這是房主的馬	C'est le cheval de l'hôte
+馬來了	Votre cheval est là
+馬還在路上，等一下再吹	Le cheval est en route. Sifflez de nouveau dans un instant

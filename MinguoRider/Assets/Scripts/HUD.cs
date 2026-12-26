@@ -20,7 +20,7 @@ public partial class HUD : MonoBehaviour
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { if (page2 != null) { page2.opts = null; return; } EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static string OptionAt(int i) => I.opts[i].t;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
@@ -30,7 +30,7 @@ public partial class HUD : MonoBehaviour
     void Awake() { I = this; dot = Texture2D.whiteTexture; }
 
     public static int Toasted; public static void Toast(string s)
-    { Toasted++;
+    { Toasted++; if (page2 != null) { page2.said.Add(s); return; }
         if (!I) return;
         I.toasts.Add((s, Time.unscaledTime)); if (I.toasts.Count > 3) I.toasts.RemoveAt(0);
         Log.Add(s);
@@ -43,10 +43,10 @@ public partial class HUD : MonoBehaviour
     /// <summary>按 Esc 時要回去的上一層；沒有就直接關閉。</summary>
     public static Action back;
     public static void ClearLog() { news.Clear(); I.toasts.Clear(); }
-    int[] kind; public static void Group(int[] k) { if (k.Any(q => q != 2)) I.kind = k; }
-    public static void Menu(string t, string b, params (string, Action)[] o) { Shut(); I.kind = null; I.title = t; I.body = b; I.opts = o; I.scroll = Vector2.zero; }
+    int[] kind; public static void Group(int[] k) { if (page2 != null) { page2.grouped = true; return; } if (k.Any(q => q != 2)) I.kind = k; }
+    public static void Menu(string t, string b, params (string, Action)[] o) { if (page2 != null) { page2.title = t; page2.body = b; page2.opts = o; page2.grouped = false; return; } Shut(); I.kind = null; I.title = t; I.body = b; I.opts = o; I.scroll = Vector2.zero; }
     /// <summary>選單捲到第幾項附近。</summary>
-    public static void ScrollTo(int i) => I.scroll.y = Mathf.Max(0, (i - 4) * 52);
+    public static void ScrollTo(int i) => I.scroll.y = page2 != null ? I.scroll.y : Mathf.Max(0, (i - 4) * 52);
     public static void Choose(int i) { var a = I.opts[i].a; I.opts = null; a?.Invoke(); }
     public static int Find(string s) => I.opts == null ? -1 : Array.FindIndex(I.opts, o => o.t.Contains(s));
     public static void Close() => Shut();

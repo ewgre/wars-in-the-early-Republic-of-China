@@ -167,7 +167,7 @@ public partial class Player : Actor
         if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
         float best = 3.2f; var me = transform.position; if (LadderUse(me)) return;
         foreach (var a in All)
-            if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
+            if (a is Npc n && !n.dead && n.role != Role.None && (n.net || !Game.Hostile(n, this)))
             {
                 float d = Vector3.Distance(me, n.transform.position);
                 if (d < best) { best = d; var k = n; prompt = "[F] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }
@@ -175,6 +175,7 @@ public partial class Player : Actor
         foreach (var h in Horse.All)
         {
             float d = Vector3.Distance(me, h.transform.position);
+            if (d < best && h.net && !h.young) { best = d; var q = h; prompt = h.free ? "[F] 上馬" : "這是房主的馬"; use = () => { if (q && q.free) Coop.AskHorse(q.netId); }; continue; }
             if (d < best && !h.rider && !h.young) { best = d; var k = h; prompt = h.owned ? "[F] 上馬" : h.Wild ? "[F] 騎上野馬" : h.loose ? "[F] 騎上無主的馬" : h.led ? "[F] 搶走被牽著的馬" : "[F] 牽走這匹馬"; use = () => Ride(k); }
         }
         foreach (var v in Vehicle.All)
