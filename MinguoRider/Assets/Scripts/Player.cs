@@ -9,7 +9,7 @@ public partial class Player : Actor
     public readonly int[] ammo = { 0, 0, 0, 10 }; public readonly int[] reserve = { 0, 0, 0, 50 };
     public readonly Weapon[] slots = { Weapon.Dadao, null, null, Weapon.Pistol };
     public readonly int[] worn = { -1, -1, -1, -1, -1 }; public float moveMul = 1, reloadMul = 1;
-    public int slot; public float reloadT; public string prompt;
+    public int slot; public float reloadT; public string prompt, alt; System.Action altUse;      // alt：和掉落物疊在一起的馬或車，按 J
     CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil, fov = 62;
     System.Action use;
     public override bool Mounted => horse; protected override bool Reloading => reloadT > 0; HeroLook hero; public HeroLook Look => hero;
@@ -155,22 +155,25 @@ public partial class Player : Actor
     // ------------------------------------------------------------ 互動
     void FindUse()
     {
-        prompt = null; use = null;
+        prompt = null; use = null; alt = null; altUse = null;
         if (boat) { var at = boat.Landing; bool slow = Mathf.Abs(boat.speed) < 5; prompt = at.HasValue ? slow ? "[F] 登陸" : "可以靠岸了，先慢下來" : null; if (at.HasValue && slow) { var b = boat; use = () => { b.Leave(at.Value); HUD.Toast("全隊上岸，船會停在這裡等你"); }; } return; }
         if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
+        void Off() { if (horse && horse.speed < 3) { alt = "[F] 下馬"; altUse = () => { if (horse && horse.speed < 3) Dismount(false); }; } }
+        float nt = 3.8f; Npc who = null; if (horse && horse.speed < 4) foreach (var a in All) if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this)) { var v = n.transform.position - transform.position; v.y *= .5f; if (v.magnitude < nt) { nt = v.magnitude; who = n; } }      // 騎在馬上也能跟人說話
         if (horse && horse.speed < 4 && Room)                                      // 騎在馬上也能撿，直接放進馬鞍袋
         {
             Pickup near = null; float nd = 3.4f;
             foreach (var k in Pickup.All) { var v = k.transform.position - transform.position; v.y *= .5f; if (v.magnitude < nd) { nd = v.magnitude; near = k; } }
-            if (near) { prompt = "[F] 撿起 " + near.Name; use = () => Take(near); return; }
+            if (near && nd < nt) { prompt = "[F] 撿起 " + near.Name; use = () => Take(near); Off(); return; }
         }
+        if (who) { prompt = "[F] 與「" + who.title + "」交談"; use = () => Game.I.Talk(who); Off(); return; }
         if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
-        float best = 3.2f; var me = transform.position; if (LadderUse(me)) return;
+        float best = 3.2f; var me = transform.position; if (LadderUse(me)) return; System.Action talk = null;
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
             {
                 float d = Vector3.Distance(me, n.transform.position);
-                if (d < best) { best = d; var k = n; prompt = "[F] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }
+                if (d < best) { best = d; var k = n; prompt = "[F] 與「" + n.title + "」交談"; use = talk = () => Game.I.Talk(k); }
             }
         foreach (var h in Horse.All)
         {
@@ -184,11 +187,12 @@ public partial class Player : Actor
             if (d < best && !v.wreck && v.tank && (v.crew || Game.I.allegiance != Fac.Japan)) { best = d; prompt = "日軍的戰車，只有日軍開得走"; use = () => HUD.Toast("這是日軍的戰車，你開不走"); continue; }
             if (d < best && !v.wreck) { best = d; var k = v; prompt = v.tank ? "[F] 進入戰車" : prompt; if (v.tank) { use = () => EnterVehicle(k); continue; } prompt = v.traffic ? "[F] 搶車" : v.owned ? "[F] 開自己的車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
         }
+        var mount = use != talk ? use : null; float grab = 2.4f;      // 掉落物和馬、車疊在一起：兩個都給選，不會被馬擋住撿不到
         foreach (var g in AtGun.All) { float d = Vector3.Distance(me, g.transform.position); if (d < Mathf.Min(best, 2.8f) && !Game.AtWar(Fac.Player, g.fac)) { best = d; var q = g; prompt = g.Ready ? "[F] 開砲" : "正在裝填……"; use = () => { if (q.Ready) q.Shoot(AimPoint(), this); }; } }
         foreach (var k in Pickup.All)
         {
             float d = Vector3.Distance(me, k.transform.position);
-            if (d < Mathf.Min(best, 2.4f)) { best = d; var q = k; prompt = "[F] 撿起 " + q.Name; use = () => Take(q); }
+            if (d < grab && (d < best || mount != null && (use == mount || altUse == mount))) { if (use == mount && mount != null) { alt = prompt.Contains("[F]") ? prompt : null; altUse = mount; } grab = d; best = Mathf.Min(best, d); var q = k; prompt = "[F] 撿起 " + q.Name; use = () => Take(q); }
         }
         if (use != null) return;
         foreach (var b in Boat.All) if (b.Gap(me) < (World.Shore(me.x, me.z) < 6 ? 14 : 26)) { int men = Game.I.party.FindAll(n => n && !n.dead).Count + Game.I.rear.Count; prompt = men > 0 ? $"[F] 上船出海（全隊 {men} 人一起）" : "[F] 上船出海"; use = () => Game.I.Board(b); return; }
@@ -210,11 +214,11 @@ public partial class Player : Actor
             yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
             for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i); if (!Driving && !HUD.Live) WheelTick();
-            if (rung) prompt = null; else FindUse();
-            if (!rung && Input.GetKeyDown(KeyCode.F)) use?.Invoke();
+            if (rung) prompt = alt = null; else FindUse();
+            if (!rung && Input.GetKeyDown(KeyCode.F)) use?.Invoke(); else if (alt != null && Input.GetKeyDown(KeyCode.J)) altUse?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
         }
-        else prompt = null;
+        else prompt = alt = null;
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
 
         float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");

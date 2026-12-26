@@ -42,4 +42,20 @@ public partial class AutoTest
         { var q = hills[0]; P.Teleport(World.At(q.x + 18, q.z)); yield return null; var e = G.Soldier(Fac.Bandit, q, null); var ag = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); ag.enabled = false; e.transform.position = q + Vector3.down * 15; float d0 = Top(e.transform.position) - e.transform.position.y; ag.enabled = true; yield return W(3.5f); float d1 = Top(e.transform.position) - e.transform.position.y; Check("已經埋住的會回到地面", d0 > 8 && d1 < .8f && ag.isOnNavMesh, $"{d0:0.0} → {d1:0.0}"); }
         Check("士兵都站在地面上", pick.Count == 0 || most < .5f && last < .8f, $"剛站上去 {most:0.00}　走動時 {last:0.00}　埋住 {shotUp} 次");
     }
+
+    /// <summary>掉落物和馬、車疊在一起：F 撿、J 上馬，兩個都做得到。</summary>
+    IEnumerator PartHeap()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.autoOn = false; foreach (var a in G.armies) { a.n = 0; a.wait = 1e6f; } P.Teleport(Wild()); yield return W(.3f); foreach (var x in Pickup.All.ToArray()) Destroy(x.gameObject); yield return null;
+        var h = Horse.All.First(x => x && x.owned); void Near() { h.JumpTo(P.transform.position + P.transform.right * 1.2f); } Near(); yield return W(.4f); Check("只有馬：照舊按 F 上馬", P.prompt == "[F] 上馬" && P.alt == null, $"{P.prompt}／{P.alt}");
+        Pickup Lay(float d) { var k = Pickup.Drop(Weapon.All[2], P.transform.position + P.transform.right * d); k.spent = false; return k; }
+        var one = Lay(1.9f); yield return W(.3f); float dh = Vector3.Distance(P.transform.position, h.transform.position), dk = Vector3.Distance(P.transform.position, one.transform.position); Check("馬比較近也撿得到", dh < dk && P.prompt.Contains("撿起") && P.alt == "[F] 上馬", $"馬 {dh:0.0} 東西 {dk:0.0}　{P.prompt}／{P.alt}"); yield return Shot("heap_both");
+        yield return Tap(KeyCode.F); yield return W(.3f); Check("按 F 撿起來，沒有上馬", !one && !P.horse && P.prompt == "[F] 上馬" && P.alt == null, $"{P.prompt}／{P.alt}");
+        var two = Lay(.6f); yield return W(.3f); Check("東西比較近也能上馬", P.prompt.Contains("撿起") && P.alt == "[F] 上馬", $"{P.prompt}／{P.alt}"); yield return Tap(KeyCode.J); yield return W(.3f); Check("按 J 上馬，東西還在", P.horse == h && two); Check("騎在馬上照樣能撿", P.prompt != null && P.prompt.Contains("撿起"), P.prompt);
+        P.Dismount(false); if (two) Destroy(two.gameObject); yield return W(.5f); h.JumpTo(P.transform.position + Vector3.forward * 12); var car = Vehicle.Make("Car", P.transform.position + P.transform.forward * 3, 90, false); Lay(1.5f); yield return W(.4f); Check("車和東西疊在一起也兩個都能選", P.prompt != null && P.prompt.Contains("撿起") && P.alt != null && P.alt.Contains("車"), $"{P.prompt}／{P.alt}");
+        // 騎在馬上和人說話
+        foreach (var x in Pickup.All.ToArray()) Destroy(x.gameObject); Destroy(car.gameObject); var c = G_Site("北京"); P.Teleport(c.Pos + new Vector3(8, 0, -8)); G.Load(c, true); while (c.filling) yield return null; var man = c.npcs.OfType<Npc>().First(n => n && n.role == Role.Merchant); P.Teleport(man.transform.position + new Vector3(2.2f, 0, 0)); yield return W(.3f); h.JumpTo(P.transform.position); P.Ride(h); yield return W(.6f);
+        Check("騎在馬上有交談提示", P.horse == h && P.prompt != null && P.prompt.Contains("交談") && P.alt == "[F] 下馬", $"{P.prompt}／{P.alt}"); yield return Shot("heap_talk"); yield return Tap(KeyCode.F); yield return W(.3f); Check("按 F 就開始交談，人還在馬上", HUD.Modal && P.horse == h, HUD.LastTitle); yield return Shot("heap_menu"); HUD.Close(); yield return W(.3f);
+        yield return Tap(KeyCode.J); yield return W(.4f); Check("按 J 下馬", !P.horse);
+    }
 }

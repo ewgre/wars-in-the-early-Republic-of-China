@@ -478,7 +478,7 @@ public partial class Game : MonoBehaviour
         if (downT > 0) DownTick(Time.deltaTime);
         LootTick(); if (!HUD.Modal && !HUD.Live && !over && !Player.I.dead)
         {
-            if (Input.GetKeyDown(KeyCode.N)) ToggleLoot(); if (Input.GetKeyDown(KeyCode.J)) Whistle(); if (Input.GetKeyDown(KeyCode.K)) CallCar();
+            if (Input.GetKeyDown(KeyCode.N)) ToggleLoot(); if (Input.GetKeyDown(KeyCode.J) && Player.I.alt == null) Whistle(); if (Input.GetKeyDown(KeyCode.K)) CallCar();
             if (Input.GetKeyDown(KeyCode.B)) PlantFlag(); if (Input.GetKeyDown(KeyCode.F2)) Command(7, Follow); if (Input.GetKeyDown(KeyCode.F3)) Command(7, Charge); if (Input.GetKeyDown(KeyCode.F4)) Maneuver(7, 0); if (Input.GetKeyDown(KeyCode.F6)) Command(7, Hold);
             if (Input.GetKeyDown(KeyCode.F5)) Save();
             if (Input.GetKeyDown(KeyCode.F9)) Load();

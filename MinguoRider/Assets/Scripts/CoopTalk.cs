@@ -86,7 +86,7 @@ public static partial class Coop
     static void MountTick()
     {
         if (!ReferenceEquals(mount, null)) { if (!mount || mount.dead) mount = null; else if (!mount.rider) { var h = mount; mount = null; up.Send(Pack(M.Stay, w => { V(w, h.transform.position); w.Write(h.transform.eulerAngles.y); w.Write((byte)h.coat); w.Write(h.hp); w.Write(h.maxHp); w.Write(h.top); w.Write(h.tire); })); Horse.All.Remove(h); UnityEngine.Object.Destroy(h.gameObject); } }
-        var p = Player.I; if (!HUD.Modal && !p.dead && !p.horse && !p.Driving && Input.GetKeyDown(KeyCode.J)) { Sfx.Play("whistle", p.transform.position); AskHorse(0); }
+        var p = Player.I; if (!HUD.Modal && !p.dead && !p.horse && !p.Driving && p.alt == null && Input.GetKeyDown(KeyCode.J)) { Sfx.Play("whistle", p.transform.position); AskHorse(0); }
     }
     /// <summary>朋友下馬了：馬交還給房主保管。</summary>
     static void HearStay(Link l, BinaryReader r)

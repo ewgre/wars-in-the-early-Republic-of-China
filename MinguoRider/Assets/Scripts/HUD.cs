@@ -206,7 +206,7 @@ public partial class HUD : MonoBehaviour
             if (p.w.ranged) { float r = p.Aiming ? 7 : 16; foreach (int q in new[] { -1, 1 }) { Box(cx + q * r - (q < 0 ? 9 : 0), cy - 1, 9, 2, Paper); Box(cx - 1, cy + q * r - (q < 0 ? 9 : 0), 2, 9, Paper); } }
             else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
         }
-        if (p.prompt != null && !(Web.Phone && (p.prompt.Contains("[F]") || p.prompt.Contains("[G]")))) { float w = txt.CalcSize(new GUIContent(p.prompt)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
+        if (p.prompt != null && !(Web.Phone && (p.prompt.Contains("[F]") || p.prompt.Contains("[G]")))) { bool raw = Lang.Raw; string say = p.prompt; if (p.alt != null) { say = Lang.Show(p.prompt) + "　　" + Keys.Text(Lang.T(p.alt).Replace("[F]", "[J]")); Lang.Raw = true; } float w = txt.CalcSize(new GUIContent(say)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, say, center, Paper); Lang.Raw = raw; }
         if (p.dead && Coop.Guest)
         {
             string see = p.watch ? "正在看　" + (p.watch.title ?? "弟兄") : ""; Box(W / 2 - 430, H - 236, 860, 150, new Color(0, 0, 0, .6f)); Label(W / 2 - 420, H - 232, 840, 56, "昏迷中", Center(big), new Color(1, .42f, .34f));
