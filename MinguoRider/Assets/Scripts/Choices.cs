@@ -22,7 +22,7 @@ public partial class Game
     Knot[] knots; Knot[] Knots => knots ?? (knots = MakeKnots());
 
     static Fac Rival(Site s) => World.Sites.Where(k => Factions.Warlord(k.owner) && k.owner != s.owner).OrderBy(k => Flat(k.Pos, s.Pos)).Select(k => k.owner).DefaultIfEmpty(Fac.Nra).First();
-    int Join3(Fac f, int kind, int n) { int k = 0; while (k < n && Heads < PartyMax) { Recruit(f, kind); k++; } return k; }
+    int Join3(Fac f, int kind, int n) { int k = 0; while (k < n && OwnMen < PartyMax) { Recruit(f, kind); k++; } return k; }
     void Ambush(Fac f, int n) { var p = Player.I.transform.position; for (int i = 0; i < 12; i++) { var at = p + Quaternion.Euler(0, Random.value * 360, 0) * Vector3.forward * 48; if (!World.OnNav(at, 8, out at)) continue; foreach (var b in March(f, at, p, n)) { b.questTarget = true; wildlings.Add(b); } return; } }
     static bool Ruled(Site s) => Factions.Military(s.owner) && s.owner != Fac.Japan;
 
@@ -34,7 +34,7 @@ public partial class Game
             new Pick3 { say = "把催糧的人打回去", fight = true, end = "催糧隊來了，他們不打算講道理。", regard = 15, due = 4, echo = "{1}一直記著{0}那件事，和你的關係更差了。村裡的年輕人倒是都想跟你走。", now = s => { AddRel(s.owner, -25); Kar(15); }, later = s => { AddRel(s.owner, -10); s.recruits = 10; } } } },
         new Knot { name = "柴堆後的孩子", keeper = true, when = Ruled, tale = "掌櫃把你拉到後廚：一個十六歲的孩子縮在柴堆後面，是從{1}跑出來的逃兵。追兵就在街口，開價 60 大洋。", pick = new[] {
             new Pick3 { say = "把人交出去　得 60 大洋", end = "孩子被綁走時，一直回頭看你。", due = 2, echo = "聽說{0}那個孩子被押回去，隔天就槍斃了。弟兄們吃飯時都不說話。", now = s => { money += 60; AddRel(s.owner, 6); Kar(-8); }, later = s => mood -= 10 },
-            new Pick3 { say = "藏進隊伍裡帶走", can = () => Heads < PartyMax, end = "你給他換了身衣服，混在弟兄中間出了城。", due = 5, echo = "你在{0}救下的那個孩子，如今是隊裡最準的槍手之一。", now = s => { Recruit(s.owner); AddRel(s.owner, -6); Kar(8); }, later = s => { var n = party.Where(x => x && !x.dead && x.unit != null && x.unit[2] < 2).OrderBy(x => x.unit[2]).LastOrDefault(); if (n) { n.unit[2]++; RankStats(n, n.unit[0]); } mood += 4; } },
+            new Pick3 { say = "藏進隊伍裡帶走", can = () => OwnMen < PartyMax, end = "你給他換了身衣服，混在弟兄中間出了城。", due = 5, echo = "你在{0}救下的那個孩子，如今是隊裡最準的槍手之一。", now = s => { Recruit(s.owner); AddRel(s.owner, -6); Kar(8); }, later = s => { var n = party.Where(x => x && !x.dead && x.unit != null && x.unit[2] < 2).OrderBy(x => x.unit[2]).LastOrDefault(); if (n) { n.unit[2]++; RankStats(n, n.unit[0]); } mood += 4; } },
             new Pick3 { say = "給他盤纏，讓他回家　20 大洋", cost = 20, end = "他把錢攥得緊緊的，從後門跑了。", due = 3, echo = "那孩子的母親託人捎來一雙新布鞋，還有兩個同鄉來投軍。", now = s => Kar(6), later = s => Join3(Fac.Player, 0, 2) } } },
         new Knot { name = "三車煙土", keeper = true, when = s => true, tale = "一個穿綢衫的商人壓低聲音：「三車煙土要過路。抽您兩成，您就當沒看見。」", pick = new[] {
             new Pick3 { say = "放行抽成　得 250 大洋", end = "騾車趁夜過了城門。", regard = -6, due = 3, echo = "煙館開到了營門口。有弟兄抽上了癮，夜裡跑了。", now = s => { money += 250; Kar(-15); }, later = s => { foreach (var n in party.Where(x => x && x.unit != null).OrderBy(x => x.unit[2]).ThenBy(x => x.unit[3]).Take(2).ToList()) { party.Remove(n); mates.Remove(n.unit); Destroy(n.gameObject); } mood -= 5; } },
@@ -42,7 +42,7 @@ public partial class Game
             new Pick3 { say = "扣下來自己賣　得 400 大洋", end = "三車貨換了旗子，照樣賣到了下一座城。", regard = -10, due = 4, echo = "{0}那批煙土的貨主找上門來了！", now = s => { money += 400; AddRel(s.owner, -10); Kar(-25); }, later = s => Ambush(Fac.Bandit, 7) } } },
         new Knot { name = "地窖裡的傷兵", when = s => Rival(s) != s.owner, tale = "村裡的地窖關著四個負傷的{2}士兵。村民問你怎麼處置，其中一個還在喊娘。", pick = new[] {
             new Pick3 { say = "給藥治傷，放他們走", end = "他們互相攙著走了，最後一個回頭敬了個禮。", regard = 4, due = 3, echo = "你在{0}放走的兵，把事情講給長官聽。{2}派人送來 150 大洋，說欠你一個情。", now = s => { Kar(10); AddRel(Rival(s), 6); }, later = s => { money += 150; AddRel(Rival(s), 8); } },
-            new Pick3 { say = "問他們願不願意跟你", can = () => Heads + 1 < PartyMax, end = "兩個點了頭，另外兩個只想回家。", now = s => { Kar(2); Join3(Rival(s), 0, 2); } },
+            new Pick3 { say = "問他們願不願意跟你", can = () => OwnMen + 1 < PartyMax, end = "兩個點了頭，另外兩個只想回家。", now = s => { Kar(2); Join3(Rival(s), 0, 2); } },
             new Pick3 { say = "拉出去槍斃", end = "四聲槍響之後，村子裡安靜得很。", regard = -10, due = 3, echo = "{2}的兵互相傳話：落到你手裡沒有活路，不如拚到底。", now = s => { Kar(-20); AddRel(Rival(s), -15); }, later = s => { AddRel(Rival(s), -8); mood -= 4; } } } },
         new Knot { name = "學生遊行", keeper = true, when = s => Ruled(s) && s.Size >= 1, tale = "三百多個學生舉著白布標語往領事館走。巡警頭子抹著汗來找你：「帶人幫我攔一攔，{1}不會虧待你。」", pick = new[] {
             new Pick3 { say = "帶人驅散　得 120 大洋", end = "槍托落下去的時候，有個女學生還在唱歌。", regard = -15, due = 3, echo = "被打傷的學生裡，有一個沒能救回來。{0}的牆上到處貼著寫你名字的標語。", now = s => { money += 120; AddRel(s.owner, 8); Kar(-15); }, later = s => { Kar(-5); s.loyalty = Mathf.Max(0, s.loyalty - 12); } },

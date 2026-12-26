@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -6,12 +6,12 @@ using UnityEngine;
 public partial class Game
 {
     public Vector3? waypoint; public readonly List<Vector3> route = new List<Vector3>();
-    public bool RouteIsQuest => !waypoint.HasValue && quest != Quest.None;
-    public Vector3? RouteTarget => waypoint ?? (quest != Quest.None ? questPos : Guide);
+    public bool RouteIsQuest => !waypoint.HasValue && (Coop.Guest ? Coop.TaskAt.HasValue : quest != Quest.None);
+    public Vector3? RouteTarget => waypoint ?? (Coop.Guest ? Coop.TaskAt : quest != Quest.None ? questPos : Guide);
     static readonly Color WayColor = new Color(.8f, .45f, 1), QuestColor = new Color(1, .85f, .2f);
     public Color RouteColor => RouteIsQuest || Guiding ? QuestColor : WayColor;
     /// <summary>剛開始玩、手上沒有任務時，直接把下一步標在世界裡：先是馬，再來是村長。</summary>
-    public bool testGuide; Vector3? guide; float guideT = -9; public bool Guiding => !waypoint.HasValue && quest == Quest.None && Guide.HasValue;
+    public bool testGuide; Vector3? guide; float guideT = -9; public bool Guiding => !Coop.Guest && !waypoint.HasValue && quest == Quest.None && Guide.HasValue;
     public string GuideWord => step == 0 ? "你的馬" : "村長";
     public Vector3? Guide
     {

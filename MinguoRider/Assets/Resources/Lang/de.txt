@@ -1832,7 +1832,7 @@
 {0}多了一間{1}	Neu in {0}: {1}
 怎麼養馬	Pferdehaltung
 養馬	Pferdehaltung
-・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Box: eine pro Pferd. Ein eingetragenes Pferd kehrt nach dem Tod zurück und ruht einen halben Tag.\n- Deckraum: Hengst und Stute müssen in derselben Stadt stehen.\n- Abfohlbox: Hier werden Fohlen geboren und groß, insgesamt etwa vier Tage.\n- Jede Stadt zählt für sich; jeder weitere Raum einer Art kostet mehr.\n- Fohlen sind meist etwas besser als der Schnitt der Eltern. Mischlinge sind stärker, Inzucht schwächt.\n- Wildpferde sind selten. Geh langsam hin, steig auf und reite zum Stall.\n- Pferde vom Schlachtfeld kann man nur vorübergehend reiten.\n- Pfeife nach deinem Pferd. Je weiter weg, desto länger dauert es.
+・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・置物空間最高 5 級，馬鞍袋能放 50 件。等級會傳給小馬。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Box: eine pro Pferd. Ein eingetragenes Pferd kehrt nach dem Tod zurück und ruht einen halben Tag.\n- Deckraum: Hengst und Stute müssen in derselben Stadt stehen.\n- Abfohlbox: Hier werden Fohlen geboren und groß, insgesamt etwa vier Tage.\n- Jede Stadt zählt für sich; jeder weitere Raum einer Art kostet mehr.\n- Fohlen sind meist etwas besser als der Schnitt der Eltern. Mischlinge sind stärker, Inzucht schwächt.\n- Wildpferde sind selten. Geh langsam hin, steig auf und reite zum Stall.\n- Pferde vom Schlachtfeld kann man nur vorübergehend reiten.\n- Pfeife nach deinem Pferd. Je weiter weg, desto länger dauert es.\n・Gepäck bis Stufe 5: 50 Gegenstände. Fohlen erben es.
 {0}馬廄	Stall von {0}
 「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {0}/{1}　　配種房 {2}/{3}　　產駒房 {4}/{5}　　大洋 {6}	„Zuerst brauchst du eine Box. Ein bei mir eingetragenes Pferd geht nie verloren.“\n\nBoxen {0}/{1}    Decken {2}/{3}    Abfohlen {4}/{5}    Silber {6}
 登記好了：{0}	Eingetragen: {0}
@@ -2802,3 +2802,10 @@
 給夥伴騎	Einem Gefährten geben
 從{0}那裡牽回來	Von {0} zurückholen
 \n神駒：跑得比汽車快，挨得住幾十發子彈	\nGötterross: schneller als ein Auto, hält Dutzende Kugeln aus
+體格 {0}　速度 {1}　耐力 {2}　品相 {3}　置物 {4} 級	Statur {0}  Tempo {1}  Ausdauer {2}  Schönheit {3}  Gepäck St. {4}
+加大置物空間：{0} 件變 {1} 件　{2} 大洋	Größere Satteltaschen: {0} auf {1}  {2} Silber
+「{0}」現在能馱 {1} 件東西	„{0}“ trägt jetzt {1} Gegenstände
+背包放不下馬鞍袋裡的東西，先清一清	Der Rucksack fasst den Inhalt der Satteltaschen nicht. Erst Platz schaffen
+換頁 {0}/{1}	Seite {0}/{1}
+大洋 {0}　　部隊 {1}/{2}　　將領帶 {3}	Silber {0}    Trupp {1}/{2}    Bei Generälen {3}
+將領帶 {0}（不佔名額）	Bei Generälen {0} (zählen nicht)

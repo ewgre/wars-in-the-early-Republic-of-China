@@ -8,13 +8,17 @@ using UnityEngine;
 public static partial class Coop
 {
     // ============================================================ 朋友的兵：房主這邊
-    static int MenMax => Web.Pick(20, 8, 6);
+    /// <summary>朋友的統帥技能決定能帶幾名；整個房間另有總量，人多時大家平分，畫面才不會卡。</summary>
+    static int MenMax(Link l) => Mathf.Min(l.lead, Mathf.Max(6, Web.Pick(180, 60, 18) / Mathf.Max(1, links.Count(x => x.ready))));
+    static int toldLead; static float leadT;
+    /// <summary>朋友這邊：把自己的統帥人數告訴房主，升級後也會更新。</summary>
+    static void TellLead(Link l) { int k = Mathf.Min(60, Game.I.BaseMax); if (k == toldLead && Time.realtimeSinceStartup < leadT) return; toldLead = k; leadT = Time.realtimeSinceStartup + 5; l.Send(Pack(M.Lead, w => w.Write((byte)k))); }
     static Link serving; static float menT, mateT;
     /// <summary>正在替朋友算招募的畫面；null 是房主自己。</summary>
     public static bool Serving => serving != null;
     /// <summary>隊伍人數和上限：替朋友算畫面或人在朋友的世界時，用朋友那一隊的數字；-1 是照平常。</summary>
     public static int Squad => serving != null ? serving.men.Count : Guest ? Men.Count : -1;
-    public static int SquadMax => serving != null ? MenMax : menCap;
+    public static int SquadMax => serving != null ? MenMax(serving) : menCap;
     public static Vector3 ServeAt => serving.body.transform.position;
     public static void Take(Npc n) { var l = serving; l.units.Add(n.unit); Attach(l, n); menT = 0; }
     static void Attach(Link l, Npc n)
@@ -35,12 +39,12 @@ public static partial class Coop
     }
     static void MenTick(float dt)
     {
-        if ((mateT -= dt) <= 0) { mateT = .3f; foreach (var l in links) if (l.ready && l.body) SendMates(l); }
+        if ((mateT -= dt) <= 0) { mateT = .3f; foreach (var l in links) if (l.ready && l.body) { SendMates(l); SendTask(l); } }
         if ((menT -= dt) > 0) return; menT = 1;
         foreach (var l in links)
         {
             if (!l.ready || !l.body) continue; l.men.RemoveAll(n => !n || n.dead); l.units.Clear(); l.units.AddRange(l.men.Where(n => n.unit != null).Select(n => n.unit)); for (int i = 0; i < l.men.Count; i++) l.men[i].palRank = i;
-            l.Send(Pack(M.Men, w => { w.Write((byte)MenMax); w.Write((byte)l.mode); w.Write((byte)l.units.Count); foreach (var u in l.units) for (int i = 0; i < Game.UnitLen; i++) w.Write(u[i]); }));
+            l.Send(Pack(M.Men, w => { w.Write((byte)MenMax(l)); w.Write((byte)l.mode); w.Write((byte)l.units.Count); foreach (var u in l.units) for (int i = 0; i < Game.UnitLen; i++) w.Write(u[i]); }));
         }
     }
 
@@ -105,7 +109,7 @@ public static partial class Coop
         if (Sitting) { Sitting = false; g.downList.Clear(); }
         if (p.dead || HUD.Modal) return; if (Input.GetKeyDown(KeyCode.F2)) Order(Game.Follow); if (Input.GetKeyDown(KeyCode.F3)) Order(Game.Charge); if (Input.GetKeyDown(KeyCode.F6)) Order(Game.Hold); if (Input.GetKeyDown(KeyCode.F4) || Input.GetKeyDown(KeyCode.B)) Order(Game.GoTo);
     }
-    static void ClearSquad() { Men.Clear(); mates.Clear(); menMode = 0; Sitting = false; Game.I.battle = null; Game.I.downList.Clear(); }
+    static void ClearSquad() { NoTask(); toldLead = 0; Men.Clear(); mates.Clear(); menMode = 0; Sitting = false; Game.I.battle = null; Game.I.downList.Clear(); }
     /// <summary>測試用。</summary>
     public static Npc[] FriendMen => links.SelectMany(l => l.men).Where(n => n && !n.dead).ToArray(); public static int MenMode => menMode; public static int FriendMode => links.Count > 0 ? links[0].mode : -1;
 }

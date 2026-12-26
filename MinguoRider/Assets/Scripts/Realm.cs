@@ -236,7 +236,7 @@ public partial class Game
         Buy("打聽江湖傳奇", 10, () => { var l = legends.Where(a => !a.dead).OrderBy(a => Flat(a.site.Pos, Player.I.transform.position)).Take(3).ToList(); if (l.Count == 0) HUD.Toast("江湖上已無敵手"); foreach (var a in l) HUD.Toast($"聽說「{a.name}」隱居在{Factions.Name[(int)a.site.owner]}的{a.site.name}，身上有{Weapon.All[a.weapon].name}{(a.weapon == BossGun ? "。此人一槍炸倒一片，沒有一百多人別去惹他" : "")}"); });
         if (SleepIn > 0) o.Add(($"睡覺（再過 {SleepIn} 小時才會睏）", Sleep)); else Buy("睡覺 8 小時", 8, Sleep);
         TradeOptions(n, o); KnotOption(n, o);
-        if (Heads < PartyMax) Buy("招募散兵", 24, () => { Fac f; do f = (Fac)Random.Range(0, (int)Fac.Japan); while (Asleep(f)); Recruit(f); }); TrainOption(n, o);
+        if (OwnMen < PartyMax) Buy("招募散兵", 24, () => { Fac f; do f = (Fac)Random.Range(0, (int)Fac.Japan); while (Asleep(f)); Recruit(f); }); TrainOption(n, o);
     }
 
     void HeroTalk(Npc n)
@@ -245,7 +245,7 @@ public partial class Game
         string again = "「聽說過你。找我有什麼事？」";
         void Try(int k)
         {
-            if (Heads >= PartyMax) { HUD.Toast("隊伍已滿"); return; }
+            if (OwnMen >= PartyMax) { HUD.Toast("隊伍已滿"); return; }
             int c = k == h.likes ? h.cost / 2 : h.cost;
             if (k == h.likes && k != 2) c = 0;             // 初次見面說中心事，免費入隊
             HUD.Menu(h.name, (k == h.likes ? "「……這話說到我心坎裡了。」" : "「話是好聽，可我也得吃飯。」") + (c == 0 ? "\n\n他願意追隨你，不收分文。" : $"\n\n安家費：{c} 大洋（你有 {money}）"),
@@ -299,7 +299,7 @@ public partial class Game
         if (Mine(Local) && InSettlement(Player.I.transform.position)) o.Add((SleepIn > 0 ? $"睡覺（再過 {SleepIn} 小時才會睏）" : "回府睡覺 8 小時", Sleep));
         if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); ReignOptions(o); if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
         o.Add(("關閉", null));
-        HUD.Menu("地位：" + Rank, $"據點 {Owned}{(vassal ? $"　封地 {Fiefs}（稅收六成歸你）" : "")}　部隊 {Heads}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
+        HUD.Menu("地位：" + Rank, $"據點 {Owned}{(vassal ? $"　封地 {Fiefs}（稅收六成歸你）" : "")}　部隊 {OwnMen}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
             (!Lord ? "\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。" : unified ? $"\n國軍實力 {army}" : ""), o.ToArray());
     }
 
@@ -376,8 +376,8 @@ public partial class Game
     public void Codex()
     {
         var p = Player.I.transform.position; var o = new List<(string, Action)>(); var foes = Enumerable.Range((int)Fac.Zhi, (int)Fac.Japan - (int)Fac.Zhi + 1).Where(k => !defeated[k] && AtWar(Fac.Player, (Fac)k)).Select(k => Factions.Name[k]).ToList();
-        string t = "目標　" + StepText() + "\n任務　" + (quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{battle.Who(true)}對{battle.Who(false)}，{battle.Na} 人對 {battle.Nb} 人）" : "")
-            + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {Heads}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
+        string t = "目標　" + StepText() + "\n任務　" + (Coop.Guest ? Coop.TaskAt.HasValue ? $"{Coop.TaskText}\n　　　獎金 {Coop.TaskPay} 大洋，距離 {Flat(Coop.TaskAt.Value, p):0} 公尺" : "目前沒有，可以找村長或將領接" : quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{battle.Who(true)}對{battle.Who(false)}，{battle.Na} 人對 {battle.Nb} 人）" : "")
+            + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {OwnMen}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
         o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊", HUD.OpenParty)); if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); o.Add(("容貌", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識", () => HUD.OpenLore())); o.Add(($"往事　名聲 {KarmaWord(karma)}", PastMenu)); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }

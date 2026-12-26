@@ -12,13 +12,13 @@ using UnityEngine;
 public static partial class Coop
 {
     public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 7; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
-    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward, Order, Men, War, Mates, Cars, Rungs, Board, Keys, Wheel, Park, Dent }
+    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward, Order, Men, War, Mates, Cars, Rungs, Board, Keys, Wheel, Park, Dent, Task, Lead }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
     abstract class Link
     {
         public readonly ConcurrentQueue<byte[]> got = new ConcurrentQueue<byte[]>(); public volatile bool dead; public abstract void Send(byte[] b); public abstract void Close();
-        public Npc body; public Persona look; public string name = "朋友"; public readonly HashSet<int> told = new HashSet<int>(); public bool ready; public (string t, Action a)[] page; public int pageNo; public Npc with; public Horse pony; public float ponyT, stayT; public float born = Time.realtimeSinceStartup; public readonly List<Npc> men = new List<Npc>(); public readonly List<int[]> units = new List<int[]>(); public int mode, purse; public Vector3 spot;
+        public Npc body; public Persona look; public string name = "朋友"; public readonly HashSet<int> told = new HashSet<int>(); public bool ready; public (string t, Action a)[] page; public int pageNo; public Npc with; public Horse pony; public float ponyT, stayT; public float born = Time.realtimeSinceStartup; public readonly List<Npc> men = new List<Npc>(); public readonly List<int[]> units = new List<int[]>(); public int mode, purse, lead = 10; public Vector3 spot;
     }
     /// <summary>網頁版：瀏覽器之間直接對傳。</summary>
     class WebLink : Link
@@ -123,14 +123,14 @@ public static partial class Coop
     }
     static void Enter(Link l)
     {
-        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = Earned = 0; Array.Clear(Kept, 0, Kept.Length); mount = null; herd.Clear(); own = !g.title; ClearThings(); g.EnterFriend(); g.DropLadders(); ClearSquad(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
+        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = Earned = 0; Array.Clear(Kept, 0, Kept.Length); Array.Clear(Haul, 0, 3); mount = null; herd.Clear(); own = !g.title; ClearThings(); g.EnterFriend(); g.DropLadders(); ClearSquad(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
         up.Send(Pack(M.Hello, w => { w.Write(Version); w.Write(MyName); Looks(w); }));
     }
     public static void Stop()
     {
         foreach (var l in links) { l.Close(); DropMen(l); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null; if (Web.On) { room = joining = wantRoom = false; Room.Go("stop"); }
     }
-    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; if (Web.On) Room.Go("stop"); ClearHerd(); ClearThings(); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); foreach (var k in loot.Values) if (k) UnityEngine.Object.Destroy(k.gameObject); loot.Clear(); Game.I.battle = null; Sitting = false; Game.I.downList.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
+    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; NoTask(); if (Web.On) Room.Go("stop"); ClearHerd(); ClearThings(); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); foreach (var k in loot.Values) if (k) UnityEngine.Object.Destroy(k.gameObject); loot.Clear(); Game.I.battle = null; Sitting = false; Game.I.downList.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
     public static void Quit() { bool want = wantRoom; Stop(); wantRoom = want; up?.Close(); up = null; }
 
     // ============================================================ 封包
@@ -221,6 +221,7 @@ public static partial class Coop
 
     static void FromGuest(Link l, M m, BinaryReader r)
     {
+        if (m == M.Lead) { l.lead = Mathf.Clamp(r.ReadByte(), 1, 60); return; }
         if (m == M.Hello && !l.ready)
         {
             if (r.ReadInt32() != Version) { l.Send(Pack(M.Say, w => w.Write("兩邊的遊戲版本不同，重新整理網頁再試"))); l.Close(); return; } l.name = S(r, 12); var look = l.look = Looks(r); var at = Player.I.transform.position + Vector3.right * 2; l.body = Friend(l.name, look, at); l.body.netBack = l; l.ready = true;
@@ -249,14 +250,14 @@ public static partial class Coop
         Read(l, FromHost); if (up == null) return; if (l.dead) { Leave(Web.On ? "和房主斷線了，選單的「一起玩」可以再加入" : "和房主斷線了"); return; }
         var p = Player.I; if (DownFor > 0 && (DownFor -= dt) <= 0) { var h = puppets.Values.FirstOrDefault(n => n && n.netHost); p.Respawn(h ? h.transform.position + Vector3.right * 2 : p.transform.position); }
         foreach (var k in seen.Where(x => Time.realtimeSinceStartup - x.Value > 1.2f).Select(x => x.Key).ToArray()) { seen.Remove(k); if (puppets.TryGetValue(k, out var n) && n) UnityEngine.Object.Destroy(n.gameObject); puppets.Remove(k); }
-        MountTick(); SquadTick(dt); Game.I.LootTick(); if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p))); DriveTick();
+        MountTick(); SquadTick(dt); Game.I.LootTick(); if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p))); DriveTick(); TellLead(l);
     }
     static void FromHost(M m, BinaryReader r)
     {
         if (m == M.Welcome) { var p = V(r); World.Hour = F(r, 0, 24); Player.I.Teleport(p); }
         else if (m == M.Loot) ReadLoot(r); else if (m == M.Page) ReadPage(r); else if (m == M.Herd) ReadHerd(r); else if (m == M.Steed) ReadSteed(r); else if (m == M.Men) ReadMen(r); else if (m == M.War) ReadWar(r); else if (m == M.Mates) ReadMates(r); else if (m == M.Cars) ReadCars(r); else if (m == M.Rungs) ReadRungs(r); else if (m == M.Keys) ReadKeys(r.ReadUInt16());
         else if (m == M.Got) { int item = r.ReadInt16(); bool spent = r.ReadBoolean(); if (!Pickup.Real(item)) return; Gained.Add(item); var p = Player.I; if (!(Item.IsGear(item) ? p.PickUpGear(item - Item.GearBase) : p.PickUp(Item.W(item), !spent))) Pickup.DropItem(item, p.transform.position + p.transform.right); }
-        else if (m == M.Full) Leave("房間滿了");
+        else if (m == M.Full) Leave("房間滿了"); else if (m == M.Task) ReadTask(r);
         else if (m == M.Reward) { int xp = Mathf.Clamp(r.ReadInt32(), 0, 5000), loot = Mathf.Clamp(r.ReadInt32(), 0, 6000); var g = Game.I; Earned += xp; Cash += loot; g.money += loot; if (loot > 0) { g.kills++; HUD.Toast($"搜得 {loot} 塊大洋"); } g.GainXp(xp); }
         else if (m == M.Say) HUD.Toast(S(r, 200));
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
@@ -331,5 +332,5 @@ public partial class Game
         if (learnt.SequenceEqual(SkillState())) return false; LoadSkills(learnt); var p = Player.I; float before = p.maxHp; p.RecalcGear(); p.hp = Mathf.Min(p.maxHp, p.hp + Mathf.Max(0, p.maxHp - before)); return true;
     }
     /// <summary>在朋友的世界跟雜貨鋪買賣的錢和補給，還有殺敵搜到的錢。</summary>
-    public bool Bring() { var k = Coop.Kept; if (Coop.Cash == 0 && k.All(x => x == 0)) return false; var p = Player.I; money = Mathf.Max(0, money + Coop.Cash); p.reserve[2] += k[0] * 20; p.reserve[3] += k[1] * 40; p.meds += k[2]; for (int i = 0; i < 4; i++) p.bombs[i] += k[3 + i]; Coop.Cash = 0; Array.Clear(k, 0, k.Length); return true; }
+    public bool Bring() { var k = Coop.Kept; if (Coop.Cash == 0 && k.All(x => x == 0) && Coop.Haul.All(x => x == 0)) return false; var p = Player.I; for (int i = 0; i < 3; i++) cargo[i] = Mathf.Max(0, cargo[i] + Coop.Haul[i]); Array.Clear(Coop.Haul, 0, 3); money = Mathf.Max(0, money + Coop.Cash); p.reserve[2] += k[0] * 20; p.reserve[3] += k[1] * 40; p.meds += k[2]; for (int i = 0; i < 4; i++) p.bombs[i] += k[3 + i]; Coop.Cash = 0; Array.Clear(k, 0, k.Length); return true; }
 }

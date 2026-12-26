@@ -106,7 +106,7 @@ public partial class Game
                 var side = Vector3.Cross(questSite.Pos - c.transform.position, Vector3.up).normalized;
                 foreach (var b in March(Fac.Bandit, c.transform.position + side * 32, c.transform.position, 4)) b.questTarget = true;
             }
-            if (left < 14) { if (Vector3.Distance(c.transform.position, Player.I.transform.position) < 70) QuestDone(); else { HUD.Toast("你沒跟上商隊，拿不到酬勞"); EndQuest(); } }
+            if (left < 14) { if (Vector3.Distance(c.transform.position, Coop.Closest(c.transform.position)) < 70) QuestDone(); else { HUD.Toast("你沒跟上商隊，拿不到酬勞"); EndQuest(); } }
         }
     }
 

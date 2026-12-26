@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class Steed
 {
     public const int Home = 0, Out = 1, Hurt = 2, Mating = 3, Carrying = 4, Foal = 5, Unborn = 6, Len = 15;
-    public int id, breed, coat, hp, spd, sta, bty, home, state, mom, dad, name; public bool male; public float until; public Horse obj;
+    public int id, breed, coat, hp, spd, sta, bty, home, state, mom, dad, name, sack = 1; public bool male; public float until; public Horse obj;
 
     public static readonly string[] Breeds = { "蒙古馬", "河曲馬", "伊犁馬", "三河馬", "汗血馬", "川馬" };
     public static readonly string[] Note = { "耐力好，跑得久", "骨架粗壯，最耐打", "腿長，跑得最快", "各方面都均衡", "毛色漂亮，又快又名貴", "個子小，便宜耐操" };
@@ -21,22 +21,24 @@ public class Steed
     public bool Adult => state < Foal; public int Value => Mathf.RoundToInt(30 * Mathf.Exp((Mean - 30) / 13.5f) * (1 + bty / 200f) / 5) * 5;
     /// <summary>神駒：跑得比汽車快，挨得住幾十發子彈。</summary>
     public bool Divine => Grade == 4; public float Life => (120 + hp * 2) * (Divine ? 10 : 1); public float Top => Divine ? Mathf.Max(26, 22 + spd * .05f) : 11.5f + spd * .06f;
-    public string Title => $"{Name}　{Grades[Grade]}　{Breed}（{Sex}）"; public string Stats => $"體格 {hp}　速度 {spd}　耐力 {sta}　品相 {bty}";
+    public string Title => $"{Name}　{Grades[Grade]}　{Breed}（{Sex}）"; public string Stats => $"體格 {hp}　速度 {spd}　耐力 {sta}　品相 {bty}　置物 {sack} 級";
 
+    /// <summary>置物空間等級 1 到 5：馬鞍袋放得下幾件，最多 50。</summary>
+    public static readonly int[] Spaces = { 16, 24, 32, 40, 50 }; public int Space => Spaces[sack - 1]; public int SackCost => sack * sack * 100;
     public static Steed Roll(int breed, int lo, int hi)
     {
         int S(int k) => Mathf.Clamp(Base[breed, k] + Random.Range(lo, hi + 1), 5, 100);
-        return new Steed { breed = breed, male = Random.value < .5f, coat = breed == 4 ? (Random.value < .6f ? 2 : 3) : Random.Range(0, 4), hp = S(0), spd = S(1), sta = S(2), bty = S(3), name = Random.Range(0, Names.Length) };
+        var k = new Steed { breed = breed, male = Random.value < .5f, coat = breed == 4 ? (Random.value < .6f ? 2 : 3) : Random.Range(0, 4), hp = S(0), spd = S(1), sta = S(2), bty = S(3), name = Random.Range(0, Names.Length) }; k.sack = k.hp >= 70 ? 2 : 1; return k;
     }
     /// <summary>小馬：每一項在父母的平均值上下浮動，略為偏好；不同品種混血更壯，近親會退化。</summary>
     public static Steed Child(Steed mare, Steed sire)
     {
         bool kin = mare.id == sire.mom || sire.id == mare.dad || mare.mom > 0 && mare.mom == sire.mom || mare.dad > 0 && mare.dad == sire.dad; int bonus = kin ? -8 : mare.breed != sire.breed ? 2 : 0;
         int S(int a, int b) => Mathf.Clamp(Mathf.RoundToInt((a + b) / 2f + Random.Range(-5f, 9f) + (Random.value < .08f && !kin ? 10 : 0)) + bonus, 5, 100);
-        var like = Random.value < .5f ? mare : sire; return new Steed { breed = like.breed, coat = (Random.value < .5f ? mare : sire).coat, male = Random.value < .5f, hp = S(mare.hp, sire.hp), spd = S(mare.spd, sire.spd), sta = S(mare.sta, sire.sta), bty = S(mare.bty, sire.bty), mom = mare.id, dad = sire.id, name = Random.Range(0, Names.Length), state = Unborn, home = mare.home };
+        var like = Random.value < .5f ? mare : sire; return new Steed { breed = like.breed, coat = (Random.value < .5f ? mare : sire).coat, male = Random.value < .5f, hp = S(mare.hp, sire.hp), spd = S(mare.spd, sire.spd), sta = S(mare.sta, sire.sta), bty = S(mare.bty, sire.bty), mom = mare.id, dad = sire.id, name = Random.Range(0, Names.Length), state = Unborn, home = mare.home, sack = Mathf.Max(mare.sack, sire.sack) };
     }
-    public int[] Pack() => new[] { id, breed, coat, hp, spd, sta, bty, home, state, mom, dad, name, male ? 1 : 0, Mathf.RoundToInt(until * 100), 0 };
-    public static Steed Read(int[] a, int i) => new Steed { id = a[i], breed = Mathf.Clamp(a[i + 1], 0, Breeds.Length - 1), coat = Mathf.Clamp(a[i + 2], 0, 3), hp = a[i + 3], spd = a[i + 4], sta = a[i + 5], bty = a[i + 6], home = a[i + 7], state = a[i + 8], mom = a[i + 9], dad = a[i + 10], name = Mathf.Abs(a[i + 11]), male = a[i + 12] == 1, until = a[i + 13] / 100f };
+    public int[] Pack() => new[] { id, breed, coat, hp, spd, sta, bty, home, state, mom, dad, name, male ? 1 : 0, Mathf.RoundToInt(until * 100), sack };
+    public static Steed Read(int[] a, int i) => new Steed { id = a[i], breed = Mathf.Clamp(a[i + 1], 0, Breeds.Length - 1), coat = Mathf.Clamp(a[i + 2], 0, 3), hp = a[i + 3], spd = a[i + 4], sta = a[i + 5], bty = a[i + 6], home = a[i + 7], state = a[i + 8], mom = a[i + 9], dad = a[i + 10], name = Mathf.Abs(a[i + 11]), male = a[i + 12] == 1, until = a[i + 13] / 100f, sack = Mathf.Clamp(a[i + 14], 1, 5) };
 }
 
 /// <summary>馬廄：各城分開買房間；買馬、登記野馬、配種、死後復活、吹哨叫馬。</summary>
@@ -149,7 +151,7 @@ public partial class Game
             else if (h.owned || h.tamed) o.Add(($"登記{(h.owned ? "你的馬" : "這匹野馬")}　{MarkFee} 大洋", () => { if (!Vacant(s, Stall)) { HUD.Toast("馬欄滿了，先多買一間"); me(); return; } Pay(MarkFee, () => MarkHorse(q, s), me); }));
         }
         for (int k = 0; k < 3; k++) { int kind = k; if (r[k] < RoomMax[k]) o.Add(($"買一間{RoomName[k]}　{RoomCost(s, k)} 大洋", () => Pay(RoomCost(s, kind), () => { r[kind]++; HUD.Toast($"{s.name}多了一間{RoomName[kind]}"); }, me))); }
-        o.Add(("怎麼養馬", () => { HUD.Menu("養馬", "・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。", ("返回", me)); HUD.back = me; }));
+        o.Add(("怎麼養馬", () => { HUD.Menu("養馬", "・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・置物空間最高 5 級，馬鞍袋能放 50 件。等級會傳給小馬。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。", ("返回", me)); HUD.back = me; }));
         o.Add(("告辭", null)); HUD.Menu($"{s.name}馬廄", $"「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {InUse(s, Stall)}/{r[0]}　　配種房 {InUse(s, Mate)}/{r[1]}　　產駒房 {InUse(s, Nursery)}/{r[2]}　　大洋 {money}", o.ToArray());
     }
     /// <summary>登記：野馬或自己原本的馬從此是資產，死了會回馬廄。</summary>
@@ -159,7 +161,7 @@ public partial class Game
     }
     public bool Lodge(Steed k, Site s)
     {
-        int i = Ix(s); if (k.home != i && !Vacant(s, Stall)) { HUD.Toast("馬欄滿了，先多買一間"); return false; } bool moved = k.home != i; k.home = i; PutAway(k); HUD.Toast(moved ? $"「{k.Name}」改住{s.name}馬廄" : $"「{k.Name}」回到馬欄了"); return true;
+        int i = Ix(s); if (k.home != i && !Vacant(s, Stall)) { HUD.Toast("馬欄滿了，先多買一間"); return false; } if (k.obj && k.obj.bag.Count > Player.BagMax - Player.I.bag.Count) { HUD.Toast("背包放不下馬鞍袋裡的東西，先清一清"); return false; } bool moved = k.home != i; k.home = i; PutAway(k); HUD.Toast(moved ? $"「{k.Name}」改住{s.name}馬廄" : $"「{k.Name}」回到馬欄了"); return true;
     }
     void BuyHorseMenu(Npc n)
     {
@@ -177,6 +179,7 @@ public partial class Game
     {
         var o = new List<(string, Action)>(); Action me = () => HorseMenu(n, k); int price = k.Value / 2;
         if (k.state == Steed.Home) o.Add(("牽出來騎", () => { Saddle(k); HUD.Close(); })); if (k.state == Steed.Home) o.Add(("給夥伴騎", () => RiderPick(n, k))); if (Holder(k) != null) o.Add(($"從{Holder(k).name}那裡牽回來", () => { TakeSteed(Holder(k)); me(); })); if (k.Adult && k.id != marked && Holder(k) == null) o.Add(("吹哨子時叫牠", () => { marked = k.id; HUD.Toast($"以後吹哨子會叫「{k.Name}」"); me(); }));
+        if (k.Adult && k.sack < Steed.Spaces.Length) o.Add(($"加大置物空間：{k.Space} 件變 {Steed.Spaces[k.sack]} 件　{k.SackCost} 大洋", () => Pay(k.SackCost, () => { k.sack++; HUD.Toast($"「{k.Name}」現在能馱 {k.Space} 件東西"); }, me)));
         if (k.state == Steed.Home || k.state == Steed.Foal) o.Add(($"賣掉　得 {price} 大洋", () => { HUD.Menu("賣馬", $"把{k.Title}賣掉，換 {price} 大洋？", ("賣掉", () => { SellSteed(k); MyHorses(n); }), ("返回", me)); HUD.back = me; }));
         o.Add(("返回", () => MyHorses(n))); HUD.Menu(k.Title, $"{Steed.Note[k.breed]}{(k.Divine ? "\n神駒：跑得比汽車快，挨得住幾十發子彈" : "")}\n{k.Stats}\n{StateText(k)}", o.ToArray()); HUD.back = () => MyHorses(n);
     }

@@ -11,9 +11,12 @@ public partial class Game
     public class Rear { public int[] u; public Hero lead; }
     public readonly List<Rear> rear = new List<Rear>(); float rearT;
     /// <summary>測試時可以改；0 是照平台決定。</summary>
-    public static int BodyTest; public static int BodyMax => BodyTest > 0 ? BodyTest : Web.Phone ? 24 : 9999;
+    public static int BodyTest; public static int BodyMax => BodyTest > 0 ? BodyTest : Web.Phone ? 24 : Web.On ? 100 : 9999;
     /// <summary>隊伍總人數，含後備。</summary>
     public int Heads => Coop.Squad >= 0 ? Coop.Squad : party.Count + rear.Count;
+    /// <summary>自己直接帶的人；將領帶的兵不算在名額裡。</summary>
+    public int OwnMen => Coop.Squad >= 0 ? Coop.Squad : party.Count(n => n && n.lead == null) + rear.Count(r => r.lead == null);
+    public int LedMen => Heads - OwnMen;
     /// <summary>隊伍裡所有士兵的紀錄，先是在場的，再是後備。</summary>
     public IEnumerable<int[]> Units => party.Where(n => n && n.unit != null).Select(n => n.unit).Concat(rear.Select(r => r.u));
     public int CountOf(int key) => Units.Count(u => KeyOf(u) == key);

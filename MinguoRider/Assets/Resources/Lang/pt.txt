@@ -1832,7 +1832,7 @@
 {0}多了一間{1}	Novo em {0}: {1}
 怎麼養馬	Como criar cavalos
 養馬	Criação de cavalos
-・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Baia: uma por cavalo. Um cavalo registrado sempre volta depois de morrer; repousa meio dia.\n- Sala de cruza: é preciso macho e fêmea na mesma cidade.\n- Sala de parto: os potros nascem e crescem aqui, cerca de quatro dias.\n- Cada cidade é separada e cada sala a mais do mesmo tipo custa mais.\n- Os potros costumam superar um pouco a média dos pais. Mestiços são mais fortes; parentesco enfraquece.\n- Cavalos selvagens são raros. Chegue devagar, monte e leve a um estábulo.\n- Cavalos do campo de batalha só podem ser montados por um tempo.\n- Assobie para chamar seu cavalo. Quanto mais longe, mais demora.
+・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・置物空間最高 5 級，馬鞍袋能放 50 件。等級會傳給小馬。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Baia: uma por cavalo. Um cavalo registrado sempre volta depois de morrer; repousa meio dia.\n- Sala de cruza: é preciso macho e fêmea na mesma cidade.\n- Sala de parto: os potros nascem e crescem aqui, cerca de quatro dias.\n- Cada cidade é separada e cada sala a mais do mesmo tipo custa mais.\n- Os potros costumam superar um pouco a média dos pais. Mestiços são mais fortes; parentesco enfraquece.\n- Cavalos selvagens são raros. Chegue devagar, monte e leve a um estábulo.\n- Cavalos do campo de batalha só podem ser montados por um tempo.\n- Assobie para chamar seu cavalo. Quanto mais longe, mais demora.\n・A carga vai até o nível 5: 50 itens. Os potros herdam.
 {0}馬廄	Estábulo de {0}
 「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {0}/{1}　　配種房 {2}/{3}　　產駒房 {4}/{5}　　大洋 {6}	"Primeiro é preciso uma baia. Cavalo registrado comigo nunca se perde."\n\nBaias {0}/{1}    Cruza {2}/{3}    Parto {4}/{5}    Prata {6}
 登記好了：{0}	Registrado: {0}
@@ -2802,3 +2802,10 @@
 給夥伴騎	Dar a um companheiro
 從{0}那裡牽回來	Pegar de volta de {0}
 \n神駒：跑得比汽車快，挨得住幾十發子彈	\nCorcel divino: mais rápido que um carro, aguenta dezenas de balas
+體格 {0}　速度 {1}　耐力 {2}　品相 {3}　置物 {4} 級	Físico {0}  Velocidade {1}  Fôlego {2}  Beleza {3}  Carga nv. {4}
+加大置物空間：{0} 件變 {1} 件　{2} 大洋	Ampliar alforjes: {0} para {1} itens  {2} de prata
+「{0}」現在能馱 {1} 件東西	"{0}" agora leva {1} itens
+背包放不下馬鞍袋裡的東西，先清一清	A mochila não comporta os itens dos alforjes. Esvazie antes
+換頁 {0}/{1}	Pág. {0}/{1}
+大洋 {0}　　部隊 {1}/{2}　　將領帶 {3}	Prata {0}    Grupo {1}/{2}    Com generais {3}
+將領帶 {0}（不佔名額）	Com generais {0} (não contam)

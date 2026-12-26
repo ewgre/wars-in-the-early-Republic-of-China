@@ -40,7 +40,7 @@ public partial class Game
     public static int Wide(int n) => Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(n * 2)), 4, 20);
 
     /// <summary>帶得多時一次招十名。</summary>
-    void Ten(Action<string, int, Action> buy, string t, int c, Action a) { int k = Mathf.Min(10, PartyMax - Heads); if (PartyMax >= 30 && k >= 5) buy($"{t} ×{k}", c * k, () => { for (int i = 0; i < k; i++) a(); }); }
+    void Ten(Action<string, int, Action> buy, string t, int c, Action a) { int k = Mathf.Min(10, PartyMax - OwnMen); if (PartyMax >= 30 && k >= 5) buy($"{t} ×{k}", c * k, () => { for (int i = 0; i < k; i++) a(); }); }
 
     float hintAt = -99;
     void UnitXp(Npc n, int k)
@@ -93,7 +93,7 @@ public partial class Game
         var s = Camp; if (s == null) { HUD.Toast("要到部隊駐守的村莊才能領回"); return 0; } int k = 0;
         foreach (var u in s.stash.Where(x => KeyOf(x) == key).ToList())
         {
-            if (k >= max) break; if (Heads >= PartyMax) { HUD.Toast(skill[2] >= CapOf(2) ? "隊伍已滿" : "隊伍已滿，提升統帥技能可以帶更多人"); break; }
+            if (k >= max) break; if (OwnMen >= PartyMax) { HUD.Toast(skill[2] >= CapOf(2) ? "隊伍已滿" : "隊伍已滿，提升統帥技能可以帶更多人"); break; }
             s.stash.Remove(u); var n = s.npcs.FirstOrDefault(x => x && !x.dead && x.unit == u); k++;
             if (n) { s.npcs.Remove(n); n.site = n.post = null; n.follower = true; n.target = null; party.Add(n); } else Enlist(Raise(u, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))));
         }
@@ -172,7 +172,7 @@ public partial class HUD
     void PartyPanel(Game g)
     {
         const float w = 1400, h = 900, cw = 655; float x = W / 2 - w / 2, y = 90; var camp = g.Camp; Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, .96f)); Box(x, y, 6, h, Red);
-        Label(x + 30, y + 18, 300, 60, "部隊", big, Gold); Label(x + 200, y + 34, 1100, 34, $"人數 {g.Heads}/{g.PartyMax}{(g.rear.Count > 0 ? $"（後備 {g.rear.Count}）" : "")}　　大洋 {g.money}　　每日軍餉 {g.Upkeep}", txt, Paper);
+        Label(x + 30, y + 18, 300, 60, "部隊", big, Gold); if (g.LedMen > 0) Label(x + 200, y + 64, 1100, 30, $"將領帶 {g.LedMen}（不佔名額）", txt, Gold); Label(x + 200, y + 34, 1100, 34, $"人數 {g.OwnMen}/{g.PartyMax}{(g.rear.Count > 0 ? $"（後備 {g.rear.Count}）" : "")}　　大洋 {g.money}　　每日軍餉 {g.Upkeep}", txt, Paper);
         bool Row(float ry, string a, string b, bool sel, Color c) { bool hit = GUI.Button(new Rect(0, ry, cw - 24, 46), a, btn); if (sel) Box(0, ry, 5, 46, Gold); Label(cw - 330, ry + 9, 292, 30, b, Right(small), c); small.alignment = TextAnchor.UpperLeft; return hit; }
         // 左：跟著你的人
         Label(x + 30, y + 100, cw, 34, "跟著你的人", txt, Gold); var heroes = g.party.Where(n => n && n.hero != null).ToList(); var mine = g.Units.GroupBy(Game.KeyOf).OrderByDescending(k => k.Key % 10).ThenBy(k => k.Key).ToList();

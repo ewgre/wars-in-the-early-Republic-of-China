@@ -174,7 +174,7 @@ public partial class HUD : MonoBehaviour
     void Status(Player p, Game g)
     {
         FlagMarks(g, p); Marker(p, g);      // 左下：體力
-        var keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, $"大洋 {g.money}　　部隊 {g.Heads}/{g.PartyMax}", txt, Paper);
+        var keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, g.LedMen > 0 ? $"大洋 {g.money}　　部隊 {g.OwnMen}/{g.PartyMax}　　將領帶 {g.LedMen}" : $"大洋 {g.money}　　部隊 {g.OwnMen}/{g.PartyMax}", txt, Paper);
         Bar(42, H - 130, 320, 16, p.hp / p.maxHp, Red);
         if (p.horse) { Bar(42, H - 106, 320, 8, p.horse.hp / p.horse.maxHp, new Color(.6f, .4f, .2f)); if (p.horse.stamina < 98) Bar(42, H - 90, 320, 6, p.horse.stamina / 100, Gold); }
         else if (p.car) Bar(42, H - 106, 320, 8, p.car.hp / (p.car.truck ? 520f : 320f), new Color(.5f, .55f, .6f)); else if (!p.boat && p.stamina < 98) Bar(42, H - 106, 320, 6, p.stamina / 100, Gold);
@@ -189,7 +189,7 @@ public partial class HUD : MonoBehaviour
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
-        string goal = Coop.Guest ? "" : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None ? Gold : Paper, ga)); }
+        string goal = Coop.Guest ? Coop.TaskText : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None || Coop.Guest ? Gold : Paper, ga)); }
         DrawThreats(g); foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
         { Label(W / 2 - 250, 60, 500, 34, $"{Factions.Name[(int)x.capturer]}正在佔領{x.name}", center, Paper); Bar(W / 2 - 180, 98, 360, 14, x.progress, Factions.Color[(int)x.capturer]); }
         var bt = g.battle;

@@ -31,4 +31,4 @@ public partial class Game
     public static int PaceAt { get { _ = Pace; return Mathf.Max(0, pace); } set { pace = value; if (!AutoTest.Running) { PlayerPrefs.SetInt("pace", value); PlayerPrefs.Save(); } } }
 }
 
-public partial class Player { public bool HasRoom => bag.Count < BagMax || NearHorse && NearHorse.bag.Count < SaddleMax; }
+public partial class Player { public bool HasRoom => bag.Count < BagMax || NearHorse is Horse h && h && h.bag.Count < h.Space; }

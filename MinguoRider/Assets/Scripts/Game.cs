@@ -190,8 +190,8 @@ public partial class Game : MonoBehaviour
     void StewardTalk(Npc n, List<(string, Action)> o, ref string text, Action<string, int, Action> Buy)
     {
         var s = n.site; var f = LocalTroops(s); var k = Trait.Of(f); string name = Factions.Name[(int)f];
-        text = $"「大人不在的時候，{s.name}由我代管。要調兵還是查帳，儘管吩咐。」\n可招兵種：{name}（{k.note}）\n民心 {s.loyalty:0}　守軍 {s.garrison.Count(x => x && !x.dead)}　隊伍：{Heads}/{PartyMax}";
-        if (Heads < PartyMax)
+        text = $"「大人不在的時候，{s.name}由我代管。要調兵還是查帳，儘管吩咐。」\n可招兵種：{name}（{k.note}）\n民心 {s.loyalty:0}　守軍 {s.garrison.Count(x => x && !x.dead)}　隊伍：{OwnMen}/{PartyMax}";
+        if (OwnMen < PartyMax)
         {
             int c1 = Mathf.RoundToInt(30 * k.cost), c2 = Mathf.RoundToInt(55 * k.cost); Buy($"招募{name}步兵", c1, () => Recruit(f)); Ten(Buy, $"招募{name}步兵", c1, () => Recruit(f)); Buy($"招募{name}騎兵", c2, () => Recruit(f, 1)); Ten(Buy, $"招募{name}騎兵", c2, () => Recruit(f, 1));
             if (Factions.Warlord(f) && s.kind == SiteKind.Town) Buy("招募" + GuardName(f), 160, () => Recruit(f, 2));
@@ -294,7 +294,7 @@ public partial class Game : MonoBehaviour
             if (f == Fac.Player)
             {
                 if (Factions.Warlord(old)) beatWarlord = true;
-                money += 400; int k = 0; while (k < 5 && Heads < PartyMax && old != Fac.Japan) { Recruit(old); k++; }
+                money += 400; int k = 0; while (k < 5 && OwnMen < PartyMax && old != Fac.Japan) { Recruit(old); k++; }
                 HUD.Menu($"打倒{Factions.Name[(int)old]}", $"你接收了他們的軍火庫與 400 塊大洋，{k} 名殘部改投你的麾下。\n\n如今人們稱你為——{Rank}", ("繼續征戰", null));
             }
         }
@@ -337,10 +337,10 @@ public partial class Game : MonoBehaviour
             case Role.Hero: HeroTalk(n); return;
             case Role.Elder:
                 var lf = LocalTroops(s); string ln = lf == Fac.Player ? "" : Factions.Name[(int)lf];
-                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{s.recruits} 人　隊伍：{Heads}/{PartyMax}"; if (Regard(s) >= 10) text = $"「您是咱們村的恩人，有什麼用得著的儘管說。」\n本村可招精兵：{s.recruits} 人　隊伍：{Heads}/{PartyMax}";
-                if (lf == Fac.Japan && !JapanFriend) text += $"\n日軍只跟著信得過的人：好感要到 {FriendRel}（目前 {rel[(int)lf]:0}）"; else if (Regard(s) <= -10) { text += "\n村民還記得你做過的事，沒有人願意跟你走。"; Buy("向村民賠禮", 80, () => Atone(s)); } else if (s.recruits > 0 && Heads < PartyMax) Buy($"招募{ln}精兵", Mathf.RoundToInt(40 * Trait.Of(lf).cost), () => { s.recruits--; Recruit(lf, 3); });
-                if (Factions.Warlord(lf) && Heads < PartyMax) { if (s.owner == Fac.Player || rel[(int)s.owner] >= 15) Buy("招募" + GuardName(lf), 160, () => Recruit(lf, 2)); else o.Add((GuardName(lf) + "（關係需達 15）", () => Talk(n))); }
-                if (Heads < PartyMax) { Buy("招募鄉勇", 18, () => Recruit(Fac.Player)); Ten(Buy, "招募鄉勇", 18, () => Recruit(Fac.Player)); }
+                text = $"「壯士，村裡的年輕人都願意跟你走，只求保一方平安。」\n本村可招精兵：{s.recruits} 人　隊伍：{OwnMen}/{PartyMax}"; if (Regard(s) >= 10) text = $"「您是咱們村的恩人，有什麼用得著的儘管說。」\n本村可招精兵：{s.recruits} 人　隊伍：{OwnMen}/{PartyMax}";
+                if (lf == Fac.Japan && !JapanFriend) text += $"\n日軍只跟著信得過的人：好感要到 {FriendRel}（目前 {rel[(int)lf]:0}）"; else if (Regard(s) <= -10) { text += "\n村民還記得你做過的事，沒有人願意跟你走。"; Buy("向村民賠禮", 80, () => Atone(s)); } else if (s.recruits > 0 && OwnMen < PartyMax) Buy($"招募{ln}精兵", Mathf.RoundToInt(40 * Trait.Of(lf).cost), () => { s.recruits--; Recruit(lf, 3); });
+                if (Factions.Warlord(lf) && OwnMen < PartyMax) { if (s.owner == Fac.Player || rel[(int)s.owner] >= 15) Buy("招募" + GuardName(lf), 160, () => Recruit(lf, 2)); else o.Add((GuardName(lf) + "（關係需達 15）", () => Talk(n))); }
+                if (OwnMen < PartyMax) { Buy("招募鄉勇", 18, () => Recruit(Fac.Player)); Ten(Buy, "招募鄉勇", 18, () => Recruit(Fac.Player)); }
                 o.Add(("留下或領回守軍", HUD.OpenParty)); KnotOption(n, o); AddQuests(n, o); VaultOption(n, o); break;
             case Role.Officer: if (n.fac == Fac.Player) StewardTalk(n, o, ref text, Buy); else OfficerTalk(n, o, ref text, Buy); VaultOption(n, o); break;
         }
@@ -361,10 +361,10 @@ public partial class Game : MonoBehaviour
         var f = n.fac; float r = rel[(int)f]; string name = Factions.Name[(int)f]; bool mine = allegiance == f;
         text = Factions.Of(f).motto;
         if (mine) text += $"\n你的軍階：{GradeName}　日餉 {SoldierPay}　軍功 {service}";
-        text += $"\n關係：{r:0}　隊伍：{Heads}/{PartyMax}";
+        text += $"\n關係：{r:0}　隊伍：{OwnMen}/{PartyMax}";
         if (Stars > 0) Buy("繳罰款銷案", Stars * 40, ClearHeat);
         if (f == Fac.Japan && !JapanFriend) text += $"\n好感要到 {FriendRel} 才能招募日軍。用錢和任務都換不到，只能在戰場上幫他們。";
-        else if (Heads < PartyMax)
+        else if (OwnMen < PartyMax)
         {
             float c = Trait.Of(f).cost; int c1 = Mathf.RoundToInt((mine ? 35 : 50) * c), c2 = Mathf.RoundToInt((mine ? 65 : 90) * c); Buy($"招募{name}步兵", c1, () => Recruit(f)); Ten(Buy, $"招募{name}步兵", c1, () => Recruit(f)); Buy($"招募{name}騎兵", c2, () => Recruit(f, 1)); Ten(Buy, $"招募{name}騎兵", c2, () => Recruit(f, 1));
         }
@@ -401,13 +401,13 @@ public partial class Game : MonoBehaviour
     {
         if (quest != Quest.None) { o.Add(("放棄目前任務", () => { EndQuest(); HUD.Toast("任務已放棄"); })); return; }
         TrainOption(n, o); o.Add(("更多差事", () => OddMenu(n))); var l = LetterOffer(n.site); if (l.to >= 0) o.Add((LetterLabel(l), () => Begin(Quest.Letter, n))); o.Add(("任務：剿匪（110 大洋）", () => Begin(Quest.Bandits, n)));
-        bool foes = !Factions.Military(n.site.owner) || war[(int)n.site.owner, (int)Fac.Japan]; if (n.role == Role.Officer && !defeated[(int)Fac.Japan] && foes) o.Add(("任務：奪取日軍軍火車（200 大洋）", () => Begin(Quest.Truck, n)));
+        bool foes = !Factions.Military(n.site.owner) || war[(int)n.site.owner, (int)Fac.Japan]; if (n.role == Role.Officer && !Coop.Serving && !defeated[(int)Fac.Japan] && foes) o.Add(("任務：奪取日軍軍火車（200 大洋）", () => Begin(Quest.Truck, n)));
         if (n.role == Role.Elder && foes && n.site.owner != Fac.Japan) o.Add(("任務：抵抗日軍掃蕩（180 大洋）", () => Begin(Quest.Raid, n)));
     }
 
     public void Begin(Quest q, Npc n)
     {
-        quest = q; questFac = n.fac; questSite = n.site; Sfx.Play("gong", Player.I.transform.position, .5f);
+        Coop.Taken(); quest = q; questFac = n.fac; questSite = n.site; Sfx.Play("gong", Player.I.transform.position, .5f);
         if (q >= Quest.Hunt) { BeginOdd(q); return; }
         switch (q)
         {
@@ -433,7 +433,7 @@ public partial class Game : MonoBehaviour
     {
         money += questReward; if (quest == Quest.Campaign) Aid(questFac, 14); else AddRel(questFac, 14);
         if (quest == Quest.Raid) { AddRel(Fac.Nra, 5); AddRel(Fac.Red, 5); questSite.recruits += 4; if (step < 4) step = 4; }
-        HUD.Toast($"任務完成！獲得 {questReward} 塊大洋"); Sfx.Play("coin", Player.I.transform.position);
+        Coop.PayTask(questReward); HUD.Toast($"任務完成！獲得 {questReward} 塊大洋"); Sfx.Play("coin", Player.I.transform.position);
         EndQuest();
     }
 
@@ -448,7 +448,7 @@ public partial class Game : MonoBehaviour
     void QuestTick()
     {
         var p = Player.I.transform.position;
-        if (quest == Quest.Letter) { float reach = LetterReach; if (reach > 20) questText = $"{World.Sites[letterTo].name}成了敵營，接頭的人在外圍等你"; if (Flat(p, questPos) < reach) QuestDone(); }
+        if (quest == Quest.Letter) { float reach = LetterReach; if (reach > 20) questText = $"{World.Sites[letterTo].name}成了敵營，接頭的人在外圍等你"; if (Flat(Coop.Closest(questPos), questPos) < reach) QuestDone(); }
         if (quest >= Quest.Hunt) { if (!Player.I.dead) OddTick(); return; }
         if (quest != Quest.Truck) return;
         if (!questTruck || questTruck.wreck) { HUD.Toast("軍火車毀了，任務失敗"); EndQuest(); }

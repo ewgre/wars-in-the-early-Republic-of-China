@@ -81,7 +81,7 @@ public partial class Game
             f.site.clan = f.a; foreach (var v in World.Sites) if (v.parent == f.site && v.owner == Fac.Chuan) v.clan = f.a;
             foreach (var a in Actor.All.ToArray()) if (a is Npc n && n.role == Role.Officer && n.site == f.site && !n.dead) { n.role = Role.None; Destroy(n.gameObject); } if (f.site.live) EnsureOfficer(f.site);
         }
-        HUD.News("川軍內鬥：" + say); if (f.live || f.side >= 0) HUD.Toast(say); if (f.side == win && !Player.I.dead) { int pay = 180 + f.kills * 8; money += pay; AddRel(Fac.Chuan, 8); int k = 0; while (k < 2 && Heads < PartyMax) { Recruit(Fac.Chuan, 3); k++; } Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"{who}謝你 {pay} 大洋" + (k > 0 ? $"，另撥 {k} 名精兵跟你走" : "")); }
+        HUD.News("川軍內鬥：" + say); if (f.live || f.side >= 0) HUD.Toast(say); if (f.side == win && !Player.I.dead) { int pay = 180 + f.kills * 8; money += pay; AddRel(Fac.Chuan, 8); int k = 0; while (k < 2 && OwnMen < PartyMax) { Recruit(Fac.Chuan, 3); k++; } Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"{who}謝你 {pay} 大洋" + (k > 0 ? $"，另撥 {k} 名精兵跟你走" : "")); }
         else if (f.side >= 0) HUD.Toast("你幫的那一方輸了");
         if (Enumerable.Range(0, 3).Count(c => ClanSites(c).Any()) == 1 && World.Sites.Any(s => s.owner == Fac.Chuan)) HUD.News($"{who}統一了四川");
     }

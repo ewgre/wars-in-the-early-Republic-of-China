@@ -12,7 +12,7 @@ public static partial class Coop
     /// <summary>這些事會改變房主的立場或打開房主的倉庫，朋友不能代談。</summary>
     static readonly string[] HostOnly = { "留下或領回守軍", "打開物品庫", "購買", "管理領地", "防禦工事", "離開部隊", "離開他們", "投靠", "提議", "入伍當兵", "參加", "隨軍出征", "放棄目前任務", "睡覺", "買賣", "領用" };
     /// <summary>朋友：找這個人說話。</summary>
-    public static void Talk(Npc n) { int id = puppets.FirstOrDefault(x => x.Value == n).Key; if (id == 0 || Time.realtimeSinceStartup - askT < .4f) return; askT = Time.realtimeSinceStartup; up.Send(Pack(M.Talk, w => { w.Write((ushort)id); w.Write(Game.I.money); })); }
+    static Npc askN; public static void Talk(Npc n) { askN = n; int id = puppets.FirstOrDefault(x => x.Value == n).Key; if (id == 0 || Time.realtimeSinceStartup - askT < .4f) return; askT = Time.realtimeSinceStartup; up.Send(Pack(M.Talk, w => { w.Write((ushort)id); w.Write(Game.I.money); })); }
 
     static bool Near(Link l, Npc n, float r) => n && !n.dead && l.body && !l.body.dead && (n.transform.position - l.body.transform.position).sqrMagnitude < r * r;
     static void HearTalk(Link l, int id)
@@ -36,14 +36,14 @@ public static partial class Coop
     static void ReadPage(BinaryReader r)
     {
         int no = r.ReadUInt16(), due = Mathf.Clamp(r.ReadInt32(), -99999, 0), k = r.ReadByte(); Game.I.money += due; Cash += due; if (due < 0) Sfx.Play("coin", Player.I.transform.position); for (int i = 0; i < k; i++) HUD.Toast(Text(r, 200)); int n = r.ReadByte(); if (n == 0) return; string t = Text(r, 60), b = Text(r, 3000); bool group = r.ReadBoolean(); var o = new (string, Action)[n];
-        for (int i = 0; i < n; i++) { int c = i; string s = Text(r, 300); o[i] = (s, r.ReadBoolean() ? () => { askT = Time.realtimeSinceStartup; up?.Send(Pack(M.Pick, w => { w.Write((ushort)no); w.Write((byte)c); w.Write(Game.I.money); })); } : (Action)null); }
-        if (HUD.Modal || Player.I.dead || Time.realtimeSinceStartup - askT > 6) return; HUD.Menu(t, b, o); if (group) HUD.Group(o.Select(x => Game.Sort(x.Item1)).ToArray());
+        var bar = askN; askN = null; for (int i = 0; i < n; i++) { int c = i; string s = Text(r, 300); o[i] = (s, r.ReadBoolean() ? () => { askT = Time.realtimeSinceStartup; up?.Send(Pack(M.Pick, w => { w.Write((ushort)no); w.Write((byte)c); w.Write(Game.I.money); })); } : (Action)null); }
+        if (HUD.Modal || Player.I.dead || Time.realtimeSinceStartup - askT > 6) return; if (bar && bar.role == Role.Keeper) o = new[] { ("買賣", (Action)(() => HUD.OpenBag(bar))) }.Concat(o).ToArray(); HUD.Menu(t, b, o); if (group) HUD.Group(o.Select(x => Game.Sort(x.Item1)).ToArray());
     }
 
     // ============================================================ 朋友在雜貨鋪買賣：用自己的錢，離開時帶回自己的世界
     /// <summary>朋友親手殺敵：經驗和搜到的錢歸他自己。</summary>
     public static void Reward(Npc friend, int xp, int loot) { if (friend.netBack is Link l) l.Send(Pack(M.Reward, w => { w.Write(xp); w.Write(loot); })); }
-    public static int Cash, Earned; public static readonly int[] Kept = new int[7];      // 三種補給、四種炸藥
+    public static int Cash, Earned; public static readonly int[] Haul = new int[3], Kept = new int[7];      // 三種補給、四種炸藥
     public static void Deal(int due, IEnumerable<int> got, IEnumerable<int> sold, int[] extra) { Cash += due; foreach (int i in got) Gained.Add(i); foreach (int i in sold) Gone(i); for (int i = 0; i < 3; i++) Kept[i] += extra[i]; }
     public static void Bomb(int k, int n, int cost) { Cash -= cost; Kept[3 + k] += n; }
 

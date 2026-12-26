@@ -1832,7 +1832,7 @@
 {0}多了一間{1}	Nouveau à {0} : {1}
 怎麼養馬	Comment élever des chevaux
 養馬	Élevage
-・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Box : un par cheval. Un cheval enregistré revient toujours après sa mort ; il se repose une demi-journée.\n- Salle de saillie : il faut un mâle et une femelle dans la même ville.\n- Salle de poulinage : les poulains y naissent et grandissent, environ quatre jours.\n- Chaque ville est séparée ; chaque salle de plus du même type coûte plus cher.\n- Les poulains dépassent souvent un peu la moyenne des parents. Le métissage renforce, la consanguinité affaiblit.\n- Les chevaux sauvages sont rares. Approchez lentement, montez et allez à une écurie.\n- Les chevaux du champ de bataille ne se montent qu'un temps.\n- Sifflez pour appeler votre cheval. Plus il est loin, plus c'est long.
+・馬欄：每匹馬要一間。登記在馬欄裡的馬死了也會回來，休養半天就好。\n・配種房：一公一母住同一座城，就能配種。\n・產駒房：小馬在這裡出生、長大，大約四天。\n・每座城的馬廄分開算，同一種房間越買越貴。\n・小馬大多比父母的平均好一點；不同品種混血更壯，近親會退化。\n・野外偶爾有野馬。慢慢走近、騎上去，再騎到馬廄登記。\n・置物空間最高 5 級，馬鞍袋能放 50 件。等級會傳給小馬。\n・戰場上撿到的馬只能暫時騎，不能登記。\n・吹哨子可以叫馬過來，離得越遠要等越久。	- Box : un par cheval. Un cheval enregistré revient toujours après sa mort ; il se repose une demi-journée.\n- Salle de saillie : il faut un mâle et une femelle dans la même ville.\n- Salle de poulinage : les poulains y naissent et grandissent, environ quatre jours.\n- Chaque ville est séparée ; chaque salle de plus du même type coûte plus cher.\n- Les poulains dépassent souvent un peu la moyenne des parents. Le métissage renforce, la consanguinité affaiblit.\n- Les chevaux sauvages sont rares. Approchez lentement, montez et allez à une écurie.\n- Les chevaux du champ de bataille ne se montent qu'un temps.\n- Sifflez pour appeler votre cheval. Plus il est loin, plus c'est long.\n・Charge jusqu'au niveau 5 : 50 objets. Les poulains en héritent.
 {0}馬廄	Écurie de {0}
 「養馬先要有馬欄。馬登記在我這兒，就丟不了。」\n\n馬欄 {0}/{1}　　配種房 {2}/{3}　　產駒房 {4}/{5}　　大洋 {6}	« Il faut d'abord un box. Un cheval enregistré chez moi n'est jamais perdu. »\n\nBox {0}/{1}    Saillie {2}/{3}    Poulinage {4}/{5}    Argent {6}
 登記好了：{0}	Enregistré : {0}
@@ -2802,3 +2802,10 @@
 給夥伴騎	Donner à un compagnon
 從{0}那裡牽回來	Reprendre à {0}
 \n神駒：跑得比汽車快，挨得住幾十發子彈	\nCoursier divin : plus rapide qu'une voiture, encaisse des dizaines de balles
+體格 {0}　速度 {1}　耐力 {2}　品相 {3}　置物 {4} 級	Carrure {0}  Vitesse {1}  Endurance {2}  Beauté {3}  Charge niv. {4}
+加大置物空間：{0} 件變 {1} 件　{2} 大洋	Agrandir les sacoches : {0} à {1} objets  {2} argent
+「{0}」現在能馱 {1} 件東西	« {0} » porte désormais {1} objets
+背包放不下馬鞍袋裡的東西，先清一清	Le sac ne peut contenir les sacoches. Faites d'abord de la place
+換頁 {0}/{1}	Page {0}/{1}
+大洋 {0}　　部隊 {1}/{2}　　將領帶 {3}	Argent {0}    Troupe {1}/{2}    Aux généraux {3}
+將領帶 {0}（不佔名額）	Aux généraux {0} (hors limite)

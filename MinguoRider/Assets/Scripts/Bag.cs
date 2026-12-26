@@ -25,18 +25,19 @@ public static class Item
 
 public partial class Player
 {
-    public const int BagMax = 12, SaddleMax = 16;
+    public const int BagMax = 12; /// <summary>身邊那匹馬的馬鞍袋放得下幾件，看牠的置物空間等級。</summary>
+    public int SaddleMax => NearHorse is Horse h && h ? h.Space : 16;
     public readonly List<int> bag = new List<int>();
 
     /// <summary>用得到馬鞍袋的馬：騎著的，或十公尺內自己的馬。</summary>
     public Horse NearHorse => horse && horse.Mine ? horse : Horse.All.Where(h => h && h.Mine && Vector3.Distance(h.transform.position, transform.position) < 10).OrderBy(h => Vector3.Distance(h.transform.position, transform.position)).FirstOrDefault();
     public bool HasGear(int k) => worn[Gear.All[k].slot] == k || bag.Contains(Item.GearBase + k) || NearHorse && NearHorse.bag.Contains(Item.GearBase + k);
-    public bool Room => bag.Count < BagMax || NearHorse && NearHorse.bag.Count < SaddleMax;
+    public bool Room => bag.Count < BagMax || NearHorse is Horse h && h && h.bag.Count < h.Space;
 
     /// <summary>騎馬時先放馬鞍袋，走路時先放背包；都滿了回傳 null。</summary>
     string Stow(int item)
     {
-        var h = NearHorse; bool inBag = bag.Count < BagMax, inSaddle = h && h.bag.Count < SaddleMax;
+        var h = NearHorse; bool inBag = bag.Count < BagMax, inSaddle = h && h.bag.Count < h.Space;
         if (inSaddle && (horse || !inBag)) { h.bag.Add(item); return "馬鞍袋"; }
         if (inBag) { bag.Add(item); return "背包"; }
         return null;
@@ -80,7 +81,7 @@ public partial class Player
     void Hold(Weapon n) { slots[n.kind] = n; ammo[n.kind] = Mathf.Min(ammo[n.kind], n.mag); SetSlot(n.kind); }
 
     // ------------------------------------------------------------ 物品欄操作。src：0 手上武器 1 穿戴 2 背包 3 馬鞍袋 4 物品庫
-    public static int Cap(int src) => src == 4 ? Game.VaultMax : src == 3 ? SaddleMax : BagMax;
+    public static int Cap(int src) => src == 4 ? Game.VaultMax : src == 3 ? Player.I.SaddleMax : BagMax;
     public List<int> List(int src) => src == 4 ? Game.I.vault : src == 3 ? NearHorse ? NearHorse.bag : null : src == 2 ? bag : null;
     public int At(int src, int i)
     {
@@ -143,7 +144,7 @@ public partial class HUD
 
     public static bool BagOpen => I && I.inv;
     /// <summary>n 不是 null 時是跟商人賣東西。</summary>
-    public static void OpenBag(Npc n = null, bool store = false) { Shut(); I.inv = true; I.fit = null; if (store) Game.I.UseVault(n.site); I.vaultMode = store; I.buyer = store ? null : n; I.host = n; I.selSrc = I.dragSrc = -1; I.page = 0; Game.I.Restock(store ? null : n); }
+    public static void OpenBag(Npc n = null, bool store = false) { Shut(); I.inv = true; I.fit = null; if (store) Game.I.UseVault(n.site); I.vaultMode = store; I.buyer = store ? null : n; I.host = n; I.selSrc = I.dragSrc = -1; I.page = I.sPage = 0; Game.I.Restock(store ? null : n); }
     Npc host; const int Page = 20;
     /// <summary>有東西談到一半：先成交或還原，才能穿脫、丟東西。</summary>
     public static bool Haggling { get { if (!I || !I.inv || !I.buyer || !Game.I.Dealing) return false; Toast("先成交或還原，再換裝備"); return true; } }
@@ -151,8 +152,9 @@ public partial class HUD
 
     float PanelW => Wide ? 1560 : 1320;
     Vector2 InvOrigin => new Vector2(W / 2 - PanelW / 2, 90);
-    int Count(int src) => src == 6 ? vaultMode || Fit != null ? 0 : 3 : src == 5 ? buyer ? Page : 0 : src == 4 ? vaultMode ? Page : 0 : src < 2 && Wide ? 0 : src == 0 ? Fit != null ? 1 : 4 : src == 1 ? 5 : src == 2 ? Player.BagMax : Player.SaddleMax;
-    int Index(int src, int i) => src == 4 || src == 5 ? page * Page + i : i;
+    int Count(int src) => src == 6 ? vaultMode || Fit != null ? 0 : 3 : src == 5 ? buyer ? Page : 0 : src == 4 ? vaultMode ? Page : 0 : src < 2 && Wide ? 0 : src == 0 ? Fit != null ? 1 : 4 : src == 1 ? 5 : src == 2 ? Player.BagMax : Mathf.Clamp(Player.I.SaddleMax - sPage * SaddlePage, 1, SaddlePage);
+    int sPage; const int SaddlePage = 16; int SaddlePages => (Player.I.SaddleMax + SaddlePage - 1) / SaddlePage; public static void TurnSaddle(int k) => I.sPage = k;
+    int Index(int src, int i) => src == 4 || src == 5 ? page * Page + i : src == 3 ? sPage * SaddlePage + i : i;
     Rect CellRect(int src, int i)
     {
         var o = InvOrigin + new Vector2(30, 150); float s = Cell + Gap;
@@ -178,16 +180,17 @@ public partial class HUD
     {
         if (!ReferenceEquals(buyer, null) && (!buyer || buyer.dead)) EndTrade();
         var o = InvOrigin; var ev = Event.current; float w = PanelW; const float h = 900; bool saddle = p.NearHorse;
-        DragEvents(ev); if (page >= Pages) page = 0;
+        if (sPage >= SaddlePages) sPage = 0; DragEvents(ev); if (page >= Pages) page = 0;
         if (ev.type == EventType.Repaint)
         {
             Box(0, 0, W, H, new Color(0, 0, 0, .45f)); Box(o.x, o.y, w, h, new Color(Ink.r, Ink.g, Ink.b, .96f)); Box(o.x, o.y, 6, h, Red);
             Label(o.x + 30, o.y + 18, 600, 60, vaultMode ? "物品庫" : buyer ? "買賣" : Fit != null ? "夥伴裝備" : "物品欄", big, Gold); Label(o.x + 330, o.y + 32, 960, 34, vaultMode ? $"身上 {g.money} 大洋　　庫存 {g.vaultMoney} 大洋　　只能在{g.VaultName}存取，死掉也不會不見" : Fit != null ? Game.HeroSummary(Fit) : $"大洋 {g.money}　　{g.GearSummary()}", txt, Paper);
             Label(o.x + 30, o.y + 108, 440, 34, vaultMode ? $"物品庫　{g.vault.Count}/{Game.VaultMax}（第 {page + 1}/2 頁）" : buyer ? $"{buyer.title}的貨（第 {page + 1}/{Pages} 頁）" : Fit != null ? Fit.name + "的裝備" : "身上裝備", txt, Gold); float bagX = CellRect(2, 0).x; Label(bagX, o.y + 108, 470, 34, $"背包　{p.bag.Count}/{Player.BagMax}", txt, Gold);
-            Label(bagX + 510, o.y + 108, 480, 34, saddle ? $"馬鞍袋　{p.NearHorse.bag.Count}/{Player.SaddleMax}" : "馬鞍袋（要在自己的馬旁邊）", txt, saddle ? Gold : new Color(1, 1, 1, .4f));
+            Label(bagX + 510, o.y + 108, 480, 34, saddle ? $"馬鞍袋　{p.NearHorse.bag.Count}/{p.SaddleMax}" : "馬鞍袋（要在自己的馬旁邊）", txt, saddle ? Gold : new Color(1, 1, 1, .4f));
             if (Count(6) > 0) Label(bagX, CellRect(6, 0).y - 34, 470, 34, $"貨物　{g.CargoCount}/{g.CargoMax}", txt, Gold);
             for (int src = 0; src < 7; src++) for (int i = 0; i < Count(src); i++) DrawCell(p, src, i, src != 3 || saddle);
         }
+        if (saddle && SaddlePages > 1 && GUI.Button(new Rect(CellRect(3, 0).x + 338, o.y + 102, 128, 42), $"換頁 {sPage + 1}/{SaddlePages}", btn)) { sPage = (sPage + 1) % SaddlePages; selSrc = -1; }
         FitTabs(g, o.x + 30, o.y - 48);
         // 下方：選取的物品與動作
         int it = selSrc < 0 ? -1 : p.At(selSrc, selIdx); float y = o.y + h - 130, x = o.x + (Wide ? 30 : 320);

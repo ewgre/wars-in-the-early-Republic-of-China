@@ -83,9 +83,9 @@ public partial class Game
     {
         foreach (var h in ward.Where(h => day >= h.back).ToList())
         {
-            if (Heads >= PartyMax) break; ward.Remove(h); var n = Raise(h.unit, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Enlist(n); Nameplate(n); HUD.Toast($"{MateName(h.unit)}傷好了，回到隊伍");
+            if (OwnMen >= PartyMax) break; ward.Remove(h); var n = Raise(h.unit, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Enlist(n); Nameplate(n); HUD.Toast($"{MateName(h.unit)}傷好了，回到隊伍");
         }
-        foreach (var k in kin) if (Heads < PartyMax) { var n = Recruit(Fac.Player); var m = MateOf(n.unit); m[0] = k[0]; m[2] = k[1]; HUD.Toast($"{HomeName(k[1])}來信：收到撫卹金，{MateName(n.unit)}替哥哥來投軍"); } kin.Clear();
+        foreach (var k in kin) if (OwnMen < PartyMax) { var n = Recruit(Fac.Player); var m = MateOf(n.unit); m[0] = k[0]; m[2] = k[1]; HUD.Toast($"{HomeName(k[1])}來信：收到撫卹金，{MateName(n.unit)}替哥哥來投軍"); } kin.Clear();
         if (autoPension && Unpaid > 0) PensionAll();
         int late = fallen.Count(f => f[7] == 0 && day - f[6] >= 2); if (late == 0) nagLate = 0; else if (late > nagLate + 4 || day - nagDay >= 6 || day < nagDay) { nagLate = late; nagDay = day; HUD.Toast($"{late} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」"); }      // 半年提醒一次，又多欠五人以上才提早說
     }

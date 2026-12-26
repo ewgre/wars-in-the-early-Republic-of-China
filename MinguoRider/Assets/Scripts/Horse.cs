@@ -6,7 +6,7 @@ public class Horse : MonoBehaviour
 {
     public static readonly List<Horse> All = new List<Horse>();
     public Npc led; public float calm; bool tow; public Player rider; public float hp = 160, maxHp = 220, top = 14.5f, tire = 1, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
-    public readonly List<int> bag = new List<int>();     // 馬鞍袋
+    public int Space => steed != null ? steed.Space : Steed.Spaces[0]; public readonly List<int> bag = new List<int>();     // 馬鞍袋
     /// <summary>steed 是能力；登記過（id > 0）才是資產。lent：別人的馬，只能暫時騎。tamed：騎上過的野馬。young：還不能騎的小馬。</summary>
     public Steed steed; public bool lent, tamed, young; public int coat; public bool Wild => steed != null && steed.id == 0; public bool Mine => owned && !dead && (steed == null || steed.state == Steed.Out);
     float called = -1, fright, roam, calmTill, lag; Vector3 lastAt;

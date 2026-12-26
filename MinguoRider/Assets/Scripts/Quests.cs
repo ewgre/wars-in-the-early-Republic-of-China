@@ -18,7 +18,7 @@ public partial class Game
 
     void OddMenu(Npc n)
     {
-        var o = Today(n.site).Where(q => q != Quest.Duel || !Coop.Serving && (battle == null || battle.side < 0)).Select(q => ($"{OddName(q)}{(OddPay(q) > 0 ? $"　{OddPay(q)} 大洋" : "　報酬是市價的兩倍多")}", (Action)(() => Begin(q, n)))).ToList(); o.Add(("返回", () => Talk(n)));
+        var o = Today(n.site).Where(q => !(Coop.Serving && (q == Quest.Race || q == Quest.Stray || q == Quest.Supply))).Where(q => q != Quest.Duel || !Coop.Serving && (battle == null || battle.side < 0)).Select(q => ($"{OddName(q)}{(OddPay(q) > 0 ? $"　{OddPay(q)} 大洋" : "　報酬是市價的兩倍多")}", (Action)(() => Begin(q, n)))).ToList(); o.Add(("返回", () => Talk(n)));
         HUD.Menu($"{n.site.name}今天的差事", "「有幾件事正缺人手，你看看哪件合意。」", o.ToArray()); HUD.back = () => Talk(n);
     }
 
@@ -70,17 +70,17 @@ public partial class Game
 
     void OddTick()
     {
-        var p = Player.I; var at = p.transform.position; bool home = questSite != null && Flat(at, questSite.Pos) < Mathf.Max(20, questSite.r * .6f);
+        var p = Player.I; var at = p.transform.position; bool home = questSite != null && Flat(Coop.Closest(questSite.Pos), questSite.Pos) < Mathf.Max(20, questSite.r * .6f);
         switch (quest)
         {
             case Quest.Hunt: if (!rival || rival.dead) QuestDone(); else questPos = rival.transform.position; break;
             case Quest.Hostage:
                 var held = cast.Where(c => c && !c.dead && c.captive > 0).ToList(); if (held.Count == 0) { Fail("人質都沒了"); break; }
-                if (stage == 0 && !cast.Any(c => c && !c.dead && c.questTarget) && Flat(at, held[0].transform.position) < 10) { stage = 1; foreach (var c in held) c.captive = 2; questPos = questSite.Pos; questText = $"把 {held.Count} 名人質帶回{questSite.name}"; HUD.Toast("人質得救了，帶他們回去"); }
+                if (stage == 0 && !cast.Any(c => c && !c.dead && c.questTarget) && Flat(Coop.Closest(held[0].transform.position), held[0].transform.position) < 10) { stage = 1; foreach (var c in held) c.captive = 2; questPos = questSite.Pos; questText = $"把 {held.Count} 名人質帶回{questSite.name}"; HUD.Toast("人質得救了，帶他們回去"); }
                 else if (stage == 1 && home) { questReward = questReward * held.Count / 3; QuestDone(); }
                 break;
             case Quest.Scout:
-                if (stage == 0) { var t = World.Sites[ware]; if (Flat(at, t.Pos) < t.r + 45) { if (--questCount <= 0) { stage = 1; questPos = questSite.Pos; questText = "看清楚了，回" + questSite.name + "報告"; HUD.Toast("佈防都記下了，回去報告"); } else questText = $"觀察{t.name}的佈防：還要 {questCount} 秒"; } }
+                if (stage == 0) { var t = World.Sites[ware]; if (Flat(Coop.Closest(t.Pos), t.Pos) < t.r + 45) { if (--questCount <= 0) { stage = 1; questPos = questSite.Pos; questText = "看清楚了，回" + questSite.name + "報告"; HUD.Toast("佈防都記下了，回去報告"); } else questText = $"觀察{t.name}的佈防：還要 {questCount} 秒"; } }
                 else if (home) QuestDone(); break;
             case Quest.Supply: if (home && cargo[ware] >= 5) { cargo[ware] -= 5; QuestDone(); } break;
             case Quest.Race:
@@ -90,7 +90,7 @@ public partial class Game
                 Sfx.Play("coin", at); if (++stage >= gates2.Count) QuestDone(); else questPos = gates2[stage]; break;
             case Quest.Stand: StandTick(); break; case Quest.Train: TrainTick(); break;
             case Quest.Duel: if (!ring) Fail("你離開了擂台"); break;
-            case Quest.Waves: if (Flat(at, questSite.Pos) > 230) Fail("你丟下村子跑了"); else if (cast.All(c => !c || c.dead)) { if (stage >= 3) QuestDone(); else NextWave(); } break;
+            case Quest.Waves: if (Flat(Coop.Closest(questSite.Pos), questSite.Pos) > 230) Fail("你丟下村子跑了"); else if (cast.All(c => !c || c.dead)) { if (stage >= 3) QuestDone(); else NextWave(); } break;
             case Quest.Stray: if (!stray || stray.dead) Fail("馬死了"); else if (p.horse == stray) { questPos = questSite.Pos; if (home) { var h = stray; p.Dismount(false); QuestDone(); Destroy(h.gameObject); } } else questPos = stray.transform.position; break;
         }
     }
@@ -116,7 +116,7 @@ public partial class Npc
     public bool spared;
     void CaptiveThink()
     {
-        target = null; if (captive == 1) { Halt(); return; } var at = Player.I.transform.position; float d = Flat2(at - transform.position);
+        target = null; if (captive == 1) { Halt(); return; } var at = Coop.Closest(transform.position); float d = Flat2(at - transform.position);
         if (d > 85) JumpTo(at - Player.I.CamForward * 12); else if (d > 4) Go(at, d > 12 ? 7.5f : 4.5f); else Halt();
     }
 }

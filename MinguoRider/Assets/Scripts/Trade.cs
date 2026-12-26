@@ -12,13 +12,15 @@ public partial class Game
     public static readonly string[] ExtraName = { "步槍子彈 20 發", "手槍子彈 40 發", "金創藥" }; public static readonly int[] ExtraPrice = { 15, 14, 18 };
     readonly List<int> bag0 = new List<int>(), saddle0 = new List<int>(); readonly List<Goods> stock0 = new List<Goods>(); readonly int[] cargo0 = new int[3]; Horse horse0;
 
+    int priceDay = -1;
     public void Restock(Npc n)
     {
         stock.Clear(); shop = n ? n.site : null; if (n == null) { Mark(); return; }
         if (shop != null)
         {
             if (!Coop.Guest) foreach (int i in shop.lost) stock.Add(new Goods { item = i, price = Item.Price(i), lost = true });      // 你的東西放最前面
-            if (!Coop.Guest && local.ContainsKey(shop)) for (int g = 0; g < 3; g++) stock.Add(new Goods { item = Item.WareBase + g, price = WarePrice(shop, g) });
+            if (Coop.Guest && priceDay != Coop.Today) { priceDay = Coop.Today; RollPrices(); }      // 在朋友的世界：行情也每天變
+            if (local.ContainsKey(shop)) for (int g = 0; g < 3; g++) stock.Add(new Goods { item = Item.WareBase + g, price = WarePrice(shop, g) });
             if (n.role == Role.Keeper) { Mark(); return; }      // 酒館只收售貨物
             foreach (int i in Trait.Of(shop.owner).goods) if (!Weapon.All[i].Heavy || SellsMg(shop)) stock.Add(new Goods { item = i, price = Weapon.All[i].price });      // 本地特產
         }
@@ -47,7 +49,7 @@ public partial class Game
     {
         if (i < 0 || i >= stock.Count) return false; var k = stock[i]; var p = Player.I;
         if (Item.IsWare(k.item)) { n = Mathf.Min(n, CargoMax - CargoCount); if (n <= 0) { HUD.Toast($"貨物最多帶 {CargoMax} 份，弟兄越多帶得越多"); return false; } cargo[k.item - Item.WareBase] += n; return true; }
-        var h = p.NearHorse; bool inBag = p.bag.Count < Player.BagMax, inSaddle = h && h.bag.Count < Player.SaddleMax; if (to != 2 && to != 3) to = inBag ? 2 : 3;
+        var h = p.NearHorse; bool inBag = p.bag.Count < Player.BagMax, inSaddle = h && h.bag.Count < h.Space; if (to != 2 && to != 3) to = inBag ? 2 : 3;
         if (!(to == 3 ? inSaddle : inBag)) { HUD.Toast((to == 3 ? inBag || h ? "馬鞍袋" : "背包" : "背包") + "滿了，先把東西給他或騰出空位"); return false; }
         (to == 3 ? h.bag : p.bag).Add(k.item); if (k.back || k.lost) stock.RemoveAt(i);
         if (!(k.back && sold.Remove(k.item))) got.Add(k); return true;
@@ -68,7 +70,7 @@ public partial class Game
     public bool Settle()
     {
         if (!Dealing) return false; var p = Player.I; int due = Giving - Taking; if (money + due < 0) { HUD.Toast($"大洋不夠，還差 {-due - money}"); return false; }
-        money += due; if (Coop.Guest) Coop.Deal(due, got.Select(k => k.item), sold, extra); else if (shop != null) { shop.lost.Clear(); shop.lost.AddRange(stock.Where(k => k.lost).Select(k => k.item)); }
+        money += due; if (Coop.Guest) { Coop.Deal(due, got.Select(k => k.item), sold, extra); for (int g = 0; g < 3; g++) Coop.Haul[g] += WareNet(g); } else if (shop != null) { shop.lost.Clear(); shop.lost.AddRange(stock.Where(k => k.lost).Select(k => k.item)); }
         p.reserve[2] += extra[0] * 20; p.reserve[3] += extra[1] * 40; p.meds += extra[2];
         foreach (var k in got) { bool fresh = !k.back && !k.lost; if (fresh && !Item.IsGear(k.item) && Item.W(k.item).ranged) p.reserve[Item.W(k.item).kind] += Item.W(k.item).mag * 2; p.WearNew(k.item, fresh); }
         Sfx.Play("coin", p.transform.position); HUD.Toast(due > 0 ? $"成交！他付你 {due} 大洋" : due < 0 ? $"成交！你付他 {-due} 大洋" : "成交！兩不相欠"); Mark(); return true;
