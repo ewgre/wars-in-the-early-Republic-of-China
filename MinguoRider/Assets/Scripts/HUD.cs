@@ -238,9 +238,11 @@ public partial class HUD : MonoBehaviour
     static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友", "車", "門" }[(int)n.role];
 
     /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
+    const float MiniS = 270, MiniX = 40, MiniY = 160; /// <summary>手機：手指是不是點在小地圖上（介面座標）。</summary>
+    public static bool MapOpen => I && I.map; public static bool OnMini(Vector2 q) => q.x > MiniX - 4 && q.x < MiniX + MiniS + 4 && q.y > MiniY - 4 && q.y < MiniY + MiniS + 4;
     void MiniMap(Player p, Game g)
     {
-        const float S = 270, R = 95; float x0 = 40, y0 = Web.Phone ? 160 : H - 470; var c = p.transform.position; float yaw = p.CamYaw * Mathf.Deg2Rad, sn = Mathf.Sin(yaw), cs = Mathf.Cos(yaw);
+        const float S = MiniS, R = 95; float x0 = MiniX, y0 = Web.Phone ? MiniY : H - 470; var c = p.transform.position; float yaw = p.CamYaw * Mathf.Deg2Rad, sn = Mathf.Sin(yaw), cs = Mathf.Cos(yaw);
         Box(x0 - 4, y0 - 4, S + 8, S + 8, Ink);
         mapMat.SetVector("_View", new Vector4(((c.x - World.MidX) / World.HalfX + 1) / 2, (c.z / World.HalfZ + 1) / 2, R / World.HalfZ / 2, yaw)); mapMat.SetFloat("_Asp", World.HalfZ / World.HalfX);
         var keep = GUI.matrix; float k0 = Screen.height / 1080f; bool srgb = GL.sRGBWrite; GUI.matrix = Matrix4x4.identity; GL.sRGBWrite = QualitySettings.activeColorSpace == ColorSpace.Linear;
@@ -268,7 +270,7 @@ public partial class HUD : MonoBehaviour
         foreach (var r in g.threats) if (Time.unscaledTime % 1 < .6f) Char(r.site.Pos, "危", new Color(1, .3f, .2f), true); if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
         var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
         Char(c + Vector3.forward * 9999, "北", Color.white, true);
-        Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw);
+        Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw); if (Web.Phone) { Box(x0 + S - 44, y0 + S - 44, 40, 40, new Color(0, 0, 0, .6f)); Box(x0 + S - 35, y0 + S - 26, 22, 4, Paper); Box(x0 + S - 26, y0 + S - 35, 4, 22, Paper); }      // 右下角的加號：點了會放大
     }
 
     /// <summary>大地圖：滾輪縮放、拖曳移動、點一下標記目的地、右鍵清除。</summary>

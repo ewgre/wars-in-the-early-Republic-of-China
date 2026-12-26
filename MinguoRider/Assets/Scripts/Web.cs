@@ -146,7 +146,7 @@ public class Pad : MonoBehaviour
 {
     public static Pad I; const float Stick = 62; float VH = 600;
     class Btn { public float x, y, r; public string s; public KeyCode key; public bool hold, on, draw = true, wide; public Color c = new Color(.1f, .085f, .07f, .62f); }
-    readonly List<Btn> now = new List<Btn>(); class Finger { public int id; public Btn b; public bool stick, look; public Vector2 from, last; }
+    readonly List<Btn> now = new List<Btn>(); class Finger { public int id; public Btn b; public bool stick, look, map; public float at; public Vector2 from, last; }
     readonly List<Finger> fingers = new List<Finger>(); int turn; bool scope; float u, vw, x0, x1; GUIStyle st; Texture2D disc, ring; float pinch, wasLocked, dragY; int dragId = -1; bool modalWas;
     static readonly bool Mouse = Web.Phone && !E.touchSupported;      // 在電腦上測試手機版時用滑鼠當手指
 
@@ -182,13 +182,13 @@ public class Pad : MonoBehaviour
             if (t.ph == TouchPhase.Began)
             {
                 if (f != null) fingers.Remove(f); Btn hit = null; float best = 1e9f; foreach (var b in now) { float d = b.wide ? Mathf.Abs(q.y - b.y) < 26 && Mathf.Abs(q.x - b.x) < b.r ? 1 : 1e9f : (new Vector2(b.x, b.y) - q).magnitude - b.r; if (d < (b.wide ? 2 : 9) && d < best) { best = d; hit = b; } }
-                f = new Finger { id = t.id, b = hit, from = q, last = q }; if (hit != null) Press(hit); else if (!modal) { if (!p.dead && (Fix ? (q - Home).magnitude < Stick * 2 : q.x < vw * .42f && q.y > VH * .36f)) { f.stick = true; if (Fix) f.from = Home; } else f.look = true; } fingers.Add(f);
+                f = new Finger { id = t.id, b = hit, from = q, last = q }; if (hit != null) Press(hit); else if (!modal) { f.map = !p.dead && !g.over && !g.title && !HUD.Live && HUD.OnMini(q * 1.8f); f.at = Time.unscaledTime; if (!p.dead && !f.map && (Fix ? (q - Home).magnitude < Stick * 2 : q.x < vw * .42f && q.y > VH * .36f)) { f.stick = true; if (Fix) f.from = Home; } else f.look = true; } fingers.Add(f);
             }
             else if (f != null)
             {
                 var d = q - f.last; f.last = q; if (!modal && (f.look || f.b != null && f.b.key == KeyCode.Mouse0)) Input.Look += new Vector2(d.x, -d.y) / VH * (p.Aiming ? 60 : 80);
                 if (f.stick) { var o = q - f.from; if (!Fix && o.magnitude > Stick * 1.5f) f.from = q - o.normalized * Stick * 1.5f; o = Vector2.ClampMagnitude(o / Stick, 1.5f); Input.Move = o.magnitude < .22f ? Vector2.zero : new Vector2(Mathf.Clamp(o.x, -1, 1), -Mathf.Clamp(o.y, -1, 1)); Input.Hold(KeyCode.LeftShift, o.magnitude > 1.15f && o.y < .5f); }
-                if (t.ph == TouchPhase.Ended || t.ph == TouchPhase.Canceled) { Up(f); fingers.Remove(f); }
+                if (t.ph == TouchPhase.Ended || t.ph == TouchPhase.Canceled) { Up(f); fingers.Remove(f); if (f.map && !modal && t.ph == TouchPhase.Ended && Time.unscaledTime - f.at < .5f && (q - f.from).magnitude < 14) { HUD.OpenMap(); break; } }
             }
         }
         for (int i = fingers.Count - 1; i >= 0; i--) if (!ts.Any(t => t.id == fingers[i].id)) { Up(fingers[i]); fingers.RemoveAt(i); }

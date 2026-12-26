@@ -28,6 +28,15 @@ public partial class AutoTest
         Check("沒工事也有機會、有工事大多守得住", rate[0] > .15f && rate[0] < .6f && rate[2] > .6f && rate[3] > .9f && rate[4] > rate[0] + .2f, string.Join("、", rate.Select(r => $"{r * 100:0}%")));
     }
 
+    /// <summary>手機：點小地圖打開大地圖；滑動、點旁邊、選單開著時都不會。</summary>
+    IEnumerator PartMini()
+    {
+        yield return W(1); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; P.Teleport(Wild()); yield return W(1); bool Map() => HUD.MapOpen; IEnumerator Touch(Vector2 a, Vector2 b, float s) { Pad.FakeTouch = a; yield return null; yield return null; Pad.FakeTouch = b; float t = Time.unscaledTime; while (Time.unscaledTime - t < s) yield return null; yield return null; Pad.FakeTouch = null; yield return null; yield return null; yield return null; }
+        yield return Shot("mini_off"); var mid = new Vector2(97, 164); float y0 = P.CamYaw; yield return Touch(mid, mid + new Vector2(60, 0), .1f); Check("從小地圖上滑動只轉視角", !Map() && Mathf.Abs(Mathf.DeltaAngle(y0, P.CamYaw)) > 1, $"{Mathf.DeltaAngle(y0, P.CamYaw):0}"); yield return Touch(mid, mid, .8f); Check("按太久不算點一下", !Map()); yield return Touch(new Vector2(260, 164), new Vector2(260, 164), .05f); Check("點小地圖外面不會開", !Map());
+        yield return Touch(mid, mid, .05f); Check("點一下小地圖就放大", Map()); yield return W(.3f); yield return Shot("mini_on"); yield return Touch(mid, mid, .05f); Check("大地圖開著時點同一個地方不會關掉", Map()); HUD.Close(); yield return null; yield return null; yield return Touch(new Vector2(60, 232), new Vector2(60, 232), .05f); Check("小地圖最下面也點得到", Map()); HUD.Close(); G.SetWaypoint(null); yield return null; yield return null;
+        var h = Pad.I.TestHome; Pad.FakeTouch = h; yield return null; yield return null; Pad.FakeTouch = h + new Vector2(50, 0); yield return null; yield return null; Check("移動鍵照常能用", Input.Move.x > .5f, $"{Input.Move}"); Pad.FakeTouch = null; yield return null; yield return null;
+    }
+
     /// <summary>連線的對話和馬，房主這邊：和 coguest 同時跑。</summary>
     IEnumerator PartCoHost()
     {
