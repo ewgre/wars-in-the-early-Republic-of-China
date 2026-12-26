@@ -2606,3 +2606,8 @@
 帶回 {0} 件撿到的東西	Trajiste {0} objetos recogidos
 弟兄的馬倒了，過幾分鐘會再牽一匹回來	Un jinete tuyo perdió su caballo. Volverá a montar en unos minutos
 弟兄的馬回來了	Tus jinetes vuelven a montar
+{0} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」	{0} caídos sin pensión y la moral baja. Abre Tropas y pulsa Pensiones
+撫卹 {0} 人	Pensiones: {0}
+每月自動撫卹　開	Pagar pensiones cada mes: Sí
+每月自動撫卹　關	Pagar pensiones cada mes: No
+再過去是外洋，船上的水和糧不夠，掉頭吧	Más allá está el océano. No hay agua ni comida suficientes, da la vuelta

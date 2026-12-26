@@ -2606,3 +2606,8 @@
 帶回 {0} 件撿到的東西	{0} objets ramassés rapportés
 弟兄的馬倒了，過幾分鐘會再牽一匹回來	Un de vos cavaliers a perdu son cheval. Il sera de nouveau en selle dans quelques minutes
 弟兄的馬回來了	Vos cavaliers sont de nouveau en selle
+{0} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」	{0} morts sans pension, le moral baisse. Ouvrez Troupes et appuyez sur Pensions
+撫卹 {0} 人	Pensions : {0}
+每月自動撫卹　開	Pensions payées chaque mois : Oui
+每月自動撫卹　關	Pensions payées chaque mois : Non
+再過去是外洋，船上的水和糧不夠，掉頭吧	Au-delà, c'est le large. L'eau et les vivres manquent, faites demi-tour

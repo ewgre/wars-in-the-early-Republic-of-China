@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -18,6 +18,8 @@ public class Boat : MonoBehaviour
     }
     void OnDestroy() => All.Remove(this);
 
+    /// <summary>海圖的盡頭。</summary>
+    static bool Edge(Vector3 p) => Mathf.Abs(p.x - World.MidX) > World.HalfX - 14 || Mathf.Abs(p.z) > World.HalfZ - 14; float edgeTold = -99;
     static bool OnPier(Vector3 q) { foreach (var s in World.Sites) if (s.dock.HasValue) { var d = new Vector2(q.x, q.z) - s.dock.Value; float k = Vector2.Dot(d, s.sea); if (k > 0 && k < 45 && Mathf.Abs(d.x * s.sea.y - d.y * s.sea.x) < 3.4f) return true; } return false; }      // 不撞進棧橋
     /// <summary>船身四周都要有夠深的水。</summary>
     static bool Floats(Vector3 p, float yaw, float way = 0)
@@ -37,6 +39,7 @@ public class Boat : MonoBehaviour
         if (Mathf.Abs(speed) > .02f || Mathf.Abs(steer) > .02f)
         {
             float ny = yaw + steer * dt * Mathf.Lerp(16, 34, Mathf.Abs(speed) / 9) * (speed < -.2f ? -1 : 1); var to = transform.position + Quaternion.Euler(0, ny, 0) * Vector3.forward * (speed * dt); to.y = World.Water;
+            if (helm && Edge(to + (to - transform.position).normalized * 3) && Time.time - edgeTold > 12) { edgeTold = Time.time; HUD.Toast("再過去是外洋，船上的水和糧不夠，掉頭吧"); }
             if (Floats(to, ny, speed)) { transform.position = to; yaw = ny; }
             else if (Floats(transform.position, ny)) { yaw = ny; speed = Mathf.MoveTowards(speed, 0, dt * 14); }      // 擱淺：停下來，但還能掉頭或倒退
             else if (Floats(to, yaw, speed)) transform.position = to; else speed = Mathf.MoveTowards(speed, 0, dt * 14);

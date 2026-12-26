@@ -194,6 +194,7 @@ public partial class HUD
             if (key % 10 < Game.RankMax) { int c = Game.UpCost(key); B($"升級一人　{c} 大洋", 220, () => { if (g.Upgrade(key) > 0 && g.CountOf(key) == 0) selKey = key + 1; }); B("能升的全升", 160, () => { if (g.Upgrade(key, 99) > 0 && g.CountOf(key) == 0) selKey = key + 1; }); }
             if (camp != null) { B("留守一人", 140, () => g.Leave(key)); B("全部留守", 140, () => g.Leave(key, 99)); } B("解散一人", 140, () => g.Dismiss(key));
         }
+        if (g.Unpaid > 0) { bx = x + w - 456; B($"撫卹 {g.Unpaid} 人", 180, () => g.Memorial()); }
         bx = x + w - 268; B("名冊", 130, () => g.Roster()); B("關閉", 100, Close);
     }
 

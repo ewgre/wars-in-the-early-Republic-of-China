@@ -2606,3 +2606,8 @@
 帶回 {0} 件撿到的東西	Trouxe {0} itens coletados
 弟兄的馬倒了，過幾分鐘會再牽一匹回來	Um cavaleiro seu perdeu o cavalo. Voltará a montar em alguns minutos
 弟兄的馬回來了	Seus cavaleiros estão montados de novo
+{0} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」	{0} mortos sem pensão e o moral cai. Abra Tropas e toque em Pensões
+撫卹 {0} 人	Pensões: {0}
+每月自動撫卹　開	Pagar pensões todo mês: Sim
+每月自動撫卹　關	Pagar pensões todo mês: Não
+再過去是外洋，船上的水和糧不夠，掉頭吧	Adiante é mar aberto. Não há água nem comida suficientes, dê meia-volta

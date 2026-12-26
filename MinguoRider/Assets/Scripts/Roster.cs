@@ -74,6 +74,8 @@ public partial class Game
         if (f[7] == 1 || !Pay(PensionOf(f))) return false; f[7] = 1; if (f[2] >= 0) { var s = World.Sites[f[2]]; s.recruits = Mathf.Min(10, s.recruits + 1); if (Mine(s)) s.loyalty = Mathf.Min(100, s.loyalty + 3); if (Random.value < .25f) kin.Add(new[] { f[0], f[2] }); }
         return true;
     }
+    /// <summary>每月自動發撫卹金；發到大洋不夠為止。</summary>
+    public bool autoPension; int nagDay = -99, nagLate;
     public int PensionAll() { int k = 0; foreach (var f in fallen.Where(f => f[7] == 0).ToList()) { if (money < PensionOf(f)) break; if (Pension(f)) k++; } if (k > 0) HUD.Toast($"{k} 戶人家收到了撫卹金，弟兄們心裡踏實"); return k; }
 
     /// <summary>每月：傷兵歸隊、陣亡者的弟弟來投軍、撫卹拖太久會有人抱怨。</summary>
@@ -84,7 +86,8 @@ public partial class Game
             if (Heads >= PartyMax) break; ward.Remove(h); var n = Raise(h.unit, Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Enlist(n); Nameplate(n); HUD.Toast($"{MateName(h.unit)}傷好了，回到隊伍");
         }
         foreach (var k in kin) if (Heads < PartyMax) { var n = Recruit(Fac.Player); var m = MateOf(n.unit); m[0] = k[0]; m[2] = k[1]; HUD.Toast($"{HomeName(k[1])}來信：收到撫卹金，{MateName(n.unit)}替哥哥來投軍"); } kin.Clear();
-        int late = fallen.Count(f => f[7] == 0 && day - f[6] >= 2); if (late > 0) HUD.Toast($"還有 {late} 名陣亡弟兄沒有撫卹，軍中有人寒心");
+        if (autoPension && Unpaid > 0) PensionAll();
+        int late = fallen.Count(f => f[7] == 0 && day - f[6] >= 2); if (late == 0) nagLate = 0; else if (late > nagLate + 4 || day - nagDay >= 6 || day < nagDay) { nagLate = late; nagDay = day; HUD.Toast($"{late} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」"); }      // 半年提醒一次，又多欠五人以上才提早說
     }
 
     // ============================================================ 名冊畫面（按 P 進部隊，再按「名冊」）
@@ -112,10 +115,11 @@ public partial class Game
         if (!Pay(RetireCost)) return false; var m = MateOf(u); string who = MateName(u); if (n) { party.Remove(n); Destroy(n.gameObject); } else rear.RemoveAll(r => r.u == u); mates.Remove(u); if (m[2] >= 0) { var s = World.Sites[m[2]]; s.recruits = Mathf.Min(10, s.recruits + 1 + m[3] / 10); if (Mine(s)) s.loyalty = Mathf.Min(100, s.loyalty + 4); }
         HUD.Toast($"{who}回{HomeName(m[2])}去了，逢人就說你的好話"); return true;
     }
-    void Memorial(int page = 0)
+    public void Memorial(int page = 0)
     {
         const int per = 12; var l = fallen.AsEnumerable().Reverse().OrderBy(f => f[7]).ToList(); int pages = Mathf.Max(1, (l.Count + per - 1) / per); page = Mathf.Clamp(page, 0, pages - 1); int due = l.Where(f => f[7] == 0).Sum(PensionOf); var o = new List<(string, Action)>();
         if (due > 0) o.Add(($"全部撫卹　{Unpaid} 戶　{due} 大洋", () => { if (PensionAll() == 0) HUD.Toast("大洋不夠"); Memorial(); }));
+        o.Add((autoPension ? "每月自動撫卹　開" : "每月自動撫卹　關", () => { autoPension = !autoPension; Memorial(); }));
         foreach (var x in l.Skip(page * per).Take(per)) { var f = x; o.Add(($"{FullName(f[0], f[1])}　{HomeName(f[2])}人　殺敵 {f[3]}　{(f[7] == 1 ? "已撫卹" : $"撫卹 {PensionOf(f)} 大洋")}", () => { int pg = page; if (f[7] == 0 && Pension(f)) HUD.Toast($"撫卹金送到了{HomeName(f[2])}"); Epitaph(f, pg); })); }
         if (pages > 1) { int pg = page; o.Add(("下一頁", () => Memorial((pg + 1) % pages))); } o.Add(("返回名冊", () => Roster()));
         HUD.Menu("陣亡名冊", l.Count == 0 ? "還沒有人陣亡。" : "撫卹金會送到他們的家鄉：那裡的人更願意跟你走，弟兄們也更肯拚命。\n拖超過兩個月不給，全軍士氣會下降。", o.ToArray()); HUD.back = () => Roster();

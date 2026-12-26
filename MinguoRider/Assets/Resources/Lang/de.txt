@@ -2606,3 +2606,8 @@
 帶回 {0} 件撿到的東西	{0} gefundene Gegenstände mitgebracht
 弟兄的馬倒了，過幾分鐘會再牽一匹回來	Einer deiner Reiter hat sein Pferd verloren. In ein paar Minuten sitzt er wieder auf
 弟兄的馬回來了	Deine Reiter sitzen wieder auf
+{0} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」	{0} Gefallene ohne Rente, die Moral sinkt. Öffne Truppen und drücke Renten
+撫卹 {0} 人	Renten: {0}
+每月自動撫卹　開	Renten monatlich zahlen: An
+每月自動撫卹　關	Renten monatlich zahlen: Aus
+再過去是外洋，船上的水和糧不夠，掉頭吧	Dahinter liegt das offene Meer. Wasser und Proviant reichen nicht, kehrt um

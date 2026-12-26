@@ -28,6 +28,22 @@ public partial class AutoTest
         Check("沒工事也有機會、有工事大多守得住", rate[0] > .15f && rate[0] < .6f && rate[2] > .6f && rate[3] > .9f && rate[4] > rate[0] + .2f, string.Join("、", rate.Select(r => $"{r * 100:0}%")));
     }
 
+    /// <summary>撫卹：部隊畫面直接點、每月自動發、不再每個月跳通知；船開到海圖盡頭會說明，也掉得了頭。</summary>
+    IEnumerator PartEdge()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 10; P.maxHp = P.hp = 1e6f; WipeAll(); P.Teleport(Wild()); yield return null; G.money = 9000; G.fallen.Clear(); G.autoPension = false;
+        for (int i = 0; i < 8; i++) G.Recruit(Fac.Zhi, 0); yield return null; void Die(int n) { for (int i = 0; i < n; i++) G.fallen.Add(new[] { i, i, 0, 0, G.party.Count > 0 ? Game.KeyOf(G.party[0].unit) : 0, 0, G.day - 3, 0 }); }
+        int Nags() => HUD.Log.Count(x => x.Contains("還沒撫卹")); IEnumerator Month() { int d = G.day; World.Hour = 23.99f; float t = Time.time; while (G.day == d && Time.time - t < 20) yield return null; yield return null; HUD.Close(); }
+        Die(6); int n0 = Nags(); yield return Month(); Check("拖欠會提醒一次，並說去哪裡發", Nags() == n0 + 1 && HUD.Log.Last(x => x.Contains("還沒撫卹")).Contains("打開部隊")); yield return Month(); yield return Month(); Check("接下來兩個月不再重複提醒", Nags() == n0 + 1, $"{Nags() - n0} 次");
+        HUD.OpenParty(); yield return W(.3f); yield return Shot("edge_party"); HUD.Close(); G.Memorial(); yield return W(.2f); yield return Shot("edge_memorial"); int bad = G.Spirit; Pick("全部撫卹"); Check("一次全部發完，軍心回升", G.Unpaid == 0 && G.Spirit > bad, $"{bad} → {G.Spirit}");
+        Pick("每月自動撫卹"); Check("打開自動撫卹", G.autoPension); HUD.Close(); G.Save(); G.autoPension = false; G.Load(); yield return W(.5f); HUD.Close(); Check("自動撫卹會存檔", G.autoPension); Die(4); int m = G.money; yield return Month(); Check("每月自動發掉", G.Unpaid == 0, $"大洋 {m} → {G.money}");
+        G.money = 0; Die(3); yield return Month(); Check("沒錢時不會欠債", G.Unpaid > 0 && G.money >= 0, $"沒發 {G.Unpaid} 大洋 {G.money}"); G.money = 9000;
+        var o = World.Sites.First(s => s.name == "安平漁村"); var e = o.PierAt(38); P.Teleport(new Vector3(e.x, World.PierY, e.y)); G.BoatTick(); yield return W(.5f);
+        var sea = Boat.Make(new Vector2(1800, 60 - World.HalfZ), 180, null); yield return null; G.Board(sea); sea.auto = true; int k0 = HUD.Log.Count(x => x.Contains("外洋")); float t0 = Time.time; while (Time.time - t0 < 14) { sea.Steer(1, 0, true); yield return null; }
+        float z = sea.transform.position.z; Check("台灣南邊開得到海圖盡頭", z < 20 - World.HalfZ && z > -World.HalfZ, $"{z:0}"); Check("到盡頭會說明原因", HUD.Log.Count(x => x.Contains("外洋")) == k0 + 1); yield return Shot("edge_sea");
+        t0 = Time.time; while (Time.time - t0 < 30 && sea.transform.position.z < 60 - World.HalfZ) { float f = Vector3.Dot(sea.transform.forward, Vector3.forward); sea.Steer(f > .3f ? 1 : -.4f, f > .9f ? 0 : f > .3f ? 1 : -1, false); yield return null; } Check("掉得了頭、開得回來", sea.transform.position.z >= 60 - World.HalfZ, $"{sea.transform.position.z:0}");
+    }
+
     /// <summary>自己騎兵的馬死了，3～5 分鐘後再騎上馬；敵人在身邊就先等；別家的騎兵不會。</summary>
     IEnumerator PartRemount()
     {

@@ -2606,3 +2606,8 @@
 帶回 {0} 件撿到的東西	Brought back {0} items you picked up
 弟兄的馬倒了，過幾分鐘會再牽一匹回來	One of your riders lost his horse. He will be mounted again in a few minutes
 弟兄的馬回來了	Your riders are mounted again
+{0} 名陣亡弟兄還沒撫卹，軍心下降。打開部隊，按「撫卹」	{0} fallen men have no pension and morale is dropping. Open Troops and press Pensions
+撫卹 {0} 人	Pensions: {0}
+每月自動撫卹　開	Pay pensions every month: On
+每月自動撫卹　關	Pay pensions every month: Off
+再過去是外洋，船上的水和糧不夠，掉頭吧	Open ocean ahead. There is not enough food and water aboard, turn back
