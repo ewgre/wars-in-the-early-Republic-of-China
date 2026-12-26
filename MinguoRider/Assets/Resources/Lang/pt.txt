@@ -2643,3 +2643,33 @@
 各方勢力　據點數	Facções e praças
 你的封地	Seus feudos
 正在描繪勢力圖　{0}%	Desenhando o mapa das facções  {0}%
+{0}的部隊正在替你打{1}。	As tropas de {0} já atacam {1} por você.
+他的部隊需要休整，還要 {0} 個月才能再請。	As tropas dele precisam descansar. Peça de novo em {0} mês(es).
+一起打{0}　{1}	Atacar juntos {0}  {1}
+現在沒有可以一起打的敵人。先和對方宣戰。	Não há inimigo para atacar juntos. Declare guerra primeiro.
+想請他一起打誰？\n\n他可能會拒絕。交情深、心情好、本來就和對方有仇，比較容易答應。\n他打下的城歸他，你打下的歸你。	Quem ele deve atacar com você?\n\nEle pode recusar. Amizade, bom humor ou um velho rancor ajudam.\nAs cidades que ele tomar serão dele; as que você tomar, suas.
+邀請{0}出兵	Convidar {0} a marchar
+一起打{0}	Atacar juntos {0}
+請{0}打哪一座城？　信使 {1} 大洋\n離你近的排在前面。你也帶兵過去，他們會加入你的攻城。	Que cidade {0} deve atacar?  Mensageiro {1} de prata\nAs mais próximas primeiro. Leve seus homens e eles se juntarão ao cerco.
+情況變了，{0}沒有出兵	A situação mudou: {0} não marchou
+「好，{0}這一仗，算我一份！」\n\n{1}派出 {2} 人，正往{3}前進。你帶兵過去攻城，他們到了就會加入。	"Certo, conte comigo em {0}!"\n\n{1} enviou {2} homens para {3}. Leve os seus ao cerco e eles se juntarão ao chegar.
+「我這裡一堆爛事，走不開。這次就別算我了。」	"Tenho problemas demais aqui. Desta vez, não conte comigo."
+「我自己的地盤都快守不住了，哪還有兵借你？」	"Mal seguro a minha própria terra. Que tropas eu emprestaria?"
+「我和{0}沒仇，犯不著為你結這個怨。」	"Nada tenho contra {0}. Não farei inimigos por você."
+「你我交情還沒到替你拼命的地步。」	"Não somos tão próximos para eu arriscar a vida por você."
+「弟兄們剛打完仗，讓他們喘口氣。下回吧。」	"Meus homens acabaram de lutar. Deixe-os descansar. Fica para a próxima."
+\n\n下個月可以再請一次。	\n\nVocê pode pedir de novo no próximo mês.
+在地圖標記{0}	Marcar {0} no mapa
+{0}打下了{1}	{0} tomou {1}
+{0}到手了，{1}帶兵回去了	{0} é sua. {1} voltou para casa
+{0}不再幫你打{1}，撤兵了	{0} não ajuda mais contra {1} e se retirou
+{0}在{1}打光了人馬，撤了	{0} perdeu seus homens em {1} e recuou
+{0}久攻不下{1}，撤兵了	{0} não conseguiu tomar {1} e recuou
+{0}帶 {1} 人趕到，和你一起攻城	{0} chega com {1} homens ao seu cerco
+{0}的 {1} 人到了{2}城外	{0} e {1} homens chegaram a {2}
+你們是盟友。可以邀他一起去打共同的敵人；攻城或守城時，也可以請他相助。	Vocês são aliados. Convide-o a atacar um inimigo comum ou peça ajuda em cercos e defesas.
+邀請他一起出兵	Convidá-lo a marchar com você
+「好！從今天起，你的事就是我的事。」\n\n你和{0}結為盟友。你可以邀他一起去打共同的敵人；攻城或守城時，也可以請他相助。	"Certo! De hoje em diante, os seus assuntos são os meus."\n\nVocê e {0} são aliados. Convide-o a atacar um inimigo comum ou peça ajuda em cercos e defesas.
+邀請出兵，一起打敵人	Convidar para atacar juntos um inimigo
+\n{0}　施工中，還要 {1} 個月	\n{0}  Em obras, faltam {1} mês(es)
+{0}的工事　{1}	Defesas de {0}  {1}

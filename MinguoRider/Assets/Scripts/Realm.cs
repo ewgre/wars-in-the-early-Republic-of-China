@@ -382,7 +382,8 @@ public partial class Game
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }
 
-    public const int PeaceCost = 300;
+    /// <summary>和解金看玩家等級：兩千起跳，每升一級多五百，最多五萬。</summary>
+    public int PeaceCost => Mathf.Min(50000, 1500 + level * 500);
     /// <summary>選一個勢力，再選進攻、宣戰、和解或投降。from：0 從資料庫 1 從大地圖 2 從領地選單。</summary>
     public void DiplomacyMenu(int from = 0)
     {
@@ -404,7 +405,7 @@ public partial class Game
         o.Add((war ? "進攻據點" : "宣戰並進攻", () => AttackMenu(f, from)));
         if (!war) o.Add(("宣戰", () => { DeclareWar(f); again(); }));
         else if (f == Fac.Japan) o.Add(("日軍不接受和解或投降，只能在戰場上幫他們換好感", again)); else { o.Add(($"付錢和解　{PeaceCost} 大洋", () => { MakePeace(f); again(); })); o.Add(("投降", () => AskSurrender(f, from))); }
-        if (f != Fac.Japan) o.Add((pact[(int)f] ? "給盟友寫信" : "寫信", () => LetterMenu(f, again))); if (!war) SwearOption(f, o, again); if (allegiance == f && !vassal) o.Add(("離開部隊，自立門戶", () => LeaveMenu(again)));
+        if (pact[(int)f]) o.Insert(0, ("邀請出兵，一起打敵人", () => JoinMenu(f, again))); if (f != Fac.Japan) o.Add((pact[(int)f] ? "給盟友寫信" : "寫信", () => LetterMenu(f, again))); if (!war) SwearOption(f, o, again); if (allegiance == f && !vassal) o.Add(("離開部隊，自立門戶", () => LeaveMenu(again)));
         o.Add(("返回", list));
         HUD.Menu(n, $"{State(f)}　關係 {rel[(int)f]:0}{(f != Fac.Japan ? "　心情 " + Mood(f) : "")}　據點 {World.Sites.Count(k => k.Capturable && k.owner == f)}\n{Trait.Of(f).note}{(f == Fac.Chuan && saga > 0 ? "\n防區：" + Turfs : "")}\n你有 {money} 大洋、{Heads} 名部下。" + (war ? "" : $"\n\n宣戰後，{n}的軍隊和巡警見到你就會開打" + (allegiance == f ? "，你也等於離開了部隊。" : "。")), o.ToArray()); HUD.back = list;
     }

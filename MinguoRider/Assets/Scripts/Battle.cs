@@ -34,7 +34,7 @@ public partial class Game
     /// <summary>AI 之間的攻佔限制：不能拿走最後的據點、不能無限擴張、陷落要有間隔。玩家參與的一律不受限。</summary>
     public bool MayTake(Site s, Fac f, bool cooldown = true)
     {
-        if (f == Fac.Player || s.owner == Fac.Player || battle != null && battle.site == s && battle.side == 0 && battle.a == f) return true; if (LastStand(s) || cooldown && s.owner == Fac.Japan && Chronicle.JapanWar && Random.value < .8f) return false; if (s.home == f || f == Fac.Japan && Chronicle.JapanWar) return true;      // 抗戰時期日軍不受擴張限制
+        if (f == Fac.Player || s.owner == Fac.Player || battle != null && battle.site == s && battle.side == 0 && battle.a == f) return true; if (LastStand(s) || cooldown && s.owner == Fac.Japan && Chronicle.JapanWar && Random.value < .8f) return false; if (s.home == f || JoinTakes(s, f) || f == Fac.Japan && Chronicle.JapanWar) return true;      // 抗戰時期日軍不受擴張限制
         if (Holds(f) >= Mathf.Max(4, World.Sites.Count(k => k.Capturable && k.home == f) + 2)) return false;
         return !cooldown || fallCd <= 0;
     }

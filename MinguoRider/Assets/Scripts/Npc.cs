@@ -181,7 +181,13 @@ public partial class Npc : Actor
 
     public void Flee(Vector3 from) { fleeFrom = from; fleeUntil = Time.time + 9; think = 0; }
 
-    Vector3 goal; float safeT;
+    Vector3 goal; float safeT; public static bool oldFeet;      // 測試用：用舊的貼地方式
+    /// <summary>腳貼著看得到的地面。沙丘很陡的地方，走路用的面和地面可以差好幾公尺，要一路補到貼地。</summary>
+    void Feel()
+    {
+        var p = transform.position; bool near = Physics.Raycast(p + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask); if (!near && (oldFeet || !Physics.Raycast(p + Vector3.up * 5, Vector3.down, out gr, 12, Art.StaticMask) || gr.collider.name != "Ground")) return;
+        float to = ag.baseOffset + (gr.point.y - p.y) * .6f; if (to < -1 || to > .6f) to = !oldFeet && gr.collider.name == "Ground" ? Mathf.Clamp(to, -5, 5) : Mathf.Clamp(to, -1, .6f); ag.baseOffset = to;
+    }
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
@@ -364,7 +370,7 @@ public partial class Npc : Actor
         if (Time.time > safeT) { safeT = Time.time + 1.5f + Random.value; if (ag.enabled && !InGap()) { var q = transform.position; q.y = World.H(q.x, q.z); if ((!ag.isOnNavMesh || transform.position.y < q.y - 1.8f) && (World.OnNav(q, 12, out var up) || World.OnNav(q, 40, out up))) { ag.baseOffset = 0; ag.Warp(up); } } }      // 埋在地下或卡在不能走的地方，拉回地面
         if (!vis) return;
         // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面
-        if (ag.enabled && (cd < 400 || (Time.frameCount + slotId) % 4 == 0) && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);
+        if (ag.enabled && (cd < 400 || (Time.frameCount + slotId) % 4 == 0)) Feel();
         float spd = velocity.magnitude;
         if (Mounted)
         {

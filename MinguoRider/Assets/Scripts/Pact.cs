@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public partial class Game
 {
     public const int PactMax = 3, AidCost = 8; public readonly float[] temper = NewTemper(); public readonly bool[] pact = new bool[Factions.N]; readonly int[] aidDay = new int[Factions.N];
-    public int mailTo = -1, mailKind; public float mailAt; static readonly string[] MailName = { "問候", "附上厚禮", "提議結盟" }; static readonly int[] MailCost = { 10, 120, 30 };
+    public int mailTo = -1, mailKind; public float mailAt; static readonly string[] MailName = { "問候", "附上厚禮", "提議結盟", "邀請出兵" }; static readonly int[] MailCost = { 10, 120, 30, 30 };
     static float[] NewTemper() { var t = new float[Factions.N]; for (int i = 0; i < t.Length; i++) t[i] = 50; return t; }
 
     public string Mood(Fac f) { float t = temper[(int)f]; return t < 20 ? "暴怒" : t < 40 ? "煩悶" : t < 60 ? "平靜" : t < 80 ? "不錯" : "春風得意"; }
@@ -24,9 +24,9 @@ public partial class Game
         else
         {
             for (int k = 0; k < 3; k++) { int q = k; if (k == 2 && (pact[i] || allegiance == f)) continue; o.Add(($"{MailName[k]}　{MailCost[k]} 大洋", () => { if (SendMail(f, q)) back(); else me(); })); }
-            t += pact[i] ? "你們是盟友。攻城或守城時，可以請他出兵相助。" : $"結盟的把握　{OddsWord(PactOdds(f))}\n\n交情越深越容易答應；他心情差的時候，別急著開口。\n盟友不會跟你開戰，攻城或守城時可以請他出兵。";
+            t += pact[i] ? "你們是盟友。可以邀他一起去打共同的敵人；攻城或守城時，也可以請他相助。" : $"結盟的把握　{OddsWord(PactOdds(f))}\n\n交情越深越容易答應；他心情差的時候，別急著開口。\n盟友不會跟你開戰，攻城或守城時可以請他出兵。";
         }
-        if (pact[i]) o.Add(("解除盟約", () => { EndPact(f, $"你和{n}解除了盟約"); AddRel(f, -15); back(); })); o.Add(("返回", back)); HUD.Menu("寫信給" + who, t, o.ToArray()); HUD.back = back;
+        if (pact[i]) o.Insert(0, ("邀請他一起出兵", () => JoinMenu(f, me))); if (pact[i]) o.Add(("解除盟約", () => { EndPact(f, $"你和{n}解除了盟約"); AddRel(f, -15); back(); })); o.Add(("返回", back)); HUD.Menu("寫信給" + who, t, o.ToArray()); HUD.back = back;
     }
 
     public bool SendMail(Fac f, int kind)
@@ -45,11 +45,12 @@ public partial class Game
     {
         var f = (Fac)mailTo; int i = mailTo, kind = mailKind; mailTo = -1; if (i < 0 || defeated[i]) return false; string n = Factions.Name[i], who = Factions.Of(f).ruler, say; bool ok = true; float t = temper[i];
         if (AtWar(Fac.Player, f)) { HUD.Toast($"兩軍開戰，給{who}的信被退了回來"); return false; }
+        if (kind == JoinSay) return JoinReply(f, luck);
         if (kind == 0) { ok = t >= 20; AddRel(f, ok ? t >= 60 ? 6 : 4 : -2); temper[i] = Mathf.Min(100, t + 4); say = ok ? "「來信收到，多謝記掛。得空到我這裡喝茶。」" : "「老子正煩著，少來這套！」信被揉成一團退了回來。"; }
         else if (kind == 1) { AddRel(f, 10); temper[i] = Mathf.Min(100, t + 15); say = "「這份禮我很喜歡。你這個朋友，我記住了。」"; }
         else if (ok = (luck < 0 ? Random.value : luck) < PactOdds(f))
         {
-            pact[i] = true; rel[i] = Mathf.Max(rel[i], 30); temper[i] = Mathf.Min(100, t + 8); declared[i] = false; for (var e = Fac.Zhi; e <= Fac.Red; e++) if (e != f && !defeated[(int)e] && war[(int)e, i] && rel[(int)e] > -10) rel[(int)e] = Mathf.Max(-10, rel[(int)e] - 6); say = $"「好！從今天起，你的事就是我的事。」\n\n你和{n}結為盟友。攻城或守城時，可以請他出兵相助。"; Sfx.Play("gong", Player.I.transform.position, .7f);
+            pact[i] = true; rel[i] = Mathf.Max(rel[i], 30); temper[i] = Mathf.Min(100, t + 8); declared[i] = false; for (var e = Fac.Zhi; e <= Fac.Red; e++) if (e != f && !defeated[(int)e] && war[(int)e, i] && rel[(int)e] > -10) rel[(int)e] = Mathf.Max(-10, rel[(int)e] - 6); say = $"「好！從今天起，你的事就是我的事。」\n\n你和{n}結為盟友。你可以邀他一起去打共同的敵人；攻城或守城時，也可以請他相助。"; Sfx.Play("gong", Player.I.transform.position, .7f);
         }
         else { AddRel(f, -3); temper[i] = Mathf.Max(0, t - 6); say = rel[i] < 25 ? "「你我交情還不到這一步。先把朋友做好，再談結盟。」" : t < 40 ? "「我這裡一堆爛事，沒心情談這個。過陣子再說。」" : "「結盟是大事，容我再想想。」"; }
         HUD.Menu(who + "的回信", say + $"\n\n關係 {rel[i]:0}　　心情 {Mood(f)}", ("收下", null)); return ok;
@@ -68,11 +69,11 @@ public partial class Game
         var g = battle; if (g == null || g.side < 0 || g.site == null) return false; var foe = g.side == 0 ? g.b : g.a; if (!Helpers(foe).Contains(f)) return false; g.aid = f; g.help = g.site.Size == 2 ? 24 : 16; aidDay[(int)f] = day + 2; AddRel(f, -AidCost); if (Factions.Military(foe)) SetWar(f, foe, true); HUD.Toast($"{Factions.Name[(int)f]}派了 {g.help} 人來助陣"); Sfx.Play("gong", Player.I.transform.position, .6f); return true;
     }
 
-    void SavePact(SaveData d) { d.temper = temper.Select(x => Mathf.RoundToInt(x)).ToArray(); d.pact = pact.Select(x => x ? 1 : 0).ToArray(); d.aidDay = (int[])aidDay.Clone(); d.mail = new[] { mailTo, mailKind, Mathf.RoundToInt(mailAt * 100) }; d.auto = AutoState(); d.inside = SaveInside(); }
+    void SavePact(SaveData d) { d.temper = temper.Select(x => Mathf.RoundToInt(x)).ToArray(); d.pact = pact.Select(x => x ? 1 : 0).ToArray(); d.aidDay = (int[])aidDay.Clone(); d.mail = new[] { mailTo, mailKind, Mathf.RoundToInt(mailAt * 100), mailAim }; d.joins = SaveJoin(); d.auto = AutoState(); d.inside = SaveInside(); }
     /// <summary>舊存檔沒有這些：心情都是平靜，沒有盟友。</summary>
     void LoadPact(SaveData d)
     {
         for (int i = 0; i < Factions.N; i++) { temper[i] = d.temper != null && i < d.temper.Length ? d.temper[i] : 50; pact[i] = d.pact != null && i < d.pact.Length && d.pact[i] == 1; aidDay[i] = d.aidDay != null && i < d.aidDay.Length ? d.aidDay[i] : 0; }
-        bool m = d.mail != null && d.mail.Length == 3; mailTo = m ? d.mail[0] : -1; mailKind = m ? Mathf.Clamp(d.mail[1], 0, 2) : 0; mailAt = m ? d.mail[2] / 100f : 0; LoadAuto(d.auto); LoadInside(d.inside);
+        bool m = d.mail != null && d.mail.Length >= 3; mailTo = m ? d.mail[0] : -1; mailKind = m ? Mathf.Clamp(d.mail[1], 0, 3) : 0; mailAim = m && d.mail.Length > 3 ? d.mail[3] : -1; LoadJoin(d.joins); mailAt = m ? d.mail[2] / 100f : 0; LoadAuto(d.auto); LoadInside(d.inside);
     }
 }

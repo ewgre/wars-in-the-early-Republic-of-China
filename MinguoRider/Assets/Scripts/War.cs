@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
 public class Army
 {
-    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told, join; public float joinTill; public bool joinNear; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
 }
 
 public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
@@ -134,7 +134,7 @@ public partial class Game
     static int Loss(int max, float k) { float v = Random.Range(0, max) * k; int i = (int)v; return Random.value < v - i ? i + 1 : i; }
     void ArmyTick()
     {
-        BalanceTick(); var pl = Player.I.transform.position;
+        BalanceTick(); JoinTick(); var pl = Player.I.transform.position;
         foreach (var a in armies)
         {
             if (defeated[(int)a.fac]) { if (a.live) { foreach (var u in a.units) if (u) u.army = null; a.units.Clear(); a.live = false; } a.n = 0; continue; }
@@ -221,7 +221,7 @@ public partial class Game
         for (int i = 0; i < 2; i++)
         {
             var a = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1); var b = (Fac)Random.Range((int)Fac.Zhi, (int)Fac.Red + 1);
-            if (a == b || Allied(a, b) || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Chronicle.Fixed(a, b, day) || Random.value < .4f) continue;
+            if (a == b || Allied(a, b) || defeated[(int)a] || defeated[(int)b] || (a >= Fac.Nra && b >= Fac.Nra) || Chronicle.Fixed(a, b, day) || Joined(a, b) || Random.value < .4f) continue;
             bool w = !war[(int)a, (int)b]; SetWar(a, b, w); HUD.Toast($"號外：{Factions.Name[(int)a]}與{Factions.Name[(int)b]}{(w ? "開戰" : "議和")}");
         }
     }
