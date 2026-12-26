@@ -10,7 +10,7 @@ public static class Keys
 {
     public static readonly (KeyCode key, string what)[] All =
     {
-        (KeyCode.W, "前進"), (KeyCode.S, "後退"), (KeyCode.A, "向左"), (KeyCode.D, "向右"), (KeyCode.LeftShift, "疾跑、疾馳"), (KeyCode.Space, "跳躍、手煞車"),
+        (KeyCode.W, "前進"), (KeyCode.S, "後退"), (KeyCode.A, "向左"), (KeyCode.D, "向右"), (KeyCode.LeftShift, "疾跑、疾馳"), (KeyCode.Space, "跳躍、手煞車"), (KeyCode.C, "蹲下、站起來"),
         (KeyCode.Mouse0, "攻擊、開火"), (KeyCode.Mouse1, "格擋、瞄準"), (KeyCode.R, "換彈"), (KeyCode.T, "金創藥"), (KeyCode.Q, "投手榴彈"), (KeyCode.Z, "換一種手榴彈"),
         (KeyCode.Alpha1, "武器一　刀"), (KeyCode.Alpha2, "武器二　長兵器"), (KeyCode.Alpha3, "武器三　長槍械"), (KeyCode.Alpha4, "武器四　手槍"),
         (KeyCode.F, "互動、上馬、上車"), (KeyCode.G, "搶劫路人"), (KeyCode.U, "偷竊"), (KeyCode.H, "喇叭"), (KeyCode.J, "吹哨叫馬"), (KeyCode.K, "叫車"), (KeyCode.N, "自動拾取開關"),
@@ -35,6 +35,7 @@ public static class Keys
     {
         map = new Dictionary<KeyCode, KeyCode>(); said.Clear();
         foreach (var q in s.Split(';')) { var k = q.Split('='); if (k.Length == 2 && int.TryParse(k[0], out int a) && int.TryParse(k[1], out int b) && All.Any(x => (int)x.key == a) && Allowed((KeyCode)b)) map[(KeyCode)a] = (KeyCode)b; }
+        if (map.ContainsValue(KeyCode.C) && !map.ContainsKey(KeyCode.C)) map[KeyCode.C] = new[] { KeyCode.X, KeyCode.O, KeyCode.V, KeyCode.LeftAlt, KeyCode.CapsLock }.First(k => !map.ContainsValue(k));      // 蹲下是後來才加的，C 已經被玩家改給別的功能就換一個
         if (All.Select(x => At(x.key)).Distinct().Count() != All.Length) map.Clear();
     }
     public static string Write() => string.Join(";", Map.Select(k => (int)k.Key + "=" + (int)k.Value));

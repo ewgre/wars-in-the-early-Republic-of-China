@@ -187,7 +187,7 @@ public partial class Game
     /// <summary>日軍參戰時帶戰車；對手則有反坦克砲和敢死隊。</summary>
     void ArmBattle(Battle g)
     {
-        if (g.armed || !g.live) return; g.armed = true; Support(g); if (g.own || g.a != Fac.Japan && g.b != Fac.Japan || g.site != null && g.b == Fac.Japan || g.site == null && World.DigAt(g.pos) != null) return; int n = g.site != null ? 1 : Mathf.Min(3, g.size); if (Chronicle.JapanWar) n++; if (n == 0) return; bool A = g.a == Fac.Japan; g.tanks = n;
+        if (g.armed || !g.live) return; g.armed = true; Support(g); if (g.own || g.foe != null || g.a != Fac.Japan && g.b != Fac.Japan || g.site != null && g.b == Fac.Japan || g.site == null && World.DigAt(g.pos) != null) return; int n = g.site != null ? 1 : Mathf.Min(3, g.size); if (Chronicle.JapanWar) n++; if (n == 0) return; bool A = g.a == Fac.Japan; g.tanks = n;
         var at = Base(g, A); var fwd = A ? -g.dir : g.dir; var right = Vector3.Cross(Vector3.up, fwd);
         for (int i = 0; i < n; i++) { var p = at + right * ((i % 2 == 0 ? 1 : -1) * (15 + i / 2 * 6)) - fwd * 6; if (!World.OnNav(World.At(p.x, p.z), 12, out p)) continue; Vehicle.Panzer(p, Quaternion.LookRotation(fwd).eulerAngles.y, true).battle = g; }
         var foe = A ? g.b : g.a; if (foe != Fac.Player && g.site == null) for (int i = 0; i < n; i++) { var p = Base(g, !A) + right * ((i % 2 == 0 ? -13 : 13) * (1 + i / 2)) - fwd * -4; if (World.OnNav(World.At(p.x, p.z), 8, out p)) AtGun.Place(p, -fwd, foe, g, null); }

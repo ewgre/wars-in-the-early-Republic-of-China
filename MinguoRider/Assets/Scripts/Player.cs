@@ -62,7 +62,7 @@ public partial class Player : Actor
     {
         if (dead || Game.I.over || from != null && d < 9000 && Safe) return;
         if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
-        if (from is Npc dn && dn.duel && d >= hp - 15) { hp = 15; Game.I.DuelOver(false, "你被打趴了"); return; }
+        if (Game.I.InRing) { if (Game.I.quest != Game.Quest.Duel) return; if (d >= hp - 15) { hp = Mathf.Min(hp, 15); Game.I.DuelOver(false, "你被打趴了"); return; } }
         hurtAt = Time.time; HUD.hurt = 1; if (from != null) Struck(d, dir);
         if (from != null && from.fac == Fac.Japan) d *= 1.7f;      // 日軍對玩家特別致命
         base.Damage(d * (Driving ? .4f : 1), from, point, dir);
@@ -71,7 +71,7 @@ public partial class Player : Actor
     protected override void Die(Actor from)
     {
         if (horse) Dismount(true);
-        if (car) ExitVehicle();
+        if (car) ExitVehicle(); Crouch(false, true);
         watch = null; watchPos = transform.position; aiming = false; if (Coop.Guest) { Coop.Fell(); return; }
         Game.I.PlayerDown(from);
     }
@@ -94,6 +94,7 @@ public partial class Player : Actor
         high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
 
+    public void LookTo(float to) { yaw = to; pitch = 10; transform.rotation = Quaternion.Euler(0, to, 0); }
     public void SetSlot(int s)
     {
         if (slots[s] == null) { HUD.Toast("還沒有" + Weapon.All[s].name + "，可以向商人買，或從敵人身上撿"); return; }
@@ -155,7 +156,7 @@ public partial class Player : Actor
     // ------------------------------------------------------------ 互動
     void FindUse()
     {
-        prompt = null; use = null; alt = null; altUse = null;
+        prompt = null; use = null; alt = null; altUse = null; if (Game.I.InRing) return;
         if (boat) { var at = boat.Landing; bool slow = Mathf.Abs(boat.speed) < 5; prompt = at.HasValue ? slow ? "[F] 登陸" : "可以靠岸了，先慢下來" : null; if (at.HasValue && slow) { var b = boat; use = () => { b.Leave(at.Value); HUD.Toast("全隊上岸，船會停在這裡等你"); }; } return; }
         if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
         void Off() { if (horse && horse.speed < 3) { alt = "[F] 下馬"; altUse = () => { if (horse && horse.speed < 3) Dismount(false); }; } }
@@ -184,6 +185,7 @@ public partial class Player : Actor
         foreach (var v in Vehicle.All)
         {
             float d = Vector3.Distance(me, v.transform.position) - 1.3f;
+            if (v.net) { if (d < best && !v.wreck && !v.running) { best = d; var q = v; prompt = v.lend ? v.truck ? "[F] 開走卡車" : "[F] 上車" : "這是房主的車"; use = () => { if (q && q.lend) Coop.AskCar(q.netId); }; } continue; }
             if (d < best && !v.wreck && v.tank && (v.crew || Game.I.allegiance != Fac.Japan)) { best = d; prompt = "日軍的戰車，只有日軍開得走"; use = () => HUD.Toast("這是日軍的戰車，你開不走"); continue; }
             if (d < best && !v.wreck) { best = d; var k = v; prompt = v.tank ? "[F] 進入戰車" : prompt; if (v.tank) { use = () => EnterVehicle(k); continue; } prompt = v.traffic ? "[F] 搶車" : v.owned ? "[F] 開自己的車" : v.truck ? "[F] 開走卡車" : "[F] 上車"; use = () => EnterVehicle(k); }
         }
@@ -222,7 +224,7 @@ public partial class Player : Actor
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
 
         float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");
-        bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space);
+        bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space); CrouchTick(ui, shift && (x != 0 || z != 0), ref jump);
         if (boat)
         {
             if (!boat.auto) boat.Steer(z, x, shift); transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation); velocity = Vector3.zero; aimPitch = 0; Animate(0, dt); return;
@@ -298,7 +300,7 @@ public partial class Player : Actor
         var dir = Quaternion.Euler(0, yaw, 0) * new Vector3(x, 0, z).normalized;
         bool run = shift && stamina > 1 && dir != Vector3.zero && !aiming && !blocking;
         stamina = Mathf.Clamp(stamina + (run ? -11 : 15) * dt, 0, 100);
-        float sp = aiming || blocking ? 2 : Attacking ? 3.4f : run ? 7 : 4.2f; sp *= moveMul * Snag;
+        float sp = aiming || blocking ? 2 : Attacking ? 3.4f : run ? 7 : 4.2f; if (low) sp = Mathf.Min(sp, LowSpeed); sp *= moveMul * Snag;
         if (transform.position.y < -1.3f) sp *= .6f;
         foreach (var a in All)     // 不要和人重疊
         {
@@ -383,7 +385,7 @@ public partial class Player : Actor
         float dt = Time.deltaTime;
         recoil = Mathf.Lerp(recoil, 0, dt * 8);
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
-        var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * 1.6f;
+        var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * EyeAt(dt);
         if (car && !car.tank && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
         if (boat && Mathf.Abs(boat.speed) > 2 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, boat.transform.eulerAngles.y, dt * .9f);
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);

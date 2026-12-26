@@ -72,5 +72,7 @@ public partial class Game
         foreach (var h in Horse.All) if (h.owned) { h.hp = h.maxHp; h.stamina = 100; }
     }
 
-    public void Sleep() { Rest(); World.Hour += 8; if (World.Hour >= 24) World.Hour -= 24; HUD.Toast("你好好睡了一覺，生命與體力全滿"); }
+    /// <summary>睡醒後要過這麼多個小時才會再睏；不然連著睡就能一直跳日子、收稅。</summary>
+    public const float Tire = 12; public float awake = 99; public int SleepIn => Mathf.Max(0, Mathf.CeilToInt(Tire - awake));
+    public void Sleep() { if (SleepIn > 0) { HUD.Toast($"你才剛睡醒，再過 {SleepIn} 小時才會睏"); return; } awake = -8; Rest(); World.Hour += 8; if (World.Hour >= 24) World.Hour -= 24; HUD.Toast("你好好睡了一覺，生命與體力全滿"); }
 }

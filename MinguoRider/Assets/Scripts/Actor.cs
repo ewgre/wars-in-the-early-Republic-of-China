@@ -269,6 +269,7 @@ public abstract partial class Actor : MonoBehaviour
             int st = Mathf.FloorToInt(phase / Mathf.PI);
             if (st != lastStep && s > .6f) { lastStep = st; if (this is Player) Sfx.Play("step", transform.position, .3f + run * .3f); }
         }
+        bool squat = kneel && !seated; if (squat) { e[Rig.LegL].x -= 62; e[Rig.LegR].x -= 62; e[Rig.ShinL].x += 104; e[Rig.ShinR].x += 104; }
         float ext = w != null && w.ranged ? 1 : 0, sharp = 14;
         if (w != null && w.pole) ext = .15f;
         if (aiming && w != null && w.ranged)
@@ -313,6 +314,6 @@ public abstract partial class Actor : MonoBehaviour
         e[Rig.Head] = -e[Rig.Torso] * .7f + new Vector3(aiming ? aimPitch * .5f : 0, 0, 0);
         rig.Apply(dt, sharp);
         holder.localRotation = Quaternion.Slerp(holder.localRotation, Quaternion.Slerp(gripPerp, gripAlong, ext), 1 - Mathf.Exp(-sharp * dt));
-        if (!seated) body.localPosition = Vector3.up * (-Mathf.Abs(sn) * .035f * run);
+        if (!seated) body.localPosition = Vector3.up * (-Mathf.Abs(sn) * .035f * run - (squat ? .32f : 0));
     }
 }

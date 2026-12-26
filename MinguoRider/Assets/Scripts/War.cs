@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -116,6 +116,7 @@ public partial class Game
             Civ(s, civ[i % 4], x ? Loc(s, a, b) : Loc(s, b, Mathf.Max(a, 30 - B)), Random.value < .25f ? (Random.value < .5f ? Weapon.Dadao : Weapon.Pistol) : null, 26); if (Step()) yield return null;
         }
         if (Factions.Warlord(s.owner)) for (int i = 0; i < 2 + s.Size * 2; i++) { if (!s.live) yield break; var g = GuardRider(s.owner, Loc(s, -6 + i * 4, 14)); g.site = s; g.wander = 24; s.garrison.Add(g); s.npcs.Add(g); yield return null; }
+        if (Coop.Guest) yield break;      // 在朋友的世界：停著的車由房主傳過來
         for (int i = 0; i < 2; i++) { var v = Vehicle.Make("Car", new Vector3(s.c.x + (i == 0 ? 27 - B : B - 24), 0, s.c.y + 5.2f), i == 0 ? 90 : -90, false); s.cars.Add(v); }
     }
 

@@ -240,7 +240,7 @@ public class Pad : MonoBehaviour
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;
         Add(R - 92, VH - 104, 56, gun ? "開火" : "攻擊", KeyCode.Mouse0, true); if (gun) { Add(R - 208, VH - 66, 40, "瞄", KeyCode.Mouse1, false, scope); Add(R - 196, VH - 162, 33, "換彈", KeyCode.R); } else Add(R - 208, VH - 72, 42, "格擋", KeyCode.Mouse1, true);
-        Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
+        Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); if (!p.horse) Add(R - 74, VH - 282, 27, "蹲", KeyCode.C, false, p.low); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
         if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true); else Add(R - 156, VH - 226, 25, "哨", KeyCode.J); if (!p.horse && g.auto != null) Add(R - 216, VH - 226, 25, "車", KeyCode.K);
         for (int i = 0; i < 4; i++) if (p.slots[i] != null) Add(R - 38 - (3 - i) * 58, 212, 25, new[] { "刀", "槍", "步槍", "短槍" }[i], KeyCode.Alpha1 + i, false, p.slot == i);
         if (g.autoLoot) Add(R - 38 - 4 * 58, 212, 25, "拾取", KeyCode.N, false, g.autoOn);

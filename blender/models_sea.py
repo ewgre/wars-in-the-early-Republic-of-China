@@ -4,58 +4,73 @@ WHITE_J = C("cfc6b2")
 
 @model
 def Junk():
-    """漁家大帆船：原點在水線，甲板高 1.2，長約 21 公尺"""
+    """漁家大帆船：原點在水線，甲板高 1.2，長約 21 公尺。
+    船身、甲板、帆都做成有厚度的封閉形狀：單片薄面會被 recalc_face_normals 翻面，遊戲裡就會破圖"""
     p = Part("Junk")
-    st = []                                                                      # (y, 半寬, 船底, 船舷)
+    st = []                                                                      # (y, 半寬, 船底, 船舷, 甲板)
     for i in range(13):
         k = i / 12
         y = -10.5 + 21 * k
         w = 3.2 * (1 - abs(2 * k - 1.06) ** 3.2) ** .6 if abs(2 * k - 1.06) < 1 else .5
         w = max(w, 1.0 if k < .5 else 2.0)
         lift = 1.5 * max(0, .3 - k) / .3 + 1.2 * max(0, k - .72) / .28
-        st.append((y, w, -1.3 + lift * .7, 1.75 + lift))
+        st.append((y, w, -1.3 + lift * .7, 1.75 + lift, max(1.2, 1.0 + lift)))
+    deck = lambda y: next(a[4] + (b[4] - a[4]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(st, st[1:]) if y <= b[0])
     vs, fs = [], []
-    for y, w, lo, hi in st:
-        vs += [(-w, y, hi), (-w * .94, y, .4), (-w * .55, y, lo + .2), (0, y, lo), (w * .55, y, lo + .2), (w * .94, y, .4), (w, y, hi)]
+    for y, w, lo, hi, d in st:                                                    # 一圈 11 點：外殼 7 點，船舷內側和甲板 4 點
+        vs += [(-w, y, hi), (-w * .94, y, .4), (-w * .55, y, lo + .2), (0, y, lo), (w * .55, y, lo + .2), (w * .94, y, .4), (w, y, hi),
+               (w - .16, y, hi), (w - .2, y, d), (-w + .2, y, d), (-w + .16, y, hi)]
     for i in range(12):
-        for j in range(6):
-            a = i * 7 + j
-            fs.append((a, a + 1, a + 8, a + 7))
-    fs.append(tuple(range(6, -1, -1)))
-    fs.append(tuple(12 * 7 + j for j in range(7)))
+        for j in range(11):
+            a, b = i * 11 + j, i * 11 + (j + 1) % 11
+            fs.append((a, b, b + 11, a + 11))
+    fs += [tuple(range(10, -1, -1)), tuple(12 * 11 + j for j in range(11))]
+    o = len(p.c)
     p.add(vs, fs, WOOD)
-    p.add([(x * .93, y, z) for x, y, z in vs], [tuple(reversed(f)) for f in fs[:-2]], WOOD_D)
-    for (y0, w0, _, h0), (y1, w1, _, h1) in zip(st, st[1:]):                       # 甲板與船舷壓條
-        z0, z1 = max(1.2, h0 - .75), max(1.2, h1 - .75)
-        p.add([(-w0 * .96, y0, z0), (w0 * .96, y0, z0), (w1 * .96, y1, z1), (-w1 * .96, y1, z1)], [(0, 1, 2, 3)], C("6b3f24"))
-        for s in (-1, 1):
-            p.cyl((s * w0, y0, h0), (s * w1, y1, h1), .11, WOOD_D, seg=6)
-    for y in (-8.2, -3, 3.2, 8.2):
-        p.box((0, y, 1.22), (3.6, .1, .06), WOOD_D)
+    for i in range(12):
+        p.c[o + i * 11 + 7] = p.c[o + i * 11 + 9] = WOOD_D
+        p.c[o + i * 11 + 8] = C("6b3f24")
+    for s in (-1, 1):                                                              # 船舷壓條、船頭船尾的擋板
+        p.tube([((s * (w - .08), y, hi), .13, .1) for y, w, _, hi, _ in st], WOOD_D, 6)
+        y, w, _, hi, d = st[0 if s < 0 else -1]
+        p.box((0, y + s * .02, (hi + d) / 2 - .05), (w * 2 - .04, .2, hi - d + .3), WOOD)
+        p.box((0, y + s * .02, hi + .12), (w * 2 + .1, .3, .12), WOOD_D)
+    for y in (-8.2, -3, 3.2):
+        p.box((0, y, deck(y) + .02), (3.0, .1, .08), WOOD_D)
     # 船尾艙棚
     for s in (-1, 1):
         for y in (6.0, 8.8):
-            p.cyl((s * 1.75, y, 1.2), (s * 1.75, y, 4.0), .08, WOOD_D, seg=6)
+            p.cyl((s * 1.75, y, deck(y) - .05), (s * 1.75, y, 4.05), .08, WOOD_D, seg=6)
     p.box((0, 7.4, 4.1), (4.1, 3.6, .14), C("a68d52"))
     p.box((0, 7.4, 4.25), (3.2, 3.7, .18), C("b39a5c"))
-    p.lantern((0, 9.4, 3.5))
+    p.lantern((0, 9.0, 3.5))
     # 桅杆與硬帆
-    for y, h, w, c in ((-6.2, 9, 4.2, C("7c2f26")), (.2, 13, 6.4, C("7c2f26"))):
-        p.cyl((0, y, 1), (0, y, h + 1.6), .17, WOOD, .09, 8)
-        n = 6
-        for i in range(n):
-            z0, z1 = 3.6 + (h - 3.4) * i / n, 3.6 + (h - 3.4) * (i + 1) / n
-            u0, u1 = 1 - .055 * i, 1 - .055 * (i + 1)
-            b = .28
-            q = [(-w * .32 * u0, y + .2, z0), (w * .68 * u0, y + .2, z0 + .1), (w * .68 * u1, y + .2, z1 + .1), (-w * .32 * u1, y + .2, z1)]
-            m = [((q[0][0] + q[3][0]) / 2, y + .2 + b, (z0 + z1) / 2), ((q[1][0] + q[2][0]) / 2, y + .2 + b, (z0 + z1) / 2 + .1)]
-            p.add([q[0], q[1], m[1], m[0], q[2], q[3]], [(0, 1, 2, 3), (3, 2, 4, 5), (3, 2, 1, 0), (5, 4, 2, 3)], c)
-            p.cyl(q[0], q[1], .05, C("b39a5c"), seg=5)
-        p.cyl(q[3], q[2], .07, WOOD_D, seg=5)
-        for i in range(3):
-            p.cyl((w * .68, y + .2, 4 + i * h * .25), (1.2, y + 5, 1.7), .02, C("a68d52"), seg=3)
-    p.box((0, 10.7, .6), (.16, 1.0, 3.0), WOOD_D)                                    # 舵
-    p.cyl((0, 10.5, 2.6), (0, 8.4, 2.9), .07, WOOD, seg=6)
+    for y, h, w in ((-6.2, 9, 4.2), (.2, 13, 6.4)):
+        p.cyl((0, y, deck(y) - .1), (0, y, h + 1.6), .17, WOOD, .09, 8)
+        n, z0, z1 = 6, 3.6, h + .2
+        H = (z1 - z0) / n
+        edge = lambda t: (-w * .32 * (1 - .33 * t), w * .68 * (1 - .33 * t))       # 帆越高越窄
+        vs, fs = [], []
+        for i in range(2 * n + 1):                                                 # 每格中間往後鼓
+            t = i / (2 * n)
+            a, b = edge(t)
+            z, q = z0 + (z1 - z0) * t, y + .2 + (.17 * H if i % 2 else 0)
+            vs += [(a, q, z), (b, q, z + .1), (b, q + .06, z + .1), (a, q + .06, z)]
+        for i in range(2 * n):
+            for j in range(4):
+                a, b = i * 4 + j, i * 4 + (j + 1) % 4
+                fs.append((a, b, b + 4, a + 4))
+        fs += [(3, 2, 1, 0), tuple(8 * n + j for j in range(4))]
+        p.add(vs, fs, C("7c2f26"))
+        for i in range(n + 1):
+            a, b = edge(i / n)
+            z = z0 + (z1 - z0) * i / n
+            p.cyl((a - .08, y + .23, z), (b + .08, y + .23, z + .1), .08 if i in (0, n) else .065, WOOD_D if i in (0, n) else C("b39a5c"), seg=6)
+        for i in range(1, 4):                                                      # 帆索：從竹條的末端拉到甲板
+            p.cyl((edge(i / n)[1] + .05, y + .23, z0 + H * i + .1), (1.2, y + 4.4, deck(y + 4.4)), .025, C("a68d52"), seg=4)
+    p.box((0, 10.75, .6), (.16, 1.0, 3.0), WOOD_D)                                   # 舵
+    p.cyl((0, 10.7, 3.3), (0, 8.6, 3.0), .07, WOOD, seg=6)
+    p.cyl((0, 10.75, 2.0), (0, 10.75, 3.36), .09, WOOD, seg=6)
     for x, y in ((-1.9, 4.4), (1.8, 4.8)):
         p.box((x, y, 1.6), (.8, .8, .8), WOOD)
     return [p]

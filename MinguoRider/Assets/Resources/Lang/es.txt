@@ -1872,7 +1872,7 @@
 騎上野馬了！騎到城裡的馬廄登記，牠才會是你的	¡Montaste un caballo salvaje! Llévalo a un establo y regístralo para que sea tuyo
 這匹馬不是你的，只能暫時騎，也不能登記	Este caballo no es tuyo. Puedes montarlo un rato, pero no registrarlo
 [F] 騎上野馬	[F] Montar el caballo salvaje
-民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}\n撿東西、上馬、搶車、交談　{6}　　搶劫路人　{7}　　偷竊　{8}　　喇叭　{9}　　吹哨叫馬　{10}　　叫車　{11}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{12}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{13}　　換彈　{14}　　金創藥　{15}\n手榴彈　{16}　　換手榴彈、反坦克手雷、地雷、炸藥包　{17}\n武器　滾輪切換，或 {18} 大刀　{19} 長槍　{20} 步槍　{21} 駁殼槍\n指揮　{22} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{23} 隨我來　{24} 衝鋒　{25} 前進　{26} 立定　　{27} 把旗插在你看著的地方　　{28} 自動拾取\n庫存　{29}　　部隊　{30}（升級、留守、夥伴）　　資料庫　{31}（任務、外交、技能、領地）　　地圖　{32}（點一下標記目的地）\n存檔 {33}　讀檔 {34}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Los primeros años de la República de China. Los señores de la guerra se reparten el país y las potencias acechan. Tienes un caballo, un sable y una Mauser.\n\nMover  {0} {1} {2} {3}    Correr / galopar  {4}    Saltar / freno de mano  {5}\nRecoger, montar, robar coches, hablar  {6}    Atracar  {7}　　Robar bolsillo　{8}    Bocina  {9}    Silbar al caballo  {10}　　Llamar coche　{11}\nNavegar  Pulsa [F] en el muelle de un pueblo pesquero; suben todos. Mismas teclas, [Shift] a toda vela, [F] para desembarcar\nAtacar  {12}: mantén para cargar, suelta para golpear; el gesto del ratón decide la dirección\nTres toques hacen un combo y el tercero es el más fuerte; bloquea justo antes del golpe para repeler al rival\nBloquear / apuntar  {13}    Recargar  {14}    Medicina  {15}\nGranada  {16}    Cambiar granada, antitanque, mina o carga  {17}\nArmas  Rueda del ratón, o {18} espada  {19} lanza  {20} fusil  {21} pistola\nMando  {22} (1 2 3 eligen escuadrón; F1 ir, F2 seguir, F3 cargar, F4 avanzar, F5 atrás, F6 alto, F7 retirada, F9 tablero, X flanco, C altura)\nTodo el ejército  {23} seguir  {24} cargar  {25} avanzar  {26} alto    {27} bandera donde miras    {28} recogida automática\nInventario  {29}    Tropas  {30}    Códice  {31} (misiones, diplomacia, habilidades, tierras)    Mapa  {32} (clic para marcar)\nGuardar {33}  Cargar {34}    Menú Esc (teclas, partida nueva, guardados)\n\nLas tabernas venden almacenes. Lo guardado no se pierde al caer, pero solo se recoge allí.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　{17}　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Los primeros años de la República de China. Los señores de la guerra se reparten el país y las potencias acechan. Tienes un caballo, un sable y una Mauser.\n\nMover  {0} {1} {2} {3}    Correr / galopar  {4}    Saltar / freno de mano  {5}    Agacharse / levantarse  {6}\nRecoger, montar, robar coches, hablar  {7}    Atracar  {8}　　Robar bolsillo　{9}    Bocina  {10}    Silbar al caballo  {11}　　Llamar coche　{12}\nNavegar  Pulsa [F] en el muelle de un pueblo pesquero; suben todos. Mismas teclas, [Shift] a toda vela, [F] para desembarcar\nAtacar  {13}: mantén para cargar, suelta para golpear; el gesto del ratón decide la dirección\nTres toques hacen un combo y el tercero es el más fuerte; bloquea justo antes del golpe para repeler al rival\nBloquear / apuntar  {14}    Recargar  {15}    Medicina  {16}\nGranada  {17}    Cambiar granada, antitanque, mina o carga  {18}\nArmas  Rueda del ratón, o {19} espada  {20} lanza  {21} fusil  {22} pistola\nMando  {23} (1 2 3 eligen escuadrón; F1 ir, F2 seguir, F3 cargar, F4 avanzar, F5 atrás, F6 alto, F7 retirada, F9 tablero, X flanco, C altura)\nTodo el ejército  {24} seguir  {25} cargar  {26} avanzar  {27} alto    {28} bandera donde miras    {29} recogida automática\nInventario  {30}    Tropas  {31}    Códice  {32} (misiones, diplomacia, habilidades, tierras)    Mapa  {33} (clic para marcar)\nGuardar {34}  Cargar {35}    Menú Esc (teclas, partida nueva, guardados)\n\nLas tabernas venden almacenes. Lo guardado no se pierde al caer, pero solo se recoge allí.
 {0}正在打仗，城門關著，商隊要等開門才能走	Hay combate en {0} y las puertas están cerradas. La caravana debe esperar
 摔了一下，受了傷	Te has caído y te has hecho daño
 城門關著，弟兄們在城外上不來	Las puertas están cerradas. Tus hombres no pueden subir
@@ -2647,7 +2647,7 @@
 他的部隊需要休整，還要 {0} 個月才能再請。	Sus tropas necesitan descanso. Podrás pedirlo de nuevo en {0} mes(es).
 一起打{0}　{1}	Atacar juntos a {0}  {1}
 現在沒有可以一起打的敵人。先和對方宣戰。	No hay enemigo que atacar juntos. Declara la guerra primero.
-想請他一起打誰？\n\n他可能會拒絕。交情深、心情好、本來就和對方有仇，比較容易答應。\n他打下的城歸他，你打下的歸你。	¿A quién quieres que ataque contigo?\n\nPuede negarse. La amistad, el buen humor o un viejo rencor ayudan.\nLas ciudades que él tome serán suyas; las que tomes tú, tuyas.
+想請他一起打誰？\n\n他多半會拒絕。交情深、心情好、本來就和對方有仇，機會大一點。\n他打下的城歸他，你打下的歸你。	¿A quién quieres que ataque contigo?\n\nLo más probable es que se niegue. La amistad, el buen humor o un viejo rencor ayudan.\nLas ciudades que él tome serán suyas; las que tomes tú, tuyas.
 邀請{0}出兵	Invitar a {0} a marchar
 一起打{0}	Atacar juntos a {0}
 請{0}打哪一座城？　信使 {1} 大洋\n離你近的排在前面。你也帶兵過去，他們會加入你的攻城。	¿Qué ciudad debe atacar {0}?  Mensajero {1} de plata\nPrimero las más cercanas. Lleva a tus hombres y se unirán a tu asedio.
@@ -2766,3 +2766,24 @@
 讀到的進度　{0}\n\n選一個欄位放進去，就會接著這份進度玩。{1}	Progreso encontrado  {0}\n\nElige un hueco y continuarás desde ahí.{1}
 {0}　{1}　大洋 {2}　{3}	{0}  {1}  {2} de plata  {3}
 {0}　{1}　大洋 {2}　{3}　{4}	{0}  {1}  {2} de plata  {3}  {4}
+蹲下、站起來	Agacharse / levantarse
+蹲	Bajo
+這是房主的車	Es el vehículo del anfitrión
+睡覺（再過 {0} 小時才會睏）	Dormir (tendrás sueño en {0} h)
+你才剛睡醒，再過 {0} 小時才會睏	Acabas de despertar. Tendrás sueño en {0} h
+全軍升級　{0} 人　{1} 大洋	Ascender a todos  {0} h.  {1} de plata
+全軍升級：{0} 人升級，花了 {1} 大洋	{0} hombres ascendidos por {1} de plata
+大洋不夠，還有 {0} 人等著升級	No alcanza la plata. Esperan {0} hombres
+請{0}出兵相助　{1}	Pedir tropas a {0}  {1}
+{0}不肯出兵，下個月才能再請	{0} se negó a enviar tropas. Pide de nuevo el mes que viene
+隱藏鐵路	Ocultar ferrocarriles
+顯示鐵路	Mostrar ferrocarriles
+朝鮮獨立軍	Ejército de Independencia de Corea
+原住民抗日隊	Resistencia indígena
+抗日義勇軍	Voluntarios antijaponeses
+馬賊	Bandidos a caballo
+{0}郊外{1}	{1} a las afueras de {0}
+號外：{0}！{1}與{2}擺開陣勢，{3} 人對 {4} 人，一分半後開戰（按 M 看位置）	¡Extra: {0}! {1} y {2} han formado, {3} contra {4}. El combate empieza en minuto y medio (pulsa M para ver el lugar)
+{0}在{1}郊外和日軍對峙	{0} se enfrentan al ejército japonés cerca de {1}
+軍令：速往{0}郊外參戰！	Orden: ¡acude al combate cerca de {0}!
+比武	Duelo

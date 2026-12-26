@@ -64,9 +64,11 @@ public partial class Game
     // ============================================================ 請盟友出兵
     /// <summary>這一仗誰能來幫忙：盟友、沒有和對手同一陣營、這兩個月沒請過。</summary>
     public IEnumerable<Fac> Helpers(Fac foe) => Enumerable.Range(1, (int)Fac.Japan - 1).Select(i => (Fac)i).Where(f => pact[(int)f] && f != foe && f != allegiance && !Allied(f, foe) && !Chronicle.AtPeace(f, foe) && day >= aidDay[(int)f] && (battle == null || battle.help <= 0));
-    public bool CallAlly(Fac f)
+    /// <summary>打仗時臨時請盟友，他也是自己決定來不來；拒絕了這個月就別再問。</summary>
+    public float AidOdds(Fac f, Fac foe) { float k = JoinOdds(f, foe); return k > 0 ? k : .2f; }
+    public bool CallAlly(Fac f, float luck = -1)
     {
-        var g = battle; if (g == null || g.side < 0 || g.site == null) return false; var foe = g.side == 0 ? g.b : g.a; if (!Helpers(foe).Contains(f)) return false; g.aid = f; g.help = g.site.Size == 2 ? 24 : 16; aidDay[(int)f] = day + 2; AddRel(f, -AidCost); if (Factions.Military(foe)) SetWar(f, foe, true); HUD.Toast($"{Factions.Name[(int)f]}派了 {g.help} 人來助陣"); Sfx.Play("gong", Player.I.transform.position, .6f); return true;
+        var g = battle; if (g == null || g.side < 0 || g.site == null) return false; var foe = g.side == 0 ? g.b : g.a; if (!Helpers(foe).Contains(f)) return false; if ((luck < 0 ? Random.value : luck) >= AidOdds(f, foe)) { aidDay[(int)f] = day + 1; AddRel(f, -1); HUD.Toast($"{Factions.Of(f).ruler}不肯出兵，下個月才能再請"); return false; } g.aid = f; g.help = g.site.Size == 2 ? 24 : 16; aidDay[(int)f] = day + 2; AddRel(f, -AidCost); if (Factions.Military(foe)) SetWar(f, foe, true); HUD.Toast($"{Factions.Name[(int)f]}派了 {g.help} 人來助陣"); Sfx.Play("gong", Player.I.transform.position, .6f); return true;
     }
 
     void SavePact(SaveData d) { d.temper = temper.Select(x => Mathf.RoundToInt(x)).ToArray(); d.pact = pact.Select(x => x ? 1 : 0).ToArray(); d.aidDay = (int[])aidDay.Clone(); d.mail = new[] { mailTo, mailKind, Mathf.RoundToInt(mailAt * 100), mailAim }; d.joins = SaveJoin(); d.auto = AutoState(); d.inside = SaveInside(); }

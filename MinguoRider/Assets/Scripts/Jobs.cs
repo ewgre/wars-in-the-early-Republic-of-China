@@ -116,7 +116,7 @@ public partial class Game
     {
         var p = Player.I.transform.position; wildlings.RemoveAll(n => !n || n.dead);
         foreach (var n in wildlings.ToArray()) if (Flat(n.transform.position, p) > 200) { Destroy(n.gameObject); wildlings.Remove(n); }
-        if (InSettlement(p) || AutoTest.Running || (wild -= 1) > 0) return;
+        if (InRing || InSettlement(p) || AutoTest.Running || (wild -= 1) > 0) return;
         wild = Random.Range(60, 130); Encounter(Random.value < .6f);
     }
 

@@ -26,7 +26,7 @@ public partial class Game
     /// <summary>按喇叭叫車：離得越遠等越久。</summary>
     public void CallCar()
     {
-        var p = Player.I; if (p.boat || p.car || p.dead) return; if (auto == null) { HUD.Toast("你還沒有車，到城裡找車行老闆買一輛"); return; }
+        var p = Player.I; if (p.boat || p.car || p.dead || InRing) return; if (auto == null) { HUD.Toast("你還沒有車，到城裡找車行老闆買一輛"); return; }
         if (auto.until > Clock) { HUD.Toast($"車還在修，再等 {Hours(auto.until - Clock)}"); return; } if (carAt >= 0) { HUD.Toast($"車正在路上，約 {Mathf.Max(1, carAt - Time.time):0} 秒後到"); return; }
         float d = auto.obj ? Flat(auto.obj.transform.position, p.transform.position) : 700; if (d < 12) { HUD.Toast("車就在旁邊"); return; } Sfx.Play("horn", p.transform.position, .5f); if (d < 110) { auto.obj.Come(); HUD.Toast("司機把車開過來了"); return; }
         float t = Mathf.Clamp(d / 35, 5, 25); carAt = Time.time + t; HUD.Toast($"司機出發了，約 {t:0} 秒後到");
@@ -48,7 +48,7 @@ public partial class Vehicle
 {
     public bool owned, coming; float comeT, comeStuck, comeBack;
     static readonly Color[] kitPaint = { new Color(.045f, .047f, .05f), new Color(.24f, .035f, .032f), new Color(.035f, .06f, .13f), new Color(.045f, .10f, .065f), new Color(.40f, .33f, .22f) }, plainPaint = { new Color(.35f, .36f, .4f), new Color(1.1f, .4f, .38f), new Color(.45f, .65f, 1.2f), new Color(.5f, 1, .65f), new Color(1.3f, 1.15f, .8f) };
-    public void Coat(int k) { if (Kit.Has("Car")) Kit.Paint(body.gameObject, "Car", k, kitPaint[k]); else Art.Tint(body.gameObject, plainPaint[k]); }
+    public void Coat(int k) { paint = k; if (Kit.Has("Car")) Kit.Paint(body.gameObject, "Car", k, kitPaint[k]); else Art.Tint(body.gameObject, plainPaint[k]); }
     /// <summary>司機把車開到你旁邊。</summary>
     public void Come() { coming = true; comeT = comeStuck = comeBack = 0; }
     void Fetch()

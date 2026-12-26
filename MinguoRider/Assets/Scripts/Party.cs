@@ -61,6 +61,16 @@ public partial class Game
         if (k > 0) HUD.Toast($"{k} 名{UnitName(key)}升為{UnitName(key + 1)}，戰力 {Trait.Might(key)} → {Trait.Might(key + 1)}"); else if (!Units.Any(x => KeyOf(x) == key && CanUp(x))) HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return k;
     }
 
+    /// <summary>全軍一次升完要多少錢、有幾個人升得了；經驗夠升好幾階的一起算。</summary>
+    public (int men, int cost) UpPlan() { int m = 0, c = 0; foreach (var u in Units) { if (!CanUp(u)) continue; m++; int xp = u[3], top = Trait.TopRank(u[0]); for (int r = u[2]; r < top && xp >= RankXp[r]; r++) { xp -= RankXp[r]; c += RankCost[r]; } } return (m, c); }
+    /// <summary>全軍升級：經驗夠的全部升，能升幾階就升幾階。從低階開始，錢不夠時最多人升得到。傳回升了幾人。</summary>
+    public int UpgradeAll()
+    {
+        int had = money; var done = new HashSet<int[]>(); var all = party.Where(n => n && !n.dead && n.unit != null).Select(n => (u: n.unit, n)).Concat(rear.Select(r => (u: r.u, n: (Npc)null))).ToList(); if (!all.Any(x => CanUp(x.u))) { HUD.Toast("經驗還不夠，讓他們多殺幾個敵人"); return 0; }
+        for (int r = 0; r < RankMax; r++) foreach (var (u, n) in all) if (u[2] == r && CanUp(u) && money >= RankCost[r]) { money -= RankCost[r]; u[3] -= RankXp[r]; u[2]++; if (n) RankStats(n, u[0]); done.Add(u); }
+        foreach (var (u, n) in all) if (done.Contains(u)) FitArm(u, n); int left = all.Count(x => CanUp(x.u)); if (done.Count > 0) { Sfx.Play("coin", Player.I.transform.position); HUD.Toast($"全軍升級：{done.Count} 人升級，花了 {had - money} 大洋"); } if (left > 0) HUD.Toast($"大洋不夠，還有 {left} 人等著升級"); return done.Count;
+    }
+
     // ============================================================ 留守村莊
     /// <summary>人在哪一座村莊裡；不在村莊就是 null。</summary>
     public Site Camp { get { var s = Local; return s.kind == SiteKind.Village && Flat(s.Pos, Player.I.transform.position) < 45 ? s : null; } }
@@ -171,6 +181,7 @@ public partial class HUD
         foreach (var e in g.Heroes) if (e.guard != null) { if (Row(ly, $"{e.name}　鎮守{e.guard.name}", $"手下 {e.squad.Count} 人", false, new Color(.7f, .85f, 1))) { g.GuardMenu(e); GUI.EndScrollView(); return; } ly += 52; }
         foreach (var k in mine) { int up = k.Count(Game.CanUp); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}　戰力 {Trait.Might(k.Key)}", up > 0 ? $"{up} 人可升級" : Game.NextXp(k.Key) == 0 ? "已是最高階" : $"平均經驗 {k.Average(u => u[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
         GUI.EndScrollView(); if (heroes.Count + mine.Count == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
+        var (upMen, upCost) = g.UpPlan(); if (upMen > 0 && GUI.Button(new Rect(x + 30 + cw - 24 - 420, y + 92, 420, 44), $"全軍升級　{upMen} 人　{upCost} 大洋", btn)) { g.UpgradeAll(); selKey = -1; }
         // 右：守軍
         float rx = x + 30 + cw + 25; Label(rx, y + 100, cw, 34, camp != null ? $"{camp.name}的守軍　{camp.stash.Count}/{Game.StashMax}" : "留守各地的部隊", txt, Gold);
         if (camp != null)

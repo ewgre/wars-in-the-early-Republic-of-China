@@ -8,7 +8,7 @@ public partial class Vehicle : MonoBehaviour
     public Actor driver; public bool traffic, truck, cargo, wreck, used; public float hp = 320;
     public Rigidbody rb; Transform body; readonly Transform[] wheel = new Transform[4]; readonly Vector3[] wp = new Vector3[4]; readonly Quaternion[] wrest = new Quaternion[4];
     float radius, throttle, steer, steerNow, spin, stuck, reverse, honk; bool brake, grounded; int way; AudioSource eng;
-    public float Speed => Vector3.Dot(rb.linearVelocity, transform.forward);
+    public float Speed => Led ? netSpd : Vector3.Dot(rb.linearVelocity, transform.forward);
 
     public string lastHit; bool onRoad; float roadT, fast; Vector2[] route; float blocked, still, wait, pass, shift; Vector3 mark, dry; public float Still => still;
     static readonly Dictionary<int, Vector2[]> routes = new Dictionary<int, Vector2[]>();
@@ -39,7 +39,7 @@ public partial class Vehicle : MonoBehaviour
         var v = go.AddComponent<Vehicle>();
         v.truck = model == "Truck"; v.traffic = traffic; v.way = startWay; if (v.truck) v.hp = 520; v.tank = model == "Tank"; if (v.tank) v.hp = TankHp;
         v.body = Art.Spawn(model, p, yaw, go.transform).transform;
-        if (!v.truck && !v.tank && Kit.Has("Car")) { int c = Random.Range(0, 5); Kit.Paint(v.body.gameObject, "Car", c, new[] { new Color(.045f, .047f, .05f), new Color(.24f, .035f, .032f), new Color(.035f, .06f, .13f), new Color(.045f, .10f, .065f), new Color(.40f, .33f, .22f) }[c]); }
+        if (!v.truck && !v.tank && Kit.Has("Car")) { int c = v.paint = Random.Range(0, 5); Kit.Paint(v.body.gameObject, "Car", c, new[] { new Color(.045f, .047f, .05f), new Color(.24f, .035f, .032f), new Color(.035f, .06f, .13f), new Color(.045f, .10f, .065f), new Color(.40f, .33f, .22f) }[c]); }
         else if (!v.truck && !v.tank) Art.Tint(v.body.gameObject, new[] { Color.white, new Color(.5f, .9f, 1.2f), new Color(.35f, .4f, .4f), new Color(1, 1.7f, 1.2f) }[Random.Range(0, 4)]);
         v.radius = v.truck ? .45f : v.tank ? .2f : .38f;
         string[] n = { "WheelFL", "WheelFR", "WheelBL", "WheelBR" };
@@ -67,6 +67,7 @@ public partial class Vehicle : MonoBehaviour
     public void Damage(float d, Actor from)
     {
         if (wreck) return; if (tank && !pierce) { if (from is Player) HUD.Toast("槍彈打不穿戰車！要用手雷、地雷或反坦克砲"); return; }
+        if (net || lent) { Coop.Dent(this, d, pierce, from); return; }      // 在朋友的世界：車的耐久由房主算
         hp -= d;
         if (hp > 0) return;
         wreck = true; traffic = false; throttle = 0;
@@ -125,7 +126,7 @@ public partial class Vehicle : MonoBehaviour
 
     void FixedUpdate()
     {
-        var pl = Player.I;
+        if (Led) return; var pl = Player.I;
         bool far = pl && (pl.transform.position - transform.position).sqrMagnitude > 260 * 260;
         if (tank) TankTick(Time.fixedDeltaTime);
         if (coming && !wreck) Fetch(); else if (!driver && !traffic && !crew) { throttle = 0; steer = 0; brake = true; }
@@ -178,6 +179,7 @@ public partial class Vehicle : MonoBehaviour
     public static bool bumping;
     void RunOver(float v)
     {
+        if (Coop.Guest) return;
         foreach (var a in Actor.All.ToArray())
         {
             if (a == driver || a.dead || driver is Player && a.fac == Fac.Player || tank && !Game.TankFoe(a) && !(driver is Player)) continue;      // 自己開車撞到自己人不會受傷
@@ -193,7 +195,7 @@ public partial class Vehicle : MonoBehaviour
 
     void OnCollisionEnter(Collision c)
     {
-        if (tank) return;
+        if (tank || Led) return;
         float i = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal));      // 只算正面撞擊，擦到地面或欄杆不算
         if (i < (c.GetContact(0).normal.y > .6f ? 13 : 6)) return;
         Sfx.Play("hit", transform.position, 1); lastHit = $"{c.collider.name}/{c.collider.transform.root.name} 力 {i:0} 法線 {c.GetContact(0).normal:0.0} 車速 {c.relativeVelocity.magnitude:0}";

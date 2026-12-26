@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -90,7 +90,7 @@ public partial class Game
     // ------------------------------------------------------------ 吹哨
     public void Whistle()
     {
-        var p = Player.I; if (p.boat || p.car) return; Sfx.Play("whistle", p.transform.position); if (p.horse) return;
+        var p = Player.I; if (p.boat || p.car || InRing) return; Sfx.Play("whistle", p.transform.position); if (p.horse) return;
         var plain = Horse.All.Where(h => h && h.owned && h.steed == null && !h.dead).OrderBy(h => Flat(h.transform.position, p.transform.position)).FirstOrDefault(); var k = ById(marked);
         if (k == null || !k.Adult) { if (plain) { Send(plain); return; } HUD.Toast(steeds.Count == 0 ? "你還沒有登記過的馬，到城裡找馬販子" : "先到馬廄選一匹馬，哨子才知道要叫誰"); return; }
         if (k.state == Steed.Hurt) { HUD.Toast($"「{k.Name}」還在{World.Sites[k.home].name}休養，再等 {Hours(k.until - Clock)}"); if (plain && Flat(plain.transform.position, p.transform.position) < 200) Send(plain); return; }

@@ -42,7 +42,7 @@ public class Horse : MonoBehaviour
     /// <summary>聽到哨聲跑向主人；卡住或太久就直接到身邊。</summary>
     void Come(float dt)
     {
-        var p = Player.I; var to = p.transform.position - transform.position; to.y = 0; float d = to.magnitude; if (p.boat || p.car || p.horse) { called = -1; return; }
+        var p = Player.I; var to = p.transform.position - transform.position; to.y = 0; float d = to.magnitude; if (p.boat || p.car || p.horse || Game.I.InRing) { called = -1; return; }
         if (d < 3.4f) { called = -1; speed = Mathf.Min(speed, 2); return; } Run(to, Mathf.Min(top, 2 + d * 1.1f), dt); if ((lag += dt) > 1.5f) { bool stuck = (transform.position - lastAt).magnitude < 2; lastAt = transform.position; lag = 0; if (stuck || Time.time - called > 14) { JumpTo(p.transform.position + p.transform.right * 2.6f); called = -1; } }
     }
     /// <summary>野馬：低頭吃草、慢慢走；有人跑步、騎馬、開車靠近，或附近開槍，就會跑掉。</summary>

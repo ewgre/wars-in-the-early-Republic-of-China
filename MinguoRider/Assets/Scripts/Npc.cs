@@ -152,6 +152,7 @@ public partial class Npc : Actor
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
         if (net) { if (!dead) Coop.Hit(this, d, from, point, dir); return; }
+        if (spared && from != null && from.fac == Fac.Player) return;
         if (dead || ally && from is Player && !Game.I.Betray(this)) return;      // 會戰中不會誤傷友軍
         if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
         if (Game.I.IsCarrier(this)) d *= .3f;      // 救你的人咬著牙撐住，不會一碰就倒
@@ -251,7 +252,7 @@ public partial class Npc : Actor
             }
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
-        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; } if (pal && PalMarch()) return; if (DugThink()) return;
+        if (follower && Game.I.InRing) { target = Search(36); if (!target) Halt(); return; } if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; } if (pal && PalMarch()) return; if (DugThink()) return;
         float range = onWall ? 48 : legend ? 60 : pal ? PalRange : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (follower && Game.I.Down) range = Mathf.Max(range, 45);      // 你倒下時弟兄們主動擋住追兵
         if (!onWall && !legend) range *= Sight;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;

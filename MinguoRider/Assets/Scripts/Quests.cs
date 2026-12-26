@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -18,7 +18,7 @@ public partial class Game
 
     void OddMenu(Npc n)
     {
-        var o = Today(n.site).Select(q => ($"{OddName(q)}{(OddPay(q) > 0 ? $"　{OddPay(q)} 大洋" : "　報酬是市價的兩倍多")}", (Action)(() => Begin(q, n)))).ToList(); o.Add(("返回", () => Talk(n)));
+        var o = Today(n.site).Where(q => q != Quest.Duel || !Coop.Serving && (battle == null || battle.side < 0)).Select(q => ($"{OddName(q)}{(OddPay(q) > 0 ? $"　{OddPay(q)} 大洋" : "　報酬是市價的兩倍多")}", (Action)(() => Begin(q, n)))).ToList(); o.Add(("返回", () => Talk(n)));
         HUD.Menu($"{n.site.name}今天的差事", "「有幾件事正缺人手，你看看哪件合意。」", o.ToArray()); HUD.back = () => Talk(n);
     }
 
@@ -55,8 +55,7 @@ public partial class Game
                 float a0 = Random.value * 6.28f; for (int i = 0; i < 6; i++) { float r = s.r + 60; for (int k = 0; k < 8; k++, r -= 8) { var p = World.At(s.c.x + Mathf.Cos(a0 + i * 1.05f) * r, s.c.y + Mathf.Sin(a0 + i * 1.05f) * r); if (World.Shore(p.x, p.z) < 30 || !World.OnNav(p, 5, out p) || !Reach(s.Pos + Vector3.right * 4, p)) continue; gates2.Add(p); break; } }
                 if (gates2.Count < 3) gates2.Add(s.Pos); questPos = gates2[0]; questText = $"騎馬到起點就開始計時，一共 {gates2.Count} 站"; break;
             case Quest.Duel:
-                questPos = s.Pos + new Vector3(8, 0, -(s.kind == SiteKind.Town ? 16 : 10)); var f = Factions.Military(s.owner) ? s.owner : Fac.Zhi; rival = Cast(Npc.Make(Factions.Model[(int)f], f, questPos, Weapon.All[new[] { 0, 1, 23, 20 }[Random.Range(0, 4)]]), false);
-                rival.title = "練家子"; rival.maxHp = rival.hp = 260; rival.dmgMul = .8f; rival.duel = true; rival.wander = 0; questText = "和練家子單挑，只能用刀槍棍棒"; break;
+                EnterRing(s); break;
             case Quest.Waves: questPos = s.Pos; NextWave(); break;
             case Quest.Stray: questPos = WildSpot(s, 140, 260); stray = Horse.Make(questPos, Random.value * 360, false); questText = "找到走失的馬，騎回" + s.name; break;
         }
@@ -90,7 +89,7 @@ public partial class Game
                 if (!p.horse || Flat(at, questPos) > 17) break; if (stage == 0) { float len = 0; for (int i = 1; i < gates2.Count; i++) len += Flat(gates2[i - 1], gates2[i]); until = Time.time + len / 6 + 14; HUD.Toast("開跑！"); }
                 Sfx.Play("coin", at); if (++stage >= gates2.Count) QuestDone(); else questPos = gates2[stage]; break;
             case Quest.Stand: StandTick(); break; case Quest.Train: TrainTick(); break;
-            case Quest.Duel: if (!rival || rival.dead) QuestDone(); else if (Flat(at, rival.transform.position) > 90) Fail("你離開了擂台"); break;
+            case Quest.Duel: if (!ring) Fail("你離開了擂台"); break;
             case Quest.Waves: if (Flat(at, questSite.Pos) > 230) Fail("你丟下村子跑了"); else if (cast.All(c => !c || c.dead)) { if (stage >= 3) QuestDone(); else NextWave(); } break;
             case Quest.Stray: if (!stray || stray.dead) Fail("馬死了"); else if (p.horse == stray) { questPos = questSite.Pos; if (home) { var h = stray; p.Dismount(false); QuestDone(); Destroy(h.gameObject); } } else questPos = stray.transform.position; break;
         }
@@ -101,19 +100,20 @@ public partial class Game
     /// <summary>比武分出勝負：點到為止，不會死人。</summary>
     public void DuelOver(bool win, string why)
     {
-        if (quest != Quest.Duel) return; if (rival) { rival.duel = false; rival.target = null; rival.hp = rival.maxHp; } if (win) { HUD.Toast("「好身手，我認輸！」"); QuestDone(); } else Fail(why);
+        if (quest != Quest.Duel) return; if (rival) { rival.duel = false; rival.spared = true; rival.target = null; rival.hp = rival.maxHp; } if (win) { HUD.Toast("「好身手，我認輸！」"); QuestDone(); } else Fail(why);
     }
 
     void EndOdd()
     {
-        foreach (var c in cast) if (c) { c.questTarget = c.duel = false; if (c.captive > 0) c.captive = 1; if (!c.dead) Destroy(c.gameObject, 15); } cast.Clear(); gates2.Clear(); rival = null; stray = null;
+        foreach (var c in cast) if (c) { if (c.duel) c.spared = true; c.questTarget = c.duel = false; if (c.captive > 0) c.captive = 1; if (!c.dead) Destroy(c.gameObject, 15); } cast.Clear(); gates2.Clear(); rival = null; stray = null;
     }
 }
 
 public partial class Npc
 {
     /// <summary>captive：1 被綁著 2 已獲救，跟著玩家走。duel：只和玩家單挑。</summary>
-    public int captive; public bool duel;
+    public int captive; public bool duel; /// <summary>比武已經分出勝負：收不住手多打一下，不傷人也不算犯法。</summary>
+    public bool spared;
     void CaptiveThink()
     {
         target = null; if (captive == 1) { Halt(); return; } var at = Player.I.transform.position; float d = Flat2(at - transform.position);

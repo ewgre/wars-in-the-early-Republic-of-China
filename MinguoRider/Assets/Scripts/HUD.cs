@@ -66,13 +66,13 @@ public partial class HUD : MonoBehaviour
     /// <summary>目標直接標在畫面上：菱形加距離；看不到時貼在邊上指方向。</summary>
     void Marker(Player p, Game g)
     {
-        var t = g.RouteTarget; if (!t.HasValue || p.dead) return; var d = t.Value - p.transform.position; d.y = 0; float far = d.magnitude; if (far < (g.Guiding ? 3 : 8)) return; float s = Scale;
+        var t = g.RouteTarget; if (!t.HasValue || p.dead || g.InRing) return; var d = t.Value - p.transform.position; d.y = 0; float far = d.magnitude; if (far < (g.Guiding ? 3 : 8)) return; float s = Scale;
         var v = Camera.main.WorldToScreenPoint(t.Value + Vector3.up * (g.Guiding ? 2.7f : 3.4f)); float x = v.x / s, y = H - v.y / s; if (v.z < 0) { x = W - x; y = H; } x = Mathf.Clamp(x, 70, W - 70); y = Mathf.Clamp(y, 150, H - 300); var c = g.RouteColor; float z = 13 + 2 * Mathf.Sin(Time.unscaledTime * 4);
         var m = GUI.matrix; GUI.matrix = m * Matrix4x4.TRS(new Vector3(x, y), Quaternion.Euler(0, 0, 45), Vector3.one); Box(-z / 2 - 2, -z / 2 - 2, z + 4, z + 4, new Color(0, 0, 0, .7f)); Box(-z / 2, -z / 2, z, z, c); GUI.matrix = m;
         center.fontSize = 18; Label(x - 100, y + 12, 200, 26, $"{far:0} 公尺", center, Paper); if (g.Guiding) { center.fontSize = 22; Label(x - 100, y - 44, 200, 30, g.GuideWord, center, c); } center.fontSize = 22;
     }
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
-        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
+        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}　　蹲下／站起　{K(KeyCode.C)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
         $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
@@ -155,7 +155,7 @@ public partial class HUD : MonoBehaviour
         if (txt == null || turn != Lang.Turn) { turn = Lang.Turn; field = null; Styles(); }
         float s = Scale; H = Screen.height / s; W = Screen.width / s; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
         var p = Player.I; var g = Game.I; if (!p || !g) return;
-        if (Event.current.type == EventType.Repaint) { if (hurt > 0) Rim(new Color(.62f, .03f, .02f, Mathf.Min(1, hurt * .9f))); float life = p.hp / p.maxHp; if (!p.dead && life < .4f && !g.title) Rim(new Color(.5f, 0, 0, (.4f - life) * 2 * (.75f + .25f * Mathf.Sin(Time.unscaledTime * 5)))); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
+        if (Event.current.type == EventType.Repaint) { { float k = 1 - (Time.unscaledTime - curtain) / .9f; if (k > 0) Box(0, 0, W, H, new Color(0, 0, 0, Mathf.Min(1, k * 1.6f))); } if (hurt > 0) Rim(new Color(.62f, .03f, .02f, Mathf.Min(1, hurt * .9f))); float life = p.hp / p.maxHp; if (!p.dead && life < .4f && !g.title) Rim(new Color(.5f, 0, 0, (.4f - life) * 2 * (.75f + .25f * Mathf.Sin(Time.unscaledTime * 5)))); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
         var flat = GUI.matrix; if (panZoom > 1) GUI.matrix = PanelMatrix(s); if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g); GUI.matrix = flat;
         if (opts != null) { float bs = s * Web.Big; H = Screen.height / bs; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = Screen.height / s; W = Screen.width / s; GUI.matrix = flat; }
@@ -185,7 +185,7 @@ public partial class HUD : MonoBehaviour
         big.alignment = TextAnchor.MiddleLeft; txt.alignment = TextAnchor.UpperLeft;
         // 右上：時間、轄區、通緝
         int hr = (int)World.Hour, mi = (int)((World.Hour - hr) * 60);
-        Label(W - 540, 30, 500, 34, $"{hr:00}:{mi:00}", Right(txt), Paper); { float a = Fresh("date", g.day + "/" + (int)g.Juris, 7); if (a > 0) { Label(W - 540, 60, 500, 30, Chronicle.Date(g.day), Right(small), Fade(Paper, a)); if (g.Stars == 0) Label(W - (Lang.Zh ? 540 : 292), 86, Lang.Zh ? 500 : 252, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Fade(Gold, a)); } } txt.alignment = small.alignment = TextAnchor.UpperLeft;
+        Label(W - 540, 30, 500, 34, $"{hr:00}:{mi:00}", Right(txt), Paper); { float a = Fresh("date", Coop.Today + "/" + (int)g.Juris, 7); Label(W - 540, 60, 500, 30, Chronicle.Date(Coop.Today), Right(small), Paper); { if (g.Stars == 0 && a > 0) Label(W - (Lang.Zh ? 540 : 292), 86, Lang.Zh ? 500 : 252, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Fade(Gold, a)); } } txt.alignment = small.alignment = TextAnchor.UpperLeft;
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
@@ -196,7 +196,7 @@ public partial class HUD : MonoBehaviour
         if (bt != null && (bt.live || bt.side >= 0) && Vector3.Distance(bt.pos, p.transform.position) < 320)
         {
             float m = 46, na = bt.muster > 0 ? 1 : Fresh("battle", bt.name, 8); if (na > 0) Label(W / 2 - 300, 12, 600, 34, bt.muster > 0 ? $"{bt.name}　{bt.muster:0}" : bt.name, center, Fade(Gold, na));
-            foreach (int q in new[] { 0, 1 }) { float x = q == 0 ? W / 2 - 310 : W / 2 + 20; var f = q == 0 ? bt.a : bt.b; int left = q == 0 ? bt.Na : bt.Nb; Bar(x, 54, 290, 14, left / m, Factions.Color[(int)f]); if (bt.side == q) Box(x - 2, 72, 294, 3, Gold); Label(x, 74, 290, 28, $"{Factions.Name[(int)f]} {left}", small, bt.side == q ? Gold : Paper); if (bt.live && bt.muster <= 0) Label(x, 74, 290, 28, "士氣" + Game.NerveWord(g.sideNerve[q]), Right(small), Game.NerveColor(g.sideNerve[q])); small.alignment = TextAnchor.UpperLeft; }
+            foreach (int q in new[] { 0, 1 }) { float x = q == 0 ? W / 2 - 310 : W / 2 + 20; var f = q == 0 ? bt.a : bt.b; int left = q == 0 ? bt.Na : bt.Nb; Bar(x, 54, 290, 14, left / m, Factions.Color[(int)f]); if (bt.side == q) Box(x - 2, 72, 294, 3, Gold); Label(x, 74, 290, 28, $"{bt.Who(q == 0)} {left}", small, bt.side == q ? Gold : Paper); if (bt.live && bt.muster <= 0) Label(x, 74, 290, 28, "士氣" + Game.NerveWord(g.sideNerve[q]), Right(small), Game.NerveColor(g.sideNerve[q])); small.alignment = TextAnchor.UpperLeft; }
         }
         if (g.Shut && g.battle != null && g.gates.Any(x => x) && Vector3.Distance(g.battle.pos, p.transform.position) < 320) { float k = g.gates.Where(x => x).Min(x => x.hp) / SiegeGate.Full; Box(W / 2 - 180, 98, 360, 40, new Color(0, 0, 0, .5f)); Label(W / 2 - 170, 100, 90, 34, "城門", small, Gold); Bar(W / 2 - 90, 112, 255, 12, k, new Color(.7f, .45f, .2f)); }
         // 準心
@@ -221,7 +221,7 @@ public partial class HUD : MonoBehaviour
         }
         else if (p.dead) { Label(0, H / 2 - 60, W, 120, "昏迷中", Center(big), Red); if (!Web.Phone) Label(0, H / 2 + 40, W, 34, "[空白鍵] 不等了", center, Paper); } big.alignment = TextAnchor.MiddleLeft;
         var boss = g.BossNear(130); if (boss) { Box(W / 2 - 330, 98, 660, 50, new Color(0, 0, 0, .55f)); Label(W / 2 - 320, 96, 640, 30, $"傳奇　{boss.title}　{Mathf.Max(0, boss.hp):0} / {boss.maxHp:0}", center, Gold); Bar(W / 2 - 310, 130, 620, 11, boss.hp / boss.maxHp, Red); }
-        Badges(p); MiniMap(p, g); Names(p); SayMarks(p); if (live) LivePanel(p, g);
+        Badges(p); if (g.InRing) RingBar(p, g); else MiniMap(p, g); Names(p); SayMarks(p); if (live) LivePanel(p, g);
     }
 
     void Names(Player p)
@@ -245,6 +245,13 @@ public partial class HUD : MonoBehaviour
     /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
     static readonly Color MateC = new Color(.35f, .9f, 1); const float MiniS = 270, MiniX = 40, MiniY = 160; /// <summary>手機：手指是不是點在小地圖上（介面座標）。</summary>
     public static bool MapOpen => I && I.map; public static bool OnMini(Vector2 q) => q.x > MiniX - 4 && q.x < MiniX + MiniS + 4 && q.y > MiniY - 4 && q.y < MiniY + MiniS + 4;
+    static float curtain = -9; public static void Curtain() => curtain = Time.unscaledTime;
+    void RingBar(Player p, Game g)
+    {
+        var n = g.RingMan; if (!n || !n.duel) return; Label(W / 2 - 300, 12, 600, 34, "比武", center, Gold);
+        Bar(W / 2 - 310, 54, 290, 14, p.hp / p.maxHp, Red); Label(W / 2 - 310, 74, 290, 28, "你", small, Gold); Bar(W / 2 + 20, 54, 290, 14, Mathf.Clamp01((n.hp / n.maxHp - .2f) / .8f), new Color(.75f, .55f, .2f)); Label(W / 2 + 20, 74, 290, 28, n.title, small, Paper);
+        int c = g.RingCount; if (c > 0) { center.fontSize = 90; Label(W / 2 - 200, Web.Phone ? 300 : 234, 400, 112, c + "", center, Gold); center.fontSize = 22; }
+    }
     void MiniMap(Player p, Game g)
     {
         const float S = MiniS, R = 95; float x0 = MiniX, y0 = Web.Phone ? MiniY : H - 470; var c = p.transform.position; float yaw = p.CamYaw * Mathf.Deg2Rad, sn = Mathf.Sin(yaw), cs = Mathf.Cos(yaw);
@@ -278,6 +285,9 @@ public partial class HUD : MonoBehaviour
         Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw); if (Web.Phone) { Box(x0 + S - 44, y0 + S - 44, 40, 40, new Color(0, 0, 0, .6f)); Box(x0 + S - 35, y0 + S - 26, 22, 4, Paper); Box(x0 + S - 26, y0 + S - 35, 4, 22, Paper); }      // 右下角的加號：點了會放大
     }
 
+    static int railsOn = -1;
+    /// <summary>大地圖要不要畫鐵路；鐵路多的時候很亂，讓玩家自己關，下次開遊戲還記得。</summary>
+    public static bool RailsOn { get { if (railsOn < 0) railsOn = AutoTest.Running ? 1 : PlayerPrefs.GetInt("mapRails", 1); return railsOn == 1; } set { railsOn = value ? 1 : 0; if (!AutoTest.Running) { PlayerPrefs.SetInt("mapRails", railsOn); PlayerPrefs.Save(); } } }
     /// <summary>大地圖：滾輪縮放、拖曳移動、點一下標記目的地、右鍵清除。</summary>
     void BigMap(Game g)
     {
@@ -307,7 +317,7 @@ public partial class HUD : MonoBehaviour
                 if (realm && zoom < 1.5f && !s.Capturable) continue; var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; if (g.Threatened(s) && Time.unscaledTime % .8f < .5f) { Box(q.x - z - 9, q.y - z - 9, z * 2 + 18, z * 2 + 18, new Color(1, .2f, .1f, .95f)); Label(q.x - 60, q.y - z - 38, 120, 28, "告急", center, new Color(1, .45f, .35f)); } Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
                 if (zoom < 1.5f && s.kind != SiteKind.Town && !s.dock.HasValue) continue; Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town && zoom >= 1.5f ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
             }
-            foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
+            if (RailsOn) foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
             foreach (var b in Boat.All) if (b.used && !b.helm) { var q = P(b.transform.position); Label(q.x - 40, q.y - 13, 80, 26, "船", center, new Color(.62f, .86f, 1)); }
             var tags = new List<Vector2>();
             foreach (var a in g.armies) if (a.n > 0 && (!realm || zoom >= 1.5f)) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, Lang.Zh || zoom >= 1.5f ? $"{a.lord} {a.n}" : $"{a.n}", center, k); if (a.Fighting && !tags.Any(v => (v - (Vector2)q).magnitude < 60)) { tags.Add(q); Box(q.x - 28, q.y + 8, 56, 24, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 28, q.y + 7, 56, 24, "交戰", center, Color.white); } }
@@ -326,7 +336,7 @@ public partial class HUD : MonoBehaviour
         void Go(string s, Action a) { if (GUI.Button(new Rect(bx, by, bw, 46), s, btn)) a(); by += 54; }
         Go("進攻、宣戰、和解、投降", () => g.DiplomacyMenu(1)); Go("前往最近的雜貨鋪", () => g.SetWaypoint(g.NearestShop())); Go("前往最近的酒館", () => g.SetWaypoint(g.NearestTavern())); Go("前往最近的村莊", () => g.SetWaypoint(g.NearestSite(SiteKind.Village))); Go("前往最近的漁村（出海）", () => g.SetWaypoint(g.NearestPort()));
         if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos)); if (g.feud != null) Go("前往川軍內鬥的地方", () => g.SetWaypoint(g.feud.pos));
-        if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null));
+        if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null)); if (g.rails.Count > 0) Go(RailsOn ? "隱藏鐵路" : "顯示鐵路", () => RailsOn = !RailsOn);
     }
 
     /// <summary>點在據點或會戰附近時自動吸附上去。</summary>

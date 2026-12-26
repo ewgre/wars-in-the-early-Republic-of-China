@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>高畫質士兵：真人比例、蒙皮、布料皺褶貼圖、三級精細度。動作片段在 Blender 就做好（blender/hd）。</summary>
-public class Trooper : MonoBehaviour
+public partial class Trooper : MonoBehaviour
 {
     static GameObject prefab; static Material brow; static Mesh[] hats, far, badges; static readonly Dictionary<Mesh, Mesh> noGun = new Dictionary<Mesh, Mesh>();
     static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
@@ -128,7 +128,7 @@ public class Trooper : MonoBehaviour
 
     public void Drive(float spd, Weapon w, bool dead, bool seated, bool aiming, bool blocking, bool reloading, float wind, float strike, int dir, float flinch, float aimPitch)
     {
-        pitch = 0; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
+        pitch = 0; aimNow = aiming || Time.time - shotT < .3f; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
         bool two = w != null && (w.kind == 1 || w.kind == 2), gun = w != null && w.ranged; string s = two ? "" : "1"; float sg = spd < 0 ? -1 : 1; spd = Mathf.Abs(spd);
         string c = seated ? two ? "RideC" : "Ride" : (spd < .25f ? "Idle" : spd < 2.3f ? "Walk" : spd < 5.6f ? "Run" : "Sprint") + s; if (now == null) Play(c, 0, Random.value); else Play(c, .2f);
         if (Kneel && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
@@ -141,7 +141,7 @@ public class Trooper : MonoBehaviour
         else if (flinch > .25f) Over("Hit" + s);
         else if (up != null) Over(null);
     }
-    void LateUpdate() { if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
+    void LateUpdate() { Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
 
     public IEnumerable<string> Clips => st.Keys;
     /// <summary>停在片段的某一刻（拍照用）。</summary>

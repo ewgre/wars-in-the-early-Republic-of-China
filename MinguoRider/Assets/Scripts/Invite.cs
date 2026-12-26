@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -15,7 +15,7 @@ public partial class Game
     {
         int i = (int)f; if (!pact[i] || f == foe || defeated[i] || !Factions.Military(foe) || Allied(f, foe) || Chronicle.AtPeace(f, foe)) return 0;
         float k = .5f + (rel[i] - 40) / 120 + (temper[i] - 50) / 160 + (AtWar(f, foe) ? .15f : -.15f) - (Weak(f) ? .25f : 0); if (foe == Fac.Japan && (f == Fac.Feng || f == Fac.Wan) && !AtWar(f, foe)) k -= .25f;      // 這兩派靠日本撐腰，不太願意翻臉
-        return Mathf.Clamp(k, .05f, .92f);
+        return Mathf.Clamp(k * .25f, .05f, .3f);      // 一般盟友大約兩成
     }
     IEnumerable<Site> JoinSites(Fac f) { var p = Player.I.transform.position; return World.Sites.Where(s => s.Capturable && s.calm <= 0 && AtWar(Fac.Player, s.owner) && JoinOdds(f, s.owner) > 0 && !LastStand(s)).OrderBy(s => Flat(s.Pos, p)); }
     bool Joining(Fac f) => armies.Any(a => a.fac == f && a.join != null);
@@ -33,7 +33,7 @@ public partial class Game
         else
         {
             foreach (var g in JoinSites(f).GroupBy(s => s.owner)) { var foe = g.Key; o.Add(($"一起打{Factions.Name[(int)foe]}　{OddsWord(JoinOdds(f, foe))}", () => JoinPick(f, foe, me))); }
-            t += o.Count == 0 ? "現在沒有可以一起打的敵人。先和對方宣戰。" : "想請他一起打誰？\n\n他可能會拒絕。交情深、心情好、本來就和對方有仇，比較容易答應。\n他打下的城歸他，你打下的歸你。";
+            t += o.Count == 0 ? "現在沒有可以一起打的敵人。先和對方宣戰。" : "想請他一起打誰？\n\n他多半會拒絕。交情深、心情好、本來就和對方有仇，機會大一點。\n他打下的城歸他，你打下的歸你。";
         }
         o.Add(("返回", back)); HUD.Menu($"邀請{n}出兵", t, o.ToArray()); HUD.back = back;
     }

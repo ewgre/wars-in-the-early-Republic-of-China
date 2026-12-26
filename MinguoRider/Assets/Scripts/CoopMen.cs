@@ -52,14 +52,14 @@ public static partial class Coop
         var g = Game.I.battle; l.Send(Pack(M.War, w =>
         {
             w.Write(g != null); if (g == null) return; w.Write(g.name); w.Write((byte)g.a); w.Write((byte)g.b); V(w, g.pos); w.Write(g.muster); w.Write((ushort)Mathf.Clamp(g.Na, 0, 60000)); w.Write((ushort)Mathf.Clamp(g.Nb, 0, 60000));
-            w.Write((sbyte)g.side); w.Write((byte)g.size); w.Write((byte)(g.site != null ? World.Sites.IndexOf(g.site) : 255)); w.Write(g.live); foreach (float x in Game.I.sideNerve) w.Write(x);
+            w.Write((sbyte)g.side); w.Write((byte)g.size); w.Write((byte)(g.site != null ? World.Sites.IndexOf(g.site) : 255)); w.Write(g.live); foreach (float x in Game.I.sideNerve) w.Write(x); w.Write(g.foe ?? "");
         }));
     }
     static void ReadWar(BinaryReader r)
     {
-        var g = Game.I; if (!r.ReadBoolean()) { g.battle = null; return; } string name = S(r, 40); int a = r.ReadByte(), b = r.ReadByte(); var pos = V(r); float muster = F(r, 0, 999); int na = r.ReadUInt16(), nb = r.ReadUInt16(), side = r.ReadSByte(), size = Mathf.Clamp(r.ReadByte(), 0, 3), at = r.ReadByte(); bool live = r.ReadBoolean(); float n0 = F(r, 0, 100), n1 = F(r, 0, 100);
+        var g = Game.I; if (!r.ReadBoolean()) { g.battle = null; return; } string name = S(r, 40); int a = r.ReadByte(), b = r.ReadByte(); var pos = V(r); float muster = F(r, 0, 999); int na = r.ReadUInt16(), nb = r.ReadUInt16(), side = r.ReadSByte(), size = Mathf.Clamp(r.ReadByte(), 0, 3), at = r.ReadByte(); bool live = r.ReadBoolean(); float n0 = F(r, 0, 100), n1 = F(r, 0, 100); string foe = r.BaseStream.Position < r.BaseStream.Length ? S(r, 40) : "";
         if (a >= Factions.N || b >= Factions.N) return; var t = g.battle; if (t == null || t.name != name || (int)t.a != a || (int)t.b != b) t = g.battle = new Battle { name = name, a = (Fac)a, b = (Fac)b, asked = true };
-        t.pos = pos; t.muster = muster; t.side = side; t.size = size; t.live = live; t.site = at < World.Sites.Count ? World.Sites[at] : null; t.ra = na; t.rb = nb - t.Garrison; g.sideNerve[0] = n0; g.sideNerve[1] = n1;
+        t.foe = foe == "" ? null : foe; t.pos = pos; t.muster = muster; t.side = side; t.size = size; t.live = live; t.site = at < World.Sites.Count ? World.Sites[at] : null; t.ra = na; t.rb = nb - t.Garrison; g.sideNerve[0] = n0; g.sideNerve[1] = n1;
     }
     public struct Mate { public string name; public Vector3 at; public bool down; }
     static readonly List<Mate> mates = new List<Mate>();

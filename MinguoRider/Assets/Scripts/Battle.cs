@@ -18,6 +18,8 @@ public class Battle
     public readonly List<Npc> ua = new List<Npc>(), ub = new List<Npc>();
     static int Alive(List<Npc> l) => l.Count(n => n && !n.dead && !n.routed);
     public int Garrison => site == null ? 0 : Game.I.GuardMen(site) + Posted; int Posted => site.live ? Alive(site.garrison) : site.troops;
+    /// <summary>日軍領地上的地方武裝叫什麼；一般會戰是空的。</summary>
+    public string foe; public string Who(bool A) => !A && foe != null ? foe : Factions.Name[(int)(A ? a : b)];
     public Fac aid; public int help;      // 請來的盟友，還有幾人沒到
     public int Na => (own ? Game.I.Raiders(this) + Alive(ua) : ra + Alive(ua)) + (side == 0 ? help : 0); public int Nb => rb + Alive(ub) + Garrison + (side == 1 ? help : 0);
 }
@@ -59,13 +61,13 @@ public partial class Game
         var g = battle; var pl = Player.I; float d = Flat(g.pos, pl.transform.position); g.t += 1;
         if (truce && (g.a == Fac.Nra && g.b == Fac.Red || g.a == Fac.Red && g.b == Fac.Nra)) { FinishBattle(g, -1); return; }
         if (Chronicle.AtPeace(g.a, g.b) || Allied(g.a, g.b)) { FinishBattle(g, -1); return; } if (g.a != Fac.Player && g.b != Fac.Player) SetWar(g.a, g.b, true);      // 打到一半不會談和，否則兩軍會站在一起互相不理
-        if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
+        if ((g.a != Fac.Player && defeated[(int)g.a]) || (g.b != Fac.Player && g.foe == null && defeated[(int)g.b]) || (g.site != null && g.site.owner != g.b)) { FinishBattle(g, -1); return; }
         if (d < 200 + (g.site?.Extra ?? 0) && !g.live) { g.live = true; g.muster = Mathf.Min(g.muster, 14); if (g.site != null) Fortify(g.site); Deploy(g, true, FieldMax); Deploy(g, false, Mathf.Min(FieldMax, g.site != null ? 14 : FieldMax)); CloseGates(g); g.armed = false; ArmBattle(g); if (Shut) HUD.Toast(g.site.name + "城門緊閉！可以打破城門、架梯子，或用炸藥包炸開城牆"); if (Shut && g.side == 0) HUD.Toast("正門守軍最多；側門守軍少，城門也比較薄"); }
         else if (g.live && g.site == null && g.muster > 0) { int m = Cap(g); foreach (bool A in new[] { true, false }) { int k = (A ? g.ua : g.ub).Count; if (k < m) Deploy(g, A, Mathf.Min(10, m - k), k); } TrenchOrders(g, false); }      // 大軍分批列陣，不會一下子卡住
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
         if (d < 170 && !g.asked && !pl.dead && !HUD.Modal) AskSide(g);
-        if (g.muster > 0) { if ((g.muster -= 1) <= 0) { Coop.Share($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); } if (g.muster <= 0 && g.live && g.site == null && World.DigAt(g.pos) != null) HUD.Toast("這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈"); return; }
+        if (g.muster > 0) { if ((g.muster -= 1) <= 0) { Coop.Share($"{g.name}開打！{g.Who(true)}{(g.site != null ? "攻城" : "對陣")}{g.Who(false)}"); HUD.Toast($"{g.name}開打！{g.Who(true)}{(g.site != null ? "攻城" : "對陣")}{g.Who(false)}"); } if (g.muster <= 0 && g.live && g.site == null && World.DigAt(g.pos) != null) HUD.Toast("這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈"); return; }
         if (g.live) LiveBattle(g);
         else
         {
@@ -95,7 +97,7 @@ public partial class Game
 
     void PickBattle()
     {
-        FindEnemy(); bool duty = allegiance != Fac.Player && Random.value < .88f;      // 從軍時大多打自己部隊的仗
+        if (PickSkirmish()) return; FindEnemy(); bool duty = allegiance != Fac.Player && Random.value < .88f;      // 從軍時大多打自己部隊的仗
         var p = Player.I.transform.position; float best = 1e9f; Battle pick = null;
         for (var a = Fac.Player; a <= Fac.Japan; a++)
         {
@@ -159,7 +161,7 @@ public partial class Game
     }
     void AskSide(Battle g)
     {
-        g.asked = true; Coop.Share($"{g.name}：房主正在決定幫哪一方"); string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
+        g.asked = true; Coop.Share($"{g.name}：房主正在決定幫哪一方"); string a = g.Who(true), b = g.Who(false);
         HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{(g.site != null ? "約 " + Few(g) : g.Nb + "")} 人）。{(g.site == null ? $"戰場是{GroundOf(g)}。" : "")}\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
             ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null), ("撤退", () => Withdraw(g.pos)));
     }
@@ -174,7 +176,7 @@ public partial class Game
     public void TakeSide(int k)
     {
         var g = battle; if (g == null) return; g.side = k; g.asked = true; var foe = k == 0 ? g.b : g.a;
-        if (allegiance == foe) Leave(false); AddRel(foe, -8); HUD.Toast($"你加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營"); Coop.Share($"房主加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營");
+        if (allegiance == foe) Leave(false); if (g.foe == null || k == 1) AddRel(foe, -8); HUD.Toast($"你加入了{g.Who(k == 0)}的陣營"); Coop.Share($"房主加入了{g.Who(k == 0)}的陣營");
         Harden(g); foreach (var n in g.ua) Flag(g, n, 0); foreach (var n in g.ub) Flag(g, n, 1);
     }
 
@@ -207,7 +209,7 @@ public partial class Game
             Orders(g.ua, g.site == null ? g.ub : g.ub.Concat(g.site.garrison.Where(n => n && !n.dead)).ToList(), Base(g, false), 999); Orders(g.ub, g.own ? party.Where(n => n && !n.dead).ToList() : g.ua, g.own ? g.site.Pos : Base(g, true), g.site != null ? 60 : 999); if (g.hard) for (int i = 0; i < g.ua.Count; i += 2) if (!g.ua[i].target) g.ua[i].march = g.site.Pos; }      // 一半的人直取城中心
         }
         if (g.hard && !g.site.seized && (g.refill -= 1) <= 0) { g.refill = 8; int k = Mathf.Min(g.site.pool, g.site.Size == 2 ? 8 : 4); if (g.rb < 12) { g.rb += k; g.site.pool -= k; } }
-        if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f) * (Hist ? .6f : 1) / (g.size > 1 ? g.size : 1); var l = Random.value < .5f ? g.ua : g.ub; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
+        if ((g.shell -= 1) <= 0) { g.shell = Random.Range(3f, 8f) * (Hist ? .6f : 1) / (g.size > 1 ? g.size : 1); var l = g.foe != null || Random.value >= .5f ? g.ub : g.ua; if (l.Count > 0) { var c = Random.insideUnitCircle * 9; Shell(l[Random.Range(0, l.Count)].transform.position + new Vector3(c.x, 0, c.y)); } }
     }
 
     static void Orders(List<Npc> l, List<Npc> foes, Vector3 fallback, float range)
@@ -236,9 +238,9 @@ public partial class Game
         OpenGates(); battle = null; battleCd = allegiance != Fac.Player ? Random.Range(45, 85) : Random.Range(90, 150); if (Down && g.side >= 0 && win >= 0) { verdict = g.side == win ? 1 : -1; downCheck = 0; }
         if (win >= 0)
         {
-            string w = Factions.Name[(int)(win == 0 ? g.a : g.b)], l = Factions.Name[(int)(win == 0 ? g.b : g.a)];
+            string w = g.Who(win == 0), l = g.Who(win != 0);
             if (g.live || g.side >= 0) { HUD.Toast($"{g.name}結束：{w}擊敗{l}"); Coop.Share($"{g.name}結束：{w}擊敗{l}"); } else HUD.News($"{g.name}：{w}擊敗{l}");
-            if (g.side == win) { int m = Battle.Prize[g.size] + g.kills * 8; money += m; if (g.side == 0 ? g.a != Fac.Player : g.b != Fac.Player) Aid(win == 0 ? g.a : g.b, 15); HUD.Toast($"戰功封賞 {m} 大洋（擊倒 {g.kills} 人）"); Sfx.Play("gong", Player.I.transform.position, .7f); if (step == 3) step = 4; }
+            if (g.side == win) { int m = Battle.Prize[g.size] + g.kills * 8; money += m; if ((g.side == 0 ? g.a != Fac.Player : g.b != Fac.Player) && (g.foe == null || g.side == 0)) Aid(win == 0 ? g.a : g.b, 15); HUD.Toast($"戰功封賞 {m} 大洋（擊倒 {g.kills} 人）"); Sfx.Play("gong", Player.I.transform.position, .7f); if (step == 3) step = 4; }
             if (win == 0 && g.site != null)
             {
                 if (g.side == 0 || MayTake(g.site, g.a, false)) { int left = g.Na; if (g.side == 0 && g.a == allegiance && g.a != Fac.Player) Grant(g.site); else Capture(g.site, g.a); if (!g.site.live) g.site.troops = Mathf.Clamp(left / 2, 5, 12); }

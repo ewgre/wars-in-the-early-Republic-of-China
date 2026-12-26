@@ -23,7 +23,7 @@ public partial class Game
     {
         foreach (var r in rear) if (r.lead != null && (!r.lead.joined || r.lead.guard != null)) r.lead = null;
         if (party.Count > BodyMax) { Pack(); return; }
-        if (rear.Count == 0 || (rearT -= dt) > 0 || party.Count >= BodyMax || Player.I.boat || Player.I.dead && battle == null) return; rearT = 1;
+        if (InRing || rear.Count == 0 || (rearT -= dt) > 0 || party.Count >= BodyMax || Player.I.boat || Player.I.dead && battle == null) return; rearT = 1;
         var q = rear[0]; rear.RemoveAt(0); var n = Raise(q.u, Behind(Player.I, 26)); Enlist(n); n.lead = q.lead;
     }
     /// <summary>超出上限的人退到後備：先挑離你最遠的，夥伴一定留著。</summary>

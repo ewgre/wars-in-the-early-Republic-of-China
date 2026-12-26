@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>攻城木梯：有人扛到牆下立起來，一個接一個爬上去；守軍會把它推倒。</summary>
-public class Ladder : MonoBehaviour
+public partial class Ladder : MonoBehaviour
 {
     public const float Long = 8, Lean = 2.3f; public static readonly List<Ladder> All = new List<Ladder>(); public static int Scaled, Topped;      // Topped：真的站上城牆的人次
     public Site site; public Vector3 dir; public float o; public Actor carrier; public bool held; public float ready, nextUp;
@@ -40,7 +40,7 @@ public class Ladder : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime;
+        if (net) { NetTick(); return; } float dt = Time.deltaTime;
         if (carrier && (carrier.dead || carrier is Npc c && c.lad != this)) { if (held) Drop(); else carrier = null; }
         switch (state)
         {
@@ -137,10 +137,10 @@ public partial class Player
         }
         foreach (var k in Ladder.All)
         {
-            var l = k; if (l.Down && !l.carrier && (Vector3.Cross(l.transform.up, me - l.transform.position).magnitude < 1.8f && Vector3.Dot(me - l.transform.position, l.transform.up) is var z && z > -1 && z < Ladder.Long + 1)) { prompt = "[F] 扛起梯子"; use = () => { l.Lift(this); hauling = l; }; return true; }
+            var l = k; if (l.net && !l.Up) continue; if (l.Down && !l.carrier && (Vector3.Cross(l.transform.up, me - l.transform.position).magnitude < 1.8f && Vector3.Dot(me - l.transform.position, l.transform.up) is var z && z > -1 && z < Ladder.Long + 1)) { prompt = "[F] 扛起梯子"; use = () => { l.Lift(this); hauling = l; }; return true; }
             if (!l.Up) continue;
             if ((me - l.Foot).sqrMagnitude < 6) { prompt = "[F] 爬上梯子"; use = () => Grab(l, 0); return true; }
-            if ((me - l.Top).sqrMagnitude < 7) { bool mine = Game.I.battle != null && Game.I.battle.side == 0; prompt = mine ? "[F] 爬下梯子" : "[F] 推倒梯子"; use = () => { if (mine) Grab(l, 1); else l.Topple(); }; return true; }
+            if ((me - l.Top).sqrMagnitude < 7) { bool mine = l.net || Game.I.battle != null && Game.I.battle.side == 0; prompt = mine ? "[F] 爬下梯子" : "[F] 推倒梯子"; use = () => { if (mine) Grab(l, 1); else l.Topple(); }; return true; }
         }
         return false;
     }

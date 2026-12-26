@@ -64,7 +64,7 @@ public partial class Game : MonoBehaviour
 
     public static bool Hostile(Actor a, Actor b)
     {
-        if (a == b || a.dead || b.dead) return false; if (Coop.Guest) { int s = a is Npc p ? p.netSide : 2, t = b is Npc q ? q.netSide : 2; return s + t == 3; }      // 在朋友的世界：敵我由房主決定
+        if (a == b || a.dead || b.dead || a is Npc { spared: true } || b is Npc { spared: true }) return false; if (Coop.Guest) { int s = a is Npc p ? p.netSide : 2, t = b is Npc q ? q.netSide : 2; return s + t == 3; }      // 在朋友的世界：敵我由房主決定
         if (a is Npc ca && (ca.captive > 0 || ca.duel && !(b is Player)) || b is Npc cb && (cb.captive > 0 || cb.duel && !(a is Player))) return false; if (a is Npc da && da.duel || b is Npc db && db.duel) return true;
         if (a is Npc ga && b is Npc gb && ga.clan >= 0 && gb.clan >= 0) return ga.clan != gb.clan;      // 川軍各部互打
         bool na = a is Npc xa && xa.neutral, nb = b is Npc xb && xb.neutral;     // 商隊只有土匪與日軍會打
@@ -72,7 +72,7 @@ public partial class Game : MonoBehaviour
         if (a.fac == Fac.Player || b.fac == Fac.Player)
         {
             if (a.fac == b.fac) return false;
-            var o = (a.fac == Fac.Player ? b : a) as Npc; bool isPl = a is Player || b is Player;
+            var o = (a.fac == Fac.Player ? b : a) as Npc; bool isPl = a is Player || b is Player; if (o && o.battle != null && o.battle.foe != null && o.battle.side < 0 && o.fac == o.battle.b && !o.angry && I.allegiance != Fac.Japan) return false;      // 還沒選邊：抗日的人不會打路過的你
             if (!o) return false;
             if (o.ally) return false;
             if (o.questTarget || o.angry) return true;
@@ -474,7 +474,7 @@ public partial class Game : MonoBehaviour
     void Update()
     {
         Coop.Tick(Time.deltaTime); if (Coop.Guest) { NavTick(Time.deltaTime); return; }      // 在朋友的世界：世界由房主算
-        NavTick(Time.deltaTime); TrainRoll(Time.deltaTime); RampTick(); FlagTick(); RearTick(Time.deltaTime); Trap.Tick(); Bunker.Tick();
+        NavTick(Time.deltaTime); TrainRoll(Time.deltaTime); RingTick(); RampTick(); FlagTick(); RearTick(Time.deltaTime); Trap.Tick(); Bunker.Tick();
         if (downT > 0) DownTick(Time.deltaTime);
         LootTick(); if (!HUD.Modal && !HUD.Live && !over && !Player.I.dead)
         {
@@ -484,10 +484,11 @@ public partial class Game : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.F9)) Load();
             if (Input.GetKeyDown(KeyCode.L)) LordMenu();
         }
-        if (World.Hour < lastHour) NewDay();
+        awake = Mathf.Min(99, awake + Mathf.Repeat(World.Hour - lastHour, 24)); if (World.Hour < lastHour) NewDay();
         lastHour = World.Hour;
         if ((tick -= Time.deltaTime) > 0) return;
         tick = 1;
+        if (InRing && !Coop.Host) { QuestTick(); return; }      // 比武時外面的世界先停著
         StreamTick(); ArmyTick(); AlarmTick(); TrafficTick(); WildTick(); AssaultTick(); BattleTick(); FeudTick(); TankTick(); SpoilTick(); SteedTick(); AutoTick(); MailTick(); BoatTick(); BrandTick(); MoraleTick(); FlankTick(); VoiceTick(); EchoTick(); AutoSave();
         foreach (var s in World.Sites) SiteTick(s, 1);
         QuestTick(); JobTick(); PoliceTick(); LawTick(); ShipTick();
@@ -502,7 +503,7 @@ public partial class Game : MonoBehaviour
     [Serializable] class SaveData
     {
         public int[] events, works, bombs; public float[] calm; public int[] ships; public bool shipAgain, autoPension; public bool tank;
-        public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear;
+        public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear; public float awake = 99;
         public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms; public int rode, marked; public bool lent; [NonSerialized] public bool moved; public int[] mates, stashMates, guardMates, fallen, hurt, hurtMates, hurtBack, kin; public int karma, mood, fates; public int saga, dormant, chiefs; public bool trainDone; public int[] temper, pact, aidDay, mail, auto, inside, joins, genFac, capInfo, lordDay; public string[] genName, capName, lordName; public int[] clans, deeds, gov, plot, govUnits, govMates, rails;
     }
     SaveData Snapshot()
@@ -510,8 +511,8 @@ public partial class Game : MonoBehaviour
         var p = Player.I;
         var d = new SaveData
         {
-            pos = p.boat ? p.boat.shore : p.transform.position, boats = BoatState(), money = money, kills = kills, day = day, soldiers = party.Count(n => n.hero == null) + rear.Count, works = WorksState(), ships = shipments.SelectMany(k => new[] { Mathf.CeilToInt(k.left), k.value, k.c, k.g, k.n }).ToArray(), shipAgain = shipAgain, autoPension = autoPension, calm = World.Sites.Select(s => s.calm).ToArray(), bombs = p.bombs, tank = HasTank, step = step, meds = p.meds, all = (int)allegiance, army = army,
-            hp = p.hp, hour = World.Hour, armor = p.armor, gear = gear, rel = rel, heat = heat, loyalty = World.Sites.Select(s => s.loyalty).ToArray(), ammo = p.ammo, reserve = p.reserve,
+            pos = InRing ? ringBack : p.boat ? p.boat.shore : p.transform.position, boats = BoatState(), money = money, kills = kills, day = day, soldiers = party.Count(n => n.hero == null) + rear.Count, works = WorksState(), ships = shipments.SelectMany(k => new[] { Mathf.CeilToInt(k.left), k.value, k.c, k.g, k.n }).ToArray(), shipAgain = shipAgain, autoPension = autoPension, calm = World.Sites.Select(s => s.calm).ToArray(), bombs = p.bombs, tank = HasTank, step = step, meds = p.meds, all = (int)allegiance, army = army,
+            hp = p.hp, hour = World.Hour, awake = awake, armor = p.armor, gear = gear, rel = rel, heat = heat, loyalty = World.Sites.Select(s => s.loyalty).ToArray(), ammo = p.ammo, reserve = p.reserve,
             owners = World.Sites.Select(s => (int)s.owner).ToArray(), tax = World.Sites.Select(s => s.tax).ToArray(), weapons = p.slots.Select(w => w == null ? -1 : w.Id).ToArray(),
             powers = Powers.Select(x => x.state).ToArray(), heroes = Heroes.Select(h => h.joined).ToArray(), defeated = defeated, deals = deals, troops = World.Sites.Select(s => s.live && !s.filling ? s.garrison.Count(n => n && !n.dead) : s.troops).ToArray(), legends = legends.Select(l => l.dead).ToArray(), wars = war.Cast<bool>().ToArray(), worn = p.worn, vaultAt = World.Sites.Select(s => s.vault).ToArray(), bag = p.bag.ToArray(), saddle = Horse.All.Where(h => h && h.owned && !h.dead).SelectMany(h => h.bag).ToArray(), declared = declared, vassal = vassal, fief = World.Sites.Select(s => s.fief).ToArray(), troopFac = party.Where(n => n.hero == null).Select(n => (int)n.origin).Concat(rear.Select(r => r.u[0])).ToArray(), troopKind = party.Where(n => n.hero == null).Select(n => n.kind).Concat(rear.Select(r => r.u[1])).ToArray(), recruits = World.Sites.Select(s => s.recruits).ToArray(), armyN = armies.Select(a => a.n).ToArray(), armyPos = armies.Select(a => a.pos).ToArray(),
             rule = rule, debt = debt, cargo = cargo, service = service, truce = truce, horse = p.horse, beat = beatWarlord, unified = unified, leader = worldLeader, ownHorse = Horse.All.Any(h => h && h.owned && h.steed == null && !h.dead), steeds = steeds.SelectMany(k => k.Pack()).ToArray(), rooms = RoomState(), marked = marked, rode = p.horse && p.horse.owned && p.horse.steed != null ? p.horse.steed.id : 0, lent = p.horse && !p.horse.owned, slot = slot, letter = LetterState(), skills = SkillState(), events = (int[])Chronicle.Began.Clone(), ver = 5, hero = heroName, clan = Factions.Name[0], flag = Banner.Data(0)
@@ -521,11 +522,11 @@ public partial class Game : MonoBehaviour
 
     void Apply(SaveData d)
     {
-        LoadGenerals(d); Chronicle.Load(d.events); LoadWorks(d.works, d.owners.Length); for (int i = 0; i < World.Sites.Count; i++) World.Sites[i].calm = d.calm != null && i < d.calm.Length ? d.calm[i] : 0; threats.Clear(); HUD.Quiet(); for (int i = 0; i < 4; i++) Player.I.bombs[i] = d.bombs != null && d.bombs.Length == 4 ? d.bombs[i] : i == 0 ? 2 : 0;
+        CloseRing(false); LoadGenerals(d); Chronicle.Load(d.events); LoadWorks(d.works, d.owners.Length); for (int i = 0; i < World.Sites.Count; i++) World.Sites[i].calm = d.calm != null && i < d.calm.Length ? d.calm[i] : 0; threats.Clear(); HUD.Quiet(); for (int i = 0; i < 4; i++) Player.I.bombs[i] = d.bombs != null && d.bombs.Length == 4 ? d.bombs[i] : i == 0 ? 2 : 0;
         var p = Player.I; ClearField(); brandT = -1; SetBrand(d.hero, d.clan, d.flag);
         for (int i = 0; i < legends.Count; i++) legends[i].dead = d.legends[i];
         rule = Mathf.Clamp(d.rule, 0, 1); for (int i = 0; i < 4; i++) debt[i] = d.debt != null && i < d.debt.Length ? d.debt[i] : 0;
-        money = d.money; kills = d.kills; day = d.day; step = d.step; truce = d.truce; allegiance = (Fac)d.all; vassal = d.vassal; World.Hour = lastHour = d.hour; army = d.army; gear = d.gear;
+        money = d.money; kills = d.kills; day = d.day; step = d.step; truce = d.truce; allegiance = (Fac)d.all; vassal = d.vassal; World.Hour = lastHour = d.hour; awake = d.awake; army = d.army; gear = d.gear;
         beatWarlord = d.beat; unified = d.unified; worldLeader = d.leader;
         d.rel.CopyTo(rel, 0); d.heat.CopyTo(heat, 0); d.defeated.CopyTo(defeated, 0); d.deals.CopyTo(deals, 0); d.cargo.CopyTo(cargo, 0); service = d.service; d.ammo.CopyTo(p.ammo, 0); d.reserve.CopyTo(p.reserve, 0);
         for (int i = 0; i < 4; i++) p.slots[i] = d.weapons[i] < 0 ? null : Weapon.All[d.weapons[i]];
