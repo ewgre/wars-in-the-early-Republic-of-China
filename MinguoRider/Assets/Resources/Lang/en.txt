@@ -2639,3 +2639,7 @@
 {0}被{1}攻下	{0} was taken by {1}
 每個月自己招募並訓練守軍，也比較不會叛變	Recruits and trains guards every month, and makes rebellion less likely
 守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Trains guards into veterans, elites and aces with better guns, and makes rebellion less likely
+勢力圖	Map of powers
+各方勢力　據點數	Powers and strongholds
+你的封地	Your fiefs
+正在描繪勢力圖　{0}%	Drawing the map of powers  {0}%

@@ -2639,3 +2639,7 @@
 {0}被{1}攻下	{0} a été prise par {1}
 每個月自己招募並訓練守軍，也比較不會叛變	Recrute et forme des gardes chaque mois et réduit le risque de révolte
 守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Forme des vétérans, élites et as mieux armés et réduit le risque de révolte
+勢力圖	Carte des factions
+各方勢力　據點數	Factions et places fortes
+你的封地	Vos fiefs
+正在描繪勢力圖　{0}%	Tracé de la carte des factions  {0}%

@@ -49,7 +49,7 @@ public partial class World : MonoBehaviour
         Random.InitState(1927);
         root = new GameObject("StaticWorld").transform;
         var clock = System.Diagnostics.Stopwatch.StartNew(); void Lap(string n) { Debug.Log($"WORLD {n} {clock.ElapsedMilliseconds} ms"); clock.Restart(); }
-        Survey(); Lap("資料"); Terrain(); Lap("地形");
+        Survey(); Lap("資料"); Terrain(); Lap("地形"); if (!Web.On) { RealmWork(0); Lap("勢力圖"); }
         foreach (var s in Sites) { if (s.kind == SiteKind.Village) Village(s); else if (s.kind == SiteKind.Fort) Fort(s); else Town(s); MakeFlag(s); }
         foreach (var b in Bridges) Put("Bridge", b.x, b.z, b.y, .0f, true, 0f);
         foreach (var h in Huts)       // 路邊茶棚
@@ -314,7 +314,7 @@ public partial class World : MonoBehaviour
 
     void Update()
     {
-        Hour = (Hour + Time.deltaTime / 22f) % 24; if (Web.On) LandTick();   // 一天約 9 分鐘
+        Hour = (Hour + Time.deltaTime / 22f) % 24; if (Web.On) { LandTick(); if (Time.timeSinceLevelLoad > 20) RealmWork(.6); }   // 一天約 9 分鐘
         Sky();
     }
 

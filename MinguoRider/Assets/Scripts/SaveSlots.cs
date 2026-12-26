@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -81,7 +81,7 @@ public partial class Game
 
     public void PauseMenu()
     {
-        var o = new List<(string, Action)> { ("繼續遊戲", null), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("一起玩", () => Coop.Menu(PauseMenu)), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
+        var o = new List<(string, Action)> { ("繼續遊戲", null), ("勢力圖", HUD.OpenRealm), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("一起玩", () => Coop.Menu(PauseMenu)), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
             ("靈敏度 +", () => { HUD.sens = Mathf.Min(6, HUD.sens + .4f); PauseMenu(); }), ("靈敏度 -", () => { HUD.sens = Mathf.Max(.4f, HUD.sens - .4f); PauseMenu(); }),
             ("存檔並回到開始畫面", () => { if (Save()) Title(); }), (Web.On ? "不存檔，回到開始畫面" : "存檔並離開遊戲", () => { if (Web.On) Title(); else if (Save()) Application.Quit(); }), (Web.On ? "返回遊戲" : "不存檔，直接離開", () => { if (!Web.On) Application.Quit(); }) };
         if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助 AI token 費", () => { Web.Support(); PauseMenu(); }));

@@ -58,4 +58,19 @@ public partial class AutoTest
         Check("騎在馬上有交談提示", P.horse == h && P.prompt != null && P.prompt.Contains("交談") && P.alt == "[F] 下馬", $"{P.prompt}／{P.alt}"); yield return Shot("heap_talk"); yield return Tap(KeyCode.F); yield return W(.3f); Check("按 F 就開始交談，人還在馬上", HUD.Modal && P.horse == h, HUD.LastTitle); yield return Shot("heap_menu"); HUD.Close(); yield return W(.3f);
         yield return Tap(KeyCode.J); yield return W(.4f); Check("按 J 下馬", !P.horse);
     }
+
+    /// <summary>勢力圖：從選單打開、每座城的地塊歸自己、換主人馬上變色。</summary>
+    IEnumerator PartRealm()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); foreach (var a in G.armies) a.wait = 1e6f; P.Teleport(Wild()); yield return W(.3f); HUD.OpenMap(1); yield return W(.3f); Check("一般地圖照舊、不上色", HUD.MapOpen && !HUD.RealmOn); HUD.Close();
+        G.PauseMenu(); yield return W(.2f); yield return Shot("realm_menu"); Pick("勢力圖"); Check("選單裡打得開", HUD.RealmOn); float t0 = Time.realtimeSinceStartup, slow = 0; yield return null; while (!World.RealmReady && Time.realtimeSinceStartup - t0 < 60) { slow = Mathf.Max(slow, Time.unscaledDeltaTime); yield return null; } float used = Time.realtimeSinceStartup - t0; Check("很快就畫好", World.RealmReady && used < 25, $"{used:0.0} 秒　最慢一幀 {slow * 1000:0} 毫秒"); yield return null; yield return null; yield return W(.3f); yield return Shot("realm_all");
+        var caps = World.Sites.Where(s => s.Capturable).ToList(); int right = 0; var miss = new List<string>(); foreach (var s in caps) { int k = World.RealmTest(s.c.x, s.c.y).site; if (k >= 0 && World.Sites[k].owner == s.owner) right++; else miss.Add(s.name + (k < 0 ? "無" : World.Sites[k].name)); } Check("每座城的地塊是自己的顏色", right >= caps.Count - 3, $"{right}／{caps.Count}　{string.Join("、", miss)}"); Check("海上不上色", World.RealmTest(World.MidX + World.HalfX - 60, -World.HalfZ + 60).site < 0);
+        var lo = G_Site("洛陽"); var c0 = World.RealmTest(lo.c.x + 12, lo.c.y + 12).c; G.Capture(lo, Fac.Player); HUD.Close(); G.Capture(G_Site("開封"), Fac.Player); HUD.Close(); HUD.OpenRealm(); yield return null; float f0 = Time.realtimeSinceStartup; yield return null; yield return null; float re = (Time.realtimeSinceStartup - f0) * 1000; var c1 = World.RealmTest(lo.c.x + 12, lo.c.y + 12).c; Check("打下來馬上變色", !c0.Equals(c1) && c1.r > 200, $"{c0} → {c1}　重畫兩幀 {re:0} 毫秒"); yield return W(.3f); yield return Shot("realm_mine");
+        int fr = Time.frameCount; float t1 = Time.realtimeSinceStartup; yield return W(1); log.Add($"INFO 開著勢力圖 {(Time.frameCount - fr) / (Time.realtimeSinceStartup - t1):0} fps"); HUD.Close(); HUD.OpenMap(); yield return null; Check("再按一般地圖不會留著顏色", !HUD.RealmOn); HUD.Close();
+        // 城很多的時候，工事和鐵路的選項還是點得到
+        foreach (var s in caps) { G.Capture(s, Fac.Player); s.def[Game.Barrack] = 1; s.def[0] = 2; } HUD.Close(); G.money = 9000; while (G.rails.Count < 31) { var q = G.RailPlans(); if (q.Count == 0) break; G.money = 9000; if (!G.Lay(q[0].a, q[0].b)) break; } foreach (var r in G.rails) r[2] = G.day; G.money = 9000;
+        G.WorksMenu(); yield return W(.3f); Check("很多城時工事選單點得到", HUD.OptionCount >= caps.Count && HUD.ListRoom > 300, $"{HUD.OptionCount} 項　高 {HUD.ListRoom:0}"); yield return Shot("realm_works"); Pick("洛陽的工事"); yield return W(.2f); Check("進得去那座城的工事", HUD.LastTitle.Contains("洛陽"), HUD.LastTitle);
+        G.RailMenu(); yield return W(.3f); Check("很多鐵路時還能修新的", G.rails.Count >= 20 && HUD.ListRoom > 300 && HUD.Find("修鐵路") >= 0, $"{G.rails.Count} 條　高 {HUD.ListRoom:0}"); yield return Shot("realm_rail"); int n0 = G.rails.Count; Pick("修鐵路"); Check("真的動工了", G.rails.Count == n0 + 1); HUD.Close();
+        HUD.Menu("測試", string.Join("\n", Enumerable.Range(0, 60).Select(k => "說明 " + k)), ("選項", null)); yield return W(.3f); Check("說明再長也留得住選項區", HUD.ListRoom > 400, $"{HUD.ListRoom:0}"); HUD.Close();
+    }
 }

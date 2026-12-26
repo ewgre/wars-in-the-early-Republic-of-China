@@ -2639,3 +2639,7 @@
 {0}被{1}攻下	{0} wurde von {1} erobert
 每個月自己招募並訓練守軍，也比較不會叛變	Wirbt und schult monatlich Wachen und senkt das Aufstandsrisiko
 守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Macht Wachen zu Veteranen, Elite und Assen mit besseren Waffen und senkt das Aufstandsrisiko
+勢力圖	Karte der Mächte
+各方勢力　據點數	Mächte und Stützpunkte
+你的封地	Deine Lehen
+正在描繪勢力圖　{0}%	Karte der Mächte wird gezeichnet  {0}%

@@ -28,8 +28,8 @@ public partial class Game
         var o = new List<(string, Action)>(); string t = "工事很花錢，也要等好幾個月。一座據點一次只能蓋一樣，城丟了工事會被拆掉一級。\n";
         foreach (var x in World.Sites.Where(k => k.Capturable && Mine(k)))
         {
-            var s = x; t += $"\n{s.name}　{string.Join("　", Enumerable.Range(0, WorkKinds).Where(k => s.def[k] > 0).Select(k => $"{WorkName[k]} {s.def[k]}"))}{(s.building >= 0 ? $"　（正在蓋{WorkName[s.building]}，還要 {s.buildLeft} 個月）" : "")}";
-            o.Add(($"{s.name}的工事", () => WorksAt(s)));
+            var s = x; string has = $"{string.Join("　", Enumerable.Range(0, WorkKinds).Where(k => s.def[k] > 0).Select(k => $"{WorkName[k]} {s.def[k]}"))}{(s.building >= 0 ? $"　（正在蓋{WorkName[s.building]}，還要 {s.buildLeft} 個月）" : "")}";
+            o.Add((has == "" ? $"{s.name}的工事" : $"{s.name}的工事　{has.TrimStart('　')}", () => WorksAt(s)));
         }
         if (o.Count == 0) t += "\n你還沒有領地。先打下一座據點。"; o.Add(("返回", LordMenu)); HUD.Menu("防禦工事", t, o.ToArray()); HUD.back = LordMenu;
     }

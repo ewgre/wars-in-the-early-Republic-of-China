@@ -2639,3 +2639,7 @@
 {0}被{1}攻下	{0} foi tomada por {1}
 每個月自己招募並訓練守軍，也比較不會叛變	Recruta e treina guardas todo mês e reduz o risco de rebelião
 守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Transforma guardas em veteranos, elites e ases com armas melhores e reduz o risco de rebelião
+勢力圖	Mapa das facções
+各方勢力　據點數	Facções e praças
+你的封地	Seus feudos
+正在描繪勢力圖　{0}%	Desenhando o mapa das facções  {0}%
