@@ -741,7 +741,7 @@
 官	C
 長	V
 酒	T
-友	F
+友	A
 船	B
 騎	H
 戰	×
@@ -2620,3 +2620,22 @@
 這是房主的馬	C'est le cheval de l'hôte
 馬來了	Votre cheval est là
 馬還在路上，等一下再吹	Le cheval est en route. Sifflez de nouveau dans un instant
+你的一名部下陣亡了	Un de vos hommes est mort
+你還沒有部下。找村長、軍官或酒館掌櫃招募，花你自己的大洋。	Vous n'avez pas encore d'hommes. Recrutez avec votre propre argent auprès des chefs de village, officiers ou taverniers.
+現在的命令：{0}	Ordre actuel : {0}
+離開房間時，活著的部下會跟你回去。	En quittant la salle, vos hommes survivants rentrent avec vous.
+我的部下　{0}/{1}	Mes hommes  {0}/{1}
+你倒下了，這場會戰打完才能回來	Vous êtes à terre. Retour à la fin de cette bataille
+這場會戰打完就回來	Retour à la fin de cette bataille
+等一下就回到房主身邊	Vous rejoindrez bientôt l'hôte
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角	[Clic g. / d.] changer de vue  [Souris] regarder
+{0}：房主正在決定幫哪一方	{0} : l'hôte choisit un camp
+房主加入了{0}的陣營	L'hôte a rejoint le camp {0}
+{0} 名部下跟你回來了	{0} de vos hommes sont rentrés avec vous
+兩個月內可能叛變，按 L 處理	Révolte possible d'ici deux mois. Appuyez sur L pour agir
+{0}叛變，投向{1}	{0} s'est révoltée et a rejoint {1}
+{0}爆發民變，落入土匪手中	Le peuple de {0} s'est soulevé, les bandits l'ont prise
+{0}割讓給{1}	{0} a été cédée à {1}
+{0}被{1}攻下	{0} a été prise par {1}
+每個月自己招募並訓練守軍，也比較不會叛變	Recrute et forme des gardes chaque mois et réduit le risque de révolte
+守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Forme des vétérans, élites et as mieux armés et réduit le risque de révolte

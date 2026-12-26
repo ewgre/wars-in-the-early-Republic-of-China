@@ -274,7 +274,7 @@ public partial class Game
             if (s.loyalty < 25 && Random.value < .5f)
             {
                 HUD.Toast($"{s.name}民怨沸騰，爆發民變！");
-                if (!s.live) { s.troops -= 4; s.loyalty += 15; if (s.troops <= 0) Capture(s, Fac.Bandit); continue; }
+                if (!s.live) { s.troops -= 4; s.loyalty += 15; if (s.troops <= 0) { why = $"{s.name}爆發民變，落入土匪手中"; Capture(s, Fac.Bandit); why = null; } continue; }
                 foreach (var r in March(Fac.Bandit, s.Pos + new Vector3(22, 0, 12), s.Pos, 6)) r.questTarget = true;
                 s.loyalty += 15;
             }
@@ -438,7 +438,7 @@ public partial class Game
     {
         if (!AtWar(Fac.Player, f) || f == Fac.Japan) return; var s = Ceded(f); int m = money / 2; money -= m;
         if (battle != null && (battle.a == Fac.Player && battle.b == f || battle.b == Fac.Player && battle.a == f)) FinishBattle(battle, -1);
-        if (s != null) Capture(s, f); Truce(f); HUD.Toast($"你向{Factions.Name[(int)f]}投降，交出 {m} 大洋" + (s != null ? $"，割讓{s.name}" : "")); Sfx.Play("gong", Player.I.transform.position, .6f);
+        if (s != null) { why = $"{s.name}割讓給{Factions.Name[(int)f]}"; Capture(s, f); why = null; } Truce(f); HUD.Toast($"你向{Factions.Name[(int)f]}投降，交出 {m} 大洋" + (s != null ? $"，割讓{s.name}" : "")); Sfx.Play("gong", Player.I.transform.position, .6f);
     }
 
     void Truce(Fac f) { rel[(int)f] = 0; declared[(int)f] = false; foreach (var a in Actor.All) if (a is Npc m && m.fac == f) { m.angry = false; if (m.target is Player || m.target && m.target.fac == Fac.Player) m.target = null; } }

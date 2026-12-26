@@ -2620,3 +2620,22 @@
 這是房主的馬	Das Pferd gehört dem Gastgeber
 馬來了	Dein Pferd ist da
 馬還在路上，等一下再吹	Dein Pferd ist unterwegs. Pfeif gleich noch einmal
+你的一名部下陣亡了	Einer deiner Männer ist gefallen
+你還沒有部下。找村長、軍官或酒館掌櫃招募，花你自己的大洋。	Du hast noch keine Männer. Wirb sie mit deinem eigenen Silber bei Dorfältesten, Offizieren oder Wirten an.
+現在的命令：{0}	Aktueller Befehl: {0}
+離開房間時，活著的部下會跟你回去。	Wenn du den Raum verlässt, kommen deine überlebenden Männer mit.
+我的部下　{0}/{1}	Meine Männer  {0}/{1}
+你倒下了，這場會戰打完才能回來	Du bist gefallen. Du kehrst nach dieser Schlacht zurück
+這場會戰打完就回來	Rückkehr nach dieser Schlacht
+等一下就回到房主身邊	Gleich bist du wieder beim Gastgeber
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角	[Links / Rechts] Ansicht wechseln  [Maus] umsehen
+{0}：房主正在決定幫哪一方	{0}: Der Gastgeber wählt eine Seite
+房主加入了{0}的陣營	Der Gastgeber kämpft für {0}
+{0} 名部下跟你回來了	{0} deiner Männer sind mitgekommen
+兩個月內可能叛變，按 L 處理	Aufstand binnen zwei Monaten möglich. Mit L reagieren
+{0}叛變，投向{1}	{0} hat rebelliert und sich {1} angeschlossen
+{0}爆發民變，落入土匪手中	In {0} brach ein Volksaufstand aus, Banditen übernahmen die Stadt
+{0}割讓給{1}	{0} wurde an {1} abgetreten
+{0}被{1}攻下	{0} wurde von {1} erobert
+每個月自己招募並訓練守軍，也比較不會叛變	Wirbt und schult monatlich Wachen und senkt das Aufstandsrisiko
+守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Macht Wachen zu Veteranen, Elite und Assen mit besseren Waffen und senkt das Aufstandsrisiko

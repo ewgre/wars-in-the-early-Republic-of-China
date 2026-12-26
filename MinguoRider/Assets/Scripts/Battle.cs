@@ -45,7 +45,7 @@ public partial class Game
         fallCd -= 1;
         foreach (var s in World.Sites)
         {
-            if (!s.Capturable || s.owner == s.home || s.owner == Fac.Player || defeated[(int)s.home] || Allied(s.owner, s.home) || TooEarly(s)) continue;
+            if (!s.Capturable || s.owner == s.home || Mine(s) || defeated[(int)s.home] || Allied(s.owner, s.home) || TooEarly(s)) continue;
             if ((s.hold -= 1) > 0 || s.live || (battle != null && battle.site == s)) continue;
             s.hold = Random.Range(180, 420); if (Random.value > (s.owner == Fac.Japan ? Chronicle.JapanWar ? .1f : Chronicle.Won ? .9f : .5f : .5f) || LastStand(s)) continue;      // 抗戰時期淪陷區很難收復，反攻後很快
             Capture(s, s.home); s.troops = 7; HUD.News($"{Factions.Name[(int)s.home]}收復{s.name}");
@@ -65,7 +65,7 @@ public partial class Game
         else if (g.own && d > 300) { HUD.Toast($"你離開了{g.site.name}，守軍重新開了城門"); FinishBattle(g, -1); return; }
         else if (d > 300 && g.live) { if (MainGate) g.gateHp = MainGate.hp; OpenGates(); g.live = false; g.ra += Recall(g.ua); g.rb += Recall(g.ub); }
         if (d < 170 && !g.asked && !pl.dead && !HUD.Modal) AskSide(g);
-        if (g.muster > 0) { if ((g.muster -= 1) <= 0) HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); if (g.muster <= 0 && g.live && g.site == null && World.DigAt(g.pos) != null) HUD.Toast("這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈"); return; }
+        if (g.muster > 0) { if ((g.muster -= 1) <= 0) { Coop.Share($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); HUD.Toast($"{g.name}開打！{Factions.Name[(int)g.a]}{(g.site != null ? "攻城" : "對陣")}{Factions.Name[(int)g.b]}"); } if (g.muster <= 0 && g.live && g.site == null && World.DigAt(g.pos) != null) HUD.Toast("這是壕溝戰：聽到哨音就是衝鋒，躲在壕溝裡比較不會中彈"); return; }
         if (g.live) LiveBattle(g);
         else
         {
@@ -159,7 +159,7 @@ public partial class Game
     }
     void AskSide(Battle g)
     {
-        g.asked = true; string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
+        g.asked = true; Coop.Share($"{g.name}：房主正在決定幫哪一方"); string a = Factions.Name[(int)g.a], b = Factions.Name[(int)g.b];
         HUD.Menu(g.name, $"{a}（{g.Na} 人）正要{(g.site != null ? "進攻" : "迎戰")}{b}（{(g.site != null ? "約 " + Few(g) : g.Nb + "")} 人）。{(g.site == null ? $"戰場是{GroundOf(g)}。" : "")}\n\n帶著部隊加入一方，打贏可得 {Battle.Prize[g.size]} 大洋，每擊倒一人另有 8 大洋。\n炮火不長眼，小心頭上。",
             ($"幫助{a}" + Quit(g.b), () => TakeSide(0)), ($"幫助{b}" + Quit(g.a), () => TakeSide(1)), ("在旁觀戰", null), ("撤退", () => Withdraw(g.pos)));
     }
@@ -174,7 +174,7 @@ public partial class Game
     public void TakeSide(int k)
     {
         var g = battle; if (g == null) return; g.side = k; g.asked = true; var foe = k == 0 ? g.b : g.a;
-        if (allegiance == foe) Leave(false); AddRel(foe, -8); HUD.Toast($"你加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營");
+        if (allegiance == foe) Leave(false); AddRel(foe, -8); HUD.Toast($"你加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營"); Coop.Share($"房主加入了{Factions.Name[(int)(k == 0 ? g.a : g.b)]}的陣營");
         Harden(g); foreach (var n in g.ua) Flag(g, n, 0); foreach (var n in g.ub) Flag(g, n, 1);
     }
 
@@ -237,7 +237,7 @@ public partial class Game
         if (win >= 0)
         {
             string w = Factions.Name[(int)(win == 0 ? g.a : g.b)], l = Factions.Name[(int)(win == 0 ? g.b : g.a)];
-            if (g.live || g.side >= 0) HUD.Toast($"{g.name}結束：{w}擊敗{l}"); else HUD.News($"{g.name}：{w}擊敗{l}");
+            if (g.live || g.side >= 0) { HUD.Toast($"{g.name}結束：{w}擊敗{l}"); Coop.Share($"{g.name}結束：{w}擊敗{l}"); } else HUD.News($"{g.name}：{w}擊敗{l}");
             if (g.side == win) { int m = Battle.Prize[g.size] + g.kills * 8; money += m; if (g.side == 0 ? g.a != Fac.Player : g.b != Fac.Player) Aid(win == 0 ? g.a : g.b, 15); HUD.Toast($"戰功封賞 {m} 大洋（擊倒 {g.kills} 人）"); Sfx.Play("gong", Player.I.transform.position, .7f); if (step == 3) step = 4; }
             if (win == 0 && g.site != null)
             {

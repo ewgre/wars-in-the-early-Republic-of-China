@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using UnityEngine;
 
 /// <summary>即時指揮：按 F1 叫出來，遊戲不暫停。1 2 3 選隊，F1 到 F8 下命令，準星處有大旗，小綠旗預覽每個人站哪裡。</summary>
@@ -57,7 +57,7 @@ public partial class HUD
     public static int PinCount => I.pins.Count;
     static readonly string[] LiveName = { "就位", "隨我來", "衝鋒", "前進", "後退", "立定", "撤退", "走前面", "棋盤", "繞後", "佔高地" }, LiveChar = { "旗", "隨", "衝", "進", "退", "停", "撤", "前", "盤", "繞", "高" };
 
-    public static void OpenLive() { if (!Game.I.party.Any(n => n && !n.dead)) { Toast("你還沒有部下可以指揮"); return; } Game.I.Regroup(true); I.live = true; I.pinT = 0; if (I.cmdPick == 0) I.cmdPick = 7; }
+    public static void OpenLive() { if (Coop.Guest) { Coop.MenMenu(); return; } if (!Game.I.party.Any(n => n && !n.dead)) { Toast("你還沒有部下可以指揮"); return; } Game.I.Regroup(true); I.live = true; I.pinT = 0; if (I.cmdPick == 0) I.cmdPick = 7; }
     void EndLive() { if (live) liveEnd = Time.frameCount; live = false; pins.Clear(); foreach (var f in aimFlag) if (f) f.gameObject.SetActive(false); }
 
     /// <summary>k 是第幾個命令，0 到 8 對應 F1 到 F9。下完就收起來。</summary>

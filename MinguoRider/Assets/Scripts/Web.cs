@@ -216,6 +216,7 @@ public class Pad : MonoBehaviour
         now.Clear(); float R = x1; if (g.over) return;
         if (modal) { if (!g.title || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "×", KeyCode.Escape); return; }
         if (g.title) return;
+        if (p.dead && Coop.Guest) { if (Coop.Sitting) Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); return; }
         if (p.dead)
         {
             if (g.Waiting) { Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); Add(R - 200, VH - 70, 40, "加快", KeyCode.LeftShift, true); } if (!g.Carried) Add(R - 300, VH - 70, 40, "不等", KeyCode.Space); return;

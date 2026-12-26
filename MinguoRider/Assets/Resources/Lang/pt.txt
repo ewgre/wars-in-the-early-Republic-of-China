@@ -741,7 +741,7 @@
 官	C
 長	V
 酒	T
-友	F
+友	A
 船	B
 騎	H
 戰	×
@@ -2620,3 +2620,22 @@
 這是房主的馬	Este cavalo é do anfitrião
 馬來了	Seu cavalo chegou
 馬還在路上，等一下再吹	O cavalo está a caminho. Assobie de novo em instantes
+你的一名部下陣亡了	Um dos seus homens morreu
+你還沒有部下。找村長、軍官或酒館掌櫃招募，花你自己的大洋。	Você ainda não tem homens. Recrute com sua própria prata com chefes de aldeia, oficiais ou taverneiros.
+現在的命令：{0}	Ordem atual: {0}
+離開房間時，活著的部下會跟你回去。	Ao sair da sala, seus homens vivos voltam com você.
+我的部下　{0}/{1}	Meus homens  {0}/{1}
+你倒下了，這場會戰打完才能回來	Você caiu. Voltará quando esta batalha acabar
+這場會戰打完就回來	Você volta quando esta batalha acabar
+等一下就回到房主身邊	Em breve você volta para perto do anfitrião
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角	[Clique esq. / dir.] trocar visão  [Mouse] olhar
+{0}：房主正在決定幫哪一方	{0}: o anfitrião está escolhendo um lado
+房主加入了{0}的陣營	O anfitrião se juntou ao lado de {0}
+{0} 名部下跟你回來了	{0} dos seus homens voltaram com você
+兩個月內可能叛變，按 L 處理	Pode se rebelar em dois meses. Aperte L para agir
+{0}叛變，投向{1}	{0} se rebelou e se uniu a {1}
+{0}爆發民變，落入土匪手中	O povo de {0} se revoltou e bandidos a tomaram
+{0}割讓給{1}	{0} foi cedida a {1}
+{0}被{1}攻下	{0} foi tomada por {1}
+每個月自己招募並訓練守軍，也比較不會叛變	Recruta e treina guardas todo mês e reduz o risco de rebelião
+守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Transforma guardas em veteranos, elites e ases com armas melhores e reduz o risco de rebelião

@@ -72,7 +72,7 @@ public partial class Player : Actor
     {
         if (horse) Dismount(true);
         if (car) ExitVehicle();
-        watch = null; watchPos = transform.position; aiming = false; if (Coop.Guest) { Coop.DownFor = 5; HUD.Toast("你倒下了，等一下就回到房主身邊"); return; }
+        watch = null; watchPos = transform.position; aiming = false; if (Coop.Guest) { Coop.Fell(); return; }
         Game.I.PlayerDown(from);
     }
 

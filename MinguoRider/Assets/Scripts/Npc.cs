@@ -245,8 +245,8 @@ public partial class Npc : Actor
             }
         }
         if (gate && Game.I.Shut) { target = Search(w.ranged && slot % 2 == 1 ? 40 : 7); return; }      // 一半的槍手壓制城牆，其他人打門
-        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; } if (DugThink()) return;
-        float range = onWall ? 48 : legend ? 60 : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (follower && Game.I.Down) range = Mathf.Max(range, 45);      // 你倒下時弟兄們主動擋住追兵
+        if (follower) { Game.I.Regroup(); if (Marching(Ord)) return; } if (pal && PalMarch()) return; if (DugThink()) return;
+        float range = onWall ? 48 : legend ? 60 : pal ? PalRange : follower ? (Ord == 2 ? 70 : Ord == 0 ? 26 : Ord == Game.Guard ? 18 : 45) : squad ? 42 : 36; if (follower && Game.I.Down) range = Mathf.Max(range, 45);      // 你倒下時弟兄們主動擋住追兵
         if (!onWall && !legend) range *= Sight;
         if (target && (target.dead || !Game.Hostile(this, target) || Vector3.Distance(target.transform.position, transform.position) > range * 1.6f)) target = null;
         target = Search(range);
@@ -259,7 +259,7 @@ public partial class Npc : Actor
             if (Time.time > errandUntil || !World.OnNav(at, 4, out var ep)) { if (errand is Pickup ek) ek.calm = -60; else ((Horse)errand).calm = -60; errand = null; return; }
             Go(ep, 3); return;
         }
-        if (leaveAt > 0 && Time.time > leaveAt) { leaveAt = 0; march = leaveTo; }
+        if (pal) { PalMove(); return; } if (leaveAt > 0 && Time.time > leaveAt) { leaveAt = 0; march = leaveTo; }
         if (follower)
         {
             if (Captain()) return;
@@ -302,7 +302,7 @@ public partial class Npc : Actor
         Face(to, dt);
         aimPitch = -Mathf.Asin(Mathf.Clamp(to.normalized.y, -.9f, .9f)) * Mathf.Rad2Deg;
         shot -= dt;
-        bool hold = dug.HasValue || follower && (Ord == Game.Hold || Ord == Game.GoTo);
+        bool hold = dug.HasValue || follower && (Ord == Game.Hold || Ord == Game.GoTo) || pal && (palMode == Game.Hold || palMode == Game.GoTo);
         if (w.ranged && follower && Ord == Game.Charge && d > 9 && Game.I.Way(this) is Vector3 way) { aiming = false; wantKneel = false; if (reload > 0 && (reload -= dt) <= 0) ammo = w.mag; Go(way, Mounted ? 9 : 5.2f); return; }      // 城門開了又下令衝鋒：先衝進城再打
         if (w.ranged)
         {

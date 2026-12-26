@@ -46,12 +46,16 @@ public partial class Game
         foreach (var s in World.Sites.Where(s => s.Capturable && Mine(s)).ToList())
         {
             if (s.gov == 2 && Random.value < .1f) { int m = Mathf.Min(money, Random.Range(40, 110)); money -= m; s.loyalty = Mathf.Max(0, s.loyalty - 6); HUD.Toast($"查帳發現{s.name}的縣長貪了 {m} 大洋"); }
-            if (s.owner != Fac.Player) continue; if (s.plot > 0) { if (day - s.plot >= 2) { if (Random.value < .65f) Rebel(s); else s.plot = 0; } continue; }
-            if (Owned < 4 || s.gov == 3 || World.Sites.Any(x => x.plot > 0)) continue; float risk = .02f + (s.gov == 2 ? .025f : 0) + (s.loyalty < 40 ? .06f : 0) + (Spirit < 0 ? .02f : 0) - (karma > 30 ? .015f : 0) + (Hist ? .02f : 0); if (Random.value < risk) Suspect(s);
+            if (s.owner != Fac.Player) continue; if (s.plot > 0) { if (day - s.plot >= 2) { if (Random.value < .65f) Rebel(s); else s.plot = 0; } else Tip(s); continue; }
+            if (Owned < 4 || s.gov == 3 || World.Sites.Any(x => x.plot > 0)) continue; float risk = .02f + (s.gov == 2 ? .025f : 0) + (s.loyalty < 40 ? .06f : 0) + (Spirit < 0 ? .02f : 0) - (karma > 30 ? .015f : 0) + (Hist ? .02f : 0); if (Random.value < risk * Steady(s)) Suspect(s);
         }
     }
-    public void Suspect(Site s) { s.plot = day; string t = $"密報：{s.name}有人私通{Factions.Name[(int)Lure(s)]}，準備獨立"; HUD.Toast(t + "（按 L 處理）"); HUD.News(t); Sfx.Play("gong", Player.I.transform.position, .4f); }
-    public void Rebel(Site s) { var f = Lure(s); s.plot = 0; int m = Mathf.Min(money, 80); money -= m; HUD.Toast($"{s.name}叛變，投向{Factions.Name[(int)f]}！帶走了 {m} 大洋"); AddRel(f, -10); if (s.gov == 3) s.gov = 0; Capture(s, f); }
+    public void Suspect(Site s) { s.plot = day; Tip(s); }
+    /// <summary>密報：用大警報，不會一閃就過；沒處理的話下個月再提醒一次。</summary>
+    void Tip(Site s) => Warn(s, $"密報：{s.name}有人私通{Factions.Name[(int)Lure(s)]}，準備獨立", "兩個月內可能叛變，按 L 處理");
+    /// <summary>兵營和精練守軍鎮得住人心：都升滿時，出事的機會只剩三分之一。</summary>
+    public static float Steady(Site s) => 1 - (s.def[Barrack] + s.def[Drill]) / (2f * WorkMax) * 2 / 3;
+    public void Rebel(Site s) { var f = Lure(s); s.plot = 0; int m = Mathf.Min(money, 80); money -= m; HUD.Toast($"{s.name}叛變，投向{Factions.Name[(int)f]}！帶走了 {m} 大洋"); AddRel(f, -10); if (s.gov == 3) s.gov = 0; why = $"{s.name}叛變，投向{Factions.Name[(int)f]}"; Capture(s, f); why = null; }
     void PlotMenu(Site s)
     {
         HUD.Menu($"密報：{s.name}", $"有人看見{s.name}的人半夜和{Factions.Name[(int)Lure(s)]}的使者見面。\n縣長：{GovText(s)}　民心 {s.loyalty:0}\n\n再拖下去，兩個月內可能就反了。",

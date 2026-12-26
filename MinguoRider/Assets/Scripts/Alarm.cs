@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -30,7 +30,8 @@ public partial class Game
     }
 
     void Warn(Site s, string head, string body) { alarmAt = s; HUD.Alarm(head, body, s, false); Sfx.Play("gong", Player.I.transform.position, .7f); Web.Buzz(60); }
-    void Fallen(Site s, Fac f) { threats.RemoveAll(t => t.site == s); alarmAt = s; HUD.Alarm($"{s.name}失守！", $"{Factions.Name[(int)f]}佔領了{s.name}", s, true); Web.Buzz(120); }
+    string why;      // 城是怎麼丟的；沒寫就是被攻下
+    void Fallen(Site s, Fac f) { threats.RemoveAll(t => t.site == s); alarmAt = s; HUD.Alarm($"{s.name}失守！", why ?? $"{s.name}被{Factions.Name[(int)f]}攻下", s, true); why = null; Web.Buzz(120); }
 
     /// <summary>把最近一次警報的地點標在地圖上。</summary>
     public void GoAlarm() { var s = HUD.AlarmSite ?? (threats.Count > 0 ? threats[0].site : alarmAt); if (s == null) return; SetWaypoint(s.Pos); HUD.Toast($"已標出{s.name}"); HUD.AlarmDone(); }
@@ -45,6 +46,7 @@ public partial class HUD
     {
         Alarmed++; if (!I) return; News(head); I.alarms.RemoveAll(a => a.site == s); var x = new Alert1 { head = head, body = body, site = s, lost = lost }; if (lost) I.alarms.Insert(0, x); else I.alarms.Add(x); while (I.alarms.Count > 4) I.alarms.RemoveAt(I.alarms.Count - 1);
     }
+    public static string AlarmBody => I && I.alarms.Count > 0 ? I.alarms[0].body : "";
     public static void AlarmDone() { if (I && I.alarms.Count > 0) I.alarms.RemoveAt(0); }
     public static void Quiet() { if (I) I.alarms.Clear(); }
 

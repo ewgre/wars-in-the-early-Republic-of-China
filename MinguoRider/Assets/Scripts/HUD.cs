@@ -31,7 +31,7 @@ public partial class HUD : MonoBehaviour
 
     public static int Toasted; public static void Toast(string s)
     { Toasted++; if (page2 != null) { page2.said.Add(s); return; }
-        if (!I) return;
+        if (!I) return; if (Coop.Host && s.StartsWith("號外")) Coop.Share(s);
         I.toasts.Add((s, Time.unscaledTime)); if (I.toasts.Count > 3) I.toasts.RemoveAt(0);
         Log.Add(s);
     }
@@ -207,7 +207,12 @@ public partial class HUD : MonoBehaviour
             else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
         }
         if (p.prompt != null && !(Web.Phone && (p.prompt.Contains("[F]") || p.prompt.Contains("[G]")))) { float w = txt.CalcSize(new GUIContent(p.prompt)).x + 50; Box(W / 2 - w / 2, H - 250, w, 44, Ink); Label(W / 2 - w / 2, H - 250, w, 42, p.prompt, center, Paper); }
-        if (p.dead && g.Waiting)
+        if (p.dead && Coop.Guest)
+        {
+            string see = p.watch ? "正在看　" + (p.watch.title ?? "弟兄") : ""; Box(W / 2 - 430, H - 236, 860, 150, new Color(0, 0, 0, .6f)); Label(W / 2 - 420, H - 232, 840, 56, "昏迷中", Center(big), new Color(1, .42f, .34f));
+            Label(W / 2 - 420, H - 174, 840, 36, (Coop.Sitting ? "這場會戰打完就回來" : "等一下就回到房主身邊") + (see != "" ? "　　" + see : ""), center, Paper); if (Coop.Sitting && p.watch && !Web.Phone) Label(W / 2 - 420, H - 134, 840, 34, "[左鍵／右鍵] 換人看　[滑鼠] 轉視角", center, Gold);
+        }
+        else if (p.dead && g.Waiting)
         {
             string who = p.watch ? "正在看　" + (p.watch.title ?? (p.watch.elite ? "精兵" : "弟兄")) + "　" + (p.watch.w != null ? p.watch.w.name : "") : "";
             Box(W / 2 - 430, H - 236, 860, 176, new Color(0, 0, 0, .6f)); Label(W / 2 - 420, H - 232, 840, 56, g.Carried ? "弟兄扛著你撤退" : g.carrier ? "弟兄正趕來救你" : "昏迷中", Center(big), new Color(1, .42f, .34f));
@@ -238,7 +243,7 @@ public partial class HUD : MonoBehaviour
     static string Icon(Npc n) => n.legend ? "俠" : new[] { "", "商", "馬", "警", "官", "長", "酒", "友", "車", "門" }[(int)n.role];
 
     /// <summary>GTA 式小地圖：自己是中央的三角形，地圖隨鏡頭旋轉，上方就是你面對的方向。</summary>
-    const float MiniS = 270, MiniX = 40, MiniY = 160; /// <summary>手機：手指是不是點在小地圖上（介面座標）。</summary>
+    static readonly Color MateC = new Color(.35f, .9f, 1); const float MiniS = 270, MiniX = 40, MiniY = 160; /// <summary>手機：手指是不是點在小地圖上（介面座標）。</summary>
     public static bool MapOpen => I && I.map; public static bool OnMini(Vector2 q) => q.x > MiniX - 4 && q.x < MiniX + MiniS + 4 && q.y > MiniY - 4 && q.y < MiniY + MiniS + 4;
     void MiniMap(Player p, Game g)
     {
@@ -263,12 +268,12 @@ public partial class HUD : MonoBehaviour
         foreach (var a in Actor.All)
         {
             if (a.dead || a == p) continue; var n = a as Npc;
-            if (Game.Hostile(a, p)) Dot(a.transform.position, new Color(1, .2f, .15f), 6); else if (a.fac == Fac.Player || n.ally) Dot(a.transform.position, new Color(.4f, 1, .4f), 5); else if (n.role != Role.None) Char(a.transform.position, Icon(n), Gold);
+            if (Game.Hostile(a, p)) Dot(a.transform.position, new Color(1, .2f, .15f), 6); else if (n && n.mine) Dot(a.transform.position, SquadC[0], 6); else if (a.fac == Fac.Player || n.ally) Dot(a.transform.position, new Color(.4f, 1, .4f), 5); else if (n.role != Role.None) Char(a.transform.position, Icon(n), Gold);
         }
         foreach (var a in g.armies) if (a.n > 0 && !a.live) { if (a.Fighting) Char(a.pos, "戰", new Color(1, .7f, .3f)); else Dot(a.pos, Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white, 9); }
         { Vector3? hot = null; float hd = 700; foreach (var a in g.armies) if (a.Fighting) { float q = Vector3.Distance(a.pos, c); if (q < hd) { hd = q; hot = a.pos; } } if (hot.HasValue) Char(hot.Value, "戰", new Color(1, .7f, .3f), true); }      // 最近的一場交戰貼在邊上指方向
         foreach (var r in g.threats) if (Time.unscaledTime % 1 < .6f) Char(r.site.Pos, "危", new Color(1, .3f, .2f), true); if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
-        var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
+        foreach (var m in Coop.Mates) Char(m.at, "友", m.down ? new Color(1, .45f, .35f) : MateC, true); var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
         Char(c + Vector3.forward * 9999, "北", Color.white, true);
         Arrow(new Vector2(x0 + S / 2, y0 + S / 2), 26, p.transform.eulerAngles.y - p.CamYaw); if (Web.Phone) { Box(x0 + S - 44, y0 + S - 44, 40, 40, new Color(0, 0, 0, .6f)); Box(x0 + S - 35, y0 + S - 26, 22, 4, Paper); Box(x0 + S - 26, y0 + S - 35, 4, 22, Paper); }      // 右下角的加號：點了會放大
     }
@@ -308,6 +313,7 @@ public partial class HUD : MonoBehaviour
             foreach (var a in g.armies) if (a.n > 0) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, Lang.Zh || zoom >= 1.5f ? $"{a.lord} {a.n}" : $"{a.n}", center, k); if (a.Fighting && !tags.Any(v => (v - (Vector2)q).magnitude < 60)) { tags.Add(q); Box(q.x - 28, q.y + 8, 56, 24, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 28, q.y + 7, 56, 24, "交戰", center, Color.white); } }
             center.fontSize = 20;
             if (g.battle != null) { var q = P(g.battle.pos); Box(q.x - 110, q.y - 62, 220, 30, new Color(.5f, .08f, .05f, .9f)); Label(q.x - 110, q.y - 62, 220, 30, $"{g.battle.name} {g.battle.Na}:{g.battle.Nb}", center, Color.white); } if (g.feud != null) { var q = P(g.feud.pos); Box(q.x - 120, q.y - 62, 240, 30, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 120, q.y - 62, 240, 30, $"{g.feud.Title} {g.feud.A}:{g.feud.B}", center, Color.white); }
+            foreach (var m in Coop.Mates) { var q = P(m.at); var k = m.down ? new Color(1, .45f, .35f) : MateC; Box(q.x - 9, q.y - 9, 18, 18, Ink); Box(q.x - 6, q.y - 6, 12, 12, k); Box(q.x - 70, q.y + 11, 140, 28, new Color(0, 0, 0, .7f)); Label(q.x - 90, q.y + 10, 180, 28, m.name, center, k); }
             if (g.quest != Game.Quest.None) { var q = P(g.questPos); Box(q.x - 8, q.y - 8, 16, 16, Ink); Box(q.x - 6, q.y - 6, 12, 12, new Color(1, .85f, .1f)); }
             if (g.waypoint.HasValue) { var q = P(g.waypoint.Value); Box(q.x - 9, q.y - 9, 18, 18, Color.white); Box(q.x - 6, q.y - 6, 12, 12, g.RouteColor); }
             center.fontSize = 22; GUI.EndGroup();

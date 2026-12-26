@@ -121,10 +121,10 @@ public partial class Game : MonoBehaviour
     static int Haul(Npc n) => Boss(n) ? 5000 : n.legend ? 300 : Random.Range(3, 14);
     public void OnKill(Npc n, Actor from)
     {
-        Shock(n); if (from is Npc fk && fk.unit != null && fk.fac == Fac.Player && n.fac != Fac.Civil) Merit(fk); SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
+        Shock(n); if (n.pal) Coop.Fallen(n); if (from is Npc fk && !fk.pal && fk.unit != null && fk.fac == Fac.Player && n.fac != Fac.Civil) Merit(fk); SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
         if (n.ward != null && n.lead != null) n.lead.squad.Remove(n.unit); if (n.hero != null) { HUD.Toast($"{n.hero.name}被打暈了，會流落到某間酒館，身上的裝備都還在"); Scatter(n.hero); }
         if (raiders.Remove(n) && quest == Quest.Raid) { questText = $"擊退掃蕩隊：剩 {raiders.Count} 人"; if (raiders.Count == 0) QuestDone(); }
-        if (from != null && from.fac == Fac.Player) Rouse(n); LordDown(n, from); if (from != null && from.fac == Fac.Player && n.fac != Fac.Player) KillXp(n, from);
+        if (from != null && from.fac == Fac.Player) Rouse(n); LordDown(n, from); if (from != null && from.fac == Fac.Player && n.fac != Fac.Player) { if (from is Npc fs && fs.pal) Coop.MenKill(fs, XpOf(n)); else KillXp(n, from); }
         if (n.unit != null) Lost(n); var lg = legends.Find(l => l.npc == n); if (lg != null) lg.dead = true; if (n.outlaw >= 0) ChiefFell(n, from);
         if (from == null || from.fac != Fac.Player)      // 別人打仗留下的東西，玩家也可以撿
         {
@@ -224,7 +224,7 @@ public partial class Game : MonoBehaviour
         var p = Player.I.transform.position + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f));
         var n = kind == 2 ? GuardRider(f, p) : Soldier(f, p, null, kind == 1, Weapon.Rifle);
         if (kind == 3) { Trait.Of(f).Apply(n, 175, 1.3f); }
-        n.elite = kind >= 2; n.origin = f; n.kind = kind; n.unit = new[] { (int)f, kind, 0, 0, n.w.Id, n.Mounted ? 1 : 0 }; n.unit[4] = Trait.ArmOf((int)f, kind, 0, n.Mounted); n.Arm(Weapon.All[n.unit[4]]); Enlist(n); return n;
+        n.elite = kind >= 2; n.origin = f; n.kind = kind; n.unit = new[] { (int)f, kind, 0, 0, n.w.Id, n.Mounted ? 1 : 0 }; n.unit[4] = Trait.ArmOf((int)f, kind, 0, n.Mounted); n.Arm(Weapon.All[n.unit[4]]); if (Coop.Serving) { n.JumpTo(Coop.ServeAt + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-4f, 4f))); Coop.Take(n); } else Enlist(n); return n;
     }
 
     void Enlist(Npc n)

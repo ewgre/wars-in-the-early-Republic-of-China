@@ -2620,3 +2620,22 @@
 這是房主的馬	This is the host's horse
 馬來了	Your horse is here
 馬還在路上，等一下再吹	Your horse is on the way. Whistle again in a moment
+你的一名部下陣亡了	One of your men was killed
+你還沒有部下。找村長、軍官或酒館掌櫃招募，花你自己的大洋。	You have no men yet. Recruit from village elders, officers or tavern keepers with your own silver.
+現在的命令：{0}	Current order: {0}
+離開房間時，活著的部下會跟你回去。	When you leave the room, your surviving men go home with you.
+我的部下　{0}/{1}	My men  {0}/{1}
+你倒下了，這場會戰打完才能回來	You are down. You return when this battle ends
+這場會戰打完就回來	You return when this battle ends
+等一下就回到房主身邊	You will rejoin the host shortly
+[左鍵／右鍵] 換人看　[滑鼠] 轉視角	[LMB / RMB] switch view  [Mouse] look around
+{0}：房主正在決定幫哪一方	{0}: the host is choosing a side
+房主加入了{0}的陣營	The host joined the {0} side
+{0} 名部下跟你回來了	{0} of your men came home with you
+兩個月內可能叛變，按 L 處理	May rebel within two months. Press L to deal with it
+{0}叛變，投向{1}	{0} rebelled and joined {1}
+{0}爆發民變，落入土匪手中	The people of {0} revolted and bandits took it
+{0}割讓給{1}	{0} was ceded to {1}
+{0}被{1}攻下	{0} was taken by {1}
+每個月自己招募並訓練守軍，也比較不會叛變	Recruits and trains guards every month, and makes rebellion less likely
+守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變	Trains guards into veterans, elites and aces with better guns, and makes rebellion less likely

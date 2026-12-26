@@ -157,7 +157,7 @@ public partial class Game
 public partial class HUD
 {
     bool troops, selHere; int selKey = -1; Vector2 scA, scB; public static bool PartyOpen => I && I.troops;
-    public static void OpenParty() { Shut(); I.troops = true; I.selKey = -1; }
+    public static void OpenParty() { if (Coop.Guest) { Coop.MenMenu(); return; } Shut(); I.troops = true; I.selKey = -1; }
 
     void PartyPanel(Game g)
     {

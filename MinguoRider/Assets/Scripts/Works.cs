@@ -9,7 +9,7 @@ public partial class Game
 {
     public const int Wall = 0, Spike = 1, Mine0 = 2, Barrack = 3, Gun = 4, Drill = 5, WorkKinds = 6, WorkMax = 3;
     public static readonly string[] WorkName = { "加固城牆", "城外地刺", "地雷陣", "兵營", "反坦克砲", "精練守軍" };
-    static readonly string[] WorkNote = { "城門耐久與城牆守軍增加", "敵人踩上去會受傷、走不快", "開戰時敵人踩到才會爆炸，平常不會", "每個月自己招募並訓練守軍", "專門對付戰車，由兩名砲手操作", "守軍練成老兵、精銳、王牌，換上更好的槍" };
+    static readonly string[] WorkNote = { "城門耐久與城牆守軍增加", "敵人踩上去會受傷、走不快", "開戰時敵人踩到才會爆炸，平常不會", "每個月自己招募並訓練守軍，也比較不會叛變", "專門對付戰車，由兩名砲手操作", "守軍練成老兵、精銳、王牌，換上更好的槍，也比較不會叛變" };
     static readonly int[,] WorkCost = { { 800, 1800, 4000 }, { 600, 1400, 3000 }, { 900, 2000, 4500 }, { 1200, 2800, 6000 }, { 1500, 3000, 6000 }, { 5000, 12000, 26000 } }, WorkTime = { { 2, 4, 6 }, { 1, 2, 4 }, { 2, 4, 6 }, { 3, 5, 8 }, { 2, 4, 6 }, { 3, 5, 8 } };
     public static int CostOf(int k, int lv) => WorkCost[k, lv]; public static int TimeOf(int k, int lv) => WorkTime[k, lv];
 

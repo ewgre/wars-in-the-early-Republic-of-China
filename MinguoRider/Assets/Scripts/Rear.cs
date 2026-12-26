@@ -13,7 +13,7 @@ public partial class Game
     /// <summary>測試時可以改；0 是照平台決定。</summary>
     public static int BodyTest; public static int BodyMax => BodyTest > 0 ? BodyTest : Web.Phone ? 24 : 9999;
     /// <summary>隊伍總人數，含後備。</summary>
-    public int Heads => party.Count + rear.Count;
+    public int Heads => Coop.Squad >= 0 ? Coop.Squad : party.Count + rear.Count;
     /// <summary>隊伍裡所有士兵的紀錄，先是在場的，再是後備。</summary>
     public IEnumerable<int[]> Units => party.Where(n => n && n.unit != null).Select(n => n.unit).Concat(rear.Select(r => r.u));
     public int CountOf(int key) => Units.Count(u => KeyOf(u) == key);
