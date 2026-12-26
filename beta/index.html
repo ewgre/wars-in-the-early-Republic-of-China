@@ -7,12 +7,12 @@ button{font:inherit;font-size:21px;font-weight:700;border:0;border-radius:4px;pa
 #bar{height:8px;border-radius:4px;background:#3a2f25;overflow:hidden;margin:20px 0 0}#bar i{display:block;height:100%;width:0;background:#b8321f}#msg{min-height:1.7em;margin:10px 0 0}h2{font-size:22px;margin:36px 0 8px}ol{margin:0;padding-left:1.4em}li{margin:6px 0}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>民國亂世</h1><p class="d">Windows 測試版　2026-12-26</p>
-<button id="go">下載（484 MB）</button><div id="bar" hidden><i></i></div><p id="msg" role="status"></p>
+<button id="go">下載（496 MB）</button><div id="bar" hidden><i></i></div><p id="msg" role="status"></p>
 <h2>怎麼開始玩</h2><ol><li>對下載好的 zip 按右鍵 →「解壓縮全部」。</li><li>打開解壓縮後的資料夾，點兩下 MinguoRider.exe。</li><li>出現藍色的「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。</li></ol>
 <h2>電腦需求</h2><p>Windows 10 或 11，64 位元，建議有獨立顯示卡，硬碟留 2 GB。</p>
 <p class="d">這一頁只給受邀的人測試，請不要把連結轉傳出去。</p>
 </main><script>
-const FILES=[{"url": "202612261955_00.bin", "size": 50331676}, {"url": "202612261955_01.bin", "size": 50331676}, {"url": "202612261955_02.bin", "size": 50331676}, {"url": "202612261955_03.bin", "size": 50331676}, {"url": "202612261955_04.bin", "size": 50331676}, {"url": "202612261955_05.bin", "size": 50331676}, {"url": "202612261955_06.bin", "size": 50331676}, {"url": "202612261955_07.bin", "size": 50331676}, {"url": "202612261955_08.bin", "size": 50331676}, {"url": "202612261955_09.bin", "size": 50331676}, {"url": "202612261955_10.bin", "size": 3825342}],TOTAL=507142102,$=q=>document.querySelector(q),say=t=>$('#msg').textContent=t;
+const FILES=[{"url": "202612262028_00.bin", "size": 50331676}, {"url": "202612262028_01.bin", "size": 50331676}, {"url": "202612262028_02.bin", "size": 50331676}, {"url": "202612262028_03.bin", "size": 50331676}, {"url": "202612262028_04.bin", "size": 50331676}, {"url": "202612262028_05.bin", "size": 50331676}, {"url": "202612262028_06.bin", "size": 50331676}, {"url": "202612262028_07.bin", "size": 50331676}, {"url": "202612262028_08.bin", "size": 50331676}, {"url": "202612262028_09.bin", "size": 50331676}, {"url": "202612262028_10.bin", "size": 17010715}],TOTAL=520327475,$=q=>document.querySelector(q),say=t=>$('#msg').textContent=t;
 const key=location.hash.slice(1),raw=()=>Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 if(/Android|iPhone|iPad/i.test(navigator.userAgent)){$('#go').disabled=true;say('這是 Windows 版，請用電腦打開這個連結。')}
 else if(key.length<20){$('#go').disabled=true;say('連結不完整，請跟傳給你的人再要一次。')}
