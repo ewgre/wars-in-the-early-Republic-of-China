@@ -2787,3 +2787,18 @@
 {0}在{1}郊外和日軍對峙	{0} stehen den Japanern bei {1} gegenüber
 軍令：速往{0}郊外參戰！	Befehl: Sofort zum Gefecht bei {0}!
 比武	Zweikampf
+從馬廄挑一匹馬給他騎	Ein Pferd aus dem Stall geben
+坐騎「{0}」{1}：牽回馬廄	Reittier „{0}“{1}: zurück in den Stall
+（休養中）	 (erholt sich)
+{0}騎上了「{1}」	{0} reitet jetzt „{1}“
+馬廄裡沒有空閒的馬	Keine freien Pferde in den Ställen
+給{0}挑一匹馬	Ein Pferd für {0} wählen
+馬會馬上送到他身邊。倒下了會回馬廄休養，養好再回來。	Das Pferd kommt sofort. Fällt es, erholt es sich im Stall und kehrt dann zurück.
+　現在騎「{0}」	 reitet „{0}“
+把「{0}」給誰騎？	Wer soll „{0}“ reiten?
+「{0}」養好傷，回到{1}身邊了	„{0}“ ist genesen und wieder bei {1}
+「{0}」現在由{1}騎著	{1} reitet gerade „{0}“
+{0}騎著	geritten von {0}
+給夥伴騎	Einem Gefährten geben
+從{0}那裡牽回來	Von {0} zurückholen
+\n神駒：跑得比汽車快，挨得住幾十發子彈	\nGötterross: schneller als ein Auto, hält Dutzende Kugeln aus

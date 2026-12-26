@@ -61,7 +61,7 @@ public partial class Player : Actor
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
         if (dead || Game.I.over || from != null && d < 9000 && Safe) return;
-        if (Mounted && from != null && Random.value < .3f) { horse.Damage(d, from); return; }
+        if (Mounted && from != null && Random.value < (horse.Divine ? .5f : .3f)) { horse.Damage(d, from); return; }
         if (Game.I.InRing) { if (Game.I.quest != Game.Quest.Duel) return; if (d >= hp - 15) { hp = Mathf.Min(hp, 15); Game.I.DuelOver(false, "你被打趴了"); return; } }
         hurtAt = Time.time; HUD.hurt = 1; if (from != null) Struck(d, dir);
         if (from != null && from.fac == Fac.Japan) d *= 1.7f;      // 日軍對玩家特別致命

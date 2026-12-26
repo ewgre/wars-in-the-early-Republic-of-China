@@ -133,9 +133,10 @@ public partial class Npc : Actor
         Destroy(horseBody.gameObject); horse = null; horseBody = null; seated = false;
         hitbox.height = 1.85f; hitbox.center = Vector3.up * .93f; hitbox.radius = .36f;
         body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14;
+        var own = mountId > 0 ? Game.I.SteedOf(mountId) : null; mountId = 0; mountMul = 1; if (own != null && !horseDies) { if (own.state == Steed.Out) own.state = Steed.Home; rends = GetComponentsInChildren<Renderer>(); return; } if (own != null) Game.I.SteedDown(own);      // 馬廄的馬不會留在戰場上
         var h = Horse.Make(p, y, false); h.loose = true;
         if (horseDies) h.Damage(999, null);
-        if (horseDies && fac == Fac.Player && !net) { RideAt = Time.time + Random.Range(RideMin, RideMax); if (Time.time > lostT) { lostT = Time.time + 300; HUD.Toast("弟兄的馬倒了，過幾分鐘會再牽一匹回來"); } }
+        if (horseDies && fac == Fac.Player && !net && (own == null || hero != null && hero.mounted)) { RideAt = Time.time + Random.Range(RideMin, RideMax); if (Time.time > lostT) { lostT = Time.time + 300; HUD.Toast("弟兄的馬倒了，過幾分鐘會再牽一匹回來"); } }
         rends = GetComponentsInChildren<Renderer>();
     }
 
@@ -192,7 +193,7 @@ public partial class Npc : Actor
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
-        if (InGap()) return; ag.speed = speed * speedMul * Snag; ag.isStopped = false;
+        if (InGap()) return; ag.speed = speed * speedMul * Snag * (Mounted ? mountMul : 1); ag.isStopped = false;
         if ((goal - p).sqrMagnitude > .6f || !ag.hasPath && !ag.pathPending) { goal = p; ag.SetDestination(p); }      // 不能拿 ag.destination 來比：只算出半條路時它會變成半路的點，結果每次都重算
     }
     void Halt() { if (ag.enabled && ag.isOnNavMesh && !InGap()) ag.isStopped = true; }

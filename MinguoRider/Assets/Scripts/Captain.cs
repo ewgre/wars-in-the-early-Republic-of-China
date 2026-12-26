@@ -34,6 +34,7 @@ public partial class Game
     {
         o.Add(($"讓他帶兵　{LedBy(h)}/{CapOf(h)}", () => SquadMenu(h)));
         o.Add((h.free ? "作戰方式：自己找敵人打" : "作戰方式：聽你號令", () => { h.free = !h.free; HeroMenu(h); }));
+        o.Add(h.steed > 0 && ById(h.steed) is Steed k ? ($"坐騎「{k.Name}」{(k.state == Steed.Hurt ? "（休養中）" : "")}：牽回馬廄", () => { TakeSteed(h); HeroMenu(h); }) : ("從馬廄挑一匹馬給他騎", (Action)(() => SteedPick(h))));
         o.Add(("派他去保護城鎮", () => GuardPick(h)));
     }
 

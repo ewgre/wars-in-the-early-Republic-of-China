@@ -35,7 +35,7 @@ public class Horse : MonoBehaviour
     /// <summary>照品種和能力調整體力、速度、耐力和體型。</summary>
     public void Fit()
     {
-        if (steed == null) return; float full = hp / maxHp; maxHp = 120 + steed.hp * 2; hp = Wild ? maxHp : full * maxHp; top = 11.5f + steed.spd * .06f; tire = 1.6f - steed.sta * .012f; young = steed.state == Steed.Foal; float k = young ? .62f : steed.breed == 5 ? .93f : Mathf.Lerp(.96f, 1.05f, steed.hp / 100f); body.localScale = Vector3.one * k; Kit.Tack(body, !Wild && !young);
+        if (steed == null) return; float full = hp / maxHp; maxHp = steed.Life; hp = Wild ? maxHp : full * maxHp; top = steed.Top; tire = (1.6f - steed.sta * .012f) * (steed.Divine ? .3f : 1); young = steed.state == Steed.Foal; float k = young ? .62f : steed.breed == 5 ? .93f : Mathf.Lerp(.96f, 1.05f, steed.hp / 100f); body.localScale = Vector3.one * k; Kit.Tack(body, !Wild && !young);
     }
     public void Call() { called = Time.time; lag = 0; lastAt = transform.position; }
     void Run(Vector3 to, float want, float dt) { to.y = 0; speed = Mathf.MoveTowards(speed, want, dt * 9); if (to.sqrMagnitude > .1f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), dt * 170); }
@@ -85,17 +85,19 @@ public class Horse : MonoBehaviour
         cc.enabled = false; Destroy(gameObject, 25); if (owned && steed != null && steed.id > 0) Game.I.SteedDown(steed);
     }
 
+    /// <summary>神駒：在公路上會越跑越快，超過汽車。</summary>
+    public bool Divine => top > 25; float road, roadT; bool onRoad;
     /// <summary>throttle -1..1、turn -1..1</summary>
     public void Drive(float throttle, float turn, bool gallop, bool jump, float dt)
     {
-        bool can = gallop && stamina > 1 && throttle > 0;
+        bool can = gallop && stamina > 1 && throttle > 0; if (Divine) { if ((roadT -= dt) <= 0) { roadT = .2f; onRoad = World.RoadDist(transform.position.x, transform.position.z) < 6; } road = Mathf.MoveTowards(road, onRoad && can ? 1 : 0, dt * .8f); }
         stamina = Mathf.Clamp(stamina + (can && speed > 8 ? -7 * tire : 9) * dt, 0, 100);
-        float target = throttle > 0 ? (can ? top : 8f) : throttle < 0 ? (speed > .5f ? 0 : -1.8f) : Mathf.MoveTowards(speed, 0, 1);
+        float target = throttle > 0 ? (can ? top + (Divine ? 25 * road : 0) : 8f) : throttle < 0 ? (speed > .5f ? 0 : -1.8f) : Mathf.MoveTowards(speed, 0, 1);
         bool water = transform.position.y < -.9f;
         if (water) target = Mathf.Min(target, 5);
-        speed = Mathf.MoveTowards(speed, target, dt * (throttle < 0 ? 13 : target > speed ? 4.6f : 3.5f));
+        speed = Mathf.MoveTowards(speed, target, dt * (throttle < 0 ? 13 : target > speed ? 4.6f : 3.5f) * (Divine ? 2.4f : 1));
         transform.Rotate(0, turn * Mathf.Lerp(125, 62, Mathf.Abs(speed) / 14) * dt, 0);
-        if (cc.isGrounded) { vy = -3; if (jump && speed > 3) vy = 6.4f; }
+        if (cc.isGrounded) { vy = Divine ? -Mathf.Max(3, speed * .45f) : -3; if (jump && speed > 3) vy = 6.4f; }
         if (speed > 4)
         {
             Trample();
@@ -140,13 +142,13 @@ public class Horse : MonoBehaviour
         vy -= 18 * dt;
         var before = transform.position;
         if (rider || speed > .1f || !cc.isGrounded) cc.Move((Velocity + Vector3.up * vy) * dt); if (rider is Player rp) rp.FallCheck(transform.position, cc.isGrounded);
-        if (cc.isGrounded && vy < 0) vy = -3;
+        if (cc.isGrounded && vy < 0) vy = Divine ? -Mathf.Max(3, speed * .45f) : -3;
         if (rider && Mathf.Abs(speed) > 1 && dt > 0)     // 撞牆會停下
         {
             var m = transform.position - before; m.y = 0;
             if (m.magnitude / dt < Mathf.Abs(speed) * .35f) speed = Mathf.MoveTowards(speed, 0, dt * 30);
         }
-        float b = rig.Gait(speed, dt, transform.position);
+        float b = rig.Gait(Mathf.Min(speed, 22), dt, transform.position);
         bob = b;
         var f = transform.forward * 1.1f;
         float slope = Mathf.Atan2(World.Ground(transform.position - f) - World.Ground(transform.position + f), 2.2f) * Mathf.Rad2Deg;

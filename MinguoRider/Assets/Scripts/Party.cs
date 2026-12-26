@@ -141,7 +141,7 @@ public partial class Game
         d.units = Flat6(Units); d.stash = Flat6(World.Sites.SelectMany(s => s.stash)); d.stashAt = World.Sites.SelectMany((s, i) => s.stash.Select(_ => i)).ToArray();
         d.storeItem = World.Sites.SelectMany(s => s.store).ToArray(); d.storeAt = World.Sites.SelectMany((s, i) => s.store.Select(_ => i)).ToArray(); d.cash = World.Sites.Select(s => s.cash).ToArray();
         d.lostItem = World.Sites.SelectMany(s => s.lost).ToArray(); d.lostAt = World.Sites.SelectMany((s, i) => s.lost.Select(_ => i)).ToArray();
-        d.heroLv = Heroes.SelectMany(h => new[] { h.xp, h.level, h.points, h.skill[0], h.skill[1], h.skill[2], h.Held.Id, h.extra }.Concat(h.worn).Append(h.skill[3])).ToArray(); d.face = Player.I.face; d.shape = Player.I.shape; SaveGuards(d);
+        d.heroLv = Heroes.SelectMany(h => new[] { h.xp, h.level, h.points, h.skill[0], h.skill[1], h.skill[2], h.Held.Id, h.extra }.Concat(h.worn).Append(h.skill[3])).ToArray(); d.face = Player.I.face; d.shape = Player.I.shape; SaveGuards(d); SaveHeroSteeds(d);
     }
 
     /// <summary>先還原各地的物品庫、守軍與夥伴的成長；沒有這些資料的舊存檔會自動換算。</summary>

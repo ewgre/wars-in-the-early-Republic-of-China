@@ -2787,3 +2787,18 @@
 {0}在{1}郊外和日軍對峙	{0} se enfrentan al ejército japonés cerca de {1}
 軍令：速往{0}郊外參戰！	Orden: ¡acude al combate cerca de {0}!
 比武	Duelo
+從馬廄挑一匹馬給他騎	Darle un caballo del establo
+坐騎「{0}」{1}：牽回馬廄	Montura «{0}»{1}: devolver al establo
+（休養中）	 (recuperándose)
+{0}騎上了「{1}」	{0} monta ahora a «{1}»
+馬廄裡沒有空閒的馬	No hay caballos libres en tus establos
+給{0}挑一匹馬	Elige un caballo para {0}
+馬會馬上送到他身邊。倒下了會回馬廄休養，養好再回來。	El caballo llega enseguida. Si cae, descansa en el establo y vuelve al sanar.
+　現在騎「{0}」	 monta a «{0}»
+把「{0}」給誰騎？	¿Quién montará a «{0}»?
+「{0}」養好傷，回到{1}身邊了	«{0}» sanó y volvió con {1}
+「{0}」現在由{1}騎著	{1} monta ahora a «{0}»
+{0}騎著	lo monta {0}
+給夥伴騎	Dar a un compañero
+從{0}那裡牽回來	Recuperar de {0}
+\n神駒：跑得比汽車快，挨得住幾十發子彈	\nCorcel divino: más rápido que un coche, aguanta decenas de balas

@@ -2787,3 +2787,18 @@
 {0}在{1}郊外和日軍對峙	{0} face the Japanese army outside {1}
 軍令：速往{0}郊外參戰！	Orders: hurry to the battle outside {0}!
 比武	Duel
+從馬廄挑一匹馬給他騎	Pick a horse from the stable for them
+坐騎「{0}」{1}：牽回馬廄	Mount "{0}"{1}: return to stable
+（休養中）	 (recovering)
+{0}騎上了「{1}」	{0} now rides "{1}"
+馬廄裡沒有空閒的馬	No free horses in your stables
+給{0}挑一匹馬	Pick a horse for {0}
+馬會馬上送到他身邊。倒下了會回馬廄休養，養好再回來。	The horse is brought over at once. If it falls, it rests at the stable and returns when healed.
+　現在騎「{0}」	 riding "{0}"
+把「{0}」給誰騎？	Who should ride "{0}"?
+「{0}」養好傷，回到{1}身邊了	"{0}" has healed and returned to {1}
+「{0}」現在由{1}騎著	{1} is riding "{0}" right now
+{0}騎著	ridden by {0}
+給夥伴騎	Give to a companion
+從{0}那裡牽回來	Take back from {0}
+\n神駒：跑得比汽車快，挨得住幾十發子彈	\nDivine steed: faster than a car, survives dozens of bullets

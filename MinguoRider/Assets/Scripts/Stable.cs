@@ -19,6 +19,8 @@ public class Steed
     public string Name => Names[name % Names.Length]; public string Breed => Breeds[breed]; public string Sex => male ? "公" : "母";
     public float Mean => (hp + spd + sta + bty) / 4f; public int Grade => Mean >= 85 ? 4 : Mean >= 72 ? 3 : Mean >= 60 ? 2 : Mean >= 48 ? 1 : 0;
     public bool Adult => state < Foal; public int Value => Mathf.RoundToInt(30 * Mathf.Exp((Mean - 30) / 13.5f) * (1 + bty / 200f) / 5) * 5;
+    /// <summary>神駒：跑得比汽車快，挨得住幾十發子彈。</summary>
+    public bool Divine => Grade == 4; public float Life => (120 + hp * 2) * (Divine ? 10 : 1); public float Top => Divine ? Mathf.Max(26, 22 + spd * .05f) : 11.5f + spd * .06f;
     public string Title => $"{Name}　{Grades[Grade]}　{Breed}（{Sex}）"; public string Stats => $"體格 {hp}　速度 {spd}　耐力 {sta}　品相 {bty}";
 
     public static Steed Roll(int breed, int lo, int hi)
@@ -74,7 +76,7 @@ public partial class Game
             var s = World.Sites[k.home]; bool due = Clock >= k.until;
             if (due) switch (k.state)
             {
-                case Steed.Hurt: k.state = Steed.Home; HUD.Toast($"「{k.Name}」在{s.name}馬廄養好傷了，可以吹哨叫牠"); break;
+                case Steed.Hurt: k.state = Steed.Home; HUD.Toast(Holder(k) != null ? $"「{k.Name}」養好傷，回到{Holder(k).name}身邊了" : $"「{k.Name}」在{s.name}馬廄養好傷了，可以吹哨叫牠"); break;
                 case Steed.Mating: if (k.male) k.state = Steed.Home; else { k.state = Steed.Carrying; k.until = Clock + CarryDays; HUD.Toast($"「{k.Name}」懷了小馬"); } break;
                 case Steed.Carrying:
                     if (!Vacant(s, Nursery)) break; var f = steeds.FirstOrDefault(x => x.state == Steed.Unborn && x.mom == k.id); k.state = Steed.Home; if (f == null) break; f.state = Steed.Foal; f.until = Clock + FoalDays; HUD.Toast($"{s.name}馬廄添了一匹小馬：{f.Title}"); break;
@@ -84,7 +86,7 @@ public partial class Game
             if (k.state != Steed.Out && k.obj && !k.obj.rider && (!show || k.obj.young != (k.state == Steed.Foal))) { Destroy(k.obj.gameObject); k.obj = null; }
             if (show && !k.obj) { int n = steeds.Where(x => x.home == k.home).ToList().IndexOf(k); if (n < 9) { float a = n * .7f + .4f; if (World.OnNav(Loc(s, -21 + Mathf.Cos(a) * (4 + n % 2 * 1.6f), -20 + Mathf.Sin(a) * (4 + n % 2 * 1.6f)), 4, out var spot)) Bring(k, spot, n * 97); } }
         }
-        if (callAt >= 0 && Time.time >= callAt) Arrive(); FeralTick();
+        HeroSteeds(); if (callAt >= 0 && Time.time >= callAt) Arrive(); FeralTick();
     }
 
     // ------------------------------------------------------------ 吹哨
@@ -95,14 +97,14 @@ public partial class Game
         if (k == null || !k.Adult) { if (plain) { Send(plain); return; } HUD.Toast(steeds.Count == 0 ? "你還沒有登記過的馬，到城裡找馬販子" : "先到馬廄選一匹馬，哨子才知道要叫誰"); return; }
         if (k.state == Steed.Hurt) { HUD.Toast($"「{k.Name}」還在{World.Sites[k.home].name}休養，再等 {Hours(k.until - Clock)}"); if (plain && Flat(plain.transform.position, p.transform.position) < 200) Send(plain); return; }
         if (k.state == Steed.Mating || k.state == Steed.Carrying) { HUD.Toast($"「{k.Name}」現在不能離開馬廄"); return; }
-        if (callAt >= 0) { HUD.Toast($"「{k.Name}」正在路上，約 {Mathf.Max(1, callAt - Time.time):0} 秒後到"); return; }
+        if (Holder(k) != null) { HUD.Toast($"「{k.Name}」現在由{Holder(k).name}騎著"); return; } if (callAt >= 0) { HUD.Toast($"「{k.Name}」正在路上，約 {Mathf.Max(1, callAt - Time.time):0} 秒後到"); return; }
         var from = k.obj ? k.obj.transform.position : World.Sites[k.home].Pos; float d = Flat(from, p.transform.position); if (k.obj && d < 160) { if (k.state == Steed.Home) k.state = Steed.Out; Send(k.obj); return; }
         float wait = Mathf.Clamp(d / 25, 6, 60); callAt = Time.time + wait; calling = k.id; HUD.Toast($"「{k.Name}」聽到哨聲，正從{(k.obj ? "遠處" : World.Sites[k.home].name)}趕來，約 {wait:0} 秒後到");
     }
     int calling;
     void Arrive()
     {
-        callAt = -1; var k = ById(calling); var p = Player.I; if (k == null || p.dead || p.boat || k.state != Steed.Home && k.state != Steed.Out || k.obj && k.obj.rider) return;
+        callAt = -1; var k = ById(calling); var p = Player.I; if (k == null || Holder(k) != null || p.dead || p.boat || k.state != Steed.Home && k.state != Steed.Out || k.obj && k.obj.rider) return;
         var at = Behind(p, 42); if (!k.obj) Bring(k, at); else k.obj.JumpTo(at); k.state = Steed.Out; Send(k.obj); HUD.Toast($"「{k.Name}」跑來了");
     }
     static Vector3 Behind(Player p, float r) { for (int i = 0; i < 12; i++) { var at = p.transform.position + Quaternion.Euler(0, 180 + (i % 2 == 0 ? 1 : -1) * i * 14, 0) * p.CamForward * (r - i * 2); if (World.OnNav(at, 5, out var q)) return q; } return p.transform.position + p.transform.right * 3; }
@@ -165,7 +167,7 @@ public partial class Game
         foreach (var x in ForSale(s)) { var k = x; o.Add(($"{k.Title}　{k.Value} 大洋\n{k.Stats}", () => { if (!Vacant(s, Stall)) { HUD.Toast("馬欄滿了，先多買一間"); me(); return; } Pay(k.Value, () => { ForSale(s).Remove(k); Enroll(k, s); if (InUse(s, Stall) == 1) marked = k.id; HUD.Toast($"「{k.Name}」是你的了，已經牽進馬欄"); }, me); })); }
         o.Add(("返回", () => StableMenu(n))); HUD.Menu("買馬", $"空的馬欄 {Rooms(s)[Stall] - InUse(s, Stall)} 間　　大洋 {money}\n體格決定耐打，速度決定跑多快，耐力決定能疾馳多久；品相好的馬值錢，騎著牠領地的民心也會上升。", o.ToArray()); HUD.back = () => StableMenu(n);
     }
-    string StateText(Steed k) => k.state == Steed.Home ? "在馬欄" : k.state == Steed.Out ? "在外面" : k.state == Steed.Hurt ? $"休養中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Mating ? $"配種中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Carrying ? (Clock >= k.until ? "要生了，等空的產駒房" : $"懷孕中，還要 {Hours(k.until - Clock)}") : Clock >= k.until ? "長大了，等空的馬欄" : $"小馬，還要 {Hours(k.until - Clock)} 長大";
+    string StateText(Steed k) => k.state == Steed.Home ? "在馬欄" : k.state == Steed.Out ? Holder(k) != null ? Holder(k).name + "騎著" : "在外面" : k.state == Steed.Hurt ? $"休養中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Mating ? $"配種中，還要 {Hours(k.until - Clock)}" : k.state == Steed.Carrying ? (Clock >= k.until ? "要生了，等空的產駒房" : $"懷孕中，還要 {Hours(k.until - Clock)}") : Clock >= k.until ? "長大了，等空的馬欄" : $"小馬，還要 {Hours(k.until - Clock)} 長大";
     void MyHorses(Npc n)
     {
         int i = Ix(n.site); var o = new List<(string, Action)>(); foreach (var x in steeds.Where(x => x.home == i && x.state != Steed.Unborn)) { var k = x; o.Add(($"{(k.id == marked ? "★ " : "")}{k.Title}\n{StateText(k)}", () => HorseMenu(n, k))); }
@@ -174,9 +176,9 @@ public partial class Game
     void HorseMenu(Npc n, Steed k)
     {
         var o = new List<(string, Action)>(); Action me = () => HorseMenu(n, k); int price = k.Value / 2;
-        if (k.state == Steed.Home) o.Add(("牽出來騎", () => { Saddle(k); HUD.Close(); })); if (k.Adult && k.id != marked) o.Add(("吹哨子時叫牠", () => { marked = k.id; HUD.Toast($"以後吹哨子會叫「{k.Name}」"); me(); }));
+        if (k.state == Steed.Home) o.Add(("牽出來騎", () => { Saddle(k); HUD.Close(); })); if (k.state == Steed.Home) o.Add(("給夥伴騎", () => RiderPick(n, k))); if (Holder(k) != null) o.Add(($"從{Holder(k).name}那裡牽回來", () => { TakeSteed(Holder(k)); me(); })); if (k.Adult && k.id != marked && Holder(k) == null) o.Add(("吹哨子時叫牠", () => { marked = k.id; HUD.Toast($"以後吹哨子會叫「{k.Name}」"); me(); }));
         if (k.state == Steed.Home || k.state == Steed.Foal) o.Add(($"賣掉　得 {price} 大洋", () => { HUD.Menu("賣馬", $"把{k.Title}賣掉，換 {price} 大洋？", ("賣掉", () => { SellSteed(k); MyHorses(n); }), ("返回", me)); HUD.back = me; }));
-        o.Add(("返回", () => MyHorses(n))); HUD.Menu(k.Title, $"{Steed.Note[k.breed]}\n{k.Stats}\n{StateText(k)}", o.ToArray()); HUD.back = () => MyHorses(n);
+        o.Add(("返回", () => MyHorses(n))); HUD.Menu(k.Title, $"{Steed.Note[k.breed]}{(k.Divine ? "\n神駒：跑得比汽車快，挨得住幾十發子彈" : "")}\n{k.Stats}\n{StateText(k)}", o.ToArray()); HUD.back = () => MyHorses(n);
     }
     public void Saddle(Steed k) { var p = Player.I; if (p.horse) p.Dismount(false); if (!k.obj) Bring(k, p.transform.position + p.transform.right * 2); k.state = Steed.Out; marked = k.id; p.Ride(k.obj); }
     public void SellSteed(Steed k) { PutAway(k); steeds.Remove(k); money += k.Value / 2; if (marked == k.id) marked = steeds.FirstOrDefault(x => x.Adult)?.id ?? 0; Sfx.Play("coin", Player.I.transform.position); }

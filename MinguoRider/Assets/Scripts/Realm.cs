@@ -10,7 +10,7 @@ public class Hero
     /// <summary>角色特色：cap 是四種技能各自的上限（生命、攻擊、槍法、統帥），start 是出場時的穿戴，lead 是一開始能帶多少兵。</summary>
     public string role, forte; public float hp0 = 260, melee = 1, aim = 1, speed = 1, tough = 1, reload = 1; public int lead = 8; public int[] cap, start;
     public string name, model, intro, hint; public Weapon w; public bool mounted, joined; public int cost, likes;   // likes：0 義氣 1 志向 2 銀錢
-    public float dmg = 1.5f; public Fac from; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public Weapon arm; public Weapon Held => arm ?? w;
+    public float dmg = 1.5f; public Fac from; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public int steed; public Weapon arm; public Weapon Held => arm ?? w;
 }
 
 public class Power { public string name; public int str; public int state; }   // 0 對立 1 同盟 2 臣服

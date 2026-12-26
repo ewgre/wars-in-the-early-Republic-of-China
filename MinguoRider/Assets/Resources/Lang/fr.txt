@@ -2787,3 +2787,18 @@
 {0}在{1}郊外和日軍對峙	{0} font face à l'armée japonaise près de {1}
 軍令：速往{0}郊外參戰！	Ordre : rejoignez vite le combat près de {0} !
 比武	Duel
+從馬廄挑一匹馬給他騎	Lui donner un cheval de l'écurie
+坐騎「{0}」{1}：牽回馬廄	Monture « {0} »{1} : ramener à l'écurie
+（休養中）	 (au repos)
+{0}騎上了「{1}」	{0} monte désormais « {1} »
+馬廄裡沒有空閒的馬	Aucun cheval libre à l'écurie
+給{0}挑一匹馬	Choisir un cheval pour {0}
+馬會馬上送到他身邊。倒下了會回馬廄休養，養好再回來。	Le cheval arrive aussitôt. S'il tombe, il se repose à l'écurie puis revient.
+　現在騎「{0}」	 monte « {0} »
+把「{0}」給誰騎？	Qui montera « {0} » ?
+「{0}」養好傷，回到{1}身邊了	« {0} » est guéri et a rejoint {1}
+「{0}」現在由{1}騎著	{1} monte « {0} » en ce moment
+{0}騎著	monté par {0}
+給夥伴騎	Donner à un compagnon
+從{0}那裡牽回來	Reprendre à {0}
+\n神駒：跑得比汽車快，挨得住幾十發子彈	\nCoursier divin : plus rapide qu'une voiture, encaisse des dizaines de balles
