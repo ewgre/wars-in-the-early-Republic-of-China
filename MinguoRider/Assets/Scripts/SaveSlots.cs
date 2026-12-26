@@ -17,7 +17,15 @@ public partial class Game
     {
         try
         {
-            if (!File.Exists(SlotPath(k))) return null; var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SlotPath(k)));
+            return File.Exists(SlotPath(k)) ? Parse(File.ReadAllText(SlotPath(k))) : null;
+        }
+        catch (Exception e) { Debug.LogWarning("存檔無法讀取 " + e.Message); return null; }
+    }
+    static SaveData Parse(string text)
+    {
+        try
+        {
+            var d = JsonUtility.FromJson<SaveData>(text);
             if (OldMap(d)) return Move(d); Grow(d); Stretch(d);
             return d != null && d.owners != null && d.owners.Length == World.Sites.Count && d.rel != null && d.rel.Length == Factions.N && d.wars != null && d.wars.Length == war.Length ? d : null;
         }
@@ -63,8 +71,14 @@ public partial class Game
     {
         if (!File.Exists(SlotPath(k))) return SlotName(k) + "　（空的）";
         var d = ReadSlot(k); if (d == null) return SlotName(k) + "　（舊版或損壞，無法讀取）";
-        int own = d.owners.Count(x => x == (int)Fac.Player); string rank = d.leader ? "世界領導者" : d.unified ? "一方霸主" : d.beat ? "新軍閥" : own > 0 ? "領主" : "江湖遊俠";
-        return $"{SlotName(k)}　{Chronicle.Date(d.day)}　{rank}　大洋 {d.money}　{(d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {own}")}　{File.GetLastWriteTimeUtc(SlotPath(k)).Add(Web.Zone):M/d HH:mm}";
+        return $"{SlotName(k)}　{Chronicle.Date(d.day)}　{StandOf(d)}　大洋 {d.money}　{HoldOf(d)}　{File.GetLastWriteTimeUtc(SlotPath(k)).Add(Web.Zone):M/d HH:mm}";
+    }
+    static string StandOf(SaveData d) { int own = d.owners.Count(x => x == (int)Fac.Player); return d.leader ? "世界領導者" : d.unified ? "一方霸主" : d.beat ? "新軍閥" : own > 0 ? "領主" : "江湖遊俠"; }
+    static string HoldOf(SaveData d) => d.moved ? "舊地圖（讀取後搬到新地圖）" : $"據點 {d.owners.Count(x => x == (int)Fac.Player)}";
+    static string Brief(SaveData d)
+    {
+        string rank = StandOf(d);
+        return $"{Chronicle.Date(d.day)}　{rank}　大洋 {d.money}　{HoldOf(d)}";
     }
 
     static int Latest() => Enumerable.Range(0, SlotCount + 1).Where(k => ReadSlot(k) != null).OrderByDescending(k => File.GetLastWriteTimeUtc(SlotPath(k))).DefaultIfEmpty(-1).First();
@@ -74,7 +88,7 @@ public partial class Game
     {
         Coop.Quit(); title = true; int last = Latest(); var o = new List<(string, Action)>();
         if (last >= 0) o.Add(("繼續　" + Describe(last), () => Load(last)));
-        o.Add(("開新遊戲", NewMenu)); if (last >= 0) o.Add(("讀取存檔", LoadMenu));
+        o.Add(("開新遊戲", NewMenu)); o.Add(last >= 0 ? ("讀取存檔", LoadMenu) : ("從檔案讀取進度", OpenFile));
         o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title)));  if (!Web.On) o.Add(("離開遊戲", Application.Quit));
         HUD.Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。", o.ToArray()); HUD.back = Title;
     }
@@ -93,15 +107,15 @@ public partial class Game
     public void Root() { if (title) Title(); else PauseMenu(); }
     string Unsaved => title ? "" : "\n目前還沒存檔的進度會消失。";
 
-    void SlotMenu(string head, string text, bool auto, bool filled, Action<int> pick, (string, Action)? first = null)
+    void SlotMenu(string head, string text, bool auto, bool filled, Action<int> pick, (string, Action)? first = null, (string, Action)? last = null)
     {
         var o = new List<(string, Action)>(); if (first.HasValue) o.Add(first.Value);
         for (int i = auto ? 0 : 1; i <= SlotCount; i++) { int k = i; if (filled && ReadSlot(k) == null) continue; o.Add((Describe(k), () => pick(k))); }
-        o.Add(("返回", Root)); HUD.Menu(head, text, o.ToArray()); HUD.back = Root;
+        if (last.HasValue) o.Add(last.Value); o.Add(("返回", Root)); HUD.Menu(head, text, o.ToArray()); HUD.back = Root;
     }
 
-    public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }));
-    public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k));
+    public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }), null, ("存成檔案，帶到別台裝置", SaveFile));
+    public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k), null, ("從檔案讀取進度", OpenFile));
     public void NewMenu() => SlotMenu("開新遊戲", (newMode == 0 ? "標準：照平常的難度。" : "史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。\n開局照民國十一年的版圖：孫傳芳、張宗昌、國民革命軍、共軍要到那一年才登場。") + "\n選一個欄位開始。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)), ("模式　" + ModeName[newMode], () => { newMode = 1 - newMode; NewMenu(); }));
 
     void Overwrite(int k, bool ask, Action go)

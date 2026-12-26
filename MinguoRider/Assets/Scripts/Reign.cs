@@ -86,7 +86,7 @@ public partial class Game
         var o = new List<(string, Action)>(); int me = World.Sites.IndexOf(Local); if (InSettlement(Player.I.transform.position)) foreach (int k in Reachable(me)) { int to = k; o.Add(($"搭火車到{World.Sites[k].name}　{RideCost} 大洋", () => { if (Ride(to)) HUD.Close(); else RailMenu(); })); }
         foreach (var x in RailPlans()) { var q = x; o.Add(($"修鐵路：{World.Sites[x.a].name}—{World.Sites[x.b].name}　{RailCost} 大洋", () => { Lay(q.a, q.b); RailMenu(); })); }
         o.Add(("返回", LordMenu)); string t = $"每通一條鐵路，每日多收 {RailPay1} 大洋；人在城裡就能和全隊一起搭火車過去。\n兩頭有一座城丟了，那條線就停駛。\n"; string Line(int[] r) => $"{World.Sites[r[0]].name}—{World.Sites[r[1]].name}"; void Many(string say, IEnumerable<int[]> l) { var a = l.Select(Line).ToArray(); if (a.Length > 0) t += $"\n{say}　{string.Join("、", a)}"; }
-        foreach (var r in rails) if (day < r[2]) t += $"\n{Line(r)}　施工中，還要 {r[2] - day} 個月"; Many("停駛", rails.Where(r => day >= r[2] && !RailOk(r))); Many("通車", rails.Where(r => day >= r[2] && RailOk(r))); if (rails.Count == 0 && RailPlans().Count == 0) t += "\n要先有兩座自己的城。";
+        foreach (var g in rails.Where(r => day < r[2]).GroupBy(r => r[2] - day).OrderBy(g => g.Key)) Many($"施工中，還要 {g.Key} 個月", g); Many("停駛", rails.Where(r => day >= r[2] && !RailOk(r))); Many("通車", rails.Where(r => day >= r[2] && RailOk(r))); if (rails.Count == 0 && RailPlans().Count == 0) t += "\n要先有兩座自己的城。";
         HUD.Menu("鐵路", t, o.ToArray()); HUD.back = LordMenu;
     }
     public bool Ride(int to)

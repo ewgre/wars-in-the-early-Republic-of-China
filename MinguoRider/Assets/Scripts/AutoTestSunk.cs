@@ -71,6 +71,8 @@ public partial class AutoTest
         foreach (var s in caps) { G.Capture(s, Fac.Player); s.def[Game.Barrack] = 1; s.def[0] = 2; } HUD.Close(); G.money = 9000; while (G.rails.Count < 31) { var q = G.RailPlans(); if (q.Count == 0) break; G.money = 9000; if (!G.Lay(q[0].a, q[0].b)) break; } foreach (var r in G.rails) r[2] = G.day; G.money = 9000;
         G.WorksMenu(); yield return W(.3f); Check("很多城時工事選單點得到", HUD.OptionCount >= caps.Count && HUD.ListRoom > 300, $"{HUD.OptionCount} 項　高 {HUD.ListRoom:0}"); yield return Shot("realm_works"); Pick("洛陽的工事"); yield return W(.2f); Check("進得去那座城的工事", HUD.LastTitle.Contains("洛陽"), HUD.LastTitle);
         G.RailMenu(); yield return W(.3f); Check("很多鐵路時還能修新的", G.rails.Count >= 20 && HUD.ListRoom > 300 && HUD.Find("修鐵路") >= 0, $"{G.rails.Count} 條　高 {HUD.ListRoom:0}"); yield return Shot("realm_rail"); int n0 = G.rails.Count; Pick("修鐵路"); Check("真的動工了", G.rails.Count == n0 + 1); HUD.Close();
+        var hub = World.Sites[G.rails[0][0]]; P.Teleport(hub.Pos + new Vector3(8, 0, -8)); yield return W(.5f); HUD.Close(); int lost = 0; for (int k = 1; k < G.rails.Count; k++) if (k % 3 == 0) { G.rails[k][2] = G.day + 1; lost++; }      // 有的通車、有的還在施工
+        G.RailMenu(); yield return W(.3f); int to0 = HUD.Find("搭火車到"); Check("鐵路很多、還有施工中的，照樣坐得到車", to0 >= 0 && to0 < 3 && HUD.ListRoom > 300, $"{G.rails.Count} 條　施工中 {lost}　第 {to0 + 1} 項　高 {HUD.ListRoom:0}"); yield return Shot("realm_ride"); var was = P.transform.position; Pick("搭火車到"); yield return W(.6f); Check("真的坐到別的城", Flat(was, P.transform.position) > 100, $"{Flat(was, P.transform.position):0} 公尺"); HUD.Close();
         HUD.Menu("測試", string.Join("\n", Enumerable.Range(0, 60).Select(k => "說明 " + k)), ("選項", null)); yield return W(.3f); Check("說明再長也留得住選項區", HUD.ListRoom > 400, $"{HUD.ListRoom:0}"); HUD.Close();
     }
 
@@ -124,6 +126,18 @@ public partial class AutoTest
             P.enabled = true;
             int f0 = Time.frameCount; float t0 = Time.realtimeSinceStartup; yield return W(1.5f); Debug.Log($"INFO {n} {(Time.frameCount - f0) / (Time.realtimeSinceStartup - t0):0} fps 守軍 {s.garrison.Count}");
         }
+    }
+    /// <summary>存檔檔案：匯出、匯入、壞檔擋下、線上版存的電腦版讀得到。網頁由外面的程式按按鈕。</summary>
+    IEnumerator PartFile()
+    {
+        yield return W(.5f); HUD.Close(); P.Teleport(Wild()); yield return W(.3f); G.day = 30; G.Capture(G_Site("洛陽"), Fac.Player); HUD.Close(); G.money = 7654; for (int i = 0; i < 6; i++) G.Recruit(Fac.Player); yield return W(.2f); int men = G.party.Count; string text = G.FileText; Game.TestDir = System.IO.Path.Combine(Application.persistentDataPath, "test_files"); Check("檔案不大", text.Length < 400000, $"{text.Length / 1024} KB");
+        G.SaveMenu(); yield return W(.2f); Check("存檔選單有存成檔案", HUD.Find("存成檔案") >= 0); yield return Shot("file_save"); Pick("存成檔案"); yield return W(Web.On ? 6 : .3f); yield return Shot("file_saved");
+        G.money = 1; HUD.Close(); G.LoadMenu(); yield return W(.2f); Check("讀檔選單有從檔案讀取", HUD.Find("從檔案讀取") >= 0); Pick("從檔案讀取");
+        if (Web.On) { float t = 0; while (HUD.Find("存檔 3") < 0 && t < 25) { t += Time.unscaledDeltaTime; yield return null; } } else { yield return W(.2f); yield return Shot("file_list"); Check("電腦版列出下載資料夾的檔案", HUD.Find("民國十三年六月") >= 0 && HUD.Find("7654") >= 0); Pick("7654"); }
+        Check("讀到檔案，問要放哪一欄", HUD.Find("存檔 3") >= 0); yield return W(.2f); yield return Shot("file_slot"); if (HUD.Find("存檔 3") >= 0) Pick("存檔 3"); yield return W(.1f); if (HUD.Find("確定蓋掉") >= 0) Pick("確定蓋掉"); yield return W(.4f); HUD.Close(); Check("接著那份進度玩", G.money == 7654 && G.day == 30 && G.slot == 3 && G_Site("洛陽").owner == Fac.Player && G.party.Count == men, $"{G.money} 大洋　{G.day}　部下 {G.party.Count}/{men}");
+        foreach (var bad in new[] { "", "hello", "{}", "{\"money\":5}", text.Substring(0, text.Length / 2) }) { G.TakeFile(bad); Check("壞檔不會讀進來", HUD.LastTitle.Contains("讀不到") && G.money == 7654); }
+        HUD.Close(); string got = System.IO.Path.Combine(Application.persistentDataPath, "test_from_web.sav"); if (!Web.On && System.IO.File.Exists(got)) { G.TakeFile(System.IO.File.ReadAllText(got)); Pick("存檔 4"); yield return W(.1f); if (HUD.Find("確定蓋掉") >= 0) Pick("確定蓋掉"); yield return W(.4f); Check("線上版下載的檔案，電腦版接得下去", G.money == 7654 && G.slot == 4 && G_Site("洛陽").owner == Fac.Player && G.party.Count == men, $"{G.money}　{G.party.Count}"); HUD.Close(); }
+        if (!Web.On && System.IO.Directory.Exists(Game.TestDir)) System.IO.Directory.Delete(Game.TestDir, true);
     }
     IEnumerator PartGeneral()
     {

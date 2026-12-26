@@ -2748,3 +2748,21 @@
 俘虜的敵將	Gefangene Generäle
 代理將領	Amtierender General
 讓他離開	Entlassen
+存成檔案，帶到別台裝置	Als Datei für ein anderes Gerät speichern
+從檔案讀取進度	Fortschritt aus einer Datei laden
+你的進度已經做成檔案。\n下載後帶到電腦版或別台裝置，選「從檔案讀取進度」就能接著玩。	Dein Fortschritt ist als Datei bereit.\nLade sie herunter, nimm sie zur PC-Version oder auf ein anderes Gerät mit und wähle „Fortschritt aus einer Datei laden“.
+下載存檔	Spielstand herunterladen
+選擇從別台裝置帶來的存檔檔案。	Wähle die Speicherdatei von deinem anderen Gerät.
+選擇檔案	Datei wählen
+進度已存成檔案	Fortschritt als Datei gespeichert
+檔案放在電腦的「下載」資料夾：\n{0}\n\n到線上版或別台電腦，選「從檔案讀取進度」就能接著玩。	Die Datei liegt im Ordner „Downloads“:\n{0}\n\nWähle online oder auf einem anderen PC „Fortschritt aus einer Datei laden“.
+打開資料夾	Ordner öffnen
+打開「下載」資料夾	Ordner „Downloads“ öffnen
+重新找一次	Erneut suchen
+「下載」資料夾裡沒有找到存檔檔案。\n\n在線上版的「存檔」選「存成檔案」，下載後放進這台電腦的「下載」資料夾，再按「重新找一次」。	Keine Speicherdateien in „Downloads“ gefunden.\n\nWähle online unter Speichern „Als Datei speichern“, lege die Datei in „Downloads“ auf diesem PC und drücke „Erneut suchen“.
+在「下載」資料夾找到這些進度，選一個。	Diese Spielstände liegen in „Downloads“. Wähle einen.
+讀不到這個檔案	Datei nicht lesbar
+這不是《民國亂世》的存檔，或是檔案壞掉了。\n如果檔案是比較新的版本存的，請先更新遊戲。	Das ist kein Spielstand dieses Spiels, oder die Datei ist beschädigt.\nStammt sie aus einer neueren Version, aktualisiere zuerst das Spiel.
+讀到的進度　{0}\n\n選一個欄位放進去，就會接著這份進度玩。{1}	Gefundener Fortschritt  {0}\n\nWähle einen Platz, dann geht es dort weiter.{1}
+{0}　{1}　大洋 {2}　{3}	{0}  {1}  {2} Silber  {3}
+{0}　{1}　大洋 {2}　{3}　{4}	{0}  {1}  {2} Silber  {3}  {4}
