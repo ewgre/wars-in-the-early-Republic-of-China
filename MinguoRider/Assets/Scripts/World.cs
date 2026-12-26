@@ -292,9 +292,10 @@ public partial class World : MonoBehaviour
         NavData = NavMeshBuilder.BuildNavMeshData(st, src, b, Vector3.zero, Quaternion.identity); NavMesh.AddNavMeshData(NavData);
     }
 
+    /// <summary>附近能站人的地方。給的高度比地面低時先拉到地面，不然在山上會找不到、人就埋進山裡。</summary>
     public static bool OnNav(Vector3 p, float r, out Vector3 o)
     {
-        bool ok = NavMesh.SamplePosition(p, out var hit, r, NavMesh.AllAreas);
+        p.y = Mathf.Max(p.y, H(p.x, p.z)); bool ok = NavMesh.SamplePosition(p, out var hit, r, NavMesh.AllAreas);
         o = ok ? hit.position : p;
         return ok;
     }

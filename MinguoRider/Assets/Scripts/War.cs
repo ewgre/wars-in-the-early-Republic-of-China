@@ -187,7 +187,7 @@ public partial class Game
 
     public void Materialize(Army a)
     {
-        a.live = true; a.units.Clear(); int isle = World.Isle(a.pos.x, a.pos.z); if (a.target.isle != isle) a.target = World.Sites.Where(s => s.isle == isle).OrderBy(s => (s.owner == a.fac ? 0 : 2000) + Flat(s.Pos, a.pos)).FirstOrDefault() ?? a.target;      // 現身後走不過海
+        a.live = true; a.units.Clear(); a.pos.y = World.H(a.pos.x, a.pos.z); int isle = World.Isle(a.pos.x, a.pos.z); if (a.target.isle != isle) a.target = World.Sites.Where(s => s.isle == isle).OrderBy(s => (s.owner == a.fac ? 0 : 2000) + Flat(s.Pos, a.pos)).FirstOrDefault() ?? a.target;      // 現身後走不過海
         for (int i = 0; i < a.n; i++)
         {
             var s = i == 0 ? (Factions.Warlord(a.fac) ? GuardRider(a.fac, a.pos) : Soldier(a.fac, a.pos, null, true)) : Soldier(a.fac, a.pos + new Vector3(i % 4 * 2 - 3, 0, -(i / 4) * 2 - 2), null);

@@ -34,7 +34,7 @@ public partial class Npc : Actor
 
     public static Npc Make(string model, Fac f, Vector3 pos, Weapon w, bool mounted = false, string coat = null, bool own = false)
     {
-        World.OnNav(pos, 12, out pos);
+        if (!World.OnNav(pos, 12, out pos)) World.OnNav(pos, 40, out pos);
         var go = new GameObject(model); go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, Random.value * 360, 0));
         var n = go.AddComponent<Npc>();
         n.Setup(model, f, w, own ? Web.Phone ? -1 : -2 : Uniform.Of(model, f)); if (own) n.Become(null);      // own：夥伴、高手、商隊有自己的臉
@@ -181,7 +181,7 @@ public partial class Npc : Actor
 
     public void Flee(Vector3 from) { fleeFrom = from; fleeUntil = Time.time + 9; think = 0; }
 
-    Vector3 goal;
+    Vector3 goal; float safeT;
     void Go(Vector3 p, float speed)
     {
         if (!ag.enabled || !ag.isOnNavMesh) return;
@@ -361,6 +361,7 @@ public partial class Npc : Actor
         }
         if (suit && !dead) { SetKneel(wantKneel && !Mounted && velocity.sqrMagnitude < .3f); suit.Low = target && !Mounted; }
         if (w != null) TickMelee(dt, transform.forward); HeroBomb(dt);
+        if (Time.time > safeT) { safeT = Time.time + 1.5f + Random.value; if (ag.enabled && !InGap()) { var q = transform.position; q.y = World.H(q.x, q.z); if ((!ag.isOnNavMesh || transform.position.y < q.y - 1.8f) && (World.OnNav(q, 12, out var up) || World.OnNav(q, 40, out up))) { ag.baseOffset = 0; ag.Warp(up); } } }      // 埋在地下或卡在不能走的地方，拉回地面
         if (!vis) return;
         // 導航網格是粗略近似，會比地面高；把腳貼回真正的地面
         if (ag.enabled && (cd < 400 || (Time.frameCount + slotId) % 4 == 0) && Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var gr, 3, Art.StaticMask)) ag.baseOffset = Mathf.Clamp(ag.baseOffset + (gr.point.y - transform.position.y) * .6f, -1, .6f);
