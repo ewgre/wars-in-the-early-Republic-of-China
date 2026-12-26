@@ -118,6 +118,7 @@ public partial class Game : MonoBehaviour
     /// <summary>捷克式機槍只有超大城或首府有貨，而且只賣給自己人或交情夠深的人。</summary>
     public bool SellsMg(Site s) => (s.Size == 2 || Seat(s.home) == s) && (s.owner == Fac.Player || allegiance == s.owner || rel[(int)s.owner] >= 40);
 
+    static int Haul(Npc n) => Boss(n) ? 5000 : n.legend ? 300 : Random.Range(3, 14);
     public void OnKill(Npc n, Actor from)
     {
         Shock(n); if (from is Npc fk && fk.unit != null && fk.fac == Fac.Player && n.fac != Fac.Civil) Merit(fk); SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
@@ -141,9 +142,10 @@ public partial class Game : MonoBehaviour
         if (n.legend) HUD.Toast($"你擊敗了傳奇高手「{n.title}」！");
         if (from is Player)
         {
-            kills++; int loot = Boss(n) ? 5000 : n.legend ? 300 : Random.Range(3, 14); money += loot;
+            kills++; int loot = Haul(n); money += loot;
             HUD.Toast($"搜得 {loot} 塊大洋");
         }
+        else if (n.fac != Fac.Player && from is Npc pal && pal.netBack != null) Coop.Reward(pal, XpOf(n), Haul(n));
         if (n.fac >= Fac.Civil || n.fac == Fac.Player) return;
         if (n.clan >= 0 && feud != null && feud.side >= 0 || n.questTarget && quest == Quest.Train) return; Bounty(n); HelpJapan(n); if (n.battle != null) return;
         if (!Vehicle.bumping) AddRel(n.fac, -3);

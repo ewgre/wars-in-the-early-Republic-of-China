@@ -50,6 +50,9 @@ public partial class Game
         o.Add(("返回", () => Codex())); HUD.Menu("技能", $"等級 {level}（沒有上限）　　經驗 {xp}/{Need(level)}　　可用技能點 {points}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。", o.ToArray()); HUD.back = () => Codex();
     }
 
+    /// <summary>測試用。</summary>
+    public int[] TestSkills(int[] d = null) { if (d != null) { LoadSkills(d); Player.I.RecalcGear(); } return SkillState(); }
+    public int TotalXp() { int t = xp; for (int i = 1; i < level; i++) t += Need(i); return t; }
     int[] SkillState() => new[] { xp, level, points, skill[0], skill[1], skill[2], skill[3], autoLoot ? 1 : 0, autoOn ? 1 : 0 };
     /// <summary>舊存檔沒有技能，用擊殺數補發經驗。</summary>
     void LoadSkills(int[] d)

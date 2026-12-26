@@ -12,7 +12,7 @@ using UnityEngine;
 public static partial class Coop
 {
     public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 5; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
-    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay }
+    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
     abstract class Link
@@ -123,7 +123,7 @@ public static partial class Coop
     }
     static void Enter(Link l)
     {
-        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = 0; Array.Clear(Kept, 0, Kept.Length); mount = null; herd.Clear(); own = !g.title; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
+        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = Earned = 0; Array.Clear(Kept, 0, Kept.Length); mount = null; herd.Clear(); own = !g.title; g.EnterFriend(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
         up.Send(Pack(M.Hello, w => { w.Write(Version); w.Write(MyName); Looks(w); }));
     }
     public static void Stop()
@@ -257,6 +257,7 @@ public static partial class Coop
         else if (m == M.Loot) ReadLoot(r); else if (m == M.Page) ReadPage(r); else if (m == M.Herd) ReadHerd(r); else if (m == M.Steed) ReadSteed(r);
         else if (m == M.Got) { int item = r.ReadInt16(); bool spent = r.ReadBoolean(); if (!Pickup.Real(item)) return; Gained.Add(item); var p = Player.I; if (!(Item.IsGear(item) ? p.PickUpGear(item - Item.GearBase) : p.PickUp(Item.W(item), !spent))) Pickup.DropItem(item, p.transform.position + p.transform.right); }
         else if (m == M.Full) Leave("房間滿了");
+        else if (m == M.Reward) { int xp = Mathf.Clamp(r.ReadInt32(), 0, 5000), loot = Mathf.Clamp(r.ReadInt32(), 0, 6000); var g = Game.I; Earned += xp; Cash += loot; g.money += loot; g.kills++; HUD.Toast($"搜得 {loot} 塊大洋"); g.GainXp(xp); }
         else if (m == M.Say) HUD.Toast(S(r, 40));
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
         else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N && (int)World.Sites[i].owner != f) { World.Sites[i].owner = (Fac)f; World.SetFlag(World.Sites[i]); } } if (r.BaseStream.Position < r.BaseStream.Length) Banner.Turn(r.ReadBoolean()); if (r.BaseStream.Position < r.BaseStream.Length) { var hs = new List<WallSeg>(); int k = Mathf.Min(20, r.ReadByte()); for (int i = 0; i < k; i++) { int a = r.ReadByte(), b = r.ReadByte(); if (a < World.Sites.Count && b < World.Sites[a].segs.Count) hs.Add(World.Sites[a].segs[b]); } Game.I.SameHoles(hs); } }
@@ -318,8 +319,14 @@ public partial class Game
     {
         var me = Player.I; if (me.horse) me.Dismount(false); if (me.car) me.ExitVehicle(); foreach (var h in Horse.All.ToArray()) if (h) Destroy(h.gameObject); title = false; battle = null; Mend(); ClearField(); foreach (var u in party) if (u) Destroy(u.gameObject); party.Clear(); rear.Clear(); foreach (var s in World.Sites) if (s.live) Unload(s); foreach (var a in Actor.All.ToArray()) if (a is Npc n) Destroy(n.gameObject); foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
     }
-    public void LeaveFriend() { if (AutoTest.Running) return; if (!System.IO.File.Exists(SlotPath(slot))) { Title(); return; } var got = new List<int>(Coop.Gained); var gave = Coop.Own ? new List<int>(Coop.Given) : new List<int>(); Coop.Gained.Clear(); Coop.Given.Clear(); Load(slot); bool dealt = Bring();
+    public void LeaveFriend() { if (AutoTest.Running) return; if (!System.IO.File.Exists(SlotPath(slot))) { Title(); return; } var got = new List<int>(Coop.Gained); var gave = Coop.Own ? new List<int>(Coop.Given) : new List<int>(); Coop.Gained.Clear(); Coop.Given.Clear(); var learnt = Coop.Own ? SkillState() : null; Load(slot); bool dealt = Bring() | BringSkills(learnt);
         int n = Player.I.Settle(got, gave); if (n + gave.Count > 0 || dealt) Save(); if (n > 0) HUD.Toast($"帶回 {n} 件撿到的東西"); }
-    /// <summary>在朋友的世界跟雜貨鋪買賣的錢和補給。</summary>
+    /// <summary>在朋友的世界練的等級和技能；從開始畫面直接加入的人，把賺到的經驗加到自己的進度上。</summary>
+    public bool BringSkills(int[] learnt)
+    {
+        int xp = Coop.Earned; Coop.Earned = 0; if (learnt == null) { if (xp > 0) GainXp(xp); return xp > 0; }
+        if (learnt.SequenceEqual(SkillState())) return false; LoadSkills(learnt); var p = Player.I; float before = p.maxHp; p.RecalcGear(); p.hp = Mathf.Min(p.maxHp, p.hp + Mathf.Max(0, p.maxHp - before)); return true;
+    }
+    /// <summary>在朋友的世界跟雜貨鋪買賣的錢和補給，還有殺敵搜到的錢。</summary>
     public bool Bring() { var k = Coop.Kept; if (Coop.Cash == 0 && k.All(x => x == 0)) return false; var p = Player.I; money = Mathf.Max(0, money + Coop.Cash); p.reserve[2] += k[0] * 20; p.reserve[3] += k[1] * 40; p.meds += k[2]; for (int i = 0; i < 4; i++) p.bombs[i] += k[3 + i]; Coop.Cash = 0; Array.Clear(k, 0, k.Length); return true; }
 }

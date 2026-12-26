@@ -41,7 +41,9 @@ public static partial class Coop
     }
 
     // ============================================================ 朋友在雜貨鋪買賣：用自己的錢，離開時帶回自己的世界
-    public static int Cash; public static readonly int[] Kept = new int[7];      // 三種補給、四種炸藥
+    /// <summary>朋友親手殺敵：經驗和搜到的錢歸他自己。</summary>
+    public static void Reward(Npc friend, int xp, int loot) { if (friend.netBack is Link l) l.Send(Pack(M.Reward, w => { w.Write(xp); w.Write(loot); })); }
+    public static int Cash, Earned; public static readonly int[] Kept = new int[7];      // 三種補給、四種炸藥
     public static void Deal(int due, IEnumerable<int> got, IEnumerable<int> sold, int[] extra) { Cash += due; foreach (int i in got) Gained.Add(i); foreach (int i in sold) Gone(i); for (int i = 0; i < 3; i++) Kept[i] += extra[i]; }
     public static void Bomb(int k, int n, int cost) { Cash -= cost; Kept[3 + k] += n; }
 
