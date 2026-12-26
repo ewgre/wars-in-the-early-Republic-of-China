@@ -10,7 +10,7 @@ public class Hero
     /// <summary>角色特色：cap 是四種技能各自的上限（生命、攻擊、槍法、統帥），start 是出場時的穿戴，lead 是一開始能帶多少兵。</summary>
     public string role, forte; public float hp0 = 260, melee = 1, aim = 1, speed = 1, tough = 1, reload = 1; public int lead = 8; public int[] cap, start;
     public string name, model, intro, hint; public Weapon w; public bool mounted, joined; public int cost, likes;   // likes：0 義氣 1 志向 2 銀錢
-    public float dmg = 1.5f; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public Weapon arm; public Weapon Held => arm ?? w;
+    public float dmg = 1.5f; public Fac from; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public Weapon arm; public Weapon Held => arm ?? w;
 }
 
 public class Power { public string name; public int str; public int state; }   // 0 對立 1 同盟 2 臣服
@@ -187,7 +187,7 @@ public partial class Game
     }
 
     // ============================================================ 夥伴與酒館
-    public readonly Hero[] Heroes =
+    public Hero[] Heroes =
     {
         new Hero { name = "沈鐵山", role = "力士", forte = "力氣最大，一刀掃倒一片；槍打不準", hp0 = 320, dmg = 1.7f, melee = 1.35f, aim = 1.35f, speed = .95f, lead = 10, cap = new[] { 16, 20, 4, 10 }, start = new[] { -1, 4, 9, -1, -1 }, model = "Bandit", w = Weapon.All[23], cost = 90, likes = 0, intro = "前鎮遠鏢局鏢頭，鏢局被軍閥抄了。", hint = "他把兄弟情義看得比命重" },
         new Hero { name = "陸青禾", role = "神射手", forte = "槍法最準、腳程快，但身子單薄", hp0 = 190, dmg = 1.65f, melee = .8f, aim = .5f, speed = 1.14f, lead = 6, cap = new[] { 8, 12, 20, 6 }, start = new[] { 0, -1, -1, 10, 14 }, model = "CivWoman", w = Weapon.All[6], cost = 130, likes = 1, intro = "獵戶之女，百步之外不失手。", hint = "她一心想看到太平日子" },
@@ -297,7 +297,7 @@ public partial class Game
         o.Add(("進攻與外交", () => DiplomacyMenu(2)));
         if (vassal) o.Add(($"離開{Factions.Name[(int)allegiance]}，自立門戶", () => LeaveMenu(LordMenu))); if (Lord && battle == null) o.Add(("調集大軍攻城　300 大洋", () => RaiseArmy())); if (battle != null && battle.side >= 0 && battle.site != null) { foreach (var f in Helpers(battle.side == 0 ? battle.b : battle.a)) { var x = f; o.Add(($"請{Factions.Name[(int)f]}出兵相助　關係 -{AidCost}", () => { if (CallAlly(x)) HUD.Close(); else LordMenu(); })); } if (Flat(battle.pos, Player.I.transform.position) < 260) o.Add(("帶隊撤退", () => { HUD.Close(); Withdraw(battle.pos); })); }
         if (Mine(Local) && InSettlement(Player.I.transform.position)) o.Add(("回府睡覺 8 小時", Sleep));
-        ReignOptions(o); if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
+        if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); ReignOptions(o); if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
         o.Add(("關閉", null));
         HUD.Menu("地位：" + Rank, $"據點 {Owned}{(vassal ? $"　封地 {Fiefs}（稅收六成歸你）" : "")}　部隊 {Heads}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
             (!Lord ? "\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。" : unified ? $"\n國軍實力 {army}" : ""), o.ToArray());
@@ -378,7 +378,7 @@ public partial class Game
         var p = Player.I.transform.position; var o = new List<(string, Action)>(); var foes = Enumerable.Range((int)Fac.Zhi, (int)Fac.Japan - (int)Fac.Zhi + 1).Where(k => !defeated[k] && AtWar(Fac.Player, (Fac)k)).Select(k => Factions.Name[k]).ToList();
         string t = "目標　" + StepText() + "\n任務　" + (quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{Factions.Name[(int)battle.a]}對{Factions.Name[(int)battle.b]}，{battle.Na} 人對 {battle.Nb} 人）" : "")
             + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {Heads}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
-        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊", HUD.OpenParty)); o.Add(("容貌", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識", () => HUD.OpenLore())); o.Add(($"往事　名聲 {KarmaWord(karma)}", PastMenu)); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
+        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊", HUD.OpenParty)); if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); o.Add(("容貌", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識", () => HUD.OpenLore())); o.Add(($"往事　名聲 {KarmaWord(karma)}", PastMenu)); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }
 

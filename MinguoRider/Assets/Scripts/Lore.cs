@@ -123,8 +123,8 @@ public partial class HUD
         if (sel == 0)      // 玩家和六位夥伴
         {
             Card(mid, y, 220, g.Named ? g.heroName : "你", g.Rank, Gold); int i = 0;
-            foreach (var h in g.Heroes) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Stroke(new Vector2(mid, i < 2 ? y + 27 : hy - 200), new Vector2(mid, hy), 3, new Color(1, 1, 1, .25f)); Stroke(new Vector2(mid, hy), new Vector2(hx + (hx < mid ? 100 : -100), hy), 3, k); i++; }
-            i = 0; foreach (var h in g.Heroes) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Card(hx, hy, 200, h.name, h.role, k); Label(hx - 140, hy + 32, 280, 28, h.joined ? h.guard != null ? "鎮守" + h.guard.name : "跟著你" : h.metBefore ? "失散，可免費找回" : "還沒加入", Center(small), k); txt.fontSize = 17; Label(hx - 140, hy + 58, 280, 74, h.joined || h.metBefore ? h.forte : h.intro, txt, Paper); txt.fontSize = 22; i++; }
+            foreach (var h in g.Heroes.Take(Game.HeroBase)) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Stroke(new Vector2(mid, i < 2 ? y + 27 : hy - 200), new Vector2(mid, hy), 3, new Color(1, 1, 1, .25f)); Stroke(new Vector2(mid, hy), new Vector2(hx + (hx < mid ? 100 : -100), hy), 3, k); i++; }
+            i = 0; foreach (var h in g.Heroes.Take(Game.HeroBase)) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Card(hx, hy, 200, h.name, h.role, k); Label(hx - 140, hy + 32, 280, 28, h.joined ? h.guard != null ? "鎮守" + h.guard.name : "跟著你" : h.metBefore ? "失散，可免費找回" : "還沒加入", Center(small), k); txt.fontSize = 17; Label(hx - 140, hy + 58, 280, 74, h.joined || h.metBefore ? h.forte : h.intro, txt, Paper); txt.fontSize = 22; i++; }
             small.alignment = TextAnchor.UpperLeft;
         }
         else
@@ -132,7 +132,7 @@ public partial class HUD
             var n = Factions.Nations[sel - 1]; var lg = g.legends[sel - 1]; Card(mid, y, 220, Lore.Short(n.ruler), $"{Factions.Name[sel]}首領{(g.defeated[sel] ? $"（{Game.Gone(sel)}）" : "")}", Factions.Color[sel]);
             for (int i = 0; i < 2; i++)
             {
-                var (b, t) = Lore.Lords[sel - 1][i]; float hx = x + 140 + i * 320; var k = Lore.Tone(b); Stroke(new Vector2(mid, y + 27), new Vector2(hx, y + 113), 3, k); Card(hx, y + 140, 200, n.lords[i], "將領・" + b, k); txt.fontSize = 17; txt.alignment = TextAnchor.UpperCenter; Label(hx - 145, y + 172, 290, 52, t, txt, Paper);
+                var (b, t) = Lore.Lords[sel - 1][i]; float hx = x + 140 + i * 320; var k = Lore.Tone(b); Stroke(new Vector2(mid, y + 27), new Vector2(hx, y + 113), 3, k); Card(hx, y + 140, 200, n.lords[i], g.LordNow(sel - 1, i, b), k); txt.fontSize = 17; txt.alignment = TextAnchor.UpperCenter; Label(hx - 145, y + 172, 290, 52, t, txt, Paper);
             }
             Stroke(new Vector2(mid, y + 27), new Vector2(mid, y + 243), 2, new Color(1, 1, 1, .3f), true); Card(mid, y + 270, 220, n.legend, "傳奇高手・虛構", Gold); Label(mid - 280, y + 302, 560, 28, lg.dead ? "已被你打倒" : $"在{lg.site.name}一帶，不聽任何人號令", txt, Paper); txt.alignment = TextAnchor.UpperLeft; txt.fontSize = 22;
             y += 350; Label(x, y, 600, 32, "和其他首領的恩怨", txt, Gold); y += 38; txt.fontSize = 18;

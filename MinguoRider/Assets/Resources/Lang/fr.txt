@@ -2673,3 +2673,78 @@
 邀請出兵，一起打敵人	Inviter à attaquer un ennemi ensemble
 \n{0}　施工中，還要 {1} 個月	\n{0}  En travaux, encore {1} mois
 {0}的工事　{1}	Défenses de {0}  {1}
+他盯著你帳裡的地圖，說：「一塊一塊的，看了就難受。」	Il fixe la carte dans votre tente : « Tout en morceaux. Ça fait mal à voir. »
+他被押走時，還叫你的人別踩壞路邊的莊稼。	Emmené, il a demandé à vos hommes de ne pas piétiner les cultures.
+他看著戰場上的死傷，嘆了一口氣，很久沒有說話。	Il a regardé les morts et les blessés, soupiré, puis s'est tu longtemps.
+他一坐下就問，你手下的將軍一個月領多少大洋。	À peine assis, il a demandé combien touchent vos généraux par mois.
+「你說說看，我打了這麼多年仗，為的是什麼？」	« Dites-moi, pourquoi ai-je combattu toutes ces années ? »
+把分裂的中國合成一個	Pour réunir une Chine divisée
+替受欺負的人討個公道	Pour rendre justice aux opprimés
+讓天下人都不用再打仗	Pour que plus personne n'ait à se battre
+闖出自己的一番名堂	Pour me faire un nom
+「要是明天就不打仗了，你猜我第一件事會做什麼？」	« Si la guerre finissait demain, que ferais-je en premier ? »
+去看看統一的國家長什麼樣子	Aller voir à quoi ressemble un pays uni
+把被搶走的田還給種田的人	Rendre aux paysans les terres volées
+把槍埋了，從此不碰	Enterrer mon fusil et ne plus y toucher
+給自己蓋一座氣派的大宅子	Me bâtir une grande demeure
+「弟兄問我為什麼要拼命，我是怎麼回答的？」	« Quand mes hommes demandent pourquoi risquer leur vie, que dis-je ? »
+國家不能四分五裂	Le pays ne doit pas être déchiré
+我們要替老百姓撐腰	Nous défendons les petites gens
+打完這一仗，子孫就不用再打	Après cette guerre, nos enfants n'auront plus à se battre
+跟著我，升官發財少不了你	Suivez-moi : grades et richesses vous attendent
+「你覺得哪一種人，我最看不起？」	« Quel genre d'homme est-ce que je méprise le plus ? »
+割據一方、只顧地盤的人	Celui qui se taille un fief et ne pense qu'à lui
+欺負百姓的人	Celui qui maltraite le peuple
+愛打仗、不把人命當回事的人	Celui qui aime la guerre et méprise la vie
+有本事卻不敢出頭的人	Celui qui a du talent mais n'ose pas s'élever
+「我要是跟了你，你打算給我什麼？」	« Si je vous suis, que me donnerez-vous ? »
+一張統一中國的地圖，一起把它填滿	La carte d'une Chine unie, à remplir ensemble
+一支不搶百姓一粒米的軍隊	Une armée qui ne vole pas un grain de riz
+一個不用再打仗的將來	Un avenir sans guerre
+官職、兵權和大洋	Un grade, des troupes et de l'argent
+「將來別人怎麼說我，我聽了才會高興？」	« Que voudrais-je qu'on dise de moi un jour ? »
+他幫忙把國家合了起來	Il a aidé à réunir le pays
+他是替百姓出頭的好漢	C'était un brave qui défendait le peuple
+他讓天下太平了	Il a apporté la paix au pays
+他是當代最威風的將軍	C'était le plus grand général de son temps
+擒獲敵將{0}！換得贖金 {1} 大洋	Général ennemi {0} capturé ! Rançon : {1} argent
+擒獲敵將{0}！打完這一仗再處置他	Général ennemi {0} capturé ! Décidez de son sort après la bataille
+{0}提拔{1}為新將領	{0} a promu {1} général
+{0}　{1}將領	{0}  Général de {1}
+現在沒有俘虜。	Vous n'avez aucun captif.
+選一個人，決定怎麼處置他。	Choisissez un captif et décidez de son sort.
+招降：他還在氣頭上，下個月再談	Rallier : il est encore en colère, réessayez le mois prochain
+招降：你手下已經有 {0} 名降將	Rallier : vous avez déjà {0} généraux ralliés
+招降：和他談談	Rallier : lui parler
+換贖金　{0} 大洋	Demander une rançon  {0} argent
+{0}被贖了回去，收到 {1} 大洋	{0} a été racheté. Vous recevez {1} argent
+放他走　他那一派會記得這份人情	Le laisser partir  Son camp s'en souviendra
+你放走了{0}	Vous avez libéré {0}
+處決{0}？\n\n他再也不會回來。{1}會更恨你，你的名聲也會變差。	Exécuter {0} ?\n\nIl ne reviendra jamais. {1} vous haïra davantage et votre réputation en souffrira.
+{0}被處決了	{0} a été exécuté
+{0}將領{1}被處決	Le général {1} de {0} a été exécuté
+先關著	Le garder enfermé
+{0}將領，現在是你的俘虜。\n\n{1}\n\n招降要答對三題，答錯就得等下個月。	Général de {0}, désormais votre captif.\n\n{1}\n\nPour le rallier, répondez juste à trois questions. À la moindre erreur, attendez un mois.
+第 {0} 題，共 3 題\n\n{1}	Question {0} sur 3\n\n{1}
+「你根本不懂我。」\n\n他轉過頭，不再說話。下個月可以再談。	« Vous ne me comprenez pas du tout. »\n\nIl se détourne et se tait. Réessayez le mois prochain.
+{0}將領{1}歸順了你	Le général {1} de {0} s'est rallié à vous
+「這世上，總算有人懂我。這條命，以後就交給你了。」\n\n{0}加入了隊伍。他可以帶兵打仗，也可以派去守城；有他鎮守的城，守軍會多 {1} 人。	« Enfin quelqu'un qui me comprend. Ma vie est à vous. »\n\n{0} vous rejoint. Il peut mener des troupes ou garder une ville, qui aura {1} défenseurs de plus.
+歡迎	Bienvenue
+看看他的本事	Voir ses talents
+降將	Général rallié
+原本是敵軍的將領，後來歸順了你。	Ancien général ennemi, il s'est rallié à vous.
+他只服懂他的人	Il ne suit que ceux qui le comprennent
+會帶兵，一開始就能帶不少人	Bon meneur : commande beaucoup d'hommes dès le début
+衝鋒在前，馬上功夫了得	Charge en tête, excellent cavalier
+守城老手，挨得住打	Défenseur aguerri, très résistant
+讓{0}離開？他帶的兵會留給你，但他不會再回來。	Laisser partir {0} ? Ses troupes restent, mais il ne reviendra pas.
+讓他走	Le laisser partir
+{0}離開了隊伍	{0} a quitté la troupe
+被你俘虜	Votre captif
+已歸順你	Rallié à vous
+職位空缺	Poste vacant
+現任　{0}	Actuel  {0}
+俘虜的敵將　{0} 人	Généraux captifs  {0}
+俘虜的敵將	Généraux captifs
+代理將領	Général par intérim
+讓他離開	Le congédier

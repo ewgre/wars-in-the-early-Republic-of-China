@@ -120,7 +120,7 @@ public partial class Game
     {
         if (h.guard != null) { GuardMenu(h); return; } if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) }; HeroOrders(h, o);
         for (int i = 0; i < 4; i++) { int k = i; o.Add(($"{HeroSkill[i]}　{h.skill[i]}/{h.cap[i]}　{(h.skill[i] >= h.cap[i] ? "已滿" : "加一點：" + HeroText[i])}", () => { if (!HeroLearn(h, k)) HUD.Toast(h.skill[k] >= h.cap[k] ? HeroSkill[k] + "已經練滿了" : $"{h.name}沒有技能點，讓他多殺敵"); HeroMenu(h); })); }
-        o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu($"{h.name}（{h.role}）", $"{h.forte}\n等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
+        if (Array.IndexOf(Heroes, h) >= HeroBase) o.Add(("讓他離開", () => DismissMenu(h))); o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu($"{h.name}（{h.role}）", $"{h.forte}\n等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
     }
 
     // ============================================================ 存檔

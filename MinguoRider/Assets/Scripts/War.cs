@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
 public class Army
 {
-    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told, join; public float joinTill; public bool joinNear; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told, join; public int vacant; public float joinTill; public bool joinNear; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
 }
 
 public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
@@ -134,14 +134,14 @@ public partial class Game
     static int Loss(int max, float k) { float v = Random.Range(0, max) * k; int i = (int)v; return Random.value < v - i ? i + 1 : i; }
     void ArmyTick()
     {
-        BalanceTick(); JoinTick(); var pl = Player.I.transform.position;
+        BalanceTick(); JoinTick(); GeneralTick(); var pl = Player.I.transform.position;
         foreach (var a in armies)
         {
             if (defeated[(int)a.fac]) { if (a.live) { foreach (var u in a.units) if (u) u.army = null; a.units.Clear(); a.live = false; } a.n = 0; continue; }
             if (a.live) { LiveArmy(a, pl); continue; }
             if (a.n <= 0)
             {
-                if ((a.wait -= 1) > 0) continue;
+                if (a.vacant > 0 || (a.wait -= 1) > 0) continue;      // 沒有將領就不出兵
                 var home = World.Sites.Where(s => s.owner == a.fac && s.Capturable && Flat(s.Pos, pl) > LoadR).OrderBy(_ => Random.value).FirstOrDefault();
                 if (home == null) { a.wait = 30; continue; }
                 bool sweep = a.fac == Fac.Japan && Chronicle.JapanWar; a.n = Mathf.RoundToInt((sweep ? 11 : 8) * Chronicle.Era(a.fac)); a.pos = home.Pos + new Vector3(12, 0, -18); a.target = home; a.wait = 60; continue;
@@ -206,13 +206,6 @@ public partial class Game
         if (Flat(a.pos, pl) > 270) { foreach (var u in a.units) Destroy(u.gameObject); a.units.Clear(); a.live = false; return; }
         if (Flat(a.pos, a.target.Pos) > 28 || (AtWar(a.fac, a.target.owner) && a.target.Capturable) || (a.wait -= 1) > 0) return;
         PickTarget(a, false); if (a.target.isle != World.Isle(a.pos.x, a.pos.z)) a.target = World.Sites.Where(s => s.owner == a.fac && s.isle == World.Isle(a.pos.x, a.pos.z)).OrderBy(_ => Random.value).FirstOrDefault() ?? a.target; foreach (var u in a.units) { u.march = Spot(a.target); u.home = a.target.Pos; }
-    }
-
-    /// <summary>俘虜或擊殺敵將：領取贖金。</summary>
-    void LordDown(Npc n, Actor from)
-    {
-        if (n.army == null || n.title != n.army.lord || from == null || from.fac != Fac.Player) return;
-        money += 200; HUD.Toast($"擒獲敵將{n.title}！換得贖金 200 大洋"); Sfx.Play("gong", Player.I.transform.position, .6f);
     }
 
     // ============================================================ 國際局勢每天變化

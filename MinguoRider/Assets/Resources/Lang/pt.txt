@@ -2673,3 +2673,78 @@
 邀請出兵，一起打敵人	Convidar para atacar juntos um inimigo
 \n{0}　施工中，還要 {1} 個月	\n{0}  Em obras, faltam {1} mês(es)
 {0}的工事　{1}	Defesas de {0}  {1}
+他盯著你帳裡的地圖，說：「一塊一塊的，看了就難受。」	Ele olha o mapa na sua tenda: "Tudo em pedaços. Dói de ver."
+他被押走時，還叫你的人別踩壞路邊的莊稼。	Ao ser levado, pediu aos seus homens que não pisassem na plantação.
+他看著戰場上的死傷，嘆了一口氣，很久沒有說話。	Olhou os mortos e feridos, suspirou e ficou muito tempo calado.
+他一坐下就問，你手下的將軍一個月領多少大洋。	Mal se sentou, perguntou quanto seus generais ganham por mês.
+「你說說看，我打了這麼多年仗，為的是什麼？」	"Diga, por que lutei todos esses anos?"
+把分裂的中國合成一個	Para unir uma China dividida
+替受欺負的人討個公道	Para fazer justiça aos oprimidos
+讓天下人都不用再打仗	Para que ninguém precise lutar de novo
+闖出自己的一番名堂	Para fazer meu próprio nome
+「要是明天就不打仗了，你猜我第一件事會做什麼？」	"Se a guerra acabasse amanhã, o que eu faria primeiro?"
+去看看統一的國家長什麼樣子	Ir ver como é um país unido
+把被搶走的田還給種田的人	Devolver a terra roubada aos camponeses
+把槍埋了，從此不碰	Enterrar a arma e nunca mais tocar nela
+給自己蓋一座氣派的大宅子	Construir uma grande mansão para mim
+「弟兄問我為什麼要拼命，我是怎麼回答的？」	"Quando meus homens perguntam por que arriscar a vida, o que digo?"
+國家不能四分五裂	O país não pode ficar em pedaços
+我們要替老百姓撐腰	Defendemos o povo comum
+打完這一仗，子孫就不用再打	Depois desta guerra, nossos filhos não lutarão
+跟著我，升官發財少不了你	Siga-me e terá posto e riqueza
+「你覺得哪一種人，我最看不起？」	"Que tipo de homem eu mais desprezo?"
+割據一方、只顧地盤的人	Quem se isola e só pensa no próprio terreno
+欺負百姓的人	Quem maltrata o povo
+愛打仗、不把人命當回事的人	Quem ama a guerra e despreza a vida
+有本事卻不敢出頭的人	Quem tem talento e não ousa se destacar
+「我要是跟了你，你打算給我什麼？」	"Se eu seguir você, o que me dará?"
+一張統一中國的地圖，一起把它填滿	Um mapa de uma China unida, para completarmos juntos
+一支不搶百姓一粒米的軍隊	Um exército que não rouba nem um grão de arroz
+一個不用再打仗的將來	Um futuro sem guerra
+官職、兵權和大洋	Posto, comando e prata
+「將來別人怎麼說我，我聽了才會高興？」	"O que eu gostaria que dissessem de mim um dia?"
+他幫忙把國家合了起來	Ajudou a reunir o país
+他是替百姓出頭的好漢	Foi um valente que defendeu o povo
+他讓天下太平了	Trouxe paz à terra
+他是當代最威風的將軍	Foi o general mais imponente do seu tempo
+擒獲敵將{0}！換得贖金 {1} 大洋	General inimigo {0} capturado! Resgate: {1} de prata
+擒獲敵將{0}！打完這一仗再處置他	General inimigo {0} capturado! Decida o destino dele após a batalha
+{0}提拔{1}為新將領	{0} promoveu {1} a general
+{0}　{1}將領	{0}  General de {1}
+現在沒有俘虜。	Você não tem cativos.
+選一個人，決定怎麼處置他。	Escolha um cativo e decida seu destino.
+招降：他還在氣頭上，下個月再談	Persuadir: ainda está bravo, tente no próximo mês
+招降：你手下已經有 {0} 名降將	Persuadir: você já tem {0} generais rendidos
+招降：和他談談	Persuadir: conversar com ele
+換贖金　{0} 大洋	Pedir resgate  {0} de prata
+{0}被贖了回去，收到 {1} 大洋	{0} foi resgatado. Você recebeu {1} de prata
+放他走　他那一派會記得這份人情	Deixá-lo ir  O lado dele lembrará do favor
+你放走了{0}	Você deixou {0} ir
+處決{0}？\n\n他再也不會回來。{1}會更恨你，你的名聲也會變差。	Executar {0}?\n\nEle nunca voltará. {1} odiará mais você e seu nome sofrerá.
+{0}被處決了	{0} foi executado
+{0}將領{1}被處決	General {1} de {0} foi executado
+先關著	Mantê-lo preso
+{0}將領，現在是你的俘虜。\n\n{1}\n\n招降要答對三題，答錯就得等下個月。	General de {0}, agora seu cativo.\n\n{1}\n\nPara conquistá-lo, acerte três perguntas. Se errar, espere um mês.
+第 {0} 題，共 3 題\n\n{1}	Pergunta {0} de 3\n\n{1}
+「你根本不懂我。」\n\n他轉過頭，不再說話。下個月可以再談。	"Você não me entende nem um pouco."\n\nEle vira o rosto e se cala. Tente de novo no próximo mês.
+{0}將領{1}歸順了你	O general {1} de {0} juntou-se a você
+「這世上，總算有人懂我。這條命，以後就交給你了。」\n\n{0}加入了隊伍。他可以帶兵打仗，也可以派去守城；有他鎮守的城，守軍會多 {1} 人。	"Enfim alguém me entende. Minha vida é sua."\n\n{0} juntou-se a você. Ele pode liderar tropas ou guardar uma cidade, que terá mais {1} defensores.
+歡迎	Bem-vindo
+看看他的本事	Ver suas habilidades
+降將	General rendido
+原本是敵軍的將領，後來歸順了你。	Era general inimigo e depois se juntou a você.
+他只服懂他的人	Só segue quem o entende
+會帶兵，一開始就能帶不少人	Bom líder: comanda muitos desde o início
+衝鋒在前，馬上功夫了得	Lidera a carga, excelente a cavalo
+守城老手，挨得住打	Defensor veterano, muito resistente
+讓{0}離開？他帶的兵會留給你，但他不會再回來。	Deixar {0} partir? As tropas ficam, mas ele não voltará.
+讓他走	Deixá-lo ir
+{0}離開了隊伍	{0} deixou o grupo
+被你俘虜	Seu cativo
+已歸順你	Juntou-se a você
+職位空缺	Posto vago
+現任　{0}	Atual  {0}
+俘虜的敵將　{0} 人	Generais cativos  {0}
+俘虜的敵將	Generais cativos
+代理將領	General interino
+讓他離開	Dispensá-lo

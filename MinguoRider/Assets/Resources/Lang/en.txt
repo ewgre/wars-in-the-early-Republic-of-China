@@ -2673,3 +2673,78 @@
 邀請出兵，一起打敵人	Invite them to attack an enemy together
 \n{0}　施工中，還要 {1} 個月	\n{0}  Under construction, {1} month(s) left
 {0}的工事　{1}	{0} defences  {1}
+他盯著你帳裡的地圖，說：「一塊一塊的，看了就難受。」	He stares at the map in your tent. "All in pieces. It hurts to look at."
+他被押走時，還叫你的人別踩壞路邊的莊稼。	As he was led away, he told your men not to trample the crops by the road.
+他看著戰場上的死傷，嘆了一口氣，很久沒有說話。	He looked at the dead and wounded, sighed, and said nothing for a long time.
+他一坐下就問，你手下的將軍一個月領多少大洋。	The moment he sat down he asked how much your generals are paid a month.
+「你說說看，我打了這麼多年仗，為的是什麼？」	"Tell me, what have I been fighting for all these years?"
+把分裂的中國合成一個	To join a divided China into one
+替受欺負的人討個公道	To win justice for the oppressed
+讓天下人都不用再打仗	So that no one has to fight again
+闖出自己的一番名堂	To make a name for myself
+「要是明天就不打仗了，你猜我第一件事會做什麼？」	"If the war ended tomorrow, what would I do first?"
+去看看統一的國家長什麼樣子	Go and see what a united country looks like
+把被搶走的田還給種田的人	Give stolen land back to the farmers
+把槍埋了，從此不碰	Bury my gun and never touch it again
+給自己蓋一座氣派的大宅子	Build myself a grand mansion
+「弟兄問我為什麼要拼命，我是怎麼回答的？」	"When my men ask why they should risk their lives, what do I say?"
+國家不能四分五裂	The country must not be torn apart
+我們要替老百姓撐腰	We stand up for the common people
+打完這一仗，子孫就不用再打	Win this, and our children need not fight
+跟著我，升官發財少不了你	Follow me and you will have rank and riches
+「你覺得哪一種人，我最看不起？」	"What kind of man do I despise most?"
+割據一方、只顧地盤的人	One who holds a region and cares only for his turf
+欺負百姓的人	One who bullies the common people
+愛打仗、不把人命當回事的人	One who loves war and holds life cheap
+有本事卻不敢出頭的人	One with talent who dares not rise
+「我要是跟了你，你打算給我什麼？」	"If I followed you, what would you give me?"
+一張統一中國的地圖，一起把它填滿	A map of one China, for us to fill in together
+一支不搶百姓一粒米的軍隊	An army that never steals a grain of rice
+一個不用再打仗的將來	A future without war
+官職、兵權和大洋	Rank, command and silver
+「將來別人怎麼說我，我聽了才會高興？」	"What would I most like people to say of me one day?"
+他幫忙把國家合了起來	He helped put the country back together
+他是替百姓出頭的好漢	He was a hero who stood up for the people
+他讓天下太平了	He brought peace to the land
+他是當代最威風的將軍	He was the grandest general of his time
+擒獲敵將{0}！換得贖金 {1} 大洋	Enemy general {0} captured! Ransom: {1} silver
+擒獲敵將{0}！打完這一仗再處置他	Enemy general {0} captured! Decide his fate after the battle
+{0}提拔{1}為新將領	{0} has promoted {1} to general
+{0}　{1}將領	{0}  General of {1}
+現在沒有俘虜。	You have no captives.
+選一個人，決定怎麼處置他。	Choose a captive and decide his fate.
+招降：他還在氣頭上，下個月再談	Persuade: he is still angry, try next month
+招降：你手下已經有 {0} 名降將	Persuade: you already have {0} turned generals
+招降：和他談談	Persuade: talk to him
+換贖金　{0} 大洋	Ransom him  {0} silver
+{0}被贖了回去，收到 {1} 大洋	{0} was ransomed. You received {1} silver
+放他走　他那一派會記得這份人情	Let him go  His side will remember the favour
+你放走了{0}	You let {0} go
+處決{0}？\n\n他再也不會回來。{1}會更恨你，你的名聲也會變差。	Execute {0}?\n\nHe will never return. {1} will hate you more and your name will suffer.
+{0}被處決了	{0} was executed
+{0}將領{1}被處決	{0} general {1} was executed
+先關著	Keep him locked up
+{0}將領，現在是你的俘虜。\n\n{1}\n\n招降要答對三題，答錯就得等下個月。	A general of {0}, now your captive.\n\n{1}\n\nTo win him over, answer three questions correctly. One mistake and you must wait a month.
+第 {0} 題，共 3 題\n\n{1}	Question {0} of 3\n\n{1}
+「你根本不懂我。」\n\n他轉過頭，不再說話。下個月可以再談。	"You don't understand me at all."\n\nHe turns away and falls silent. You can try again next month.
+{0}將領{1}歸順了你	{0} general {1} has joined you
+「這世上，總算有人懂我。這條命，以後就交給你了。」\n\n{0}加入了隊伍。他可以帶兵打仗，也可以派去守城；有他鎮守的城，守軍會多 {1} 人。	"At last, someone who understands me. My life is yours."\n\n{0} has joined you. He can lead troops or guard a city; a city he guards holds {1} more defenders.
+歡迎	Welcome
+看看他的本事	See his skills
+降將	Turned general
+原本是敵軍的將領，後來歸順了你。	Once an enemy general, he later joined you.
+他只服懂他的人	He follows only those who understand him
+會帶兵，一開始就能帶不少人	A born leader who starts with a large command
+衝鋒在前，馬上功夫了得	Leads the charge, superb on horseback
+守城老手，挨得住打	A veteran defender who can take a beating
+讓{0}離開？他帶的兵會留給你，但他不會再回來。	Let {0} leave? His troops stay with you, but he will not return.
+讓他走	Let him go
+{0}離開了隊伍	{0} has left your party
+被你俘虜	Your captive
+已歸順你	Joined you
+職位空缺	Post vacant
+現任　{0}	Now  {0}
+俘虜的敵將　{0} 人	Captured generals  {0}
+俘虜的敵將	Captured generals
+代理將領	Acting general
+讓他離開	Send him away

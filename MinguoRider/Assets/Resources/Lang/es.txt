@@ -2673,3 +2673,78 @@
 邀請出兵，一起打敵人	Invitar a atacar juntos a un enemigo
 \n{0}　施工中，還要 {1} 個月	\n{0}  En obras, faltan {1} mes(es)
 {0}的工事　{1}	Defensas de {0}  {1}
+他盯著你帳裡的地圖，說：「一塊一塊的，看了就難受。」	Mira el mapa de tu tienda: «Todo en pedazos. Duele verlo».
+他被押走時，還叫你的人別踩壞路邊的莊稼。	Mientras se lo llevaban, pidió a tus hombres que no pisaran los cultivos.
+他看著戰場上的死傷，嘆了一口氣，很久沒有說話。	Miró a los muertos y heridos, suspiró y calló largo rato.
+他一坐下就問，你手下的將軍一個月領多少大洋。	Nada más sentarse preguntó cuánto cobran al mes tus generales.
+「你說說看，我打了這麼多年仗，為的是什麼？」	«Dime, ¿por qué he luchado todos estos años?»
+把分裂的中國合成一個	Para unir una China dividida
+替受欺負的人討個公道	Para hacer justicia a los oprimidos
+讓天下人都不用再打仗	Para que nadie tenga que volver a luchar
+闖出自己的一番名堂	Para hacerme un nombre
+「要是明天就不打仗了，你猜我第一件事會做什麼？」	«Si la guerra acabara mañana, ¿qué haría primero?»
+去看看統一的國家長什麼樣子	Ir a ver cómo es un país unido
+把被搶走的田還給種田的人	Devolver la tierra robada a los campesinos
+把槍埋了，從此不碰	Enterrar mi arma y no tocarla más
+給自己蓋一座氣派的大宅子	Construirme una gran mansión
+「弟兄問我為什麼要拼命，我是怎麼回答的？」	«Cuando mis hombres preguntan por qué arriesgar la vida, ¿qué les digo?»
+國家不能四分五裂	El país no debe quedar hecho pedazos
+我們要替老百姓撐腰	Defendemos a la gente común
+打完這一仗，子孫就不用再打	Tras esta guerra, nuestros hijos no lucharán
+跟著我，升官發財少不了你	Sígueme y tendrás rango y riqueza
+「你覺得哪一種人，我最看不起？」	«¿Qué clase de hombre desprecio más?»
+割據一方、只顧地盤的人	El que se atrinchera y solo piensa en su terreno
+欺負百姓的人	El que maltrata a la gente común
+愛打仗、不把人命當回事的人	El que ama la guerra y desprecia la vida
+有本事卻不敢出頭的人	El que tiene talento y no se atreve a destacar
+「我要是跟了你，你打算給我什麼？」	«Si te sigo, ¿qué me darás?»
+一張統一中國的地圖，一起把它填滿	Un mapa de una China unida, para completarlo juntos
+一支不搶百姓一粒米的軍隊	Un ejército que no roba ni un grano de arroz
+一個不用再打仗的將來	Un futuro sin guerra
+官職、兵權和大洋	Rango, mando y plata
+「將來別人怎麼說我，我聽了才會高興？」	«¿Qué me gustaría que dijeran de mí algún día?»
+他幫忙把國家合了起來	Ayudó a reunir el país
+他是替百姓出頭的好漢	Fue un valiente que defendió al pueblo
+他讓天下太平了	Trajo la paz a la tierra
+他是當代最威風的將軍	Fue el general más imponente de su época
+擒獲敵將{0}！換得贖金 {1} 大洋	¡Capturado el general enemigo {0}! Rescate: {1} de plata
+擒獲敵將{0}！打完這一仗再處置他	¡Capturado el general enemigo {0}! Decide su destino tras la batalla
+{0}提拔{1}為新將領	{0} asciende a {1} a general
+{0}　{1}將領	{0}  General de {1}
+現在沒有俘虜。	No tienes cautivos.
+選一個人，決定怎麼處置他。	Elige a un cautivo y decide su destino.
+招降：他還在氣頭上，下個月再談	Persuadir: sigue enfadado, prueba el mes que viene
+招降：你手下已經有 {0} 名降將	Persuadir: ya tienes {0} generales rendidos
+招降：和他談談	Persuadir: hablar con él
+換贖金　{0} 大洋	Pedir rescate  {0} de plata
+{0}被贖了回去，收到 {1} 大洋	{0} fue rescatado. Recibes {1} de plata
+放他走　他那一派會記得這份人情	Dejarlo ir  Su bando recordará el favor
+你放走了{0}	Dejaste ir a {0}
+處決{0}？\n\n他再也不會回來。{1}會更恨你，你的名聲也會變差。	¿Ejecutar a {0}?\n\nNo volverá jamás. {1} te odiará más y tu nombre se resentirá.
+{0}被處決了	{0} fue ejecutado
+{0}將領{1}被處決	Ejecutado el general {1} de {0}
+先關著	Mantenerlo encerrado
+{0}將領，現在是你的俘虜。\n\n{1}\n\n招降要答對三題，答錯就得等下個月。	General de {0}, ahora tu cautivo.\n\n{1}\n\nPara ganarlo, acierta tres preguntas. Si fallas, espera un mes.
+第 {0} 題，共 3 題\n\n{1}	Pregunta {0} de 3\n\n{1}
+「你根本不懂我。」\n\n他轉過頭，不再說話。下個月可以再談。	«No me entiendes en absoluto».\n\nSe da la vuelta y calla. Podrás intentarlo el mes que viene.
+{0}將領{1}歸順了你	El general {1} de {0} se ha unido a ti
+「這世上，總算有人懂我。這條命，以後就交給你了。」\n\n{0}加入了隊伍。他可以帶兵打仗，也可以派去守城；有他鎮守的城，守軍會多 {1} 人。	«Por fin alguien me entiende. Mi vida es tuya».\n\n{0} se ha unido. Puede mandar tropas o guardar una ciudad, que tendrá {1} defensores más.
+歡迎	Bienvenido
+看看他的本事	Ver sus habilidades
+降將	General rendido
+原本是敵軍的將領，後來歸順了你。	Fue general enemigo y luego se unió a ti.
+他只服懂他的人	Solo sigue a quien lo entiende
+會帶兵，一開始就能帶不少人	Buen líder: manda a muchos desde el principio
+衝鋒在前，馬上功夫了得	Carga el primero, excelente a caballo
+守城老手，挨得住打	Veterano defensor, muy resistente
+讓{0}離開？他帶的兵會留給你，但他不會再回來。	¿Dejar que {0} se marche? Sus tropas se quedan, pero él no volverá.
+讓他走	Dejarlo ir
+{0}離開了隊伍	{0} ha dejado el grupo
+被你俘虜	Tu cautivo
+已歸順你	Se unió a ti
+職位空缺	Puesto vacante
+現任　{0}	Actual  {0}
+俘虜的敵將　{0} 人	Generales cautivos  {0}
+俘虜的敵將	Generales cautivos
+代理將領	General en funciones
+讓他離開	Despedirlo
