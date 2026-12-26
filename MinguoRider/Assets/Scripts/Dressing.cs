@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
@@ -55,7 +55,7 @@ public partial class World
         for (int k = 0; k < 4; k++)
         {
             var d = arms[k]; var n = V(-d.y, d.x); float end = B - (k == 3 ? 33 : 11); if (k == 3 && B < 50) end = B - 20;
-            if (end > 24 && dice.Next(100) < (k == 2 ? 75 : 34)) Gatehouse(s, d * 21.5f, k < 2 ? 90 : 0, look + k);      // 街口牌坊
+            if (end > 24 && s.East % 2 == 0 && dice.Next(100) < (k == 2 ? 75 : 34)) Gatehouse(s, d * 21.5f, k < 2 ? 90 : 0, look + k);      // 街口牌坊
             foreach (int side in new[] { -1, 1 })
                 for (float t = 11 + D(0, 5); t < end; t += D(5.2f, 8.5f))
                 {

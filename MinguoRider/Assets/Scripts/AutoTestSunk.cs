@@ -109,6 +109,22 @@ public partial class AutoTest
     }
 
     /// <summary>敵將：擒獲、停擺、提拔新人、三題招降、贖金、放走、處決、存檔、守城。</summary>
+    /// <summary>日本、朝鮮、台灣的六座大城：看建築、量幀數、試三個城門走得進公署。</summary>
+    IEnumerator PartEast()
+    {
+        P.maxHp = P.hp = 1e6f; World.Hour = 10; yield return W(.5f); var names = new[] { "東京", "大阪", "福岡", "台北", "京城", "平壤" };
+        foreach (var n in names)
+        {
+            var s = World.Sites.First(q => q.name == n); float B = s.half; Check(n + "是大城", s.Size == 2, $"{B}"); World.OnNav(s.Pos, 6, out var mid); string bad = "";
+            foreach (var d in new[] { Vector3.forward, Vector3.right, Vector3.left }) { var path = new UnityEngine.AI.NavMeshPath(); if (!World.OnNav(World.At(s.c.x + d.x * (B + 40), s.c.y + d.z * (B + 40)), 8, out var a) || !UnityEngine.AI.NavMesh.CalculatePath(a, mid, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) bad += d; }
+            Check(n + "三個城門都走得進去", bad == "", bad); float lo = 99; for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) lo = Mathf.Min(lo, World.Shore(s.c.x + a * (B + 20) / 4, s.c.y + b * (B + 20) / 4)); Check(n + "整座城在陸地上", lo > 20, $"{lo:0}");
+            float tilt = 0; foreach (int a in new[] { -1, 1 }) foreach (int b in new[] { -1, 1 }) tilt = Mathf.Max(tilt, Mathf.Abs(World.H(s.c.x + a * B, s.c.y + b * B) - s.Pos.y)); Check(n + "城角地面是平的", tilt < 1.2f, $"{tilt:0.00}");
+            P.Teleport(World.At(s.c.x, s.c.y + 8)); yield return W(1.2f); HUD.Close(); var cam = Camera.main; P.enabled = false;
+            foreach (var (k, from, to) in new[] { ("east_", new Vector3(26, 42, -B - 6), new Vector3(-10, 0, 22)), ("east2_", new Vector3(2, 2.4f, 8), new Vector3(0, 5, 60)), ("east3_", new Vector3(-37, 9, 2), new Vector3(-37, 9, 36)) }) { cam.transform.position = s.Pos + from; cam.transform.rotation = Quaternion.LookRotation(to - from); yield return W(.5f); yield return Shot(k + n); }
+            P.enabled = true;
+            int f0 = Time.frameCount; float t0 = Time.realtimeSinceStartup; yield return W(1.5f); Debug.Log($"INFO {n} {(Time.frameCount - f0) / (Time.realtimeSinceStartup - t0):0} fps 守軍 {s.garrison.Count}");
+        }
+    }
     IEnumerator PartGeneral()
     {
         yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.money = 1000; foreach (var x in G.armies) { x.n = 0; x.wait = 1e6f; } P.Teleport(Wild()); yield return W(.3f);

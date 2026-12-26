@@ -20,6 +20,10 @@ public partial class Site
     public Vector3 FlagPos => kind == SiteKind.Town ? World.At(c.x + 5.4f, c.y + 5.4f) : World.At(c.x, c.y);
     public bool filling, vault, fief; public int gen; public Fac home; public float hold;     // 原主、被外人佔著還能撐多久
     public bool live; public int troops = 10; public float fight, wave, seize; public int pool; public bool seized, pal; public Transform works; public Site parent; public int isle; public Vector2? dock; public Vector2 sea; public Vector2 PierAt(float d) => dock.Value + sea * d; public readonly List<Npc> npcs = new List<Npc>(); public readonly List<Horse> horses = new List<Horse>(); public readonly List<Vehicle> cars = new List<Vehicle>();
+    /// <summary>建築樣式：0 中式、1 日本、2 台灣、3 朝鮮。</summary>
+    public int East => home != Fac.Japan ? 0 : isle > 0 ? c.x < 1900 && c.y < -800 ? 2 : 1 : c.x > 1850 && c.y > 450 ? 3 : 0;
+    /// <summary>比一般大城多出來的半徑，太遠才載入會看到城憑空出現。</summary>
+    public float Extra => kind == SiteKind.Town ? Mathf.Max(0, half - 90) : 0;
     public bool Capturable => kind != SiteKind.Village; public bool Pill => kind == SiteKind.Fort && ChinaData.Pill.Contains(name);      // 有碉堡的據點
 }
 
@@ -99,9 +103,10 @@ public partial class World : MonoBehaviour
         lamps.Add(l);
     }
 
+    static readonly string[] RowJ = { "Machiya", "Machiya", "Machiya" }, RowT = { "RedShop", "RedShop", "QilouA" }, RowK = { "Hanok", "ShopA", "Hanok" };
     void Town(Site site)
     {
-        float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; string home = jp ? "JHouse" : "House"; string gate = north ? "Gate" : "GateFort";
+        float ox = site.c.x, oz = site.c.y; bool north = site.c.y > 0, jp = site.home == Fac.Japan && site.isle > 0; int east = site.East; string home = east == 1 ? "JHouse" : east == 3 ? "Hanok" : "House", watch = east == 1 ? "JHouse" : east == 3 ? "Hanok" : "Diaolou"; string gate = north ? "Gate" : "GateFort";
         GameObject PutL(string m, float x, float z, float yaw, float sink = .05f, bool col = true) { var g = Put(m, ox + x, oz + z, yaw, sink, col); Stonework.Dress(g, m, north, jp); return g; }
         void Seg(GameObject g, Vector3 d) => site.segs.Add(new WallSeg { site = site, go = g, dir = d, o = Game.Along(site, d, g.transform.position) }); void LampL(float x, float z) => LampAt(ox + x, oz + z);
         float B = site.half; int seg = (int)(B / 10) - 1, shops = B < 50 ? 1 : B < 75 ? 3 : 6; int fn = Flip(site, 3), fs = Flip(site, 4); bool small = B < 50, huge = B > 75; bool Free(float x, float z, float r) => !Physics.CheckSphere(At(ox + x, oz + z) + Vector3.up * (r + .6f), r, Art.StaticMask);
@@ -124,7 +129,7 @@ public partial class World : MonoBehaviour
             foreach (int sz in new[] { -1, 1 })
             {
                 PutL("Yanglou", sx * 15, sz * 12.6f, sz > 0 ? 180 : 0);
-                string[] q = Row(site, north); int o = sx + sz * 2 + 6;
+                string[] q = east == 1 ? RowJ : east == 2 ? RowT : east == 3 ? RowK : Row(site, north); int o = sx + sz * 2 + 6;
                 for (int i = 0; i < shops; i++)
                     PutL(sx > 0 && sz < 0 && i == 0 ? "ShopA" : q[(i + o) % 3], sx * (25 + i * 8.6f), sz * 12, sz > 0 ? 180 : 0);
                 for (int i = 0; i < shops; i++)
@@ -135,8 +140,8 @@ public partial class World : MonoBehaviour
         site.tavern = At(ox + 25, oz - 5.8f);
         if (!small)
         {
-            PutL("Yamen", 0, -B + 8.7f, 0); PutL("Stage", 0, -B + 22, 0); PutL(jp ? "Tenshu" : "Mansion", -37 * fn, 36, 180); if (jp) PutL("Torii", 0, B - 12, 0); PutL("Diaolou", -46 * fn, 52, 180);
-            PutL("Temple", 36 * fn, 36, 180);
+            PutL("Yamen", 0, -B + 8.7f, 0); PutL("Stage", 0, -B + 22, 0); PutL(east == 1 ? B > 100 ? "TenshuB" : "Tenshu" : east == 2 ? "TaiOffice" : east == 3 ? "KPalace" : "Mansion", -37 * fn, 36, 180); if (east == 1) PutL("Torii", 0, B - 12, 0); if (east == 3) PutL("KGate", 0, B - 12, 0); PutL(watch, -46 * fn, 52, 180);
+            PutL(east == 1 ? "JTemple" : "Temple", 36 * fn, 36, 180);
             foreach (var p in new[] { V(24, 48), V(48, 48), V(50, 28), V(24, 28) }) PutL("Willow", p.x * fn, p.y, Random.value * 360, .05f, false);
         }
         else { if (jp) PutL("Torii", 0, B - 10, 0); PutL("Barracks", 0, -B + 8, 0); PutL("Temple", (Web.On ? 30 : 27.5f) * fn, 30, 180); PutL("Diaolou", -31 * fn, 32, 180); }
@@ -152,10 +157,11 @@ public partial class World : MonoBehaviour
         else PutL(home, -30 * fs, -31, 90 * fs);
         if (huge)      // 大城多一圈坊巷：一排排民宅、第二座廟、營房與碉樓
         {
-            PutL("Temple", -72, 66, 180); PutL("Mansion", 70, -62, 0); PutL("Barracks", 74, 60, -90); PutL("Barracks", -74, -64, 90); PutL("Diaolou", 78, -34, 0); PutL("Diaolou", -78, 34, 180);
+            if (B > 100) { PutL("JTemple", 90, 86, 180); PutL("Pagoda", 88, -86, 0); PutL("Pagoda", -92, -86, 0); }
+            PutL(east == 1 ? "Pagoda" : "Temple", -72, 66, 180); PutL(east == 1 ? "JTemple" : east == 3 ? "Temple" : "Mansion", 70, -62, 0); PutL("Barracks", 74, 60, -90); PutL("Barracks", -74, -64, 90); PutL(watch, 78, -34, 0); PutL(watch, -78, 34, 180);
             foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 })
                 for (float x = 24; x < B - 9; x += 12.5f) for (float z = 24; z < B - 9; z += 13.5f)
-                    if ((x > 56 || z > 58) && Free(sx * x, sz * z, 5.2f)) { PutL(home, sx * x, sz * z, sz > 0 ? 180 : 0); Physics.SyncTransforms(); }
+                    if ((x > 56 || z > 58) && Free(sx * x, sz * z, 5.2f)) { int mix = (int)(x + z * 1.3f) % 3; PutL(east == 1 && mix == 0 ? "Machiya" : east == 2 && mix > 0 ? mix == 1 ? "RedShop" : "JHouse" : home, sx * x, sz * z, sz > 0 ? 180 : 0); Physics.SyncTransforms(); }
         }
         for (int i = 0; i < 26 + (huge ? 34 : 0) - (small ? 12 : 0); i++)
         {
@@ -168,7 +174,7 @@ public partial class World : MonoBehaviour
 
     void Village(Site s)
     {
-        int built = 0; bool jp = s.home == Fac.Japan && s.isle > 0; bool Lane(float x, float z, float w) { if (!s.dock.HasValue) return false; var d = V(x, z) - s.c; float k = Vector2.Dot(d, s.sea); return k > 0 && Mathf.Abs(d.x * s.sea.y - d.y * s.sea.x) < w; }      // 往碼頭的路要空出來
+        int built = 0; bool jp = s.East == 1; bool Lane(float x, float z, float w) { if (!s.dock.HasValue) return false; var d = V(x, z) - s.c; float k = Vector2.Dot(d, s.sea); return k > 0 && Mathf.Abs(d.x * s.sea.y - d.y * s.sea.x) < w; }      // 往碼頭的路要空出來
         if (s.dock.HasValue)
         {
             var e = s.dock.Value; float yaw = Mathf.Atan2(s.sea.x, s.sea.y) * Mathf.Rad2Deg; Put("Pier", e.x, e.y, yaw, 0, true, PierY); var side = V(s.sea.y, -s.sea.x);

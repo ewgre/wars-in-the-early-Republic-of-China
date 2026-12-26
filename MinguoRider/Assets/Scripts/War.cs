@@ -48,7 +48,7 @@ public partial class Game
         foreach (var s in World.Sites)
         {
             float d = Flat(s.Pos, p); foreach (var q in Coop.Friends) d = Mathf.Min(d, Flat(s.Pos, q));      // 朋友在的地方也要有人
-            if (!s.live && d < LoadR) Load(s, false); else if (s.live && d > DropR) Unload(s);
+            if (!s.live && d < LoadR + s.Extra) Load(s, false); else if (s.live && d > DropR + s.Extra) Unload(s);
             if (!s.live && s.Capturable && (s.nextSpawn -= 1) < 0) { s.nextSpawn = 40; if (s.troops < TroopCap(s)) s.troops++; } if (s.calm > 0) s.calm -= 1;
         }
         foreach (var v in Vehicle.All.ToArray()) if (v.traffic && Flat(v.transform.position, p) > 340) Destroy(v.gameObject);

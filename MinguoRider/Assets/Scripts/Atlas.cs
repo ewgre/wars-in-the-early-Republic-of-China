@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -140,7 +140,7 @@ public partial class World
         foreach (var p in ChinaData.Places)
         {
             float up = Upland(p.x, p.z) * .8f; bool hill = p.fac == Fac.Red || p.fac == Fac.Gui || p.fac == Fac.Dian || p.fac == Fac.Bandit;
-            Sites.Add(new Site { name = p.name, prov = p.prov, c = V(p.x, p.z), kind = p.kind, owner = p.fac, home = p.fac, half = p.half, r = p.kind == SiteKind.Town ? p.half + 32 : p.kind == SiteKind.Fort ? 42 : 36, h = p.kind == SiteKind.Town ? .6f + up : p.kind == SiteKind.Fort ? (hill ? 7 : 3) + up : 1.5f + up });
+            Sites.Add(new Site { name = p.name, prov = p.prov, c = V(p.x, p.z), kind = p.kind, owner = p.fac, home = p.fac, half = p.half, r = p.kind == SiteKind.Town ? p.half + (p.half > 100 || p.half > 80 && p.fac == Fac.Japan && p.x > 1700 ? 52 : 32) : p.kind == SiteKind.Fort ? 42 : 36, h = p.kind == SiteKind.Town ? .6f + up : p.kind == SiteKind.Fort ? (hill ? 7 : 3) + up : 1.5f + up });
         }
         foreach (var s in Sites) if (s.kind == SiteKind.Village) { Site best = null; foreach (var t in Sites) if (t.kind == SiteKind.Town && t.home == s.home && (best == null || (t.c - s.c).sqrMagnitude < (best.c - s.c).sqrMagnitude)) best = t; s.parent = best; }
 
