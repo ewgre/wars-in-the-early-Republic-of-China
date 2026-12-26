@@ -167,7 +167,7 @@ public partial class Player : Actor
         if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
         float best = 3.2f; var me = transform.position; if (LadderUse(me)) return;
         foreach (var a in All)
-            if (a is Npc n && !n.dead && n.role != Role.None && (n.net || !Game.Hostile(n, this)))
+            if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))
             {
                 float d = Vector3.Distance(me, n.transform.position);
                 if (d < best) { best = d; var k = n; prompt = "[F] 與「" + n.title + "」交談"; use = () => Game.I.Talk(k); }

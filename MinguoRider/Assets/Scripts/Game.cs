@@ -64,7 +64,7 @@ public partial class Game : MonoBehaviour
 
     public static bool Hostile(Actor a, Actor b)
     {
-        if (a == b || a.dead || b.dead) return false;
+        if (a == b || a.dead || b.dead) return false; if (Coop.Guest) { int s = a is Npc p ? p.netSide : 2, t = b is Npc q ? q.netSide : 2; return s + t == 3; }      // 在朋友的世界：敵我由房主決定
         if (a is Npc ca && (ca.captive > 0 || ca.duel && !(b is Player)) || b is Npc cb && (cb.captive > 0 || cb.duel && !(a is Player))) return false; if (a is Npc da && da.duel || b is Npc db && db.duel) return true;
         if (a is Npc ga && b is Npc gb && ga.clan >= 0 && gb.clan >= 0) return ga.clan != gb.clan;      // 川軍各部互打
         bool na = a is Npc xa && xa.neutral, nb = b is Npc xb && xb.neutral;     // 商隊只有土匪與日軍會打

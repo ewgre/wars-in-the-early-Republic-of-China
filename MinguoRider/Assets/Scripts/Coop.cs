@@ -11,7 +11,7 @@ using UnityEngine;
 /// <summary>多人連線（電腦版走區域網路，網頁版走房號）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
 public static partial class Coop
 {
-    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 4; const float See = 160, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
+    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 5; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
     enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
@@ -165,12 +165,16 @@ public static partial class Coop
         foreach (var a in ids.Keys.Where(a => !a).ToArray()) ids.Remove(a); if ((beat -= dt) > 0 || links.Count == 0) return; beat = Beat; bool lazy = (slow -= Beat) < 0; if (lazy) slow = 2;
         bool floor = (lootT -= Beat) < 0; if (floor) lootT = .4f; half = !half; foreach (var l in links) if (l.ready && l.body) { SendWorld(l, lazy); if (half) SendHerd(l); if (floor) SendLoot(l); }
     }
+    /// <summary>對房主來說：0 不相干、1 敵人、2 自己人。朋友的電腦照這個分敵我，不看他自己存檔的外交關係。</summary>
+    static int Side(Actor a) => a is Player || a.fac == Fac.Player || a is Npc n && n.ally ? 2 : Foe(a as Npc) ? 1 : 0;
+    static bool Foe(Npc n) => n && n.captive <= 0 && !n.duel && !n.neutral && (n.questTarget || n.angry || (n.fac == Fac.Police ? Game.Hostile(n, Player.I) : n.fac != Fac.Civil && Game.I.rel[(int)n.fac] <= -20));      // 房主倒下時也要分得出敵人
     static int Id(Actor a) { if (!ids.TryGetValue(a, out int k)) ids[a] = k = serial = serial % 65000 + 1; return k; }
     static void Say(string s) { HUD.Toast(s); foreach (var l in links) if (l.ready) l.Send(Pack(M.Say, w => w.Write(s))); }
 
     static void SendWorld(Link l, bool lazy)
     {
-        var at = l.body.transform.position; var near = Actor.All.Where(a => a && a != l.body && a.gameObject.activeInHierarchy && !(a is Npc q && (q.below || q.aboard)) && (a is Player || (a.transform.position - at).sqrMagnitude < See * See)).OrderBy(a => a is Player ? -1 : a is Npc w && (w.role != Role.None || w.legend || w.hero != null) ? 0 : (a.transform.position - at).sqrMagnitude).Take(Most).ToList();
+        var at = l.body.transform.position; var near = Actor.All.Where(a => a && a != l.body && a.gameObject.activeInHierarchy && !(a is Npc q && (q.below || q.aboard)) && (a is Player || (a.transform.position - at).sqrMagnitude < See * See)).OrderBy(a => a is Player ? -1 : a is Npc w && (w.role != Role.None || w.legend || w.hero != null) ? 0 : (a.transform.position - at).sqrMagnitude).ToList();
+        if (near.Count > Most) { var foes = near.Where(a => Side(a) == 1).Take(Most / 2).ToList(); var rest = near.Except(foes).Take(Most - foes.Count); near = rest.Concat(foes).ToList(); }      // 人太多時留一半名額給敵人，不然身邊全是友軍就看不到對面
         foreach (var a in near) { int id = Id(a); if (!l.told.Add(id)) continue; l.Send(Pack(M.Spec, w => Spec(w, id, a))); }
         l.Send(Pack(M.Snap, w => { w.Write(World.Hour); w.Write((byte)near.Count); foreach (var a in near) { w.Write((ushort)Id(a)); Pose(w, a); } }));
         if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); w.Write(Banner.Turned); var hs = Game.I.holes.Take(20).ToList(); w.Write((byte)hs.Count); foreach (var g in hs) { w.Write((byte)World.Sites.IndexOf(g.site)); w.Write((byte)g.site.segs.IndexOf(g)); } }));
@@ -200,18 +204,18 @@ public static partial class Coop
 
     static void Spec(BinaryWriter w, int id, Actor a)
     {
-        w.Write((ushort)id); var n = a as Npc; bool own = n == null || n.netLook != null; w.Write(own); w.Write(n ? n.name : "CivMan"); w.Write((byte)a.fac); w.Write(n ? n.title ?? "" : MyName); w.Write(n ? n.Known ?? "" : ""); w.Write(n ? n.Coat ?? "" : "Horse"); w.Write(n && n.Look && n.Suit.Kind < 0); w.Write((byte)(n && !Game.Hostile(n, Player.I) ? n.role : Role.None)); w.Write((byte)(n && n.site != null ? World.Sites.IndexOf(n.site) : 255));
+        w.Write((ushort)id); var n = a as Npc; bool own = n == null || n.netLook != null; w.Write(own); w.Write(n ? n.name : "CivMan"); w.Write((byte)a.fac); w.Write(n ? n.title ?? "" : MyName); w.Write(n ? n.Known ?? "" : ""); w.Write(n ? n.Coat ?? "" : "Horse"); w.Write(n && n.Look && n.Suit.Kind < 0); w.Write((byte)(n ? n.role : Role.None)); w.Write((byte)(n && n.site != null ? World.Sites.IndexOf(n.site) : 255));
         if (n == null) Looks(w); else if (own) { var p = n.netLook; for (int i = 0; i < 5; i++) w.Write((sbyte)p.face[i]); foreach (float x in p.shape) w.Write(x); foreach (int x in p.worn) w.Write((sbyte)x); }
     }
     /// <summary>一個人的位置和動作，二十幾個位元組。</summary>
     static void Pose(BinaryWriter w, Actor a)
     {
         V(w, a.transform.position); w.Write((byte)(Mathf.Repeat(a.Facing, 360) / 360 * 255)); w.Write((sbyte)Mathf.Clamp(Mathf.RoundToInt(new Vector3(a.velocity.x, 0, a.velocity.z).magnitude * 8), 0, 127));
-        w.Write((byte)((a.dead ? 1 : 0) | (a.aiming ? 2 : 0) | (a.blocking ? 4 : 0) | (a.Mounted ? 8 : 0) | (a.Attacking ? 16 : 0) | (a.atkDir & 3) << 5 | (a.Kneeling ? 128 : 0))); w.Write((sbyte)(a.w != null ? a.w.Id : -1)); w.Write(a.shots); w.Write((byte)Mathf.Clamp(a.hp / Mathf.Max(1, a.maxHp) * 255, 0, 255)); w.Write((sbyte)Mathf.Clamp(a.Pitch, -80, 80)); w.Write((sbyte)CoatOf(a));
+        w.Write((byte)((a.dead ? 1 : 0) | (a.aiming ? 2 : 0) | (a.blocking ? 4 : 0) | (a.Mounted ? 8 : 0) | (a.Attacking ? 16 : 0) | (a.atkDir & 3) << 5 | (a.Kneeling ? 128 : 0))); w.Write((sbyte)(a.w != null ? a.w.Id : -1)); w.Write(a.shots); w.Write((byte)Mathf.Clamp(a.hp / Mathf.Max(1, a.maxHp) * 255, 0, 255)); w.Write((sbyte)Mathf.Clamp(a.Pitch, -80, 80)); w.Write((sbyte)CoatOf(a)); w.Write((byte)(Host ? Side(a) : 0));
     }
     static void Pose(BinaryReader r, Npc n)
     {
-        var p = V(r); float y = r.ReadByte() / 255f * 360, v = r.ReadSByte() / 8f; int f = r.ReadByte(), k = r.ReadSByte(); byte shots = r.ReadByte(); float hp = r.ReadByte() / 255f, pitch = r.ReadSByte(); int coat = r.ReadSByte(); if (!n) return; if (coat >= 0 && coat < Horse.Coats.Length && !n.Mounted) n.netCoat = Horse.Coats[coat];
+        var p = V(r); float y = r.ReadByte() / 255f * 360, v = r.ReadSByte() / 8f; int f = r.ReadByte(), k = r.ReadSByte(); byte shots = r.ReadByte(); float hp = r.ReadByte() / 255f, pitch = r.ReadSByte(); int coat = r.ReadSByte(), side = r.ReadByte(); if (!n) return; if (Guest) { n.netSide = side; n.ally = side == 2 && n.fac != Fac.Player; } if (coat >= 0 && coat < Horse.Coats.Length && !n.Mounted) n.netCoat = Horse.Coats[coat];
         n.NetPose(p, y, v, (f & 1) != 0, (f & 2) != 0, (f & 4) != 0, (f & 8) != 0, (f & 16) != 0, f >> 5 & 3, k >= 0 && k < Weapon.All.Length ? Weapon.All[k] : null, shots, hp, pitch); n.NetKneel((f & 128) != 0 && (f & 9) == 0);
     }
 
@@ -234,7 +238,7 @@ public static partial class Coop
         else if (m == M.Put) { int item = r.ReadInt16(); var p = V(r); if (!l.body || !Pickup.Real(item)) return; var at = l.body.transform.position; if ((p - at).sqrMagnitude > 10 * 10) p = at; Pickup.DropItem(item, p); lootT = 0; }
         else if (m == M.Hit)
         {
-            int id = r.ReadUInt16(); float d = F(r, 0, 900); var pt = V(r); var dir = V(r); var a = ids.FirstOrDefault(x => x.Value == id).Key; if (!a || a == l.body || a.fac == Fac.Player || (a.transform.position - l.body.transform.position).sqrMagnitude > 260 * 260) return; a.Damage(d, l.body, pt, dir);
+            int id = r.ReadUInt16(); float d = F(r, 0, 900); var pt = V(r); var dir = V(r); var a = ids.FirstOrDefault(x => x.Value == id).Key; if (!a || a == l.body || a.fac == Fac.Player || a is Npc pal && pal.ally || (a.transform.position - l.body.transform.position).sqrMagnitude > 260 * 260) return; a.Damage(d, l.body, pt, dir);
         }
     }
     static Npc Friend(string name, Persona look, Vector3 at) { var n = Npc.Make("CivMan", Fac.Player, at, Weapon.Dadao, false, null, true); n.title = name; n.maxHp = n.hp = 150; n.Puppet(look); return n; }
@@ -272,7 +276,7 @@ public static partial class Coop
     public static void Hit(Npc n, float d, Actor from, Vector3 pt, Vector3 dir)
     {
         Art.Puff(pt, new Color(.42f, .06f, .05f, .8f), 5, .13f, 1.6f, .4f); Sfx.Play("hit", pt, .7f); n.Stagger();
-        if (Guest) { if (!(from is Player)) return; int id = puppets.FirstOrDefault(x => x.Value == n).Key; if (id > 0) up.Send(Pack(M.Hit, w => { w.Write((ushort)id); w.Write(d); V(w, pt); V(w, dir); })); }
+        if (Guest) { if (!(from is Player) || n.ally) return; int id = puppets.FirstOrDefault(x => x.Value == n).Key; if (id > 0) up.Send(Pack(M.Hit, w => { w.Write((ushort)id); w.Write(d); V(w, pt); V(w, dir); })); }
         else if (n.netBack is Link l && !(from is Player)) l.Send(Pack(M.Hurt, w => { w.Write(d); V(w, dir); }));
     }
     /// <summary>測試用：連自己開的房間時，模擬朋友那一端。</summary>
@@ -284,7 +288,7 @@ public abstract partial class Actor { public byte shots; public float Facing => 
 public partial class Npc
 {
     // 替身：由別台電腦控制的人
-    public bool net, netHost; public Persona netLook; public object netBack; public string netCoat, Coat; Vector3 netPos; float netYaw, netSpd, netPitch, netAt; bool netSwing;
+    public bool net, netHost; public int netSide; public Persona netLook; public object netBack; public string netCoat, Coat; Vector3 netPos; float netYaw, netSpd, netPitch, netAt; bool netSwing;
     public void Puppet(Persona look) { net = true; follower = false; wander = 0; netPos = transform.position; if (ag.enabled) ag.enabled = false; if (look != null && this.look) { netLook = look; this.look.Looks(look); this.look.Wear(look.worn, false); Art.SetLayer(gameObject, Art.ActorLayer); rends = GetComponentsInChildren<Renderer>(); } }
     public void NetPose(Vector3 p, float yaw, float spd, bool down, bool aim, bool block, bool ride, bool swing, int dir, Weapon x, byte shot, float life, float pitch)
     {

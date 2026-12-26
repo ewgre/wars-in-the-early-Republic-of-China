@@ -28,6 +28,23 @@ public partial class AutoTest
         Check("沒工事也有機會、有工事大多守得住", rate[0] > .15f && rate[0] < .6f && rate[2] > .6f && rate[3] > .9f && rate[4] > rate[0] + .2f, string.Join("、", rate.Select(r => $"{r * 100:0}%")));
     }
 
+    /// <summary>連線一起打會戰，房主這邊：和 warguest 同時跑。房主幫直系打皖系。</summary>
+    IEnumerator PartWarHost()
+    {
+        yield return W(.5f); World.Hour = 10; P.maxHp = P.hp = 1e6f; HUD.Close(); WipeAll(); G.party.Clear(); for (int i = 1; i < (int)Fac.Bandit; i++) G.rel[i] = 0; Game.SetWarPublic(Fac.Zhi, Fac.Wan); Check("開得了房間", Coop.Open());
+        G.battle = null; G.StartBattle(Fac.Zhi, Fac.Wan, null, 1); var g = G.battle; g.asked = true; P.Teleport(g.pos + Vector3.Cross(g.dir, Vector3.up) * 40); HUD.Close(); float t0 = Time.realtimeSinceStartup; while (!g.live && Time.realtimeSinceStartup - t0 < 15) yield return null; yield return W(1); foreach (var n in g.ua.Concat(g.ub)) if (n) n.enabled = false; G.TakeSide(0); g.muster = 9999;
+        while (!Coop.AnyFriend && Time.realtimeSinceStartup - t0 < 100) yield return null; Check("朋友加入了", Coop.AnyFriend); if (!Coop.AnyFriend) yield break; int A() => g.ua.Count(n => n && !n.dead); int B() => g.ub.Count(n => n && !n.dead); float Hp(System.Collections.Generic.List<Npc> l) => l.Where(n => n).Sum(n => Mathf.Max(0, n.hp)); float a0 = Hp(g.ua), b0 = Hp(g.ub); log.Add($"INFO 友軍 {A()} 敵軍 {B()}"); foreach (var o in Actor.All.OfType<Npc>().Where(n => n.fac == Fac.Zhi && !n.ally).GroupBy(n => (n.site != null ? n.site.name : "無據點") + (n.army != null ? "行軍" : "") + n.title)) log.Add($"INFO 房主這邊沒參戰的直系 {o.Key} {o.Count()} 人 離戰場 {o.Min(n => Flat(n.transform.position, g.pos)):0}");
+        t0 = Time.realtimeSinceStartup; while (Hp(g.ub) >= b0 && Time.realtimeSinceStartup - t0 < 25) yield return null; Check("朋友打得傷敵人", Hp(g.ub) < b0, $"{b0:0} → {Hp(g.ub):0}"); yield return W(2.5f); Check("朋友打不傷友軍", Hp(g.ua) >= a0 - .1f, $"{a0:0} → {Hp(g.ua):0}");
+        var f = Coop.AnyFriend; if (f) { for (int i = 0; i < 150; i++) { var n = G.Soldier(Fac.Zhi, f.transform.position + Quaternion.Euler(0, i * 24, 0) * Vector3.forward * (4 + i / 15), null); n.enabled = false; n.ally = true; } } yield return Shot("war_host"); t0 = Time.realtimeSinceStartup; while (Coop.AnyFriend && Time.realtimeSinceStartup - t0 < 40) yield return null; Check("朋友離開後收乾淨", !Coop.AnyFriend); Coop.Stop();
+    }
+    IEnumerator PartWarGuest()
+    {
+        yield return W(1); P.maxHp = P.hp = 1e5f; for (int i = 1; i < (int)Fac.Bandit; i++) G.rel[i] = i == (int)Fac.Zhi ? -80 : 60; G.declared[(int)Fac.Zhi] = true; float t0 = Time.realtimeSinceStartup; while (!Coop.Guest && Time.realtimeSinceStartup - t0 < 90) { if (Web.On) Coop.JoinRoom(Room.Invite); else Coop.Join("127.0.0.1"); yield return W(1); } Check("連得上房主", Coop.Guest); if (!Coop.Guest) yield break; yield return W(3); HUD.Close();
+        Npc[] Of(Fac f) => Coop.Puppets.Where(n => n.fac == f && !n.dead).ToArray(); var foe = Of(Fac.Wan); var pal = Of(Fac.Zhi); int min = Web.On ? 9 : 20; Check("看得到敵軍", foe.Length >= min, $"{foe.Length} 人"); Check("看得到友軍", pal.Length >= min, $"{pal.Length} 人"); Check("敵人算敵人，不看自己存檔的外交", foe.Length > 0 && foe.All(n => Game.Hostile(n, P))); Check("友軍算自己人", pal.Count(n => n.ally) >= min && pal.All(n => !Game.Hostile(n, P)), $"參戰 {pal.Count(n => n.ally)}"); foreach (var o in pal.Where(n => !n.ally).GroupBy(n => n.netSide + (n.site != null ? n.site.name : "無據點") + n.title)) log.Add($"INFO 沒參戰的直系 {o.Key} {o.Count()} 人 離戰場 {o.Min(n => Flat(n.transform.position, foe[0].transform.position)):0}"); if (foe.Length == 0 || pal.Length == 0) yield break;
+        var e = foe.OrderBy(n => Flat(n.transform.position, P.transform.position)).First(); P.Teleport(e.transform.position + new Vector3(0, 0, -9)); yield return W(.6f); P.TestLook(Quaternion.LookRotation(e.transform.position - P.transform.position).eulerAngles.y, 8); yield return W(.4f); yield return Shot("war_guest"); var q = pal.First(n => n.ally); q.Damage(60, P, q.Chest, Vector3.forward); yield return W(.5f); e.Damage(60, P, e.Chest, Vector3.forward); yield return W(5);
+        int near = Coop.Puppets.Count(n => n.ally), far = Of(Fac.Wan).Length; Check("身邊擠滿友軍，還是看得到敵人", near >= 50 && far >= min, $"友軍 {near} 敵軍 {far}"); Check("小地圖分得出敵我", Coop.Puppets.Any(n => n.netSide == 1) && Coop.Puppets.Any(n => n.netSide == 2)); Coop.Leave("離開"); yield return W(.5f); Check("離開後外交照自己的", G.rel[(int)Fac.Zhi] == -80, $"{G.rel[(int)Fac.Zhi]}");
+    }
+
     /// <summary>手機：點小地圖打開大地圖；滑動、點旁邊、選單開著時都不會。</summary>
     IEnumerator PartMini()
     {
