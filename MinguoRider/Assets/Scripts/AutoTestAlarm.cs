@@ -28,6 +28,19 @@ public partial class AutoTest
         Check("沒工事也有機會、有工事大多守得住", rate[0] > .15f && rate[0] < .6f && rate[2] > .6f && rate[3] > .9f && rate[4] > rate[0] + .2f, string.Join("、", rate.Select(r => $"{r * 100:0}%")));
     }
 
+    /// <summary>自己騎兵的馬死了，3～5 分鐘後再騎上馬；敵人在身邊就先等；別家的騎兵不會。</summary>
+    IEnumerator PartRemount()
+    {
+        yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.skill[2] = 10; P.Teleport(Wild()); yield return null; for (int i = 0; i < 4; i++) G.Recruit(Fac.Zhi, 1); G.Recruit(Fac.Zhi, 0); yield return W(1); var cav = G.party.Where(n => n.unit != null && n.unit[1] == 1).ToList(); var foot = G.party.First(n => n.unit != null && n.unit[1] == 0); Check("騎兵一開始有馬", cav.Count == 4 && cav.All(n => n.Mounted));
+        var coat = cav.Select(n => n.Coat).ToList(); var arm = cav.Select(n => n.w).ToList(); bool walker = foot.Mounted; float h0 = cav[0].hp; foreach (var n in cav) n.Damage(500, null, n.transform.position + Vector3.up * .5f, Vector3.forward); yield return W(.3f);
+        Check("馬死了人還在、改成走路", cav.All(n => n && !n.dead && !n.Mounted), $"體力 {h0:0} → {cav[0].hp:0}"); Check("等 3～5 分鐘", cav.All(n => n.RideAt - Time.time > 178 && n.RideAt - Time.time < 300), string.Join("、", cav.Select(n => $"{n.RideAt - Time.time:0}"))); yield return W(3); Check("時間沒到不會有馬", cav.All(n => !n.Mounted)); yield return Shot("remount_off");
+        var foe = G.Soldier(Fac.Japan, P.transform.position + new Vector3(0, 0, 60), null, true); foe.enabled = false; bool rode = foe.Mounted; foe.Damage(500, null, foe.transform.position + Vector3.up * .5f, Vector3.forward); Check("敵人的馬死了就沒了", rode && !foe.Mounted && foe.RideAt == 0); Destroy(foe.gameObject);
+        var near = G.Soldier(Fac.Japan, cav[3].transform.position + new Vector3(3, 0, 0), null); near.enabled = false; near.maxHp = near.hp = 1e6f; foreach (var n in cav) { n.target = near; n.RideAt = Time.time; } yield return W(1); Check("敵人在身邊先不上馬", cav.All(n => !n.Mounted && n.RideAt > 0)); Destroy(near.gameObject); yield return W(4);
+        Check("馬回到原來的人身上", cav.All(n => n && n.Mounted && n.RideAt == 0)); Check("毛色和武器不變", cav.Select(n => n.Coat).SequenceEqual(coat) && cav.Select(n => n.w).SequenceEqual(arm)); Check("步兵不會多出馬", foot.Mounted == walker);
+        var at = cav[0].transform.position; P.Teleport(P.transform.position + new Vector3(40, 0, 0)); yield return W(4); Check("騎上馬能照常跟著跑", Vector3.Distance(at, cav[0].transform.position) > 15, $"{Vector3.Distance(at, cav[0].transform.position):0} 公尺"); yield return Shot("remount_on");
+        cav[0].Damage(500, null, cav[0].transform.position + Vector3.up * .5f, Vector3.forward); Check("第二匹馬也會死、再等一次", !cav[0].Mounted && cav[0].RideAt - Time.time > 178); G.Save(); G.Load(); yield return W(.5f); HUD.Close(); Check("存檔讀回來騎兵都有馬", G.party.Count(n => n.unit != null && n.unit[1] == 1 && n.Mounted) == 4);
+    }
+
     /// <summary>攻城分兵：主力打正門、小隊打側門；側門守軍少、門比較薄；弟兄打離你最近的門。</summary>
     IEnumerator PartFlank()
     {

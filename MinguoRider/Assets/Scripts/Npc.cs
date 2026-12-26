@@ -135,7 +135,18 @@ public partial class Npc : Actor
         body.localPosition = Vector3.zero; ag.radius = .4f; ag.acceleration = 14;
         var h = Horse.Make(p, y, false); h.loose = true;
         if (horseDies) h.Damage(999, null);
+        if (horseDies && fac == Fac.Player && !net) { RideAt = Time.time + Random.Range(RideMin, RideMax); if (Time.time > lostT) { lostT = Time.time + 300; HUD.Toast("弟兄的馬倒了，過幾分鐘會再牽一匹回來"); } }
         rends = GetComponentsInChildren<Renderer>();
+    }
+
+    // 自己的騎兵失去馬以後，3～5 分鐘再騎上同樣毛色的馬
+    public const float RideMin = 180, RideMax = 300; public float RideAt; static float lostT, backT;
+    void RideBack()
+    {
+        if (fac != Fac.Player || Mounted) { RideAt = 0; return; }
+        if (onWall || posting || lad || parked || dug.HasValue || !ag.enabled || !ag.isOnNavMesh || Game.I.IsCarrier(this) || target && !target.dead && (target.transform.position - transform.position).sqrMagnitude < 15 * 15) { RideAt = Time.time + 2; return; }      // 正在爬牆、蹲壕溝或貼身打，等一下再上馬
+        RideAt = 0; if (suit) SetKneel(false); Mount(Coat ?? Horse.AnyCoat); rends = GetComponentsInChildren<Renderer>(); foreach (var r in rends) if (r) r.enabled = visible;
+        if (Time.time > backT) { backT = Time.time + 20; HUD.Toast("弟兄的馬回來了"); }
     }
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
@@ -335,6 +346,7 @@ public partial class Npc : Actor
         PushTick(dt); if (dead) { FlyTick(dt); if (vis) Animate(0, dt); return; }
         if (aboard) { if (vis) Animate(0, dt); return; }
         if (climb.Count > 0) { ClimbStep(dt); return; }
+        if (RideAt > 0 && Time.time >= RideAt) RideBack();
         if ((think -= dt) <= 0) Think(); if (Game.I.IsCarrier(this)) { target = null; think = Mathf.Min(think, .12f); } else DashEnd();
         velocity = !ag.enabled ? Vector3.zero : ag.isOnOffMeshLink ? (ag.currentOffMeshLinkData.endPos - transform.position).normalized * ag.speed : ag.velocity; wantKneel = false;
         if (lad && LadWork(dt)) { }

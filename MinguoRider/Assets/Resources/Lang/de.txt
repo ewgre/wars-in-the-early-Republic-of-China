@@ -2604,3 +2604,5 @@
 {0}已刪除	{0} gelöscht
 放在地上了，隊友可以撿	Abgelegt. Freunde können es aufheben
 帶回 {0} 件撿到的東西	{0} gefundene Gegenstände mitgebracht
+弟兄的馬倒了，過幾分鐘會再牽一匹回來	Einer deiner Reiter hat sein Pferd verloren. In ein paar Minuten sitzt er wieder auf
+弟兄的馬回來了	Deine Reiter sitzen wieder auf

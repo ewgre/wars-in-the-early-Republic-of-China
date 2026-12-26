@@ -2604,3 +2604,5 @@
 {0}已刪除	{0} excluído
 放在地上了，隊友可以撿	No chão. Seus amigos podem pegar
 帶回 {0} 件撿到的東西	Trouxe {0} itens coletados
+弟兄的馬倒了，過幾分鐘會再牽一匹回來	Um cavaleiro seu perdeu o cavalo. Voltará a montar em alguns minutos
+弟兄的馬回來了	Seus cavaleiros estão montados de novo

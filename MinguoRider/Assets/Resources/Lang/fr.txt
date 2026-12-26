@@ -2604,3 +2604,5 @@
 {0}已刪除	{0} supprimé
 放在地上了，隊友可以撿	Au sol. Vos amis peuvent le ramasser
 帶回 {0} 件撿到的東西	{0} objets ramassés rapportés
+弟兄的馬倒了，過幾分鐘會再牽一匹回來	Un de vos cavaliers a perdu son cheval. Il sera de nouveau en selle dans quelques minutes
+弟兄的馬回來了	Vos cavaliers sont de nouveau en selle

@@ -5,7 +5,7 @@ import re, sys, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Scripts')
 OUT = os.path.join(HERE, '..', '..', 'MinguoRider', 'Assets', 'Resources', 'Lang')
-SKIP = {'AutoTest.cs', 'AutoTestSaga.cs', 'AutoTestPlan.cs', 'Film.cs', 'Film2.cs', 'Film3.cs', 'Film4.cs'}
+SKIP = {'AutoTest.cs', 'AutoTestSaga.cs', 'AutoTestPlan.cs', 'Film.cs', 'Film2.cs', 'Film3.cs', 'Film4.cs', 'Film5.cs', 'Film6.cs', 'AutoTestAlarm.cs'}
 ZH = re.compile('[\u4e00-\u9fff]')
 ESC = {'n': '\n', 't': '\t', '"': '"', '\\': '\\', "'": "'", '0': '\0'}
 
@@ -19,7 +19,7 @@ def tokens(s):
         if c.isspace(): i += 1; continue
         if s.startswith('//', i): i = s.find('\n', i); i = n if i < 0 else i; continue
         if s.startswith('/*', i): i = s.find('*/', i) + 2; continue
-        if c == '#' and s[s.rfind('\n', 0, i) + 1:i].strip() == '': i = s.find('\n', i); continue
+        if c == '#' and s[s.rfind('\n', 0, i) + 1:i].strip() == '': i = s.find('\n', i); i = n if i < 0 else i; continue
         if c == "'":
             j = i + 1
             while s[j] != "'": j += 2 if s[j] == '\\' else 1

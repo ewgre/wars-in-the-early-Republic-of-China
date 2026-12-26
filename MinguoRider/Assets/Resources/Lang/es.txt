@@ -2604,3 +2604,5 @@
 {0}已刪除	{0} eliminado
 放在地上了，隊友可以撿	En el suelo. Tus amigos pueden recogerlo
 帶回 {0} 件撿到的東西	Trajiste {0} objetos recogidos
+弟兄的馬倒了，過幾分鐘會再牽一匹回來	Un jinete tuyo perdió su caballo. Volverá a montar en unos minutos
+弟兄的馬回來了	Tus jinetes vuelven a montar

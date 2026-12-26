@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>高畫質版的攝影機：延遲光照、柔和陰影、體積光、環境遮蔽、反彈光、時域反鋸齒、光暈、電影色調。</summary>
@@ -8,7 +8,7 @@ public class Cine : MonoBehaviour
     public const float Far = 1150; public static float ShadowDist = 150; static int MapSize = 4096;
     /// <summary>設定裡改陰影時重建陰影圖。</summary>
     public static void Fit(float dist, int map) { if (dist == ShadowDist && map == MapSize) return; ShadowDist = dist; MapSize = map; QualitySettings.shadowDistance = dist; if (I) I.Drop(); }
-    public static bool Off; public static float Expo = 1; public static Cine I;
+    public static bool Off; public static float Expo = 1, Mood = 1; public static Cine I;
     Camera cam; Material film, occ, sunM; Light sun; CommandBuffer ao, copy, mask; RenderTexture vol, casc, hist, luma; Mesh full; int frame; bool fresh = true; Vector2 jitter; int w, h;
 
     void Awake()
@@ -51,7 +51,7 @@ public class Cine : MonoBehaviour
         int k = frame % 8 + 1; jitter = new Vector2(Halton(k, 2) - .5f, Halton(k, 3) - .5f); var p = cam.projectionMatrix; p.m02 += jitter.x * 2 / w; p.m12 += jitter.y * 2 / h; cam.projectionMatrix = p; cam.useJitteredProjectionMatrixForTransparentRendering = true;
         Vector4 Ray(float x, float y) { var q = cam.nonJitteredProjectionMatrix; var v = new Vector3((x * 2 - 1) / q.m00, (y * 2 - 1) / q.m11, -1) * cam.farClipPlane; return cam.cameraToWorldMatrix.MultiplyVector(v); }
         Shader.SetGlobalVector("_HdBL", Ray(0, 0)); Shader.SetGlobalVector("_HdBR", Ray(1, 0)); Shader.SetGlobalVector("_HdTL", Ray(0, 1)); Shader.SetGlobalVector("_HdTR", Ray(1, 1)); Shader.SetGlobalFloat("_HdFrame", frame); Shader.SetGlobalFloat("_HdFocal", cam.nonJitteredProjectionMatrix.m11 * .5f);
-        Shader.SetGlobalMatrix("_HdView", cam.worldToCameraMatrix); Shader.SetGlobalMatrix("_HdProj", cam.nonJitteredProjectionMatrix); Shader.SetGlobalFloat("_HdShadowDist", ShadowDist); Shader.SetGlobalFloat("_HdFogK", 1); Expo = Mathf.Lerp(.74f, 1, Shader.GetGlobalFloat("_MinguoNight")); Shader.SetGlobalFloat("_HdBounce", 1); Shader.SetGlobalFloat("_HdCloud", .45f + .3f * Mathf.Sin(World.Hour * .7f));
+        Shader.SetGlobalMatrix("_HdView", cam.worldToCameraMatrix); Shader.SetGlobalMatrix("_HdProj", cam.nonJitteredProjectionMatrix); Shader.SetGlobalFloat("_HdShadowDist", ShadowDist); Shader.SetGlobalFloat("_HdFogK", 1); Expo = Mathf.Lerp(.74f, 1, Shader.GetGlobalFloat("_MinguoNight")) * Mood; Shader.SetGlobalFloat("_HdBounce", 1); Shader.SetGlobalFloat("_HdCloud", .45f + .3f * Mathf.Sin(World.Hour * .7f));
     }
     void OnPostRender() { cam.ResetProjectionMatrix(); }
 
