@@ -122,7 +122,7 @@ public partial class Trooper : MonoBehaviour
         if (clip == null) return; var s = st[clip]; if (at >= 0) { s.speed = 0; s.normalizedTime = at; } else s.speed = speed;
     }
     public Vector3 HeadAt => head.position; public void Pose(int k, Fac f) { face = k; Wear(f); }
-    public void Shot() => shotT = Time.time; public bool Kneel, Low; public bool CanKneel => st.ContainsKey("CrouchAim") && st.ContainsKey("Crouch");      // Kneel：跪姿射擊；Low：壓低身子跑
+    public void Shot() => shotT = Time.time; public bool Kneel, Low, Toss; public bool CanKneel => st.ContainsKey("CrouchAim") && st.ContainsKey("Crouch");      // Kneel：跪姿射擊；Low：壓低身子跑
     /// <summary>拿長傢伙的攻擊只有突刺；刀有三個方向。peak 是動作裡揮得最快的那一刻，對準判定時間。</summary>
     static float Swing(float wind, float strike, float peak) => strike < 0 ? Mathf.Clamp01(wind / .35f) * peak * .7f : strike < .4f ? Mathf.Lerp(peak * .7f, peak + .06f, strike / .4f) : Mathf.Lerp(peak + .06f, Mathf.Min(1, peak + .5f), (strike - .4f) / .6f);
 
@@ -131,9 +131,9 @@ public partial class Trooper : MonoBehaviour
         pitch = 0; aimNow = aiming || Time.time - shotT < .3f; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
         bool two = w != null && (w.kind == 1 || w.kind == 2), gun = w != null && w.ranged; string s = two ? "" : "1"; float sg = spd < 0 ? -1 : 1; spd = Mathf.Abs(spd);
         string c = seated ? two ? "RideC" : "Ride" : (spd < .25f ? "Idle" : spd < 2.3f ? "Walk" : spd < 5.6f ? "Run" : "Sprint") + s; if (now == null) Play(c, 0, Random.value); else Play(c, .2f);
-        if (Kneel && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
+        if (Kneel && !Toss && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
         st[c].speed = seated || spd < .25f ? 1 : sg * (spd < 2.3f ? Mathf.Max(.6f, spd / 1.4f) : spd < 5.6f ? spd / 3.6f : spd / 6.2f);
-        if (gun && Time.time - shotT < .3f) { Over(two ? "Shoot" : "PShoot"); pitch = aimPitch; }
+        if (Toss) Over("Over", Swing(wind, strike, .24f)); else if (gun && Time.time - shotT < .3f) { Over(two ? "Shoot" : "PShoot"); pitch = aimPitch; }
         else if (gun && reloading) Over(two ? "Bolt" : "PReload", -1, .65f);
         else if (gun && aiming) { Over(two ? "Aim" : "PAim"); pitch = aimPitch; }
         else if (wind >= 0 || strike >= 0) { if (two) Over("Stab", Swing(wind, strike, .26f)); else if (dir == 0) Over("Slash", Swing(wind, strike, .54f)); else if (dir == 1) Over("SlashB", Swing(wind, strike, .44f)); else Over("Over", Swing(wind, strike, .24f)); }

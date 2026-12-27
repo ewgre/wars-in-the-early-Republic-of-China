@@ -20,7 +20,7 @@ public partial class HUD : MonoBehaviour
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { if (page2 != null) { page2.opts = null; return; } EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { if (page2 != null) { page2.opts = null; return; } EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.pick = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static string OptionAt(int i) => I.opts[i].t;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
@@ -53,6 +53,15 @@ public partial class HUD : MonoBehaviour
     public static void OpenMap(float z = 3.4f) { Shut(); I.map = true; I.realm = false; I.drag = false; I.zoom = z; var p = Player.I.transform.position; I.mapC = new Vector2(p.x, p.z); }
     Vector2 mapC, dragAt; float zoom = 2.2f, dragged; bool drag; Material mapMat; Texture2D tri;
 
+    List<int> pick; int pickAt = -1; Func<int, string> pickSay; Action<int> pickGo; Action pickBack;
+    /// <summary>在大地圖上挑一座城：只有亮著金框的點得到。</summary>
+    public static void PickSite(List<int> l, Func<int, string> say, Action<int> go, Action exit)
+    {
+        OpenMap(); I.pick = l; I.pickAt = -1; I.pickSay = say; I.pickGo = go; I.pickBack = exit; var p = Player.I.transform.position; float x0 = p.x, x1 = p.x, z0 = p.z, z1 = p.z; foreach (int k in l) { var c = World.Sites[k].c; x0 = Mathf.Min(x0, c.x); x1 = Mathf.Max(x1, c.x); z0 = Mathf.Min(z0, c.y); z1 = Mathf.Max(z1, c.y); }
+        I.mapC = new Vector2((x0 + x1) / 2, (z0 + z1) / 2); I.zoom = Mathf.Clamp(Mathf.Min(World.HalfX * 2 / (x1 - x0 + 500), World.HalfZ * 2 / (z1 - z0 + 500)), 1, 6);
+    }
+    public static bool Picking => I && I.map && I.pick != null; public static int PickedSite => Picking ? I.pickAt : -1; public static void PickOk() { int k = I.pickAt; if (k >= 0) I.pickGo(k); }
+
     static string K(KeyCode k) => Keys.Of(k);
     /// <summary>開新遊戲只講三句話，其餘邊玩邊提示。</summary>
     public static void Intro() => Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n你有一匹馬、一把大刀、一支駁殼槍。\n\n跟著黃色光柱走。", ("開始", null), (Web.Phone ? "按鍵說明" : "操作說明", () => ShowHelp()));
@@ -73,7 +82,7 @@ public partial class HUD : MonoBehaviour
     }
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
         $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}　　蹲下／站起　{K(KeyCode.C)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
-        $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　{K(KeyCode.Q)}　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
+        $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　按住 {K(KeyCode.Q)} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
     void Update()
@@ -83,7 +92,7 @@ public partial class HUD : MonoBehaviour
         Banner.Tick(); if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (live) EndLive(); else if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
+            if (live) EndLive(); else if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (map && pick != null) pickBack(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
         }
         if (live) LiveTick(); else if (Input.GetKeyDown(KeyCode.F1)) { if (cmd) Close(); else if (!Modal && !Player.I.dead && !Game.I.over && !Game.I.title) OpenLive(); }
         if (Input.GetKeyDown(KeyCode.E)) { if (inv) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenBag(); }
@@ -202,7 +211,7 @@ public partial class HUD : MonoBehaviour
         // 準心
         if (!p.dead && !p.Driving)
         {
-            float cx = W / 2, cy = H / 2; if (Event.current.type == EventType.Repaint) DrawMark(cx, cy); if (!p.w.ranged && p.Charge > 0) { Box(cx - 41, cy + 62, 82, 7, new Color(0, 0, 0, .5f)); Bar(cx - 40, cy + 63, 80, 5, p.Charge, p.Charge >= 1 ? new Color(1, .5f, .15f) : Gold); }
+            float cx = W / 2, cy = H / 2; if (Event.current.type == EventType.Repaint) DrawMark(cx, cy); if (p.AimBomb) Label(cx - 300, cy + 190, 600, 34, Web.Phone ? "滑動瞄準，放開就丟出去" : $"放開 {K(KeyCode.Q)} 丟出去", center, Gold); if (!p.w.ranged && p.Charge > 0) { Box(cx - 41, cy + 62, 82, 7, new Color(0, 0, 0, .5f)); Bar(cx - 40, cy + 63, 80, 5, p.Charge, p.Charge >= 1 ? new Color(1, .5f, .15f) : Gold); }
             if (p.w.ranged) { float r = p.Aiming ? 7 : 16; foreach (int q in new[] { -1, 1 }) { Box(cx + q * r - (q < 0 ? 9 : 0), cy - 1, 9, 2, Paper); Box(cx - 1, cy + q * r - (q < 0 ? 9 : 0), 2, 9, Paper); } }
             else { Box(cx - 2, cy - 2, 4, 4, Paper); if (p.WindTime >= 0) Label(cx - 60, cy + 26, 120, 34, new[] { "右劈", "左劈", "上劈", "突刺" }[p.atkDir], center, Gold); }
         }
@@ -232,7 +241,7 @@ public partial class HUD : MonoBehaviour
             if (!(a is Npc n) || n.dead || n.title == null || n.legend && !n.angry) continue;
             float d = Vector3.Distance(n.transform.position, p.transform.position); if (d > (n.army != null ? 110 : 22)) continue;
             var v = cam.WorldToScreenPoint(n.transform.position + Vector3.up * ((n.Mounted ? 3.1f : 2.15f) + (n.army != null ? .6f : 0))); if (v.z < 0) continue;
-            string t = n.army != null ? $"{Factions.Name[(int)n.fac]}・{n.title}　{Game.Force(n.army.n)}" : n.title;
+            string t = n.army != null ? $"{Factions.Name[(int)n.fac]}・{n.title}　{Game.Force(n.battle != null ? Mathf.Max(1, n.battle.Na) : n.army.n)}" : n.title;
             Label(v.x / s - 200, H - v.y / s - 15, 400, 30, t, center, n.army != null && Game.Hostile(n, p) ? new Color(1, .4f, .35f) : n.legend ? Gold : Paper);
         }
     }
@@ -278,6 +287,7 @@ public partial class HUD : MonoBehaviour
             if (Game.Hostile(a, p)) Dot(a.transform.position, new Color(1, .2f, .15f), 6); else if (n && n.mine) Dot(a.transform.position, SquadC[0], 6); else if (a.fac == Fac.Player || n.ally) Dot(a.transform.position, new Color(.4f, 1, .4f), 5); else if (n.role != Role.None) Char(a.transform.position, Icon(n), Gold);
         }
         foreach (var a in g.armies) if (a.n > 0 && !a.live) { if (a.Fighting) Char(a.pos, "戰", new Color(1, .7f, .3f)); else Dot(a.pos, Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white, 9); }
+        foreach (var h in g.Heroes) if (h.roam && !h.npc) { if (Time.time - h.clash < 4) Char(h.at, "戰", new Color(.45f, 1, .45f)); else Dot(h.at, new Color(.45f, 1, .45f), 9); }
         { Vector3? hot = null; float hd = 700; foreach (var a in g.armies) if (a.Fighting) { float q = Vector3.Distance(a.pos, c); if (q < hd) { hd = q; hot = a.pos; } } if (hot.HasValue) Char(hot.Value, "戰", new Color(1, .7f, .3f), true); }      // 最近的一場交戰貼在邊上指方向
         foreach (var r in g.threats) if (Time.unscaledTime % 1 < .6f) Char(r.site.Pos, "危", new Color(1, .3f, .2f), true); if (g.battle != null) Char(g.battle.pos, "戰", new Color(1, .4f, .3f), true); if (g.feud != null) Char(g.feud.pos, "戰", new Color(1, .7f, .3f), true);
         foreach (var m in Coop.Mates) Char(m.at, "友", m.down ? new Color(1, .45f, .35f) : MateC, true); var t = g.RouteTarget; if (t.HasValue) Dot(t.Value, g.RouteColor, 14, true);
@@ -300,7 +310,7 @@ public partial class HUD : MonoBehaviour
         {
             var at = World2(ev.mousePosition); zoom = Mathf.Clamp(zoom * (ev.delta.y < 0 ? 1.2f : 1 / 1.2f), 1, 16); e = World.HalfZ / zoom; mapC += at - World2(ev.mousePosition); Clamp(); ev.Use();
         }
-        if (ev.type == EventType.MouseDown && area.Contains(ev.mousePosition)) { if (ev.button == 1) g.SetWaypoint(null); else if (ev.button == 0) { drag = true; dragged = 0; dragAt = ev.mousePosition; } }
+        if (ev.type == EventType.MouseDown && area.Contains(ev.mousePosition)) { if (ev.button == 1) { if (pick == null) g.SetWaypoint(null); } else if (ev.button == 0) { drag = true; dragged = 0; dragAt = ev.mousePosition; } }
         if (ev.type == EventType.MouseDrag && drag) { var d = ev.mousePosition - dragAt; dragAt = ev.mousePosition; dragged += d.magnitude; if (dragged > 8) { mapC += new Vector2(-d.x, d.y) * 2 * e / S; Clamp(); } }
         if (ev.type == EventType.MouseUp && drag) { drag = false; if (dragged <= 8) ClickMap(World2(ev.mousePosition), 18 * 2 * e / S); }
         if (ev.type == EventType.Repaint)
@@ -317,8 +327,10 @@ public partial class HUD : MonoBehaviour
                 if (realm && zoom < 1.5f && !s.Capturable) continue; var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; if (g.Threatened(s) && Time.unscaledTime % .8f < .5f) { Box(q.x - z - 9, q.y - z - 9, z * 2 + 18, z * 2 + 18, new Color(1, .2f, .1f, .95f)); Label(q.x - 60, q.y - z - 38, 120, 28, "告急", center, new Color(1, .45f, .35f)); } Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
                 if (zoom < 1.5f && s.kind != SiteKind.Town && !s.dock.HasValue) continue; Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town && zoom >= 1.5f ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
             }
-            if (RailsOn) foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
+            if (RailsOn || pick != null) foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
             foreach (var b in Boat.All) if (b.used && !b.helm) { var q = P(b.transform.position); Label(q.x - 40, q.y - 13, 80, 26, "船", center, new Color(.62f, .86f, 1)); }
+            if (pick != null) foreach (int k in pick) { var s = World.Sites[k]; var q = P(s.Pos); bool on = k == pickAt; float z = on ? 17 : 13 + 2 * Mathf.Sin(Time.unscaledTime * 5); foreach (var (x, y, w, h) in new[] { (-z, -z, z * 2, 3f), (-z, z - 3, z * 2, 3f), (-z, -z, 3f, z * 2), (z - 3, -z, 3f, z * 2) }) Box(q.x + x, q.y + y, w, h, on ? new Color(.35f, 1, .35f) : Color.white); if (on || zoom < 1.5f) { Box(q.x - 60, q.y + 16, 120, 28, new Color(0, 0, 0, .75f)); Label(q.x - 100, q.y + 16, 200, 28, s.name, center, on ? new Color(.35f, 1, .35f) : Color.white); } }
+            foreach (var h in g.Heroes) if (h.roam && !h.npc && (!realm || zoom >= 1.5f)) { var q = P(h.at); var k = new Color(.45f, 1, .45f); Box(q.x - 5, q.y - 5, 10, 10, Ink); Box(q.x - 4, q.y - 4, 8, 8, k); Label(q.x - 80, q.y - 30, 160, 24, $"{h.name} {h.squad.Count + 1}", center, k); }
             var tags = new List<Vector2>();
             foreach (var a in g.armies) if (a.n > 0 && (!realm || zoom >= 1.5f)) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, Lang.Zh || zoom >= 1.5f ? $"{a.lord} {a.n}" : $"{a.n}", center, k); if (a.Fighting && !tags.Any(v => (v - (Vector2)q).magnitude < 60)) { tags.Add(q); Box(q.x - 28, q.y + 8, 56, 24, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 28, q.y + 7, 56, 24, "交戰", center, Color.white); } }
             center.fontSize = 20;
@@ -328,12 +340,13 @@ public partial class HUD : MonoBehaviour
             if (g.waypoint.HasValue) { var q = P(g.waypoint.Value); Box(q.x - 9, q.y - 9, 18, 18, Color.white); Box(q.x - 6, q.y - 6, 12, 12, g.RouteColor); }
             center.fontSize = 22; GUI.EndGroup();
             var w0 = P(me) + new Vector2(x0, y0); if (area.Contains(w0)) Arrow(w0, 30, Player.I.transform.eulerAngles.y);
-            Label(x0, 20, T, 40, Web.Phone ? "點一下標記目的地　兩指縮放　拖曳移動　藍字漁村可以上船出海" : "點一下標記目的地　滾輪縮放　拖曳移動　右鍵清除　藍字漁村可以上船出海　[I] 資料庫　[M] 關閉", center, Paper);
+            Label(x0, 20, T, 40, pick != null ? "點一座白框的城市" : Web.Phone ? "點一下標記目的地　兩指縮放　拖曳移動　藍字漁村可以上船出海" : "點一下標記目的地　滾輪縮放　拖曳移動　右鍵清除　藍字漁村可以上船出海　[I] 資料庫　[M] 關閉", center, Paper);
             if (!realm) Label(30, 70, x0 - 50, 34, "各地戰報", txt, Gold); float ny = 112; if (!realm) foreach (var s in news) { float h = txt.CalcHeight(new GUIContent(s), x0 - 60); Label(30, ny, x0 - 60, h, s, txt, Paper); ny += h + 6; }
         }
         float bx = x0 + T + 20, by = H - 514, bw = Mathf.Min(400, W - bx - 20);
         if (realm && ev.type == EventType.Repaint) RealmList(30, 74, Mathf.Min(300, x0 - 60));
         void Go(string s, Action a) { if (GUI.Button(new Rect(bx, by, bw, 46), s, btn)) a(); by += 54; }
+        if (pick != null) { if (pickAt >= 0) Go(pickSay(pickAt), PickOk); Go("返回", pickBack); return; }
         Go("進攻、宣戰、和解、投降", () => g.DiplomacyMenu(1)); Go("前往最近的雜貨鋪", () => g.SetWaypoint(g.NearestShop())); Go("前往最近的酒館", () => g.SetWaypoint(g.NearestTavern())); Go("前往最近的村莊", () => g.SetWaypoint(g.NearestSite(SiteKind.Village))); Go("前往最近的漁村（出海）", () => g.SetWaypoint(g.NearestPort()));
         if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos)); if (g.feud != null) Go("前往川軍內鬥的地方", () => g.SetWaypoint(g.feud.pos));
         if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null)); if (g.rails.Count > 0) Go(RailsOn ? "隱藏鐵路" : "顯示鐵路", () => RailsOn = !RailsOn);
@@ -342,7 +355,7 @@ public partial class HUD : MonoBehaviour
     /// <summary>點在據點或會戰附近時自動吸附上去。</summary>
     public static void ClickMap(Vector2 at, float snap)
     {
-        var g = Game.I; float d = snap; var to = new Vector3(at.x, 0, at.y);
+        var g = Game.I; float d = snap; var to = new Vector3(at.x, 0, at.y); if (I.pick != null) { int hit = -1; d *= Web.Phone ? 3.4f : 2.2f; foreach (int k in I.pick) { float q = Vector2.Distance(World.Sites[k].c, at); if (q < d) { d = q; hit = k; } } if (hit >= 0) { I.pickAt = hit; Sfx.Play("step", Player.I.transform.position); } return; }
         foreach (var s in World.Sites) { float q = Vector2.Distance(s.c, at); if (q < d) { d = q; to = s.Pos + Vector3.right * 4; } }
         if (g.battle != null && Vector2.Distance(new Vector2(g.battle.pos.x, g.battle.pos.z), at) < d) to = g.battle.pos;
         g.SetWaypoint(to);

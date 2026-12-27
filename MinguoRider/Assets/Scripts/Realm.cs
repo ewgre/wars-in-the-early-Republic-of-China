@@ -10,7 +10,7 @@ public class Hero
     /// <summary>角色特色：cap 是四種技能各自的上限（生命、攻擊、槍法、統帥），start 是出場時的穿戴，lead 是一開始能帶多少兵。</summary>
     public string role, forte; public float hp0 = 260, melee = 1, aim = 1, speed = 1, tough = 1, reload = 1; public int lead = 8; public int[] cap, start;
     public string name, model, intro, hint; public Weapon w; public bool mounted, joined; public int cost, likes;   // likes：0 義氣 1 志向 2 銀錢
-    public float dmg = 1.5f; public Fac from; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free; public int steed; public Weapon arm; public Weapon Held => arm ?? w;
+    public float dmg = 1.5f; public Fac from; public Site tavern; public Npc npc; public bool metBefore; public int xp, level = 1, points, extra; public readonly int[] skill = new int[4], worn = { -1, -1, -1, -1, -1 }; public readonly List<int[]> squad = new List<int[]>(); public Site guard; public bool free, roam, tired; public Vector3 at, goal; public float clash = -99, rest; public readonly List<Npc> band = new List<Npc>(); public int steed; public Weapon arm; public Weapon Held => arm ?? w;
 }
 
 public class Power { public string name; public int str; public int state; }   // 0 對立 1 同盟 2 臣服
@@ -259,7 +259,7 @@ public partial class Game
     static readonly string[] TaxName = { "輕稅", "常稅", "重稅" }; static readonly float[] TaxMul = { .6f, 1, 1.6f };
     public string Rank => worldLeader ? "世界領導者" : unified ? "一方霸主" : beatWarlord ? "新軍閥" : Owned > 0 ? "領主" : vassal ? Factions.Name[(int)allegiance] + "領主" : allegiance != Fac.Player ? Factions.Name[(int)allegiance] + "軍官" : party.Count >= 5 ? "義軍首領" : "江湖遊俠";
     static int TaxOf(Site s) => Mathf.RoundToInt((s.Size == 2 ? 210 : s.Size == 1 ? 130 : s.Size == 0 ? 95 : 75) * TaxMul[s.tax] * (.35f + s.loyalty / 100) * GovTax(s));
-    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + rear.Sum(r => r.u[1] >= 2 || r.u[5] == 1 ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null).Sum(h => 6 + h.squad.Count * 2) + WorksPay + Supply + Interest;      // 駐守的弟兄只領半餉
+    public int Upkeep => party.Sum(n => n.hero != null ? 6 : n.elite ? 5 : n.Mounted ? 5 : 3) + rear.Sum(r => r.u[1] >= 2 || r.u[5] == 1 ? 5 : 3) + World.Sites.Sum(s => s.stash.Count) * 2 + Heroes.Where(h => h.guard != null || h.roam).Sum(h => 6 + h.squad.Count * 2) + WorksPay + Supply + Interest;      // 駐守的弟兄只領半餉
     public int Income => World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Sum(TaxOf) + Mathf.RoundToInt(World.Sites.Where(s => s.fief).Sum(TaxOf) * FiefShare) + deals.Count(d => d) * 45 + DuesAll(0) + DuesAll(1) + DuesAll(2) + RailPay + SoldierPay + Powers.Sum(p => p.state == 2 ? p.str / 3 : p.state == 1 ? p.str / 8 : 0);
 
     void NewDay()
@@ -378,7 +378,7 @@ public partial class Game
         var p = Player.I.transform.position; var o = new List<(string, Action)>(); var foes = Enumerable.Range((int)Fac.Zhi, (int)Fac.Japan - (int)Fac.Zhi + 1).Where(k => !defeated[k] && AtWar(Fac.Player, (Fac)k)).Select(k => Factions.Name[k]).ToList();
         string t = "目標　" + StepText() + "\n任務　" + (Coop.Guest ? Coop.TaskAt.HasValue ? $"{Coop.TaskText}\n　　　獎金 {Coop.TaskPay} 大洋，距離 {Flat(Coop.TaskAt.Value, p):0} 公尺" : "目前沒有，可以找村長或將領接" : quest != Quest.None ? $"{questText}\n　　　獎金 {questReward} 大洋，距離 {Flat(questPos, p):0} 公尺" : "目前沒有，可以找村長或將領接") + (battle != null ? $"\n會戰　{battle.name}（{battle.Who(true)}對{battle.Who(false)}，{battle.Na} 人對 {battle.Nb} 人）" : "")
             + $"\n\n身分　{(Named ? $"{Factions.Name[0]}　{heroName}　" : "")}{Rank}　　等級 {level}　　大洋 {money}　　部隊 {OwnMen}/{PartyMax}　　據點 {Owned}\n收支　每日收入 {Income}，軍餉 {Upkeep}\n交戰中　{(foes.Count > 0 ? string.Join("、", foes) : "無")}";
-        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊", HUD.OpenParty)); if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); o.Add(("容貌", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識", () => HUD.OpenLore())); o.Add(($"往事　名聲 {KarmaWord(karma)}", PastMenu)); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
+        o.Add(("進攻、宣戰、和解、投降", () => DiplomacyMenu())); o.Add(($"技能{(points > 0 ? $"　【{points} 點可用】" : "")}", SkillMenu)); o.Add(("部隊", HUD.OpenParty)); if (CanRecall) o.Add(("召回：夥伴、馬、車", RecallMenu)); if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); o.Add(("容貌", () => EditFace())); o.Add(("領地、稅收與貿易", () => LordMenu())); if (Named || Owned > 0) o.Add(("名號與旗幟", () => HUD.OpenBrand(false))); o.Add(("世界知識", () => HUD.OpenLore())); o.Add(($"往事　名聲 {KarmaWord(karma)}", PastMenu)); o.Add(("地圖與各地戰報", () => HUD.OpenMap()));
         if (battle != null) o.Add(("前往" + battle.name, () => SetWaypoint(battle.pos))); o.Add(("關閉", null)); HUD.Menu(CodexTitle, t, o.ToArray());
     }
 
@@ -459,7 +459,7 @@ public partial class Game
 
     void CheckUnified()
     {
-        if (unified) return; for (var f = Fac.Zhi; f <= Fac.Japan; f++) if (World.Sites.Any(s => s.owner == f)) return;
+        if (unified) return; for (var f = Fac.Zhi; f <= Fac.Japan; f++) if (World.Sites.Any(s => s.Capturable && s.owner == f)) return;
         if (Owned == 0) return;
         unified = true; army += Heads * 4;
         HUD.Menu("一統天下諸侯", "全境各國都升起你的旗幟，各路殘軍改編為你的國軍。\n\n天下的目光開始投向這裡。\n按 L 進入「天下大勢」，以出兵或結盟讓世界列強承認你。", ("放眼天下", null), ("回頭看看這一路", () => Fate(0)));

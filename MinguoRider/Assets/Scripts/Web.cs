@@ -186,7 +186,7 @@ public class Pad : MonoBehaviour
             }
             else if (f != null)
             {
-                var d = q - f.last; f.last = q; if (!modal && (f.look || f.b != null && f.b.key == KeyCode.Mouse0)) Input.Look += new Vector2(d.x, -d.y) / VH * (p.Aiming ? 60 : 80);
+                var d = q - f.last; f.last = q; if (!modal && (f.look || f.b != null && (f.b.key == KeyCode.Mouse0 || f.b.key == KeyCode.Q))) Input.Look += new Vector2(d.x, -d.y) / VH * (p.Aiming ? 60 : 80);
                 if (f.stick) { var o = q - f.from; if (!Fix && o.magnitude > Stick * 1.5f) f.from = q - o.normalized * Stick * 1.5f; o = Vector2.ClampMagnitude(o / Stick, 1.5f); Input.Move = o.magnitude < .22f ? Vector2.zero : new Vector2(Mathf.Clamp(o.x, -1, 1), -Mathf.Clamp(o.y, -1, 1)); Input.Hold(KeyCode.LeftShift, o.magnitude > 1.15f && o.y < .5f); }
                 if (t.ph == TouchPhase.Ended || t.ph == TouchPhase.Canceled) { Up(f); fingers.Remove(f); if (f.map && !modal && t.ph == TouchPhase.Ended && Time.unscaledTime - f.at < .5f && (q - f.from).magnitude < 14) { HUD.OpenMap(); break; } }
             }
@@ -240,7 +240,7 @@ public class Pad : MonoBehaviour
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;
         Add(R - 92, VH - 104, 56, gun ? "開火" : "攻擊", KeyCode.Mouse0, true); if (gun) { Add(R - 208, VH - 66, 40, "瞄", KeyCode.Mouse1, false, scope); Add(R - 196, VH - 162, 33, "換彈", KeyCode.R); } else Add(R - 208, VH - 72, 42, "格擋", KeyCode.Mouse1, true);
-        Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); if (!p.horse) Add(R - 74, VH - 282, 27, "蹲", KeyCode.C, false, p.low); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
+        Add(R - 74, VH - 212, 34, p.horse ? "跳欄" : "跳", KeyCode.Space); if (!p.horse) Add(R - 74, VH - 282, 27, "蹲", KeyCode.C, false, p.low); Add(R - 300, VH - 56, 32, "投彈", KeyCode.Q, true); Add(R - 300, VH - 126, 22, "換", KeyCode.Z); Add(R - 376, VH - 52, 28, "藥", KeyCode.T);
         if (p.horse) Add(R - 156, VH - 226, 32, "疾馳", KeyCode.LeftShift, true); else Add(R - 156, VH - 226, 25, "哨", KeyCode.J); if (!p.horse && g.auto != null) Add(R - 216, VH - 226, 25, "車", KeyCode.K);
         for (int i = 0; i < 4; i++) if (p.slots[i] != null) Add(R - 38 - (3 - i) * 58, 212, 25, new[] { "刀", "槍", "步槍", "短槍" }[i], KeyCode.Alpha1 + i, false, p.slot == i);
         if (g.autoLoot) Add(R - 38 - 4 * 58, 212, 25, "拾取", KeyCode.N, false, g.autoOn);
@@ -293,7 +293,7 @@ public partial class HUD
     /// <summary>手機上把一塊狀態列放大並搬到別的地方：原本的 (x, y) 搬到 (tx, ty)。</summary>
     static Matrix4x4 Move(float x, float y, float tx, float ty) { var keep = GUI.matrix; if (Web.Phone) GUI.matrix = keep * Matrix4x4.TRS(new Vector3(tx, ty), Quaternion.identity, new Vector3(Web.Big, Web.Big, 1)) * Matrix4x4.Translate(new Vector3(-x, -y)); return keep; }
 
-    public static readonly string TouchHelp = "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。";
+    public static readonly string TouchHelp = "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n「投彈」按住再滑動可以瞄準，放開就丟\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。";
 }
 
 public partial class World

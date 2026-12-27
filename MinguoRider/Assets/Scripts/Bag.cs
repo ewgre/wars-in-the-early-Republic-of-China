@@ -124,9 +124,9 @@ public partial class Player
     /// <summary>背包與馬鞍袋的東西一次全部存進物品庫。</summary>
     public void StoreAll() { foreach (int src in new[] { 2, 3 }) while (At(src, 0) >= 0 && Game.I.vault.Count < Game.VaultMax) MoveItem(src, 0, 4); if (Game.I.vault.Count >= Game.VaultMax) HUD.Toast("物品庫滿了"); }
 
-    public void DropItem(int src, int i) { int it = At(src, i); if (it >= 0 && src < Shop && !HUD.Haggling && Remove(src, i)) { Pickup.DropItem(it, transform.position + CamForward * 1.6f); if (Coop.On) HUD.Toast("放在地上了，隊友可以撿"); } }
+    public void DropItem(int src, int i) { int it = At(src, i); if (it >= 0 && src < Shop && !HUD.Haggling && !Kept(it) && Remove(src, i)) { Pickup.DropItem(it, transform.position + CamForward * 1.6f); if (Coop.On) HUD.Toast("放在地上了，隊友可以撿"); } }
     /// <summary>直接刪掉，不會留在地上。</summary>
-    public void Discard(int src, int i) { int it = At(src, i); if (it >= 0 && src < Shop && !HUD.Haggling && Remove(src, i)) { if (Coop.Guest) Coop.Gone(it); HUD.Toast($"{Item.Name(it)}已刪除"); } }
+    public void Discard(int src, int i) { int it = At(src, i); if (it >= 0 && src < Shop && !HUD.Haggling && !Kept(it) && Remove(src, i)) { if (Coop.Guest) Coop.Gone(it); HUD.Toast($"{Item.Name(it)}已刪除"); } }
     /// <summary>從朋友的世界回來：撿到的帶回家，送出去的從身上拿掉。</summary>
     public int Settle(List<int> got, List<int> gave)
     {
@@ -210,14 +210,14 @@ public partial class HUD
             if (buyer) B($"給他　{Item.Price(it)} 大洋", 220, () => g.GiveWare(s, k));
             if (s >= 2) B(Item.IsGear(it) ? "穿上" : "拿來用", 110, () => p.UseItem(s, k));
             if (s != 2) B(s < 2 ? "收進背包" : "移到背包", 130, () => p.MoveItem(s, k, 2)); if (s != 3 && saddle) B("放馬鞍袋", 130, () => p.MoveItem(s, k, 3));
-            if (!buyer)
+            if (s < Player.Shop) B(p.locked.Contains(it) ? "解鎖" : "鎖定", 90, () => p.Lock(it)); if (!buyer)
             {
                 B("丟在地上", 130, () => p.DropItem(s, k)); int key = s * 1000 + k; if (delKey != key) delKey = -1; bool sure = delKey == key;      // 刪除要按兩次
                 if (GUI.Button(new Rect(bx, y + 48, 130, 46), sure ? "確定刪除？" : "刪除", btn)) { if (sure) { p.Discard(s, k); selSrc = -1; delKey = -1; } else delKey = key; } bx += 138;
             }
         }
         else if (buyer) for (int q = 0; q < 3; q++) { int c = q; B($"＋{Game.ExtraName[c]}　{Game.ExtraPrice[c]}", c == 2 ? 170 : 290, () => g.extra[c]++); }
-        if (buyer && Pages > 1) { bx = o.x + w - 470; B("換頁", 80, () => page = (page + 1) % Pages); } bx = o.x + w - 380; if (buyer) { B("普通武器全給他", 240, () => p.GivePlain()); Bill(g, CellRect(2, 0).x, o.y + 690); } bx = o.x + w - 130; B("關閉", 100, () => { var n = host; Close(); if (n) g.Talk(n); });
+        if (buyer) { bx = o.x + w - 616; B("沒鎖定的全給他", 228, () => p.GiveAll()); } if (buyer && Pages > 1) { bx = o.x + w - 704; B("換頁", 80, () => page = (page + 1) % Pages); } bx = o.x + w - 380; if (buyer) { B("普通武器全給他", 240, () => p.GivePlain()); Bill(g, CellRect(2, 0).x, o.y + 690); } bx = o.x + w - 130; B("關閉", 100, () => { var n = host; Close(); if (n) g.Talk(n); });
         if (ev.type == EventType.Repaint) DrawDrag();
     }
 
@@ -231,6 +231,7 @@ public partial class HUD
         if (it < 0) { if (src == 6) Label(r.x, r.y, r.width, r.height, Game.Ware[i], center, new Color(1, 1, 1, .22f)); if (src < 2) Label(r.x, r.y, r.width, r.height, src == 0 && Fit != null ? "武器" : src == 0 ? new[] { "刀", "長槍", "步槍", "手槍" }[i] : Gear.Slot[i], center, new Color(1, 1, 1, .22f)); return; }
         GUI.DrawTexture(new Rect(r.x + 14, r.y + 2, 84, 84), IconOf(it));
         small.alignment = TextAnchor.MiddleCenter; Label(r.x, r.y + 82, r.width, 28, Item.Name(it).Replace("傳奇・", ""), small, TierColor(it));
+        if (src < Player.Shop && p.locked.Contains(it)) { Box(r.x + r.width - 28, r.y + r.height - 54, 26, 24, new Color(0, 0, 0, .7f)); small.alignment = TextAnchor.MiddleCenter; Label(r.x + r.width - 38, r.y + r.height - 55, 46, 26, "鎖", small, Gold); }
         if (src == 6) { small.alignment = TextAnchor.UpperLeft; Label(r.x + 6, r.y + 2, 80, 24, "×" + Game.I.cargo[i], small, Paper); }
         if (buyer) { small.alignment = TextAnchor.UpperRight; bool shop = src == Player.Shop; int c0 = shop ? Game.I.stock[i].price : Item.Price(it); Label(r.x, r.y + 2, r.width - 6, 24, c0.ToString(), small, shop && c0 > Game.I.money + Game.I.Giving - Game.I.Taking ? new Color(1, .45f, .38f) : Gold); if (shop && Game.I.stock[i].lost) { small.alignment = TextAnchor.UpperLeft; Label(r.x + 6, r.y + 2, 80, 24, "你的", small, Gold); } else if (shop && Game.I.stock[i].back) { small.alignment = TextAnchor.UpperLeft; Label(r.x + 6, r.y + 2, 80, 24, "買回", small, new Color(.6f, 1, .6f)); } }
         small.alignment = TextAnchor.UpperLeft;

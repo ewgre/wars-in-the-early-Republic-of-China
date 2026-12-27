@@ -124,7 +124,7 @@ public partial class HUD
         {
             Card(mid, y, 220, g.Named ? g.heroName : "你", g.Rank, Gold); int i = 0;
             foreach (var h in g.Heroes.Take(Game.HeroBase)) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Stroke(new Vector2(mid, i < 2 ? y + 27 : hy - 200), new Vector2(mid, hy), 3, new Color(1, 1, 1, .25f)); Stroke(new Vector2(mid, hy), new Vector2(hx + (hx < mid ? 100 : -100), hy), 3, k); i++; }
-            i = 0; foreach (var h in g.Heroes.Take(Game.HeroBase)) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Card(hx, hy, 200, h.name, h.role, k); Label(hx - 140, hy + 32, 280, 28, h.joined ? h.guard != null ? "鎮守" + h.guard.name : "跟著你" : h.metBefore ? "失散，可免費找回" : "還沒加入", Center(small), k); txt.fontSize = 17; Label(hx - 140, hy + 58, 280, 74, h.joined || h.metBefore ? h.forte : h.intro, txt, Paper); txt.fontSize = 22; i++; }
+            i = 0; foreach (var h in g.Heroes.Take(Game.HeroBase)) { float hx = x + 150 + i % 2 * 300, hy = y + 150 + i / 2 * 200; var k = h.joined ? PalC : h.metBefore ? OwnC : new Color(.7f, .7f, .7f); Card(hx, hy, 200, h.name, h.role, k); Label(hx - 140, hy + 32, 280, 28, h.joined ? h.guard != null ? "鎮守" + h.guard.name : h.roam ? "在外巡邏" : "跟著你" : h.metBefore ? "失散，可免費找回" : "還沒加入", Center(small), k); txt.fontSize = 17; Label(hx - 140, hy + 58, 280, 74, h.joined || h.metBefore ? h.forte : h.intro, txt, Paper); txt.fontSize = 22; i++; }
             small.alignment = TextAnchor.UpperLeft;
         }
         else

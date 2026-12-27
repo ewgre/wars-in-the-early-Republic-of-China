@@ -73,8 +73,11 @@ async function file(name,type){
 let pixels=0;const fitPixels=()=>{if(pixels&&!phone&&window.game)game.Module.devicePixelRatio=Math.min(1,Math.sqrt(pixels*1e6/(innerWidth*innerHeight)))};window.minguoPixels=m=>{pixels=m;fitPixels()};addEventListener('resize',fitPixels);
 let booted=false;window.minguoReady=()=>{booted=true;$('#cover').hidden=true;$('#unity').focus()};
 $('#nick').value=minguoNet.name();$('#nick').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#go').click()};
+// 計數：只送「多一次」，不送任何玩家資料；計數網站壞了也不影響遊戲。本機、測試用的網址和自動瀏覽器不算
+const count=k=>{try{if(location.hostname!=='ewgre.github.io'||/[?&](phone|pc|autotest|nocount)/.test(location.search)||navigator.webdriver||/Headless/.test(navigator.userAgent))return;fetch('https://abacus.jasoncameron.dev/hit/mgef77df4adea747/'+k,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch(e){}};
+try{if(!sessionStorage.getItem('minguoSeen')){sessionStorage.setItem('minguoSeen','1');count('open')}}catch(e){count('open')}
 $('#go').onclick=async()=>{
-  if(!gl)return;if(failed&&window.createUnityInstance){location.reload();return}busy=true;if(minguoNet.room()){minguoNet.go('name',$('#nick').value.trim());$('#nick').disabled=true;$('#nick').blur()}$('#go').hidden=true;$('#lang').hidden=true;$('#more').hidden=true;window.minguoLang=langId;$('#bar').hidden=false;
+  if(!gl)return;if(failed&&window.createUnityInstance){location.reload();return}busy=true;count('start');if(minguoNet.room()){minguoNet.go('name',$('#nick').value.trim());$('#nick').disabled=true;$('#nick').blur()}$('#go').hidden=true;$('#lang').hidden=true;$('#more').hidden=true;window.minguoLang=langId;$('#bar').hidden=false;
   if(phone){try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
   try{
     if(await fresh())return;

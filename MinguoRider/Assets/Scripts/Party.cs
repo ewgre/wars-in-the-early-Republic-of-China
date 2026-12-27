@@ -103,7 +103,7 @@ public partial class Game
     public void Dismiss(int key) { var b = rear.Where(r => KeyOf(r.u) == key).OrderBy(r => r.u[3]).FirstOrDefault(); if (b != null) { rear.Remove(b); mates.Remove(b.u); HUD.Toast($"一名{UnitName(key)}領了路費回鄉"); return; } var n = Men(key).OrderBy(x => x.unit[3]).FirstOrDefault(); if (!n) return; party.Remove(n); mates.Remove(n.unit); Destroy(n.gameObject); HUD.Toast($"一名{UnitName(key)}領了路費回鄉"); }
 
     /// <summary>據點載入時，讓駐守的弟兄出現在村裡。</summary>
-    void FillStash(Site s) { foreach (var u in s.stash) if (!s.npcs.Any(x => x && x.unit == u)) { var n = Raise(u, Near(s, 10)); Settle(n, s); n.dmgMul *= gear; n.Band(); } }
+    void FillStash(Site s) { foreach (var u in s.stash) if (!s.npcs.Any(x => x && x.unit == u)) { var n = Raise(u, Near(s, 10)); Settle(n, s); n.dmgMul *= gear; Corps(n); n.Band(); } }
 
     // ============================================================ 夥伴：技能與裝備
     public static readonly string[] HeroSkill = { "生命", "攻擊", "槍法", "統帥" }; static readonly string[] HeroText = { "生命上限 +20", "傷害 +7%", "準度 +6%", "多帶 2 名士兵" };
@@ -128,7 +128,7 @@ public partial class Game
 
     public void HeroMenu(Hero h)
     {
-        if (h.guard != null) { GuardMenu(h); return; } if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) }; HeroOrders(h, o);
+        if (h.guard != null) { GuardMenu(h); return; } if (h.roam) { RoamMenu(h); return; } if (!h.joined || !h.npc) { HUD.OpenParty(); return; } var o = new List<(string, Action)> { ("換裝備與武器", () => HUD.OpenFit(h)) }; HeroOrders(h, o);
         for (int i = 0; i < 4; i++) { int k = i; o.Add(($"{HeroSkill[i]}　{h.skill[i]}/{h.cap[i]}　{(h.skill[i] >= h.cap[i] ? "已滿" : "加一點：" + HeroText[i])}", () => { if (!HeroLearn(h, k)) HUD.Toast(h.skill[k] >= h.cap[k] ? HeroSkill[k] + "已經練滿了" : $"{h.name}沒有技能點，讓他多殺敵"); HeroMenu(h); })); }
         if (Array.IndexOf(Heroes, h) >= HeroBase) o.Add(("讓他離開", () => DismissMenu(h))); o.Add(("返回部隊", HUD.OpenParty)); HUD.Menu($"{h.name}（{h.role}）", $"{h.forte}\n等級 {h.level}　　經驗 {h.xp}/{Need(h.level)}　　可用技能點 {h.points}\n武器　{h.Held.name}\n{HeroSummary(h)}", o.ToArray()); HUD.back = HUD.OpenParty;
     }
@@ -176,9 +176,9 @@ public partial class HUD
         bool Row(float ry, string a, string b, bool sel, Color c) { bool hit = GUI.Button(new Rect(0, ry, cw - 24, 46), a, btn); if (sel) Box(0, ry, 5, 46, Gold); Label(cw - 330, ry + 9, 292, 30, b, Right(small), c); small.alignment = TextAnchor.UpperLeft; return hit; }
         // 左：跟著你的人
         Label(x + 30, y + 100, cw, 34, "跟著你的人", txt, Gold); var heroes = g.party.Where(n => n && n.hero != null).ToList(); var mine = g.Units.GroupBy(Game.KeyOf).OrderByDescending(k => k.Key % 10).ThenBy(k => k.Key).ToList();
-        scA = GUI.BeginScrollView(new Rect(x + 30, y + 140, cw, 600), scA, new Rect(0, 0, cw - 20, (heroes.Count + mine.Count + g.Heroes.Count(k => k.guard != null)) * 52)); float ly = 0;
+        scA = GUI.BeginScrollView(new Rect(x + 30, y + 140, cw, 600), scA, new Rect(0, 0, cw - 20, (heroes.Count + mine.Count + g.Heroes.Count(k => k.guard != null || k.roam)) * 52)); float ly = 0;
         foreach (var n in heroes) { var e = n.hero; if (Row(ly, $"{e.name}・{e.role}　等級 {e.level}", e.points > 0 ? $"{e.points} 點技能點可用" : $"帶兵 {g.LedBy(e)} 人", false, e.points > 0 ? Gold : Paper)) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
-        foreach (var e in g.Heroes) if (e.guard != null) { if (Row(ly, $"{e.name}　鎮守{e.guard.name}", $"手下 {e.squad.Count} 人", false, new Color(.7f, .85f, 1))) { g.GuardMenu(e); GUI.EndScrollView(); return; } ly += 52; }
+        foreach (var e in g.Heroes) if (e.guard != null || e.roam) { if (Row(ly, e.roam ? $"{e.name}　在外巡邏" : $"{e.name}　鎮守{e.guard.name}", $"手下 {e.squad.Count} 人", false, e.roam ? new Color(.6f, 1, .6f) : new Color(.7f, .85f, 1))) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
         foreach (var k in mine) { int up = k.Count(Game.CanUp); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}　戰力 {Trait.Might(k.Key)}", up > 0 ? $"{up} 人可升級" : Game.NextXp(k.Key) == 0 ? "已是最高階" : $"平均經驗 {k.Average(u => u[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
         GUI.EndScrollView(); if (heroes.Count + mine.Count == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
         var (upMen, upCost) = g.UpPlan(); if (upMen > 0 && GUI.Button(new Rect(x + 30 + cw - 24 - 420, y + 92, 420, 44), $"全軍升級　{upMen} 人　{upCost} 大洋", btn)) { g.UpgradeAll(); selKey = -1; }

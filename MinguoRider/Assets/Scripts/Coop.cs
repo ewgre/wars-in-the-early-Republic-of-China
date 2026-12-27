@@ -76,7 +76,7 @@ public static partial class Coop
         else if (joining) { text = s == "joining:wait" ? "房主暫時不在，可能剛好切到別的畫面。\n請他回到遊戲，這裡會自動再試……\n\n一直進不去的話，檢查房號有沒有打錯。" : "正在找朋友的房間……"; o.Add(("取消", () => { joining = false; Room.Go("stop"); Again(); })); }
         else
         {
-            text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。"; o.Add(("開房間，邀朋友進來", Invite)); string last = Room.Last; if (last.Length == 6) o.Add(($"回到朋友的房間　{last}", () => JoinRoom(last))); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
+            text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。"; o.Add(("開房間，邀朋友進來", Invite)); string last = Room.Last; if (last.Length == 6) o.Add(($"回到朋友的房間　{last}", () => JoinRoom(last))); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
         }
         o.Add(room && s.StartsWith("open:") ? ("回到遊戲", null) : ("返回", back)); HUD.Menu(Head, text, o.ToArray()); HUD.back = back;
     }
@@ -123,7 +123,7 @@ public static partial class Coop
     }
     static void Enter(Link l)
     {
-        var g = Game.I; if (!AutoTest.Running && !g.title) g.Save(); up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = Earned = 0; Array.Clear(Kept, 0, Kept.Length); Array.Clear(Haul, 0, 3); mount = null; herd.Clear(); own = !g.title; ClearThings(); g.EnterFriend(); g.DropLadders(); ClearSquad(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
+        var g = Game.I; if (!AutoTest.Running || g.testKeep) { if (g.title) g.MyOwn(); if (!g.title) g.Save(); } up = l; Application.runInBackground = true; DownFor = 0; Gained.Clear(); Given.Clear(); Cash = Earned = 0; Array.Clear(Kept, 0, Kept.Length); Array.Clear(Haul, 0, 3); mount = null; herd.Clear(); own = !g.title; ClearThings(); g.EnterFriend(); g.DropLadders(); ClearSquad(); HUD.Close(); slow = 0; puppets.Clear(); seen.Clear();
         up.Send(Pack(M.Hello, w => { w.Write(Version); w.Write(MyName); Looks(w); }));
     }
     public static void Stop()
@@ -250,7 +250,7 @@ public static partial class Coop
         Read(l, FromHost); if (up == null) return; if (l.dead) { Leave(Web.On ? "和房主斷線了，選單的「一起玩」可以再加入" : "和房主斷線了"); return; }
         var p = Player.I; if (DownFor > 0 && (DownFor -= dt) <= 0) { var h = puppets.Values.FirstOrDefault(n => n && n.netHost); p.Respawn(h ? h.transform.position + Vector3.right * 2 : p.transform.position); }
         foreach (var k in seen.Where(x => Time.realtimeSinceStartup - x.Value > 1.2f).Select(x => x.Key).ToArray()) { seen.Remove(k); if (puppets.TryGetValue(k, out var n) && n) UnityEngine.Object.Destroy(n.gameObject); puppets.Remove(k); }
-        MountTick(); SquadTick(dt); Game.I.LootTick(); if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p))); DriveTick(); TellLead(l);
+        MountTick(); Game.I.OweTick(dt); SquadTick(dt); Game.I.LootTick(); if ((beat -= dt) > 0) return; beat = Beat; l.Send(Pack(M.State, w => Pose(w, p))); DriveTick(); TellLead(l);
     }
     static void FromHost(M m, BinaryReader r)
     {
@@ -323,8 +323,35 @@ public partial class Game
     {
         var me = Player.I; if (me.horse) me.Dismount(false); if (me.car) me.ExitVehicle(); foreach (var h in Horse.All.ToArray()) if (h) Destroy(h.gameObject); title = false; battle = null; Mend(); ClearField(); foreach (var u in party) if (u) Destroy(u.gameObject); party.Clear(); rear.Clear(); foreach (var s in World.Sites) if (s.live) Unload(s); foreach (var a in Actor.All.ToArray()) if (a is Npc n) Destroy(n.gameObject); foreach (var v in Vehicle.All.ToArray()) Destroy(v.gameObject);
     }
-    public void LeaveFriend() { if (AutoTest.Running) return; if (!System.IO.File.Exists(SlotPath(slot))) { Title(); return; } var got = new List<int>(Coop.Gained); var gave = Coop.Own ? new List<int>(Coop.Given) : new List<int>(); Coop.Gained.Clear(); Coop.Given.Clear(); var learnt = Coop.Own ? SkillState() : null; var men = new List<int[]>(Coop.Men); Coop.Men.Clear(); Load(slot); bool dealt = Bring() | BringSkills(learnt) | BringMen(men);
-        int n = Player.I.Settle(got, gave); if (n + gave.Count > 0 || dealt) Save(); if (n > 0) HUD.Toast($"帶回 {n} 件撿到的東西"); }
+    public void LeaveFriend() { if (AutoTest.Running && !testKeep) return; if (!System.IO.File.Exists(SlotPath(slot))) { Title(); return; } Owe(true); Load(slot); }
+
+    // ------------------------------------------------------------ 在朋友的世界賺到的，隨時記在自己這邊；直接關掉網頁也不會不見
+    [Serializable] class Owed { public int slot, cash, earned; public bool own; public int[] got, gave, haul, kept, skills, men; }
+    public bool testKeep; float oweT; string oweWas; public static string OwePath => SlotPath(1) + ".coop";
+    /// <summary>從開始畫面加入：帶自己最近的角色進去；第一次玩就先替他開一份存檔。</summary>
+    public void MyOwn()
+    {
+        try { int k = Latest(); if (k < 0) { k = Enumerable.Range(1, SlotCount).FirstOrDefault(i => !System.IO.File.Exists(SlotPath(i))); if (k == 0) return; System.IO.File.WriteAllText(SlotPath(k), pristine); } Load(k); } catch (Exception e) { Debug.LogWarning("帶不了自己的角色 " + e.Message); }
+    }
+    public void OweTick(float dt) { if (AutoTest.Running && !testKeep || (oweT -= dt) > 0) return; oweT = 10; Owe(false); }
+    void Owe(bool now)
+    {
+        try
+        {
+            if (!System.IO.File.Exists(SlotPath(slot))) return; var s = JsonUtility.ToJson(new Owed { slot = slot, own = Coop.Own, cash = Coop.Cash, earned = Coop.Earned, got = Coop.Gained.ToArray(), gave = Coop.Given.ToArray(), haul = Coop.Haul.ToArray(), kept = Coop.Kept.ToArray(), skills = Coop.Own ? SkillState() : new int[0], men = Flat6(Coop.Men) });
+            if (s == oweWas && !now) return; oweWas = s; System.IO.File.WriteAllText(OwePath, s);
+        }
+        catch (Exception e) { Debug.LogWarning("好友房紀錄存不了 " + e.Message); }
+    }
+    static Owed ReadOwe() { try { return System.IO.File.Exists(OwePath) ? JsonUtility.FromJson<Owed>(System.IO.File.ReadAllText(OwePath)) : null; } catch (Exception) { return null; } }
+    /// <summary>讀檔後，把上次在朋友那邊賺到的加進來。</summary>
+    void TakeOwe()
+    {
+        var o = ReadOwe(); if (o == null || o.slot != slot || o.haul == null || o.haul.Length != 3 || o.kept == null || o.kept.Length != Coop.Kept.Length) return; System.IO.File.Delete(OwePath); oweWas = null; Coop.Gained.Clear(); Coop.Given.Clear(); Coop.Men.Clear();
+        Coop.Cash = o.cash; Coop.Earned = o.earned; o.haul.CopyTo(Coop.Haul, 0); o.kept.CopyTo(Coop.Kept, 0); var men = new List<int[]>(); for (int i = 0; o.men != null && (i + 1) * UnitLen <= o.men.Length; i++) men.Add(Cut(o.men, i)); var gave = o.own && o.gave != null ? o.gave.ToList() : new List<int>(); int m0 = money, x0 = TotalXp();
+        bool dealt = Bring() | BringSkills(o.own && o.skills != null && o.skills.Length > 5 ? o.skills : null) | BringMen(men); int n = Player.I.Settle((o.got ?? new int[0]).ToList(), gave); if (n + gave.Count == 0 && !dealt) return; Save(); HUD.Toast($"帶回在朋友那邊的收穫：大洋 {money - m0:+0;-0;0}　經驗 +{Mathf.Max(0, TotalXp() - x0)}　物品 {n} 件");
+    }
+    void DropOwe(int k) { var o = ReadOwe(); if (o != null && o.slot == k) System.IO.File.Delete(OwePath); }
     /// <summary>在朋友的世界練的等級和技能；從開始畫面直接加入的人，把賺到的經驗加到自己的進度上。</summary>
     public bool BringSkills(int[] learnt)
     {

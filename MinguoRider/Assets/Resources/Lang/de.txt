@@ -2809,3 +2809,68 @@
 換頁 {0}/{1}	Seite {0}/{1}
 大洋 {0}　　部隊 {1}/{2}　　將領帶 {3}	Silber {0}    Trupp {1}/{2}    Bei Generälen {3}
 將領帶 {0}（不佔名額）	Bei Generälen {0} (zählen nicht)
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　按住 {17} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Die frühen Jahre der Republik China. Kriegsherren teilen das Land, fremde Mächte lauern. Du hast ein Pferd, einen Säbel und eine Mauser.\n\nBewegen  {0} {1} {2} {3}    Rennen / Galopp  {4}    Springen / Handbremse  {5}    Ducken / aufstehen  {6}\nAufheben, aufsitzen, Autos stehlen, reden  {7}    Ausrauben  {8}　　Taschendiebstahl　{9}    Hupe  {10}    Nach Pferd pfeifen  {11}　　Auto rufen　{12}\nSegeln  Am Pier eines Fischerdorfs [F], alle gehen an Bord. Gleiche Tasten, [Shift] für volle Segel, [F] zum Landen\nAngriff  {13}: halten zum Ausholen, loslassen zum Schlagen; die Mausbewegung bestimmt die Richtung\nDreimal tippen ergibt eine Kombo, der dritte Hieb ist der stärkste; kurz vor dem Treffer blocken stößt den Gegner zurück\nBlocken / Zielen  {14}    Nachladen  {15}    Medizin  {16}\nGranate: {17} halten zum Zielen, loslassen zum Werfen    Granate, Panzergranate, Mine, Ladung wechseln  {18}\nWaffen  Mausrad oder {19} Klinge  {20} Speer  {21} Gewehr  {22} Pistole\nKommando  {23} (1 2 3 Trupp; F1 hin, F2 folgen, F3 Angriff, F4 vor, F5 zurück, F6 halt, F7 Rückzug, F9 Brett, X Flanke, C Höhe)\nGanze Armee  {24} folgen  {25} Angriff  {26} vor  {27} halt    {28} Fahne im Blickpunkt    {29} Auto-Beute\nInventar  {30}    Truppe  {31}    Kodex  {32} (Aufträge, Diplomatie, Fertigkeiten, Land)    Karte  {33} (Klick markiert)\nSpeichern {34}  Laden {35}    Menü Esc (Tasten, neues Spiel, Spielstände)\n\nTavernen verkaufen Lager. Was dort liegt, geht nie verloren, ist aber nur dort abholbar.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n「投彈」按住再滑動可以瞄準，放開就丟\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。	Die frühen Jahre der Republik China. Kriegsherren teilen das Land. Du hast ein Pferd, einen Säbel und eine Mauser.\n\nLinks ziehen = gehen, ganz = rennen    Rechts wischen = umsehen\nAngriff halten zum Ausholen, loslassen zum Schlagen; mit Gewehr „Feuer“ halten und wischen zum Zielen\nDreimal tippen ergibt eine Kombo, der dritte Hieb ist der stärkste; kurz vor dem Treffer blocken stößt den Gegner zurück\nGranatenknopf halten und wischen zum Zielen, loslassen zum Werfen\nNahe Personen, Pferden, Autos oder Beute erscheint in der Mitte ein Knopf\n„Befehl“ wählt Trupp und Kommando    Karte und Fenster mit zwei Fingern zoomen\n„Menü“ speichert; alle fünf Minuten wird automatisch gespeichert.
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n手榴彈按住 Q 瞄準、放開丟出，按 Z 換一種。	Silberdollar {0}\n\nGranate (vorhanden: {1})  Explodiert nach 3 Sekunden. Gut gegen Männer, schwach gegen Panzer\nPanzergranate (vorhanden: {2})  Explodiert beim Aufprall. Etwa drei zerstören einen Panzer\nPanzermine (vorhanden: {3})  Wird vergraben. Nur ein Panzer löst sie aus\nSprengladung (vorhanden: {4})  Ein Mann trägt sie zum Panzer und kehrt nicht zurück. Bei Belagerungen sprengt sie die Mauer\n\nGranate: Q halten zum Zielen, loslassen zum Werfen. Z: wechseln.
+{0}會帶著他的 {1} 名士兵過去駐守，敵人來攻就幫忙守城。\n想叫他回來，隨時可以用「召回」。	{0} zieht mit {1} Soldaten ein und hilft bei der Verteidigung.\nMit „Rufen“ holst du ihn jederzeit zurück.
+{0}和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。	{0}Kämpft gemeinsam in einer Welt. Bis zu vier Spieler.\nDu spielst mit deiner neuesten Figur; Geld, Stufen und Ausrüstung werden bei dir gespeichert.
+和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。	Kämpft gemeinsam in einer Welt. Bis zu vier Spieler.\nDu spielst mit deiner neuesten Figur; Geld, Stufen und Ausrüstung werden bei dir gespeichert.
+解鎖	Entsperren
+鎖定	Sperren
+沒鎖定的全給他	Alles Ungesperrte
+鎖	GS
+派他帶兵在外巡邏，見到敵將就打	Auf Streife schicken: feindliche Generäle jagen
+叫他歸隊	Zurückrufen
+帶回在朋友那邊的收穫：大洋 {0}　經驗 +{1}　物品 {2} 件	Aus der Welt des Freundes: Silber {0}  EP +{1}  Sachen {2}
+{0}被打暈了，身上的裝備都還在。按 {1} 打開「召回」可以叫回來	{0} ist bewusstlos, Ausrüstung heil. {1} drücken und „Rufen“ öffnen
+{0}打退了{1}，把他放了回去	{0} schlug {1} und ließ ihn laufen
+滑動瞄準，放開就丟出去	Wischen zum Zielen, loslassen zum Werfen
+放開 {0} 丟出去	{0} loslassen zum Werfen
+點一座白框的城市	Stadt mit weißem Rahmen wählen
+{0}　在外巡邏	{0}  Auf Streife
+在外巡邏	Auf Streife
+先撥至少 {0} 名士兵給{1}帶	Gib {1} erst mindestens {0} Soldaten
+{0}帶著 {1} 名士兵出去巡邏了	{0} ging mit {1} Soldaten auf Streife
+{0}只剩 {1} 名士兵，先退回{2}附近。想補兵就用「召回」叫他回來	{0} hat nur noch {1} Soldaten und weicht Richtung {2}. Zum Auffüllen „Rufen“
+{0}打退了{1}的部隊，把他放了回去	{0} schlug die Truppe von {1} zurück und ließ ihn laufen
+{0}的部隊被{1}打散了，可以用「召回」叫他回來	{1} hat die Truppe von {0} zersprengt. Mit „Rufen“ zurückholen
+等級 {0}　　武器　{1}\n正在{2}附近巡邏，手下 {3} 名士兵。\n他會自己找敵將打，打贏了會把人放走。	Stufe {0}    Waffe  {1}\nAuf Streife bei {2} mit {3} Soldaten.\nEr jagt feindliche Generäle selbst und lässt sie nach dem Sieg laufen.
+已標出他現在的位置	Position markiert
+在朋友的世界裡叫不過來	In der Welt eines Freundes nicht möglich
+你還昏迷著	Du bist noch bewusstlos
+人在海上，等靠岸再叫	Du bist auf See. Erst anlegen
+比武中不能叫人	Nicht während eines Duells
+附近在打仗，他們過不來	In der Nähe wird gekämpft, sie kommen nicht durch
+{0}帶著 {1} 名士兵回來了	{0} ist mit {1} Soldaten zurück
+{0}回到你身邊了	{0} ist wieder bei dir
+「{0}」來到你身邊了	„{0}“ ist bei dir
+能來的都回到你身邊了	Alle, die konnten, sind da
+全部叫到身邊（夥伴、哨子叫的馬、車）	Alle rufen (Gefährten, Pferd, Auto)
+在外巡邏，帶 {0} 人	Auf Streife mit {0}
+失散了，在{0}的酒館	Versprengt, Taverne in {0}
+離你 {0} 公尺	{0} m entfernt
+在你身邊	Bei dir
+在修，再等 {0}	In Reparatur, noch {0}
+點一下，就會回到你身邊。\n被打倒而失散的夥伴也能直接叫回來。附近在打仗的時候叫不動。	Antippen, und er kommt zu dir.\nAuch im Kampf verlorene Gefährten. Nicht, wenn in der Nähe gekämpft wird.
+召回	Rufen
+召回：夥伴、馬、車	Rufen: Gefährten, Pferde, Auto
+體格	Konstitution
+火力	Feuerkraft
+護甲	Panzerung
+生命 +3%	Leben +3%
+傷害 +3%	Schaden +3%
+要先有自己的地盤，而且沒有投靠別人	Du brauchst eigenes Land und darfst niemandem dienen
+可用技能點 {0}\n\n你帶的兵、夥伴帶的兵和自己城裡的守軍都會變強，以後招的也算。	Punkte: {0}\n\nDeine Männer, die deiner Gefährten und deine Garnisonen werden stärker, auch künftige Rekruten.
+搭火車：在地圖上選城市　{0} 大洋	Zug: Stadt auf der Karte wählen  {0} Silber
+把技能點用在部隊身上	Punkte für die Truppe ausgeben
+要先有自己的地盤	Du brauchst eigenes Land
+強化自己的兵　{0}/{1}　{2}	Eigene Truppe stärken  {0}/{1}  {2}
+強化自己的兵	Eigene Truppe stärken
+{0}率軍攻打{1}，守軍關上城門！	{0} greift {1} an. Die Garnison schließt die Tore!
+敵軍 {0} 人　守軍 {1} 人　城門已經關上	Feinde {0}  Garnison {1}  Tore geschlossen
+{0}鎖住了，先解鎖才能賣	{0} ist gesperrt. Zum Verkauf entsperren
+{0}鎖住了，賣東西時不會動到	{0} gesperrt, wird nicht verkauft
+{0}解鎖了	{0} entsperrt
+{0}鎖住了，先解鎖	{0} ist gesperrt. Erst entsperren
+沒有東西可以賣	Nichts zu verkaufen
+放了 {0} 件過去，按「成交」才會賣掉	{0} Sachen hingelegt. HANDEL drücken zum Verkaufen

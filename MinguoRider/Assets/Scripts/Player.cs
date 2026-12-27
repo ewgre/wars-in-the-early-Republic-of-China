@@ -208,7 +208,7 @@ public partial class Player : Actor
     void Update()
     {
         float dt = Time.deltaTime;
-        if (dead) { rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
+        if (dead) { if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
         if (!ui)
         {
@@ -220,7 +220,7 @@ public partial class Player : Actor
             if (!rung && Input.GetKeyDown(KeyCode.F)) use?.Invoke(); else if (alt != null && Input.GetKeyDown(KeyCode.J)) altUse?.Invoke();
             if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
         }
-        else prompt = alt = null;
+        else { prompt = alt = null; if (AimBomb) BombOff(); }
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
 
         float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");
@@ -237,7 +237,7 @@ public partial class Player : Actor
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
             return;
         }
-        if (!ui && !HUD.Live && !rung && !hauling) Fight(dt); else { aiming = blocking = false; wind = -1; }
+        if (!ui && !HUD.Live && !rung && !hauling && !AimBomb) Fight(dt); else { aiming = blocking = false; wind = -1; }
         TickMelee(dt, MeleeAim); TrailTick();
         if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
         if (horse)
@@ -313,7 +313,7 @@ public partial class Player : Actor
         velocity = flat; cc.Move((flat + Vector3.up * vy) * dt + LungeStep(dt)); FallCheck(transform.position, cc.isGrounded);
         if (transform.position.y < -40) Teleport(World.At(transform.position.x, transform.position.z));
         if (World.Drown(transform.position)) Place(dry); else if (cc.isGrounded) dry = transform.position;      // 不會游泳，走不進深海
-        var face = Attacking && strike >= 0 ? MeleeAim : aiming || Attacking || blocking ? CamForward : flat;
+        var face = Attacking && strike >= 0 ? MeleeAim : aiming || AimBomb || Attacking || blocking ? CamForward : flat;
         if (face.sqrMagnitude > .2f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), 1 - Mathf.Exp(-(Attacking ? 26 : 18) * dt));
     }
 
@@ -389,7 +389,7 @@ public partial class Player : Actor
         if (car && !car.tank && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
         if (boat && Mathf.Abs(boat.speed) > 2 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, boat.transform.eulerAngles.y, dt * .9f);
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
-        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : 4;
+        float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : AimBomb ? 2.8f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
         fov = Mathf.Lerp(fov, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
         var rot = Quaternion.Euler(pitch - recoil, yaw, 0);

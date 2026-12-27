@@ -47,17 +47,17 @@ public partial class Game
         var o = new List<(string, Action)>(); string[] now = { $"生命上限 {Player.I.maxHp:0}", $"傷害 +{(SkillDmg - 1) * 100:0}%", $"可帶 {BaseMax} 人", $"減傷 {(1 - Player.I.armor) * 100:0}%" };
         foreach (int i in new[] { 0, 3, 1, 2 }) { int k = i, c = SkillCost(i, skill[i]); bool full = skill[i] >= CapOf(i); o.Add(($"{SkillName[i]}　{skill[i]}/{CapOf(i)}　目前{now[i]}　{(full ? "已練滿" : $"升一級要 {c} 點：{SkillText(i)}")}", () => { if (!Learn(k)) HUD.Toast(full ? SkillName[k] + "已經練滿了" : $"技能點不夠，要 {c} 點，多殺敵升級"); SkillMenu(); })); }
         o.Add((autoLoot ? $"自動拾取　已學會　目前{(autoOn ? "開" : "關")}（按 N 開關）" : $"自動拾取　走過去就會撿戰利品　{(skill[2] < LootNeed ? $"統帥 {LootNeed} 級才能學" : $"學習要 {LootCost} 點")}", () => { LearnLoot(); SkillMenu(); }));
-        o.Add(("返回", () => Codex())); HUD.Menu("技能", $"等級 {level}（沒有上限）　　經驗 {xp}/{Need(level)}　　可用技能點 {points}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。", o.ToArray()); HUD.back = () => Codex();
+        o.Add(($"強化自己的兵　{corps.Sum()}/{CorpsMax * 3}　{(CorpsOpen ? "把技能點用在部隊身上" : "要先有自己的地盤")}", CorpsMenu)); o.Add(("返回", () => Codex())); HUD.Menu("技能", $"等級 {level}（沒有上限）　　經驗 {xp}/{Need(level)}　　可用技能點 {points}\n每升一級得 1 點。技能越高，升級要的點數越多。\n親手殺敵得全額經驗，部下殺敵你分四分之一。", o.ToArray()); HUD.back = () => Codex();
     }
 
     /// <summary>測試用。</summary>
     public int[] TestSkills(int[] d = null) { if (d != null) { LoadSkills(d); Player.I.RecalcGear(); } return SkillState(); }
     public int TotalXp() { int t = xp; for (int i = 1; i < level; i++) t += Need(i); return t; }
-    int[] SkillState() => new[] { xp, level, points, skill[0], skill[1], skill[2], skill[3], autoLoot ? 1 : 0, autoOn ? 1 : 0 };
+    int[] SkillState() => new[] { xp, level, points, skill[0], skill[1], skill[2], skill[3], autoLoot ? 1 : 0, autoOn ? 1 : 0, corps[0], corps[1], corps[2] };
     /// <summary>舊存檔沒有技能，用擊殺數補發經驗。</summary>
     void LoadSkills(int[] d)
     {
-        xp = points = 0; level = 1; share = 0; Array.Clear(skill, 0, 4); autoLoot = d != null && d.Length > 8 && d[7] == 1; autoOn = autoLoot && d[8] == 1;
+        xp = points = 0; level = 1; share = 0; Array.Clear(skill, 0, 4); for (int i = 0; i < 3; i++) corps[i] = d != null && d.Length > 9 + i ? Mathf.Clamp(d[9 + i], 0, CorpsMax) : 0; autoLoot = d != null && d.Length > 8 && d[7] == 1; autoOn = autoLoot && d[8] == 1;
         if (d != null && d.Length >= 6) { xp = d[0]; level = Mathf.Max(1, d[1]); points = d[2]; for (int i = 0; i < d.Length - 3 && i < 4; i++) skill[i] = d[3 + i]; } else GainXp(kills * 18);
         int back = 0; while (skill[2] > CapOf(2)) back += SkillCost(2, --skill[2]); if (back > 0) { points += back; HUD.Toast($"統帥已練滿，退回 {back} 點技能點"); }      // 以前在網頁上多花的點數
     }

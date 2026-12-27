@@ -226,7 +226,15 @@ public abstract partial class Actor : MonoBehaviour
     }
 
     // ------------------------------------------------------------ 動作
+    /// <summary>丟手榴彈：tossUp 是舉起來瞄準，toss 是揮出去的那一下。丟的時候手上的武器先收起來。</summary>
+    protected float toss = -1, tossHold; protected bool tossUp; bool tossed; GameObject nade; public bool Tossing => tossUp || toss >= 0; public void Toss() { if (!dead) toss = 0; }
     protected void Animate(float spd, float dt)
+    {
+        if (toss >= 0 && (toss += dt / .55f) >= 1) toss = -1; bool on = Tossing && !dead; if (on != tossed) { tossed = on; if (suit) suit.Toss = on; if (weaponGo) weaponGo.SetActive(!on); }
+        if (tossUp && on && !nade && weaponGo) { nade = Art.Spawn("Grenade", weaponGo.transform.parent.position, 0, weaponGo.transform.parent); nade.transform.localPosition = Vector3.zero; nade.transform.localScale *= 1.5f; Art.SetLayer(nade, Art.ActorLayer); } if (nade && !(tossUp && on)) { Destroy(nade); nade = null; }
+        if (!on) { Act(spd, dt); return; } tossHold = tossUp ? Mathf.Min(.35f, tossHold + dt * 1.6f) : 0; var (w0, s0, d0, a0, b0) = (wind, strike, atkDir, aiming, blocking); wind = tossUp ? tossHold : -1; strike = tossUp ? -1 : toss; atkDir = 2; aiming = blocking = false; Act(spd, dt); (wind, strike, atkDir, aiming, blocking) = (w0, s0, d0, a0, b0);
+    }
+    void Act(float spd, float dt)
     {
         if (suit)
         {

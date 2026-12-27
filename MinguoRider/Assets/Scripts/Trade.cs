@@ -60,7 +60,7 @@ public partial class Game
     {
         var p = Player.I; int it = p.At(src, i); if (it < 0) return false;
         if (Item.IsWare(it)) { if (WareSell(i) == 0) { HUD.Toast("他不收貨物"); return false; } cargo[i] -= Mathf.Min(n, cargo[i]); return true; }
-        var l = src == 2 || src == 3 ? p.List(src) : null; if (l == null) return false; l.RemoveAt(i); int q = got.FindLastIndex(k => k.item == it);
+        var l = src == 2 || src == 3 ? p.List(src) : null; if (l == null) return false; if (p.locked.Contains(it) && !JustTook(it)) { HUD.Toast($"{Item.Name(it)}鎖住了，先解鎖才能賣"); return false; } l.RemoveAt(i); int q = got.FindLastIndex(k => k.item == it);
         if (q >= 0) { var k = got[q]; got.RemoveAt(q); if (k.back || k.lost) stock.Insert(0, k); }
         else { sold.Add(it); stock.Insert(0, new Goods { item = it, price = Item.Price(it), back = true }); }
         return true;
@@ -123,8 +123,18 @@ public partial class Player
     /// <summary>把背包與馬鞍袋裡所有普通武器放到商人那邊；精良、傳奇與裝備不動，剛拿過來的也不動。</summary>
     public int GivePlain()
     {
-        int n = 0; foreach (int src in new[] { 2, 3 }) { var l = List(src); if (l == null) continue; for (int i = l.Count - 1; i >= 0; i--) if (!Item.IsGear(l[i]) && Item.Tier(l[i]) == 0 && !Game.I.JustTook(l[i]) && Game.I.GiveWare(src, i)) n++; }
+        int n = 0; foreach (int src in new[] { 2, 3 }) { var l = List(src); if (l == null) continue; for (int i = l.Count - 1; i >= 0; i--) if (!Item.IsGear(l[i]) && Item.Tier(l[i]) == 0 && !locked.Contains(l[i]) && !Game.I.JustTook(l[i]) && Game.I.GiveWare(src, i)) n++; }
         if (n == 0) HUD.Toast("沒有普通武器可以賣"); return n;
+    }
+    /// <summary>鎖住的物品：賣不掉、丟不掉、刪不掉。同一種都算。</summary>
+    public readonly HashSet<int> locked = new HashSet<int>();
+    public void Lock(int it) { if (!locked.Remove(it)) locked.Add(it); HUD.Toast(locked.Contains(it) ? $"{Item.Name(it)}鎖住了，賣東西時不會動到" : $"{Item.Name(it)}解鎖了"); }
+    bool Kept(int it) { if (!locked.Contains(it)) return false; HUD.Toast($"{Item.Name(it)}鎖住了，先解鎖"); return true; }
+    /// <summary>背包和馬鞍袋裡沒鎖定的，全部放到商人那邊；傳奇武器和剛拿過來的不動。</summary>
+    public int GiveAll()
+    {
+        int n = 0; foreach (int src in new[] { 2, 3 }) { var l = List(src); if (l == null) continue; for (int i = l.Count - 1; i >= 0; i--) if (Item.Tier(l[i]) < 2 && !locked.Contains(l[i]) && !Game.I.JustTook(l[i]) && Game.I.GiveWare(src, i)) n++; }
+        HUD.Toast(n == 0 ? "沒有東西可以賣" : $"放了 {n} 件過去，按「成交」才會賣掉"); return n;
     }
 }
 

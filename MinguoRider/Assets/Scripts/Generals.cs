@@ -28,7 +28,7 @@ public partial class Game
     /// <summary>打倒敵方部隊的將領就擒住他。</summary>
     void LordDown(Npc n, Actor from)
     {
-        if (n.army == null || n.title != n.army.lord || from == null || from.fac != Fac.Player) return; int at = armies.IndexOf(n.army); Sfx.Play("gong", Player.I.transform.position, .6f);
+        if (n.army == null || n.title != n.army.lord || from == null || from.fac != Fac.Player) return; if (RoamerOf(from) != null) { HUD.Toast($"{RoamerOf(from).name}打退了{n.title}，把他放了回去"); return; } int at = armies.IndexOf(n.army); Sfx.Play("gong", Player.I.transform.position, .6f);
         if (at < 0 || at >= ArmyBase || n.army.lord == Acting || captives.Count >= CaptiveMax) { money += Ransom; HUD.Toast($"擒獲敵將{n.title}！換得贖金 {Ransom} 大洋"); return; }
         captives.Add(new Captive { name = n.title, fac = n.army.fac, army = at, fresh = true }); n.army.lord = Acting; n.army.vacant = day + 1; HUD.Toast($"擒獲敵將{n.title}！打完這一仗再處置他");
     }

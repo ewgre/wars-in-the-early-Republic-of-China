@@ -83,7 +83,7 @@ public partial class Game
     public List<int> Reachable(int from) { var seen = new List<int> { from }; for (int i = 0; i < seen.Count; i++) foreach (var r in rails.Where(RailOk)) { int o = r[0] == seen[i] ? r[1] : r[1] == seen[i] ? r[0] : -1; if (o >= 0 && !seen.Contains(o)) seen.Add(o); } seen.RemoveAt(0); return seen; }
     public void RailMenu()
     {
-        var o = new List<(string, Action)>(); int me = World.Sites.IndexOf(Local); if (InSettlement(Player.I.transform.position)) foreach (int k in Reachable(me)) { int to = k; o.Add(($"搭火車到{World.Sites[k].name}　{RideCost} 大洋", () => { if (Ride(to)) HUD.Close(); else RailMenu(); })); }
+        var o = new List<(string, Action)>(); int me = World.Sites.IndexOf(Local); if (InSettlement(Player.I.transform.position)) { var l = Reachable(me); if (l.Count > 0) o.Add(($"搭火車：在地圖上選城市　{RideCost} 大洋", () => HUD.PickSite(l, k => $"搭火車到{World.Sites[k].name}　{RideCost} 大洋", k => { if (Ride(k)) HUD.Close(); else RailMenu(); }, RailMenu))); }
         foreach (var x in RailPlans()) { var q = x; o.Add(($"修鐵路：{World.Sites[x.a].name}—{World.Sites[x.b].name}　{RailCost} 大洋", () => { Lay(q.a, q.b); RailMenu(); })); }
         o.Add(("返回", LordMenu)); string t = $"每通一條鐵路，每日多收 {RailPay1} 大洋；人在城裡就能和全隊一起搭火車過去。\n兩頭有一座城丟了，那條線就停駛。\n"; string Line(int[] r) => $"{World.Sites[r[0]].name}—{World.Sites[r[1]].name}"; void Many(string say, IEnumerable<int[]> l) { var a = l.Select(Line).ToArray(); if (a.Length > 0) t += $"\n{say}　{string.Join("、", a)}"; }
         foreach (var g in rails.Where(r => day < r[2]).GroupBy(r => r[2] - day).OrderBy(g => g.Key)) Many($"施工中，還要 {g.Key} 個月", g); Many("停駛", rails.Where(r => day >= r[2] && !RailOk(r))); Many("通車", rails.Where(r => day >= r[2] && RailOk(r))); if (rails.Count == 0 && RailPlans().Count == 0) t += "\n要先有兩座自己的城。";
@@ -97,7 +97,7 @@ public partial class Game
 
     // ============================================================ 結局
     public static readonly string[] FateName = { "一統天下", "割據一方", "驅逐外敵", "下野歸隱" }; public int fates;
-    public bool FateOpen(int k) => k == 0 ? unified : k == 1 ? Owned >= 6 && World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Average(s => s.loyalty) >= 55 : k == 2 ? defeated[(int)Fac.Japan] || World.Sites.All(s => s.isle != 0 || s.owner != Fac.Japan) : Lord && money >= 500;
+    public bool FateOpen(int k) => k == 0 ? unified : k == 1 ? Owned >= 6 && World.Sites.Where(s => s.Capturable && s.owner == Fac.Player).Average(s => s.loyalty) >= 55 : k == 2 ? defeated[(int)Fac.Japan] || World.Sites.All(s => s.isle != 0 || !s.Capturable || s.owner != Fac.Japan) : Lord && money >= 500;
     static readonly string[] FateNeed = { "消滅其餘各國，統一全境", "有六座據點，而且平均民心 55 以上", "把日軍趕出大陸，一座據點都不留", "有自己的地盤，手上有 500 大洋" };
     void FateMenu()
     {

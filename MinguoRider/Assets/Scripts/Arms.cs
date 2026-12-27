@@ -39,7 +39,7 @@ public class Bomb : MonoBehaviour
     }
     /// <summary>從 a 丟到 to 的初速。</summary>
     static Vector3 Arc(Vector3 a, Vector3 to) { var d = to - a; float t = Mathf.Clamp(new Vector2(d.x, d.z).magnitude / 13, .45f, 1.9f); return (d + Vector3.up * (4.9f * t * t)) / t; }
-    public static void Throw(Actor who, Vector3 to, bool anti) => Launch(who, who.Chest + Vector3.up * .45f, Arc(who.Chest + Vector3.up * .45f, to), anti);
+    public static void Throw(Actor who, Vector3 to, bool anti) { who.Toss(); Launch(who, who.Chest + Vector3.up * .45f, Arc(who.Chest + Vector3.up * .45f, to), anti); }
     public static void Launch(Actor who, Vector3 at, Vector3 v, bool anti)
     {
         var go = Art.Spawn(anti ? "AtGrenade" : "Grenade", at, Random.value * 360); go.transform.localScale *= 1.5f; var b = go.AddComponent<Bomb>(); b.v = v; b.anti = anti; b.from = who; b.fuse = anti ? 5 : 2.8f; Thrown++; Sfx.Play("swing", at, .5f);
@@ -151,14 +151,28 @@ public partial class Player
     void BombKeys()
     {
         if (Input.GetKeyDown(KeyCode.Z)) { for (int i = 1; i <= 4; i++) { int k = (bombSel + i) % 4; if (bombs[k] > 0 || i == 4) { bombSel = k; break; } } HUD.Toast($"改用{BombName[bombSel]}（{bombs[bombSel]}）"); }
-        if (Input.GetKeyDown(KeyCode.Q) && !Driving) UseBomb();
+        if (Driving) { BombOff(); return; } if (Input.GetKeyDown(KeyCode.Q)) { if (bombSel > 1 || bombs[bombSel] <= 0 || Time.time < bombT) UseBomb(); else { AimBomb = tossUp = true; tossHold = 0; } }
+        if (!AimBomb) return; if (Input.GetKey(KeyCode.Q) && bombs[bombSel] > 0 && bombSel < 2) { BombArc(); return; } BombOff(); UseBomb();
+    }
+
+    // ------------------------------------------------------------ 瞄準手榴彈：按住看落點，放開丟出去
+    public bool AimBomb { get; private set; } LineRenderer arc, ringLine; readonly List<Vector3> arcAt = new List<Vector3>(); public int ArcPoints => arc && arc.enabled ? arcAt.Count : 0; public Vector3 ArcEnd => arcAt.Count > 0 ? arcAt[arcAt.Count - 1] : transform.position;
+    Vector3 BombFrom => Chest + Vector3.up * .5f + CamForward * .4f; Vector3 BombV => Quaternion.Euler(pitch - 14, yaw, 0) * Vector3.forward * 16 + velocity * .5f;
+    void BombOff() { AimBomb = tossUp = false; if (arc) arc.enabled = ringLine.enabled = false; }
+    static LineRenderer Stroke(string name, float w, Color a, Color b) { var l = new GameObject(name).AddComponent<LineRenderer>(); l.sharedMaterial = Art.Line; l.startWidth = l.endWidth = w; l.startColor = a; l.endColor = b; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.receiveShadows = false; l.useWorldSpace = true; return l; }
+    void BombArc()
+    {
+        if (!arc) { arc = Stroke("BombArc", .07f, new Color(1, .92f, .6f, .25f), new Color(1, .55f, .2f, .95f)); ringLine = Stroke("BombRing", .1f, new Color(1, .4f, .15f, .9f), new Color(1, .4f, .15f, .9f)); ringLine.loop = true; ringLine.positionCount = 40; }
+        arcAt.Clear(); Vector3 p = BombFrom, v = BombV; arcAt.Add(p); const float dt = .05f; for (float t = 0; t < (bombSel == 1 ? 5 : 2.8f); t += dt) { v += Vector3.down * 9.8f * dt; var s = v * dt; if (Physics.Raycast(p, s.normalized, out var h, s.magnitude + .08f, Art.StaticMask | 1 << Art.VehicleLayer)) { arcAt.Add(h.point + h.normal * .07f); break; } p += s; arcAt.Add(p); if (p.y < -20) break; }
+        arc.enabled = ringLine.enabled = true; arc.positionCount = arcAt.Count; for (int i = 0; i < arcAt.Count; i++) arc.SetPosition(i, arcAt[i]);
+        float r = bombSel == 1 ? 3.4f : 6.2f; for (int i = 0; i < 40; i++) { float a = i * Mathf.PI / 20; var q = ArcEnd + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); q.y = Mathf.Max(ArcEnd.y, World.Ground(q)) + .12f; ringLine.SetPosition(i, q); }
     }
     public bool UseBomb(Vector3? at = null)
     {
         if (Time.time < bombT) return false; if (bombs[bombSel] <= 0) { HUD.Toast($"沒有{BombName[bombSel]}了，城裡的雜貨鋪有賣（Z 換一種）"); return false; }
         if (bombSel == 3) { if (!Game.I.SendSapper()) return false; bombs[3]--; bombT = Time.time + 1; return true; }
         if (bombSel == 2) { bombs[2]--; bombT = Time.time + 1; var q = transform.position + CamForward * 1.2f; Trap.Lay(Art.Spawn("AtMine", World.At(q.x, q.z), 0), null, Trap.AntiTank, Vector3.right, this); HUD.Toast("埋好反坦克地雷，只有戰車壓到才會炸"); return true; }
-        bombs[bombSel]--; bombT = Time.time + 1.1f; if (at.HasValue) Bomb.Throw(this, at.Value, bombSel == 1); else Bomb.Launch(this, Chest + Vector3.up * .5f + CamForward * .4f, Quaternion.Euler(pitch - 14, yaw, 0) * Vector3.forward * 16 + velocity * .5f, bombSel == 1); return true;
+        bombs[bombSel]--; bombT = Time.time + 1.1f; Toss(); if (at.HasValue) Bomb.Throw(this, at.Value, bombSel == 1); else Bomb.Launch(this, BombFrom, BombV, bombSel == 1); return true;
     }
     void TankKeys(bool ui, float dt) { if (car && car.tank) car.PlayerGun(this, testAim ?? TankAim(), testAim.HasValue || !ui && Input.GetMouseButton(0), !ui && Input.GetMouseButton(1), dt); }
     Vector3 TankAim() { var r = new Ray(cam.transform.position, cam.transform.forward); float best = 160; foreach (var h in Physics.RaycastAll(r, 160)) if (h.distance > 8 && h.distance < best && h.collider.GetComponentInParent<Vehicle>() != car && !h.collider.GetComponentInParent<Player>()) best = h.distance; return r.GetPoint(best); }
@@ -210,7 +224,7 @@ public partial class Game
     void BombShop(Npc n)
     {
         var p = Player.I; var o = new List<(string, Action)>(); for (int i = 0; i < 4; i++) { int k = i; foreach (int q in new[] { 1, 5 }) { int c = q; o.Add(($"{Player.BombName[k]} ×{c}　{Player.BombPrice[k] * c} 大洋", () => { if (Pay(Player.BombPrice[k] * c)) { p.bombs[k] += c; if (Coop.Guest) Coop.Bomb(k, c, Player.BombPrice[k] * c); Sfx.Play("coin", p.transform.position); } BombShop(n); })); } }
-        o.Add(("返回", () => Talk(n))); HUD.Menu("爆破器材", $"大洋 {money}\n\n手榴彈（有 {p.bombs[0]}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {p.bombs[1]}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {p.bombs[2]}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {p.bombs[3]}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n按 Q 使用，按 Z 換一種。", o.ToArray()); HUD.back = () => Talk(n);
+        o.Add(("返回", () => Talk(n))); HUD.Menu("爆破器材", $"大洋 {money}\n\n手榴彈（有 {p.bombs[0]}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {p.bombs[1]}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {p.bombs[2]}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {p.bombs[3]}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n手榴彈按住 Q 瞄準、放開丟出，按 Z 換一種。", o.ToArray()); HUD.back = () => Talk(n);
     }
 }
 

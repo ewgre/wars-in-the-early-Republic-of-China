@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>大地圖上的將領部隊。遠離玩家時以數字推演，靠近時才變成真人（騎馬與砍殺的部隊概念，但沒有切換場景）。</summary>
 public class Army
 {
-    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public Site told, join; public int vacant; public float joinTill; public bool joinNear; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
+    public Fac fac; public string lord; public int n; public Vector3 pos; public Site target; public bool live; public float wait, clash = -99; public float duel = -99; public Site told, join; public int vacant; public float joinTill; public bool joinNear; public bool hit; public bool Fighting => Time.time - clash < 4; public readonly List<Npc> units = new List<Npc>();
 }
 
 public class LegendInfo { public string name, model; public int weapon; public Site site; public bool dead; public Npc npc; }
@@ -139,7 +139,7 @@ public partial class Game
         foreach (var a in armies)
         {
             if (defeated[(int)a.fac]) { if (a.live) { foreach (var u in a.units) if (u) u.army = null; a.units.Clear(); a.live = false; } a.n = 0; continue; }
-            if (a.live) { LiveArmy(a, pl); continue; }
+            if (a.live) { LiveArmy(a, pl); continue; } if (Time.time - a.duel < 3) continue;
             if (a.n <= 0)
             {
                 if (a.vacant > 0 || (a.wait -= 1) > 0) continue;      // 沒有將領就不出兵

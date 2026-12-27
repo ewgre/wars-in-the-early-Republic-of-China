@@ -2809,3 +2809,68 @@
 換頁 {0}/{1}	Page {0}/{1}
 大洋 {0}　　部隊 {1}/{2}　　將領帶 {3}	Silver {0}    Party {1}/{2}    Led by generals {3}
 將領帶 {0}（不佔名額）	Led by generals {0} (not counted)
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　按住 {17} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nMove  {0} {1} {2} {3}    Sprint / gallop  {4}    Jump / handbrake  {5}    Crouch / stand  {6}\nPick up, mount, steal cars, talk  {7}    Rob passers-by  {8}　　Pickpocket　{9}    Horn  {10}    Whistle for horse  {11}　　Call car　{12}\nSailing  Press [F] at a fishing village pier; everyone boards. Same movement keys, hold [Shift] for full sail, [F] to land\nAttack  {13}: hold to wind up, release to strike; flick the mouse to choose direction\nTap three times for a combo; the third hit is the heaviest. Block just before a blow lands to knock the attacker back\nBlock / aim  {14}    Reload  {15}    Medicine  {16}\nGrenade: hold {17} to aim, release to throw    Switch grenade, anti-tank grenade, mine, satchel  {18}\nWeapons  Mouse wheel, or {19} blade  {20} polearm  {21} rifle  {22} pistol\nCommand  {23} (then 1 2 3 pick a squad; F1 go to, F2 follow, F3 charge, F4 advance, F5 back, F6 halt, F7 retreat, F9 board, X flank, C high ground)\nWhole army, any time  {24} follow  {25} charge  {26} advance  {27} halt    {28} plant flag where you look    {29} auto-loot\nInventory  {30}    Troops  {31}    Codex  {32} (quests, diplomacy, skills, lands)    Map  {33} (click to mark)\nSave {34}  Load {35}    Menu Esc (key bindings, new game, saves)\n\nTaverns sell storehouses. Whatever you store there survives defeat, but can only be collected at that place.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n左邊拖曳＝移動，推到底＝奔跑　　右邊滑動＝轉視角\n攻擊鍵按住蓄力、放開出手；拿槍時按住「開火」並滑動可以邊打邊瞄\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n「投彈」按住再滑動可以瞄準，放開就丟\n走近人、馬、車、掉落物時，畫面中間會出現按鈕\n「指揮」選隊伍再點命令　　地圖與面板可以用兩指縮放\n「選單」可以存檔，也會每五分鐘自動存檔。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nDrag on the left = move, push fully = run    Slide on the right = look\nHold attack to wind up, release to strike; with a gun, hold Fire and slide to aim while shooting\nTap three times for a combo; the third hit is the heaviest. Block just before a blow lands to knock the attacker back\nHold the grenade button and slide to aim, release to throw\nNear people, horses, cars or loot, a button appears in the middle\n"Orders" picks a squad, then a command    Pinch to zoom map and panels\n"Menu" saves; the game also autosaves every five minutes.
+大洋 {0}\n\n手榴彈（有 {1}）　三秒爆炸，炸人最有用，炸戰車傷害小\n反坦克手雷（有 {2}）　碰到就炸，三顆左右可以炸毀戰車\n反坦克地雷（有 {3}）　埋在地上，戰車壓到才會炸\n炸藥包（有 {4}）　派一名弟兄背去炸戰車，他回不來；攻城時可以炸開城牆\n\n手榴彈按住 Q 瞄準、放開丟出，按 Z 換一種。	Silver dollars {0}\n\nGrenade (have {1})  Explodes after 3 seconds. Best against men, weak against tanks\nAnti-tank grenade (have {2})  Explodes on impact. About three destroy a tank\nAnti-tank mine (have {3})  Buried. Only a tank sets it off\nSatchel charge (have {4})  One man carries it to a tank and will not return. In a siege it breaches the wall\n\nGrenades: hold Q to aim, release to throw. Z to switch.
+{0}會帶著他的 {1} 名士兵過去駐守，敵人來攻就幫忙守城。\n想叫他回來，隨時可以用「召回」。	{0} will garrison it with {1} soldiers and help defend it.\nTo get him back, use Recall at any time.
+{0}和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。	{0}Fight side by side with friends in one world. Up to four players.\nYou join with your latest character; money, levels and gear are saved back to it.
+和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。	Fight side by side with friends in one world. Up to four players.\nYou join with your latest character; money, levels and gear are saved back to it.
+解鎖	Unlock
+鎖定	Lock
+沒鎖定的全給他	Give all unlocked
+鎖	LK
+派他帶兵在外巡邏，見到敵將就打	Send him out on patrol to hunt enemy generals
+叫他歸隊	Call him back
+帶回在朋友那邊的收穫：大洋 {0}　經驗 +{1}　物品 {2} 件	Brought back from your friend's world: silver {0}  XP +{1}  items {2}
+{0}被打暈了，身上的裝備都還在。按 {1} 打開「召回」可以叫回來	{0} was knocked out, gear intact. Press {1} and open Recall to bring them back
+{0}打退了{1}，把他放了回去	{0} beat {1} and let him go
+滑動瞄準，放開就丟出去	Slide to aim, release to throw
+放開 {0} 丟出去	Release {0} to throw
+點一座白框的城市	Pick a town with a white frame
+{0}　在外巡邏	{0}  On patrol
+在外巡邏	On patrol
+先撥至少 {0} 名士兵給{1}帶	Give {1} at least {0} soldiers first
+{0}帶著 {1} 名士兵出去巡邏了	{0} set out on patrol with {1} soldiers
+{0}只剩 {1} 名士兵，先退回{2}附近。想補兵就用「召回」叫他回來	{0} is down to {1} soldiers and is falling back near {2}. Use Recall to reinforce him
+{0}打退了{1}的部隊，把他放了回去	{0} beat back {1}'s force and let him go
+{0}的部隊被{1}打散了，可以用「召回」叫他回來	{0}'s force was scattered by {1}. Use Recall to bring him back
+等級 {0}　　武器　{1}\n正在{2}附近巡邏，手下 {3} 名士兵。\n他會自己找敵將打，打贏了會把人放走。	Level {0}    Weapon  {1}\nOn patrol near {2} with {3} soldiers.\nHe hunts enemy generals on his own and lets them go when he wins.
+已標出他現在的位置	His position is marked
+在朋友的世界裡叫不過來	Not possible in a friend's world
+你還昏迷著	You are still unconscious
+人在海上，等靠岸再叫	You are at sea. Try again ashore
+比武中不能叫人	Not during a duel
+附近在打仗，他們過不來	There is fighting nearby. They can't get through
+{0}帶著 {1} 名士兵回來了	{0} is back with {1} soldiers
+{0}回到你身邊了	{0} is back at your side
+「{0}」來到你身邊了	"{0}" has come to you
+能來的都回到你身邊了	Everyone who could come is here
+全部叫到身邊（夥伴、哨子叫的馬、車）	Call everyone (companions, marked horse, car)
+在外巡邏，帶 {0} 人	On patrol with {0}
+失散了，在{0}的酒館	Lost, in the tavern at {0}
+離你 {0} 公尺	{0} m away
+在你身邊	At your side
+在修，再等 {0}	Being repaired, {0} left
+點一下，就會回到你身邊。\n被打倒而失散的夥伴也能直接叫回來。附近在打仗的時候叫不動。	Tap one to bring it to your side.\nCompanions lost in battle can be called back too. Not while there is fighting nearby.
+召回	Recall
+召回：夥伴、馬、車	Recall: companions, horses, car
+體格	Build
+火力	Firepower
+護甲	Armor
+生命 +3%	Health +3%
+傷害 +3%	Damage +3%
+要先有自己的地盤，而且沒有投靠別人	You need land of your own and no overlord
+可用技能點 {0}\n\n你帶的兵、夥伴帶的兵和自己城裡的守軍都會變強，以後招的也算。	Skill points: {0}\n\nYour men, your companions' men and your garrisons all get stronger, future recruits included.
+搭火車：在地圖上選城市　{0} 大洋	Take the train: pick a town on the map  {0} silver
+把技能點用在部隊身上	Spend skill points on your troops
+要先有自己的地盤	You need land of your own
+強化自己的兵　{0}/{1}　{2}	Strengthen your troops  {0}/{1}  {2}
+強化自己的兵	Strengthen your troops
+{0}率軍攻打{1}，守軍關上城門！	{0} is attacking {1}. The garrison shut the gates!
+敵軍 {0} 人　守軍 {1} 人　城門已經關上	Enemy {0}  Garrison {1}  The gates are shut
+{0}鎖住了，先解鎖才能賣	{0} is locked. Unlock it to sell
+{0}鎖住了，賣東西時不會動到	{0} locked. It won't be sold
+{0}解鎖了	{0} unlocked
+{0}鎖住了，先解鎖	{0} is locked. Unlock it first
+沒有東西可以賣	Nothing to sell
+放了 {0} 件過去，按「成交」才會賣掉	{0} items put up. Press DEAL to sell them

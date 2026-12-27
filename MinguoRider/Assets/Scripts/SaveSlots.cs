@@ -126,7 +126,7 @@ public partial class Game
 
     public void NewGame(int k)
     {
-        Coop.Quit(); slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); rule = newMode; if (Hist) StartHist(); foreach (var h in Heroes) h.metBefore = false;
+        Coop.Quit(); DropOwe(k); slot = k; Apply(JsonUtility.FromJson<SaveData>(pristine)); rule = newMode; if (Hist) StartHist(); foreach (var h in Heroes) h.metBefore = false;
         title = false; Write(k); EditFace(() => { Write(k); HUD.Intro(); });
     }
 
@@ -148,7 +148,7 @@ public partial class Game
     public void Load(int k)
     {
         var d = ReadSlot(k); if (d == null) { HUD.Toast(File.Exists(SlotPath(k)) ? "存檔版本不符或損壞，無法讀取" : "沒有存檔"); if (title) Title(); return; }
-        if (Coop.Guest) Coop.Quit(); slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k)); if (d.moved) HUD.Menu("換到新地圖", "這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。", ("知道了", null));
+        if (Coop.Guest) Coop.Quit(); slot = k > 0 ? k : Mathf.Clamp(d.slot, 1, SlotCount); title = false; Apply(d); HUD.Toast("讀檔完成：" + SlotName(k)); TakeOwe(); if (d.moved) HUD.Menu("換到新地圖", "這是舊地圖的進度，已經搬到中國大地圖。\n\n・錢、武器、裝備、技能、部隊和夥伴都還在\n・你從青石村重新出發，以前的據點每座折成 200 大洋\n・各地物品庫和留守的士兵都集中到青石村\n・各國的領土和戰爭重新開始\n\n舊檔另外留了一份備份，不會被蓋掉。", ("知道了", null));
     }
 
     /// <summary>每五分鐘與每天早上自動存一次；倒下或大會戰進行中先不存。</summary>

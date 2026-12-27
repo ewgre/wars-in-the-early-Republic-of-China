@@ -35,14 +35,14 @@ public partial class Game
         o.Add(($"讓他帶兵　{LedBy(h)}/{CapOf(h)}", () => SquadMenu(h)));
         o.Add((h.free ? "作戰方式：自己找敵人打" : "作戰方式：聽你號令", () => { h.free = !h.free; HeroMenu(h); }));
         o.Add(h.steed > 0 && ById(h.steed) is Steed k ? ($"坐騎「{k.Name}」{(k.state == Steed.Hurt ? "（休養中）" : "")}：牽回馬廄", () => { TakeSteed(h); HeroMenu(h); }) : ("從馬廄挑一匹馬給他騎", (Action)(() => SteedPick(h))));
-        o.Add(("派他去保護城鎮", () => GuardPick(h)));
+        o.Add(("派他去保護城鎮", () => GuardPick(h))); o.Add(("派他帶兵在外巡邏，見到敵將就打", () => SendOut(h)));
     }
 
     void GuardPick(Hero h)
     {
         var p = Player.I.transform.position; var l = World.Sites.Where(s => s.Capturable && Mine(s)).OrderBy(s => Flat(s.Pos, p)).Take(8).ToList(); if (l.Count == 0) { HUD.Toast("你還沒有自己的城鎮"); return; }
         var o = l.Select(x => { var s = x; string who = string.Join("、", Heroes.Where(k => k.guard == s).Select(k => k.name)); return ($"{s.name}　距離 {Flat(s.Pos, p):0} 公尺{(who != "" ? "　已有" + who + "鎮守" : "")}", (Action)(() => { Station(h, s); HUD.OpenParty(); })); }).ToList();
-        o.Add(("返回", () => HeroMenu(h))); HUD.Menu("派去保護哪裡？", $"{h.name}會帶著他的 {LedBy(h)} 名士兵過去駐守，敵人來攻就幫忙守城。\n要他歸隊，得到那座城去叫他。", o.ToArray()); HUD.back = () => HeroMenu(h);
+        o.Add(("返回", () => HeroMenu(h))); HUD.Menu("派去保護哪裡？", $"{h.name}會帶著他的 {LedBy(h)} 名士兵過去駐守，敵人來攻就幫忙守城。\n想叫他回來，隨時可以用「召回」。", o.ToArray()); HUD.back = () => HeroMenu(h);
     }
 
     /// <summary>帶著自己的兵去鎮守；人不在附近時只留下紀錄，靠近才出現。</summary>
@@ -58,7 +58,7 @@ public partial class Game
         foreach (var h in Heroes)
         {
             if (h.guard != s || h.npc) continue; h.npc = Npc.Make(h.model, Fac.Player, Near(s, 9), h.Held, h.mounted, null, true); h.npc.hero = h; h.npc.title = h.name; h.npc.maxHp = h.npc.hp = 260; Refit(h); Put(h.npc);
-            foreach (var u in h.squad) { var n = Raise(u, Near(s, 14)); n.lead = h; n.dmgMul *= gear; Put(n); }
+            foreach (var u in h.squad) { var n = Raise(u, Near(s, 14)); n.lead = h; n.dmgMul *= gear; Corps(n); Put(n); }
         }
     }
 
@@ -73,13 +73,13 @@ public partial class Game
 
     public void GuardMenu(Hero h)
     {
-        HUD.Menu(h.name, $"等級 {h.level}　　武器　{h.Held.name}\n正在{h.guard.name}鎮守，手下 {h.squad.Count} 名士兵。", ("叫他歸隊（要在當地）", () => { if (CallBack(h)) HUD.OpenParty(); else GuardMenu(h); }), ("在地圖上標出來", () => { SetWaypoint(h.guard.Pos); HUD.Toast($"已標出{h.guard.name}"); }), ("返回部隊", HUD.OpenParty)); HUD.back = HUD.OpenParty;
+        HUD.Menu(h.name, $"等級 {h.level}　　武器　{h.Held.name}\n正在{h.guard.name}鎮守，手下 {h.squad.Count} 名士兵。", ("叫他歸隊", () => { if (Recall(h)) HUD.OpenParty(); else GuardMenu(h); }), ("在地圖上標出來", () => { SetWaypoint(h.guard.Pos); HUD.Toast($"已標出{h.guard.name}"); }), ("返回部隊", HUD.OpenParty)); HUD.back = HUD.OpenParty;
     }
 
     /// <summary>夥伴離開崗位（昏倒、失散）：剩下的兵歸給你或留下來守城。</summary>
     void Relieve(Hero h, bool lost = false)
     {
-        foreach (var m in party) if (m && m.lead == h) m.lead = null; var s = h.guard; h.guard = null; if (s == null) { h.squad.Clear(); return; }
+        if (h.roam) { Disband(h, lost); return; } foreach (var m in party) if (m && m.lead == h) m.lead = null; var s = h.guard; h.guard = null; if (s == null) { h.squad.Clear(); return; }
         if (s.live) foreach (var a in Actor.All.ToArray()) { if (!(a is Npc n) || n.dead || n.ward != s || n.lead != h) continue; n.lead = null; n.ward = null; if (lost) { s.npcs.Remove(n); Destroy(n.gameObject); } else s.garrison.Add(n); }
         else if (!lost) s.troops += h.squad.Count; h.squad.Clear();
     }
@@ -97,9 +97,9 @@ public partial class Game
     void SaveGuards(SaveData d)
     {
         d.lead = LeadState(); d.met = Heroes.Select(h => h.metBefore).ToArray(); d.heroFree = Heroes.Select(h => h.free).ToArray(); d.guard = Heroes.Select(h => h.guard == null ? -1 : World.Sites.IndexOf(h.guard)).ToArray();
-        d.guardUnits = Flat6(Heroes.SelectMany(h => h.squad)); d.guardN = Heroes.Select(h => h.squad.Count).ToArray();
+        d.roam = Heroes.Select(h => h.roam).ToArray(); d.roamAt = Heroes.Select(h => h.at).ToArray(); d.guardUnits = Flat6(Heroes.SelectMany(h => h.squad)); d.guardN = Heroes.Select(h => h.squad.Count).ToArray();
     }
-    void ClearGuards() { foreach (var h in Heroes) { if (h.guard != null) { Relieve(h, true); Scatter(h); } h.free = false; } }
+    void ClearGuards() { foreach (var h in Heroes) { if (h.guard != null || h.roam) { Relieve(h, true); Scatter(h); } h.free = false; } }
     void LoadGuards(SaveData d)
     {
         if (d.met != null && d.met.Length == Heroes.Length) for (int i = 0; i < Heroes.Length; i++) { Heroes[i].metBefore = d.met[i]; Heroes[i].free = d.heroFree[i]; }
@@ -107,7 +107,7 @@ public partial class Game
         if (d.guard == null || d.guard.Length != Heroes.Length) return; int at = 0;
         for (int i = 0; i < Heroes.Length; i++)
         {
-            var us = new List<int[]>(); for (int k = 0; k < d.guardN[i]; k++) us.Add(Cut(d.guardUnits, at++)); if (d.guard[i] < 0) continue; var h = Heroes[i]; if (h.npc) { party.Remove(h.npc); Destroy(h.npc.gameObject); } h.npc = null; h.joined = true; h.guard = World.Sites[d.guard[i]]; h.squad.Clear(); h.squad.AddRange(us); if (h.guard.live) FillGuard(h.guard);
+            var us = new List<int[]>(); for (int k = 0; k < d.guardN[i]; k++) us.Add(Cut(d.guardUnits, at++)); bool ro = d.roam != null && d.roamAt != null && i < d.roam.Length && d.roam[i]; if (d.guard[i] < 0 && !ro) continue; var h = Heroes[i]; if (h.npc) { party.Remove(h.npc); Destroy(h.npc.gameObject); } h.npc = null; h.joined = true; h.guard = ro ? null : World.Sites[d.guard[i]]; h.squad.Clear(); h.squad.AddRange(us); if (ro) { h.roam = true; h.tired = false; h.at = h.goal = d.roamAt[i]; h.rest = 0; } else if (h.guard.live) FillGuard(h.guard);
         }
     }
 }
