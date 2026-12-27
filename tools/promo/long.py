@@ -6,7 +6,7 @@ from scipy.signal import fftconvolve as conv
 HERE=os.path.dirname(os.path.abspath(__file__)); SRCS=sys.argv[1].split(';'); MUS,OUT=[os.path.abspath(x) for x in sys.argv[2:4]]; ONLY=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; sys.argv=['edit','wide']
 s=open(f'{HERE}/edit.py',encoding='utf-8').read(); exec(s[:s.index('# 小節數')].replace("SRC=os.path.join","_S=os.path.join").replace("os.makedirs(T,exist_ok=True);","")); exec(s[s.index("\nF=r'C:"):s.index("def cap(")]); exec([l for l in s.split('\n') if l.startswith('GR=')][0]); snd=s[s.index("src=open("):s.index("t0=0; count={}")]
 d0=open(f'{HERE}/daily.py',encoding='utf-8').read(); exec(d0[d0.index('def sfx(ns):'):d0.index('# 介面畫面')])
-J=json.load(open(f'{HERE}/long.json',encoding='utf-8')); T=os.path.join(OUT,'_tmp'); os.makedirs(T,exist_ok=True); CH=J['chapters']; SEG=[(c,k,x) for c in CH for k,x in enumerate(c['segs'])]
+J=json.load(open(os.environ.get('LONG_JSON') or f'{HERE}/long.json',encoding='utf-8')); T=os.path.join(OUT,'_tmp'); os.makedirs(T,exist_ok=True); CH=J['chapters']; SEG=[(c,k,x) for c in CH for k,x in enumerate(c['segs'])]
 def find(n,x):
     r=[p for q in SRCS for p in glob.glob(os.path.join(q,'**',n+x),recursive=True)]; assert r,'缺鏡頭 '+n; return max(r,key=os.path.getmtime)
 def cap(zh,en):
@@ -16,12 +16,12 @@ def head(zh,en):
     def go(d): f=font(58); d.rectangle((70,66,80,166),fill=RED); d.text((104,120),zh,font=f,fill=GOLD,anchor='ls'); d.text((106,162),en,font=font(30,700),fill=WHITE,anchor='ls')
     return shadowed(go)
 def title():
-    def go(d): line(d,W/2,H*.50,'民國亂世',font(210),WHITE,12); line(d,W/2,H*.50+92,'WARLORDS OF THE REPUBLIC',font(40,700),WHITE,6); line(d,W/2,H*.50+190,'民國初年開放世界　玩法介紹',font(50,800),GOLD,3)
+    def go(d): line(d,W/2,H*.50,'民國亂世',font(210),WHITE,12); line(d,W/2,H*.50+92,'WARLORDS OF THE REPUBLIC',font(40,700),WHITE,6); line(d,W/2,H*.50+190,J.get('sub','民國初年開放世界　玩法介紹'),font(50,800),GOLD,3)
     return shadowed(go)
 def endc():
-    def go(d): line(d,W/2,H*.27,'民國亂世',font(190),WHITE,10); line(d,W/2,H*.80,'免費，打開瀏覽器就能玩',font(70),WHITE,3); line(d,W/2,H*.80+66,'Free. Plays in your browser.',font(38,700),WHITE,1); line(d,W/2,H*.80+134,'影片為電腦版畫面，網頁版玩法相同、畫質較簡單',font(32,700),GOLD,1)
+    def go(d): line(d,W/2,H*.27,'民國亂世',font(190),WHITE,10); J.get('next') and line(d,W/2,H*.27+96,J['next'],font(50,800),GOLD,3); line(d,W/2,H*.80,'免費，打開瀏覽器就能玩',font(70),WHITE,3); line(d,W/2,H*.80+66,'Free. Plays in your browser.',font(38,700),WHITE,1); line(d,W/2,H*.80+134,'影片為電腦版畫面，網頁版玩法相同、畫質較簡單',font(32,700),GOLD,1)
     return shadowed(go)
-ZOOM=dict.fromkeys(('11u_porter','8u_works','8u_talks'),'crop=iw*.66:ih*.66:iw*.17:ih*.17,')
+ZOOM=dict.fromkeys(('11u_porter','8u_works','8u_talks','4u_buy','4u_breed'),'crop=iw*.66:ih*.66:iw*.17:ih*.17,')
 def seg(i):
     c,k,(n,clip,ss,zh,en)=SEG[i]; d=n*BAR; o=f'{T}/s{i:02}.mp4'
     if ONLY and i not in ONLY: return o
@@ -58,5 +58,5 @@ for i,(c,k,(n,clip,ss,zh,en)) in enumerate(SEG):
     if a: fn=ns[a[0]]; put(ns['loop'](fn(d,22) if a[0]=='engine' and len(a)>2 else fn(d),d),t0,a[1]*.5,0,.1)
     t0+=d
 it=ns['tt'](1.8); ir=np.stack([ns['flt'](ns['noise'](len(it)),[150,5000])*np.exp(-it*3.4) for _ in(0,1)]); ir/=np.sqrt((ir**2).sum(1,keepdims=True)); fx=ns['dry']+np.stack([conv(ns['wet'][c],ir[c])[:N] for c in(0,1)]); L=int(total*SR); fx=np.tanh(fx[:,:L]*.72); en=np.abs(fx).max(0); k=int(.12*SR); en=conv(en,np.ones(k)/k,'same'); mix=mu[:,:L]*(1-.42*np.clip(en*2.2,0,1))+fx*.8; mix[:,-int(.8*SR):]*=np.linspace(1,0,int(.8*SR)); wavfile.write(f'{T}/mix.wav',SR,(np.tanh(mix*.95).T*.95*32767).astype(np.int16))
-out=os.path.join(OUT,'民國亂世_玩法介紹_橫式.mp4'); sp.run([FF,'-y','-loglevel','error','-f','concat','-safe','0','-i',f'{T}/l.txt','-i',f'{T}/mix.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9,aresample=48000','-c:v','libx264','-preset','fast','-crf','19','-maxrate','14M','-bufsize','28M','-profile:v','high','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',out],check=True)
+out=os.path.join(OUT,J.get('out','民國亂世_玩法介紹_橫式')+'.mp4'); sp.run([FF,'-y','-loglevel','error','-f','concat','-safe','0','-i',f'{T}/l.txt','-i',f'{T}/mix.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9,aresample=48000','-c:v','libx264','-preset','fast','-crf','19','-maxrate','14M','-bufsize','28M','-profile:v','high','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',out],check=True)
 print(round(total,1),'秒',os.path.getsize(out)//1000000,'MB'); open(f'{T}/chapters.txt','w',encoding='utf-8').write('\n'.join(f'{int(a)//60}:{int(a)%60:02} {n}' for a,n in marks)); print(open(f'{T}/chapters.txt',encoding='utf-8').read())

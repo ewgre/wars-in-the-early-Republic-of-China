@@ -1,0 +1,17 @@
+{"out":"第04天_養馬配種_長片","sub":"每天發布一點實機影片　Day 4　養馬","next":"明天：偷車被全城通緝","chapters":[
+{"name":"跑贏汽車的馬","music":"war","bars":[0,1,10],"hard":1,"segs":[
+ [2,"4h_race",1.0,"這匹馬，跑得比汽車還快","This horse outruns cars"],[1.5,"4j_bullets",3.2,"從抓野馬開始養","And it all starts in the wild"],[2,"4c_gallop",0.8,"TITLE",""]]},
+{"name":"抓野馬","en":"Catch a wild horse","music":"river","bars":[0,2,3,4,5,6,7,8],"segs":[
+ [2,"4a_wild",0,"草原上有野馬","Wild horses roam the plains"],[1.5,"4b_run",0.8,"用跑的靠近，牠們就嚇跑了","Run at them and they bolt"],[1.25,"4u_catch",0,"慢慢走過去，才騎得上","Walk up slowly, then climb on"],[1.5,"4u_catch",4.3,"騎進城裡登記，才算你的","Register it in town to keep it"]]},
+{"name":"買馬廄","en":"Buy a stable","music":"march","bars":[2,3,4,5,6,7,8],"segs":[
+ [3,"4u_buy",0.6,"進城買馬欄，挑一匹好馬","Buy stalls and pick a horse"],[2,"4f_yard",0.2,"體格、速度、耐力、品相，匹匹不同","Every horse has its own stats"]]},
+{"name":"配種","en":"Breeding","music":"river","bars":[10,11,0,2,3,4],"segs":[
+ [2.5,"4u_breed",0.4,"選一公一母，送去配種","Choose a mare and a sire"],[1.5,"4g_foal",0.8,"小馬出生了","A foal is born"],[1.5,"4d_legs",0.2,"挑好的配，一代一代往上養","Breed the best, generation by generation"]]},
+{"name":"養出神駒","en":"A champion","music":"war","bars":[10,11,12,13,14],"hard":1,"segs":[
+ [2.5,"4h_race",0,"公路上，連汽車都追得過","On the road it passes every car"],[2.75,"4j_bullets",0.3,"體力是普通馬的十倍","Ten times the health"]]},
+{"name":"騎著牠走遍中國","en":"Ride across China","music":"swing","bars":[0,2,3,4,5,10],"segs":[
+ [1.75,"4k_snow",0.1,"關外雪原","The snowy north"],[1.75,"4l_desert",0.1,"西北大漠","The western desert"],[1.75,"4m_green",0.1,"四川平原","The Sichuan plain"],[2.25,"c_ride",0.4,"後面還能跟一整隊騎兵","With your cavalry behind you"]]},
+{"name":"吹哨叫馬","en":"Whistle","music":"war","bars":[15,16,17],"segs":[[2,"4e_call",0.3,"走遠了，吹聲哨牠就過來","Whistle and it comes running"],[3,"i_hero",0.2,"END",""]]}
+],
+"music":{"war":"@old","march":"march","river":"river","swing":"swing","night":"night"},
+"amb":{"4h_race":["wind",0.9],"4j_bullets":["wind",0.8],"4a_wild":["wind",0.5],"4b_run":["wind",0.7],"4c_gallop":["wind",0.7],"4d_legs":["wind",0.7],"4k_snow":["wind",0.9],"4l_desert":["wind",0.9],"4m_green":["wind",0.7],"4e_call":["wind",0.5],"c_ride":["wind",0.6]}}
