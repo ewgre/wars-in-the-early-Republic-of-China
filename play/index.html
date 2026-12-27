@@ -39,7 +39,7 @@ if(gl)kind=gl.getExtension('WEBGL_compressed_texture_s3tc')?'dxt':gl.getExtensio
 const set=FILES[kind]||FILES.dxt,total=Object.values(set).flat().reduce((a,f)=>a+f.size,0);
 // 中文和英文一定一起出現，看不懂其中一種的人才不會以為不能玩
 const both=k=>langId==='en'?TEXT.en[k]+'　'+TEXT.tw[k]:t(k)+'　'+TEXT.en[k];
-let busy=false,failed=false;window.onpaint=()=>{$('#how').textContent=t(phone?'ph':'pc');$('#go').textContent=both(failed?'again':'start');$('#turnown').hidden=/^(tw|cn|en)$/.test(langId);$('#turnown').textContent=t('turn');const rm=minguoNet.room();$('#invite').hidden=!rm;$('#inv').textContent=t('inv',rm);if(!busy)$('#msg').textContent=failed?t('fail'):gl?t('first',Math.round(total/1e6))+(phone?' '+t('wifi'):''):t('nogl')};
+let busy=false,failed=false;window.onpaint=()=>{$('#how').textContent=t(phone?'ph':'pc');$('#go').textContent=both(failed?'again':'start');$('#turnown').hidden=/^(tw|cn|en)$/.test(langId);$('#turnown').textContent=t('turn');const rm=minguoNet.room();$('#invite').hidden=!rm;$('#inv').textContent=t('inv',rm);if(!busy)$('#msg').textContent=failed?t('fail')+'（'+why+'）':gl?t('first',Math.round(total/1e6))+(phone?' '+t('wifi'):''):t('nogl')};
 langPick($('#lang'));paint();
 $('#turn').onclick=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}};      // 安卓點一下就會自己轉橫；iPhone 只能用手轉
 // iPhone 不讓網頁全螢幕，只有加到主畫面才沒有網址列；已經從主畫面打開、或瀏覽器本來就能全螢幕（iPad）就不顯示
@@ -54,6 +54,10 @@ $('#turn').onclick=async()=>{try{await document.documentElement.requestFullscree
    $('#copy').textContent=ok?'已複製，貼到瀏覽器打開　Copied':link}}}
 let got=0;const say=t=>$('#msg').textContent=t,prog=v=>$('#bar i').style.width=v*100+'%';
 // 檔案是分段的 gzip；存進瀏覽器快取，下次不用重新下載
+// 頁面開著的時候遊戲更新了：舊頁面記的檔案大小對不上，一定打不開，所以自己換成新頁面（同一個新版只換一次，不會一直重來）
+let why='',stage='';
+async function fresh(){try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const h=await(await fetch(location.href,{cache:'reload',signal:c.signal})).text(),v=(h.match(/V='(\d+)'/)||[])[1];if(v&&v!==V&&sessionStorage.getItem('minguoV')!==v){sessionStorage.setItem('minguoV',v);location.reload();return true}}catch(e){}return false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)fresh()});addEventListener('pageshow',e=>{if(e.persisted&&!busy)fresh()});
 async function part(f){
   const cache=await caches.open('minguo-'+V).catch(()=>null);let r=cache&&await cache.match(f.url);
   if(r){const b=await r.arrayBuffer();if(b.byteLength===f.size){got+=f.size;prog(got/total*.9);return b}}
@@ -61,6 +65,7 @@ async function part(f){
     if(mine!==f.size)throw Error('size');if(cache)cache.put(f.url,new Response(buf)).catch(()=>{});return buf.buffer}catch(e){got-=mine;if(n>=3)throw e;await new Promise(k=>setTimeout(k,900*(n+1)))}}
 }
 async function file(name,type){
+  stage=name;
   const ps=[];for(const f of set[name])ps.push(await part(f));
   const s=new Blob(ps).stream().pipeThrough(new DecompressionStream('gzip'));return URL.createObjectURL(await new Response(s,{headers:{'Content-Type':type}}).blob());
 }
@@ -69,14 +74,15 @@ let pixels=0;const fitPixels=()=>{if(pixels&&!phone&&window.game)game.Module.dev
 let booted=false;window.minguoReady=()=>{booted=true;$('#cover').hidden=true;$('#unity').focus()};
 $('#nick').value=minguoNet.name();$('#nick').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#go').click()};
 $('#go').onclick=async()=>{
-  if(!gl)return;busy=true;if(minguoNet.room()){minguoNet.go('name',$('#nick').value.trim());$('#nick').disabled=true;$('#nick').blur()}$('#go').hidden=true;$('#lang').hidden=true;$('#more').hidden=true;window.minguoLang=langId;$('#bar').hidden=false;
+  if(!gl)return;if(failed&&window.createUnityInstance){location.reload();return}busy=true;if(minguoNet.room()){minguoNet.go('name',$('#nick').value.trim());$('#nick').disabled=true;$('#nick').blur()}$('#go').hidden=true;$('#lang').hidden=true;$('#more').hidden=true;window.minguoLang=langId;$('#bar').hidden=false;
   if(phone){try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){}}
   try{
+    if(await fresh())return;
     (await caches.keys().catch(()=>[])).filter(k=>k.startsWith('minguo-')&&k!=='minguo-'+V).forEach(k=>caches.delete(k));
     const loader=await file('loader','text/javascript'),framework=await file('framework','text/javascript'),wasm=await file('wasm','application/wasm'),data=await file('data','application/octet-stream');
-    say(t('map'));await new Promise((a,b)=>{const s=document.createElement('script');s.src=loader;s.onload=a;s.onerror=b;document.body.append(s)});
+    stage='start';say(t('map'));await new Promise((a,b)=>{const s=document.createElement('script');s.src=loader;s.onload=a;s.onerror=b;document.body.append(s)});
     const c=$('#unity');window.game=await createUnityInstance(c,{dataUrl:data,frameworkUrl:framework,codeUrl:wasm,streamingAssetsUrl:'StreamingAssets',companyName:'Ting',productName:'民國亂世',productVersion:'1.0',matchWebGLToCanvasSize:true,devicePixelRatio:phone?Math.min(devicePixelRatio,Math.max(1,720/Math.min(innerWidth,innerHeight))):1,autoSyncPersistentDataPath:true,showBanner:(m,t)=>console[t==='error'?'error':'warn'](m)},v=>prog(.9+v*.1));fitPixels();
-  }catch(e){console.error(e);$('#bar').hidden=true;$('#go').hidden=false;$('#lang').hidden=$('#more').hidden=false;busy=false;failed=true;got=0;paint()}
+  }catch(e){console.error(e);if(await fresh())return;why=stage+' '+(/^(size|\d+)$/.test(e?.message)?e.message:e?.name||'error');$('#bar').hidden=true;$('#go').hidden=false;$('#lang').hidden=$('#more').hidden=false;busy=false;failed=true;got=0;paint()}
 };
 if(location.hostname==='localhost'&&/[?&]autotest=/.test(location.search))$('#go').click();      // 本機自動測試
 // 瀏覽器會搶走這些按鍵（重新整理、搜尋……），遊戲裡要用
