@@ -1,0 +1,206 @@
+{
+ "out": "第05天_開車通緝_長片",
+ "sub": "每天發布一點實機影片　Day 5　通緝",
+ "next": "明天：做生意，跑商隊、出海",
+ "chapters": [
+  {
+   "name": "全城警察都在追",
+   "music": "war",
+   "bars": [
+    0,
+    1,
+    10
+   ],
+   "hard": 1,
+   "segs": [
+    [
+     1.5,
+     "5e_ring",
+     0.3,
+     "全城的警察都在追我",
+     "Every cop in town is after me"
+    ],
+    [
+     1.25,
+     "5a_start",
+     1.3,
+     "上車，踩到底",
+     "Get in and floor it"
+    ],
+    [
+     2,
+     "5d_night",
+     0.4,
+     "TITLE",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "怎麼被通緝",
+   "en": "Getting wanted",
+   "music": "night",
+   "bars": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "segs": [
+    [
+     1.75,
+     "6b_street",
+     0.2,
+     "民國街頭，本來很平靜",
+     "A quiet street in the 1920s"
+    ],
+    [
+     2.75,
+     "5u_wanted",
+     0.3,
+     "搶劫被人看到，馬上被通緝",
+     "Get seen robbing and you are wanted"
+    ],
+    [
+     2,
+     "n_chase",
+     0.2,
+     "巡警從四面八方追來",
+     "Police close in from every side"
+    ]
+   ]
+  },
+  {
+   "name": "上車就跑",
+   "en": "Take the car",
+   "music": "swing",
+   "bars": [
+    0,
+    1,
+    4,
+    5,
+    10,
+    11
+   ],
+   "hard": 1,
+   "segs": [
+    [
+     1.75,
+     "5a_start",
+     0.2,
+     "街邊有車，上車就跑",
+     "Jump in and go"
+    ],
+    [
+     2,
+     "5b_chase",
+     0.1,
+     "一路衝出城外",
+     "Straight out of town"
+    ]
+   ]
+  },
+  {
+   "name": "怎麼脫身",
+   "en": "Getting away",
+   "music": "river",
+   "bars": [
+    0,
+    2,
+    3,
+    4,
+    5
+   ],
+   "segs": [
+    [
+     2.25,
+     "d_car",
+     0.3,
+     "開到別派的地盤，通緝就取消",
+     "Cross into rival land to lose them"
+    ],
+    [
+     2.25,
+     "4h_race",
+     0.3,
+     "沒有車，騎神駒也跑得掉",
+     "No car? A champion horse will do"
+    ]
+   ]
+  },
+  {
+   "name": "跑不掉的下場",
+   "en": "Cornered",
+   "music": "war",
+   "bars": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "hard": 1,
+   "segs": [
+    [
+     2.25,
+     "5d_night",
+     0.2,
+     "城裡沒車沒馬，只能用跑的",
+     "No car, no horse: run"
+    ],
+    [
+     1.75,
+     "5e_ring",
+     0.1,
+     "被包圍，就很難脫身了",
+     "Once surrounded, good luck"
+    ]
+   ]
+  },
+  {
+   "name": "明天預告",
+   "music": "war",
+   "bars": [
+    15,
+    16,
+    17
+   ],
+   "segs": [
+    [
+     3,
+     "i_hero",
+     0.2,
+     "END",
+     ""
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "war": "@old",
+  "march": "march",
+  "river": "river",
+  "swing": "swing",
+  "night": "night"
+ },
+ "amb": {
+  "5a_start": [
+   "engine",
+   0.8
+  ],
+  "5b_chase": [
+   "engine",
+   1.1
+  ],
+  "d_car": [
+   "engine",
+   0.9
+  ],
+  "4h_race": [
+   "wind",
+   0.9
+  ]
+ }
+}
