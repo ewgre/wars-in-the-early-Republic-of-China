@@ -160,7 +160,17 @@ public partial class World
             foreach (int e in new[] { 1, -1 }) foreach (int q in new[] { 1, -1 })
             {
                 if (done) continue; var side = V(d.y, -d.x) * q; var p = V(b.x, b.z) + d * e * 44 + side * 12; float rd = RoadDist(p.x, p.y); bool town = false; foreach (var s in Sites) if (Vector2.Distance(s.c, p) < s.r + 20) town = true;
-                if (town || rd < 9 || rd > 24 || RiverDist(p.x, p.y) < 30) continue; done = true; Huts.Add(new Vector3(p.x, Mathf.Atan2(-side.x, -side.y) * Mathf.Rad2Deg, p.y));
+                if (town || rd < 9 || rd > 24 || RiverDist(p.x, p.y) < 30) continue;
+                // 茶棚、攤位及燈柱整片地基都要平坦，坡太陡就試橋的另一側。
+                float ground = H(p.x, p.y); bool level = ground > Water;
+                for (int x = -10; level && x <= 10; x += 5)
+                    for (int z = -5; z <= 10; z += 5)
+                    {
+                        var point = p + d * x - side * z;
+                        if (Mathf.Abs(H(point.x, point.y) - ground) > 1.4f) { level = false; break; }
+                    }
+                if (!level) continue;
+                done = true; Huts.Add(new Vector3(p.x, Mathf.Atan2(-side.x, -side.y) * Mathf.Rad2Deg, p.y));
             }
         }
     }

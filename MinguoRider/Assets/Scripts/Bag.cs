@@ -153,6 +153,7 @@ public partial class HUD
     float PanelW => Wide ? 1560 : 1320;
     Vector2 InvOrigin => new Vector2(W / 2 - PanelW / 2, 90);
     int Count(int src) => src == 6 ? vaultMode || Fit != null ? 0 : 3 : src == 5 ? buyer ? Page : 0 : src == 4 ? vaultMode ? Page : 0 : src < 2 && Wide ? 0 : src == 0 ? Fit != null ? 1 : 4 : src == 1 ? 5 : src == 2 ? Player.BagMax : Mathf.Clamp(Player.I.SaddleMax - sPage * SaddlePage, 1, SaddlePage);
+    string supplyCount = "1";
     int sPage; const int SaddlePage = 16; int SaddlePages => (Player.I.SaddleMax + SaddlePage - 1) / SaddlePage; public static void TurnSaddle(int k) => I.sPage = k;
     int Index(int src, int i) => src == 4 || src == 5 ? page * Page + i : src == 3 ? sPage * SaddlePage + i : i;
     Rect CellRect(int src, int i)
@@ -216,7 +217,25 @@ public partial class HUD
                 if (GUI.Button(new Rect(bx, y + 48, 130, 46), sure ? "確定刪除？" : "刪除", btn)) { if (sure) { p.Discard(s, k); selSrc = -1; delKey = -1; } else delKey = key; } bx += 138;
             }
         }
-        else if (buyer) for (int q = 0; q < 3; q++) { int c = q; B($"＋{Game.ExtraName[c]}　{Game.ExtraPrice[c]}", c == 2 ? 170 : 290, () => g.extra[c]++); }
+        else if (buyer)
+        {
+            supplyCount = GUI.TextField(new Rect(bx, y + 48, 64, 46), supplyCount, 3, btn); bx += 72;
+            for (int q = 0; q < 3; q++)
+            {
+                int c = q;
+                B($"＋{Game.ExtraName[c]} {Game.ExtraPrice[c]}", c == 2 ? 120 : 205, () => {
+                    if (!int.TryParse(supplyCount, out int count) || count <= 0) { HUD.Toast("請輸入 1 到 999"); return; }
+                    g.extra[c] = Mathf.Min(9999, g.extra[c] + count);
+                });
+            }
+        }
+        else if (saddle && Fit == null && p.NearHorse.steed is Steed mount && mount.id > 0)
+        {
+            void Transfer(int amount) { g.money -= amount; mount.cash += amount; }
+            B($"存 100（{mount.cash}/{mount.CashMax}）", 300, () => Transfer(Mathf.Max(0, Mathf.Min(100, g.money, mount.CashMax - mount.cash))));
+            B("取 100", 120, () => Transfer(-Mathf.Min(100, mount.cash)));
+            B("全部取出", 150, () => Transfer(-mount.cash));
+        }
         if (buyer) { bx = o.x + w - 616; B("沒鎖定的全給他", 228, () => p.GiveAll()); } if (buyer && Pages > 1) { bx = o.x + w - 704; B("換頁", 80, () => page = (page + 1) % Pages); } bx = o.x + w - 380; if (buyer) { B("普通武器全給他", 240, () => p.GivePlain()); Bill(g, CellRect(2, 0).x, o.y + 690); } bx = o.x + w - 130; B("關閉", 100, () => { var n = host; Close(); if (n) g.Talk(n); });
         if (ev.type == EventType.Repaint) DrawDrag();
     }

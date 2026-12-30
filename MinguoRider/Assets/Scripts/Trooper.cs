@@ -141,7 +141,32 @@ public partial class Trooper : MonoBehaviour
         else if (flinch > .25f) Over("Hit" + s);
         else if (up != null) Over(null);
     }
-    void LateUpdate() { Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
+    public bool OnLadder;
+    Transform[] ladderBones;
+    void LadderPose()
+    {
+        if (ladderBones == null)
+        {
+            var bones = skin.SelectMany(r => r.bones).ToArray();
+            ladderBones = new[] { "upperarm_l","lowerarm_l","hand_l","thigh_l","calf_l","foot_l",
+                "upperarm_r","lowerarm_r","hand_r","thigh_r","calf_r","foot_r" }
+                .Select(name => bones.FirstOrDefault(b => b && b.name == name)).ToArray();
+        }
+        void Point(int i, float up, float forward)
+        {
+            var a = ladderBones[i]; var b = ladderBones[i+1];
+            if (!a || !b) return;
+            a.rotation = Quaternion.FromToRotation(b.position - a.position, transform.forward * forward + Vector3.up * up) * a.rotation;
+        }
+        float swing = Mathf.Sin(transform.position.y * Mathf.PI / .38f);
+        for (int i = 0; i <= 6; i += 6)
+        {
+            float t = i == 0 ? swing : -swing;
+            Point(i, .25f + t, .8f); Point(i+1, 1, .32f);
+            Point(i+3, -.8f + .48f * t, .62f + .3f * t); Point(i+4, -1, -.42f);
+        }
+    }
+    void LateUpdate() { if (OnLadder) { LadderPose(); return; } Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
 
     public IEnumerable<string> Clips => st.Keys;
     /// <summary>停在片段的某一刻（拍照用）。</summary>

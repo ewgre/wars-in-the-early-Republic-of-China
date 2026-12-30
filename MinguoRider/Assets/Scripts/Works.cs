@@ -26,12 +26,34 @@ public partial class Game
     public void WorksMenu()
     {
         var o = new List<(string, Action)>(); string t = "工事很花錢，也要等好幾個月。一座據點一次只能蓋一樣，城丟了工事會被拆掉一級。\n";
-        foreach (var x in World.Sites.Where(k => k.Capturable && Mine(k)))
+        var owned = World.Sites.Where(k => k.Capturable && Mine(k)).OrderByDescending(Threatened).ToList();
+        if (owned.Count > 0) o.Add(("批量修建工事", BulkWorks));
+        foreach (var x in owned)
         {
             var s = x; string has = $"{string.Join("　", Enumerable.Range(0, WorkKinds).Where(k => s.def[k] > 0).Select(k => $"{WorkName[k]} {s.def[k]}"))}{(s.building >= 0 ? $"　（正在蓋{WorkName[s.building]}，還要 {s.buildLeft} 個月）" : "")}";
             o.Add((has == "" ? $"{s.name}的工事" : $"{s.name}的工事　{has.TrimStart('　')}", () => WorksAt(s)));
         }
-        if (o.Count == 0) t += "\n你還沒有領地。先打下一座據點。"; o.Add(("返回", LordMenu)); HUD.Menu("防禦工事", t, o.ToArray()); HUD.back = LordMenu;
+        if (owned.Count == 0) t += "\n你還沒有領地。先打下一座據點。"; o.Add(("返回", LordMenu)); HUD.Menu("防禦工事", t, o.ToArray()); HUD.back = LordMenu;
+    }
+
+    void BulkWorks()
+    {
+        var options = new List<(string, Action)>();
+        for (int i = 0; i < WorkKinds; i++)
+        {
+            int k = i;
+            var sites = World.Sites.Where(s => Mine(s) && s.Capturable && s.building < 0 && s.def[k] < WorkMax && (k != Wall || s.kind == SiteKind.Town)).ToList();
+            if (sites.Count == 0) continue;
+            int cost = sites.Sum(s => WorkCost[k, s.def[k]]);
+            options.Add(($"{WorkName[k]}　{sites.Count} 座　共 {cost} 大洋", () => {
+                if (money < cost) { HUD.Toast("大洋不夠"); return; }
+                foreach (var s in sites) Construct(s, k);
+                WorksMenu();
+            }));
+        }
+        options.Add(("返回", WorksMenu));
+        HUD.Menu("批量修建工事", $"大洋 {money}　選一項讓所有空閒領地升一級。", options.ToArray());
+        HUD.back = WorksMenu;
     }
 
     public void WorksAt(Site s)

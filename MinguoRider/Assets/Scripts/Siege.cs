@@ -88,9 +88,15 @@ public partial class Game
     void OpenGates() { ClearLadders(); foreach (var g in gates) if (g) Destroy(g.gameObject); gates.Clear(); }
 
     /// <summary>城牆頂上的位置；o 是離城門的橫向距離。</summary>
+    public static bool WallGap(Site s, Vector3 dir, float a, float b)
+    {
+        foreach (var hole in I.holes)
+            if (hole.site == s && hole.dir == dir && hole.o + 5.4f >= Mathf.Min(a,b) && hole.o - 5.4f <= Mathf.Max(a,b)) return true;
+        return false;
+    }
     public static bool WallTop(Site s, Vector3 dir, float o, out Vector3 p)
     {
-        p = s.Pos + dir * (s.half - .1f) + Vector3.Cross(Vector3.up, dir) * o; bool ok = Physics.Raycast(new Vector3(p.x, s.Pos.y + 16, p.z), Vector3.down, out var h, 20, Art.StaticMask) && h.point.y > s.Pos.y + 3.5f; if (ok) p = h.point; return ok;
+        p = s.Pos + dir * (s.half - .1f) + Vector3.Cross(Vector3.up, dir) * o; if (WallGap(s, dir, o, o)) return false; bool ok = Physics.Raycast(new Vector3(p.x, s.Pos.y + 16, p.z), Vector3.down, out var h, 20, Art.StaticMask) && h.point.y > s.Pos.y + 3.5f; if (ok) p = h.point; return ok;
     }
 
     /// <summary>守軍優先挑步兵上城牆，不夠時騎兵下馬；倒下的由城內的人補上。</summary>
@@ -102,7 +108,8 @@ public partial class Game
             for (int i = 0; i < count && free.Count > 0; i++)
             {
                 if (up.Any(n => n.slot == from + i)) continue;
-                if (!WallTop(g.site, dir, (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f), out var p)) continue;
+                float offset = (i % 2 == 0 ? 1 : -1) * (10.5f + i / 2 * 3.1f);
+                if (!WallTop(g.site, dir, offset, out var p) || WallGap(g.site, dir, offset, offset > 0 ? StairAt[0] : StairAt[1])) continue;
                 free[0].Post(p, from + i, dir, g.muster > 0); free.RemoveAt(0);
             }
         }

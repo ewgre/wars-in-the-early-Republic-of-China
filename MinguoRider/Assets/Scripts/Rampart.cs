@@ -22,7 +22,7 @@ public partial class Game
         rampMen.Clear(); if (!OnTop) { rampTold = false; return; }
         foreach (var n in party) if (n && n.CanClimb) rampMen.Add(n); rampMen.Sort((a, b) => (a.w.ranged ? 0 : 1) != (b.w.ranged ? 0 : 1) ? (a.w.ranged ? -1 : 1) : (b.onWall ? 1 : 0) - (a.onWall ? 1 : 0)); if (rampMen.Count > WallCrew) rampMen.RemoveRange(WallCrew, rampMen.Count - WallCrew);
         rampSpots.Clear(); var taken = Actor.All.OfType<Npc>().Where(n => n.onWall && !n.dead && !n.follower && Flat(n.transform.position, at) < 60).Select(n => Along(rampSite, rampDir, n.transform.position)).ToList();
-        for (int i = 1; i < 60 && rampSpots.Count < rampMen.Count; i++) { float o = rampO + (i % 2 == 0 ? 1 : -1) * (1 + i / 2 * 1.9f); if (Mathf.Abs(o) < 9.8f || Mathf.Abs(o) > rampSite.half - 6 || taken.Any(q => Mathf.Abs(q - o) < 1.2f)) continue; rampSpots.Add(o); }
+        for (int i = 1; i < 60 && rampSpots.Count < rampMen.Count; i++) { float o = rampO + (i % 2 == 0 ? 1 : -1) * (1 + i / 2 * 1.9f); if (Mathf.Abs(o) < 9.8f || Mathf.Abs(o) > rampSite.half - 6 || WallGap(rampSite, rampDir, o, rampO) || WallGap(rampSite, rampDir, o, o > 0 ? StairAt[0] : StairAt[1]) || taken.Any(q => Mathf.Abs(q - o) < 1.2f)) continue; rampSpots.Add(o); }
         if (!rampTold && rampMen.Count > 0) { rampTold = true; HUD.Toast(Shut && battle.site == rampSite && rampMen.All(n => !n.onWall && !Within(rampSite, n.transform.position)) ? "城門關著，弟兄們在城外上不來" : "弟兄們跟著你上城牆"); }
     }
     /// <summary>輪到這個人上牆的話，回傳他在牆上的橫向位置。</summary>
@@ -46,6 +46,7 @@ public partial class Npc
             if (climb.Count > 0) return true;
             if (!spot.HasValue || g.rampSite != wallSite || g.rampDir != postDir) { if (wallLeft == 0) wallLeft = Time.time; if (Time.time - wallLeft > 1.2f) { wallLeft = 0; Unpost(postDir, Random.value * .5f); } return true; }
             wallLeft = 0; float me = Lateral(transform.position), o = spot.Value;
+            if (Game.WallGap(wallSite, postDir, me, o)) { OffWall(); return false; }
             if (Mathf.Abs(me - g.TopO) > 15 && Mathf.Abs(me - o) > 2) { target = null; int n = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(o - me) / 3)); for (int i = 1; i <= n; i++) climb.Add(Game.TopPoint(wallSite, postDir, Mathf.Lerp(me, o, i / (float)n))); postAt = climb[n - 1]; climbWait = 0; return true; }
             return false;
         }

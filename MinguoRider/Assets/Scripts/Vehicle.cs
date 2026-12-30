@@ -50,6 +50,7 @@ public partial class Vehicle : MonoBehaviour
             v.wrest[i] = Quaternion.Inverse(go.transform.rotation) * v.wheel[i].rotation;
         }
         var lo = go.AddComponent<BoxCollider>();
+        if (!v.tank) lo.excludeLayers = 1 << Art.ActorLayer;
         lo.size = v.truck ? new Vector3(1.9f, 1.5f, 5.2f) : new Vector3(1.55f, 1.15f, 3.7f);
         lo.center = v.truck ? new Vector3(0, 1.3f, -.15f) : new Vector3(0, 1.05f, 0);
         if (v.tank) { lo.size = new Vector3(2.45f, 1.5f, 4.5f); lo.center = new Vector3(0, 1.2f, 0); }
@@ -177,9 +178,24 @@ public partial class Vehicle : MonoBehaviour
     readonly Dictionary<Actor, float> hitAt = new Dictionary<Actor, float>();
     /// <summary>正在處理車輛撞人：有傷害，但不增加通緝、不結仇。</summary>
     public static bool bumping;
+    readonly Dictionary<Horse, float> horseHit = new Dictionary<Horse, float>();
     void RunOver(float v)
     {
         if (Coop.Guest) return;
+        if (!tank)
+        {
+            foreach (var h in Horse.All)
+            {
+                if (!h || (h.transform.position - transform.position).sqrMagnitude > 100) continue;
+                var cc = h.GetComponent<CharacterController>();
+                if (cc && cc.enabled) Physics.IgnoreCollision(GetComponent<BoxCollider>(), cc);
+                var pos = transform.InverseTransformPoint(h.transform.position + Vector3.up);
+                if (Mathf.Abs(pos.x) > (truck ? 1.4f : 1.2f) || Mathf.Abs(pos.z) > (truck ? 3 : 2.3f) || pos.y < -.5f || pos.y > 2.4f) continue;
+                if (horseHit.TryGetValue(h, out float last) && Time.time - last < 1) continue;
+                horseHit[h] = Time.time;
+                if (h.hp > 1) h.Damage(Mathf.Min(12, Mathf.Abs(v), (h.hp - 1) * .5f), driver);
+            }
+        }
         foreach (var a in Actor.All.ToArray())
         {
             if (a == driver || a.dead || driver is Player && a.fac == Fac.Player || tank && !Game.TankFoe(a) && !(driver is Player)) continue;      // 自己開車撞到自己人不會受傷
@@ -187,15 +203,15 @@ public partial class Vehicle : MonoBehaviour
             if (Mathf.Abs(l.x) > (truck ? 1.2f : 1) || Mathf.Abs(l.z) > (truck ? 3 : 2.3f) || l.y < -.5f || l.y > 2.4f) continue;
             if (hitAt.TryGetValue(a, out float t) && Time.time - t < 1) continue;
             hitAt[a] = Time.time;
-            // 車是趕路用的，不是武器：頂多擦傷、撞不死人，自己反而減速又損車（但不會因此爆炸）
+            // 車輛穿過行人，保留原有的非致命擦傷。
             float d = Mathf.Min(Mathf.Abs(v), 12, (a.hp - 1) * .5f); if (tank) { a.Damage(45, driver, a.Chest, rb.linearVelocity.normalized); continue; } if (d > 0) { bumping = true; try { a.Damage(d, driver, a.Chest, rb.linearVelocity.normalized); } finally { bumping = false; } }
-            rb.linearVelocity *= .5f; hp = Mathf.Min(hp, Mathf.Max(60, hp - 20));
+
         }
     }
 
     void OnCollisionEnter(Collision c)
     {
-        if (tank || Led) return;
+        if (tank || Led || c.collider.GetComponentInParent<Horse>() || c.collider.GetComponentInParent<Actor>()) return;
         float i = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal));      // 只算正面撞擊，擦到地面或欄杆不算
         if (i < (c.GetContact(0).normal.y > .6f ? 13 : 6)) return;
         Sfx.Play("hit", transform.position, 1); lastHit = $"{c.collider.name}/{c.collider.transform.root.name} 力 {i:0} 法線 {c.GetContact(0).normal:0.0} 車速 {c.relativeVelocity.magnitude:0}";

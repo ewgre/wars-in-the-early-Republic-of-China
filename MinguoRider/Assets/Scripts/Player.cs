@@ -279,7 +279,7 @@ public partial class Player : Actor
             body.position = horse.Seat;
             float rel = Mathf.DeltaAngle(horse.transform.eulerAngles.y, yaw);
             float turn = aiming || Attacking || blocking ? Mathf.Clamp(rel, -110, 110) : 0;
-            body.rotation = Quaternion.Slerp(body.rotation, horse.transform.rotation * Quaternion.Euler(0, turn, 0), Time.deltaTime * 14);
+            body.rotation = Quaternion.Slerp(body.rotation, horse.SaddleRotation * Quaternion.Euler(0, turn, 0), Time.deltaTime * 14);
         }
         CameraTick();
     }
@@ -330,6 +330,7 @@ public partial class Player : Actor
                 aiming = true; ammo[slot]--; nextAtk = Time.time + w.rate;
                 float move = velocity.magnitude * (Mounted ? .16f : .25f);
                 var at = AimPoint(); Fire(at, (Input.GetMouseButton(1) ? 0 : 1.5f) + move, Lean(at));
+                if (ammo[slot] == 0 && reserve[slot] > 0) Reload();
                 recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f; shake = Mathf.Max(shake, w.auto ? .2f : w.kind == 2 ? .34f : .24f);
             }
             return;

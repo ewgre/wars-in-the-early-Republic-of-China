@@ -92,6 +92,7 @@ public partial class Npc : Actor
     {
         target = null; var s = PostSite; if (Crew ? !Game.I.WallSpot(this).HasValue || Game.I.rampSite != wallSite || Game.I.rampDir != postDir : s == null || !Game.I.Shut) { posting = false; wallSite = null; return; } if (Crew && Time.time - wallTry > 30) { posting = false; wallSite = null; wallBan = Time.time + 25; return; }      // 走不到石階就算了
         var way = Game.StairWay(s, postDir, Lateral(postAt)); var foot = way[way.Length - 1];
+        if (Game.WallGap(s, postDir, Lateral(way[0]), Lateral(postAt))) { posting = false; wallSite = null; return; }
         if (Flat2(foot - transform.position) > 2.2f) { Go(foot, 4.6f); return; }
         if (Crew && Mounted) Park(); posting = false; onWall = true; down = false; ag.baseOffset = 0; ag.enabled = false; climb.Clear(); for (int i = way.Length - 1; i >= 0; i--) climb.Add(way[i]); climb.Add(postAt); climbWait = 0;
     }
@@ -155,7 +156,7 @@ public partial class Npc : Actor
         if (net) { if (!dead) Coop.Hit(this, d, from, point, dir); return; }
         if (spared && from != null && from.fac == Fac.Player) return;
         if (dead || ally && from is Player && !Game.I.Betray(this)) return;      // 會戰中不會誤傷友軍
-        if (from is Player && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
+        if (from is Player && !duel && !angry && fac != Fac.Player && Game.I.allegiance == fac) return;      // 從軍時打不傷自己部隊的人，也不會被逐出
         if (Game.I.IsCarrier(this)) d *= .3f;      // 救你的人咬著牙撐住，不會一碰就倒
         if (duel && from is Player dp) { if (dp.w != null && dp.w.ranged) { Game.I.DuelOver(false, "比武不能開槍"); return; } if (d >= hp - maxHp * .2f) { Game.I.DuelOver(true, ""); return; } }
         if (from != null && from.fac == Fac.Player && from != this) Game.I.OnPlayerSideHit(this, from is Player, d >= hp);

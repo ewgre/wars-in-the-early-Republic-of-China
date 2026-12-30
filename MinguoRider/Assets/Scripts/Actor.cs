@@ -238,6 +238,7 @@ public abstract partial class Actor : MonoBehaviour
     {
         if (suit)
         {
+            suit.OnLadder = !dead && (this is Player pl && pl.rung || this is Npc climber && climber.storm && climber.Climbing && Mathf.Abs(velocity.y) > .5f);
             flinch = Mathf.MoveTowards(flinch, 0, dt * 4); suit.Drive(spd, w, dead, seated, aiming, blocking, Reloading, wind, strike, atkDir, flinch, aimPitch); if (!seated) body.localPosition = Vector3.zero;
             if (this is Player && !seated && !dead) { float q = Mathf.Abs(spd); phase += dt * (q < .15f ? 0 : 3.2f + q * 1.35f); int f = Mathf.FloorToInt(phase / Mathf.PI); if (f != lastStep && q > .6f) { lastStep = f; Sfx.Play("step", transform.position, .3f + Mathf.InverseLerp(2.2f, 5.5f, q) * .3f); } }
             return;

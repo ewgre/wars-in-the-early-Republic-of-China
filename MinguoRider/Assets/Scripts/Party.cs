@@ -180,7 +180,7 @@ public partial class HUD
         foreach (var n in heroes) { var e = n.hero; if (Row(ly, $"{e.name}・{e.role}　等級 {e.level}", e.points > 0 ? $"{e.points} 點技能點可用" : $"帶兵 {g.LedBy(e)} 人", false, e.points > 0 ? Gold : Paper)) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
         foreach (var e in g.Heroes) if (e.guard != null || e.roam) { if (Row(ly, e.roam ? $"{e.name}　在外巡邏" : $"{e.name}　鎮守{e.guard.name}", $"手下 {e.squad.Count} 人", false, e.roam ? new Color(.6f, 1, .6f) : new Color(.7f, .85f, 1))) { g.HeroMenu(e); GUI.EndScrollView(); return; } ly += 52; }
         foreach (var k in mine) { int up = k.Count(Game.CanUp); if (Row(ly, $"{Game.UnitName(k.Key)}　× {k.Count()}　戰力 {Trait.Might(k.Key)}", up > 0 ? $"{up} 人可升級" : Game.NextXp(k.Key) == 0 ? "已是最高階" : $"平均經驗 {k.Average(u => u[3]):0}/{Game.NextXp(k.Key)}", !selHere && selKey == k.Key, up > 0 ? Gold : Paper)) { selKey = k.Key; selHere = false; } ly += 52; }
-        GUI.EndScrollView(); if (heroes.Count + mine.Count == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
+        GUI.EndScrollView(); if (ly == 0) Label(x + 30, y + 160, cw - 40, 70, "還沒有部下。去村莊招兵，或到酒館找夥伴。", txt, new Color(1, 1, 1, .5f));
         var (upMen, upCost) = g.UpPlan(); if (upMen > 0 && GUI.Button(new Rect(x + 30 + cw - 24 - 420, y + 92, 420, 44), $"全軍升級　{upMen} 人　{upCost} 大洋", btn)) { g.UpgradeAll(); selKey = -1; }
         // 右：守軍
         float rx = x + 30 + cw + 25; Label(rx, y + 100, cw, 34, camp != null ? $"{camp.name}的守軍　{camp.stash.Count}/{Game.StashMax}" : "留守各地的部隊", txt, Gold);
@@ -192,13 +192,14 @@ public partial class HUD
         }
         else
         {
-            ly = y + 146; foreach (var s in World.Sites.Where(s => s.stash.Count > 0)) { Label(rx, ly, cw, 34, $"{s.name}　{s.stash.Count} 人", txt, Paper); ly += 38; }
+            ly = y + 146; foreach (var s in World.Sites.Where(s => s.stash.Count > 0).OrderByDescending(g.Threatened)) { Label(rx, ly, cw, 34, $"{s.name}　{s.stash.Count} 人", txt, Paper); ly += 38; }
             Label(rx, ly + 10, cw - 40, 100, "走進友軍或中立的村莊，就能把部隊留下當守軍。\n要領回，也得回到那一座村莊。", txt, new Color(1, 1, 1, .5f));
         }
         // 下方動作
         float bx = x + 30, by = y + 770; int key = selKey; int many = key < 0 ? 0 : selHere ? camp != null ? camp.stash.Count(u => Game.KeyOf(u) == key) : 0 : g.CountOf(key); if (many == 0) selKey = key = -1;
         void B(string t, float bw, Action a) { if (GUI.Button(new Rect(bx, by + 44, bw, 46), t, btn)) { a(); Sfx.Play("step", Player.I.transform.position); } bx += bw + 8; }
         Label(bx, by, 1300, 34, key < 0 ? "點一列士兵可以升級、留守或解散；點夥伴可以分配技能點、換裝備。　[P] 關閉" : $"{Game.UnitName(key)}　{many} 人　　武器　{Game.ArmName(key)}" + (Game.NextXp(key) > 0 ? $"　升級後　{Game.ArmName(key, 1)}" : ""), txt, key < 0 ? new Color(1, 1, 1, .6f) : Gold);
+        if (key < 0 && heroes.Count > 0 && g.OwnMen > 0) B("全員分兵", 180, g.AssignAll);
         if (key >= 0 && selHere) { B("帶走一人", 140, () => g.Fetch(key)); B("全部帶走", 140, () => g.Fetch(key, 99)); }
         else if (key >= 0)
         {
@@ -212,10 +213,20 @@ public partial class HUD
     // ------------------------------------------------------------ 幫夥伴換裝：物品欄左邊換成他的裝備
     Hero fit; public static Hero Fit => I && I.inv && I.fit != null && I.fit.joined && I.fit.npc ? I.fit : null;
     public static void OpenFit(Hero h) { OpenBag(); I.fit = h; }
+    int fitPage;
     void FitTabs(Game g, float x, float y)
     {
         if (Wide) return; var l = g.party.Where(n => n && n.hero != null).Select(n => n.hero).ToList(); if (l.Count == 0) return;
         void Tab(string t, Hero h) { if (GUI.Button(new Rect(x, y, 132, 42), t, btn)) { fit = h; selSrc = -1; } if (fit == h) Box(x, y + 40, 132, 4, Gold); x += 138; }
-        Tab("自己", null); foreach (var h in l) Tab(h.name, h);
+        int slots = Mathf.Max(1, Mathf.FloorToInt((PanelW - 60 - 138 - 112) / 138));
+        int lastPage = (l.Count - 1) / slots;
+        fitPage = Mathf.Clamp(fitPage, 0, lastPage);
+        Tab("自己", null);
+        if (lastPage > 0) {
+            if (GUI.Button(new Rect(x,y,48,42), "<", btn)) fitPage = fitPage == 0 ? lastPage : fitPage - 1;
+            x += 56;
+            if (GUI.Button(new Rect(x + slots * 138,y,48,42), ">", btn)) fitPage = (fitPage + 1) % (lastPage + 1);
+        }
+        foreach (var h in l.Skip(fitPage * slots).Take(slots)) Tab(h.name, h);
     }
 }

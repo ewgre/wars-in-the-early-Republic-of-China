@@ -58,10 +58,12 @@ public class Boat : MonoBehaviour
     {
         var me = transform.position;
         foreach (var s in World.Sites) if (s.dock.HasValue) { var e = s.PierAt(39); if (Vector2.Distance(e, new Vector2(me.x, me.z)) < 26 && World.OnNav(new Vector3(e.x, World.PierY, e.y), 1.5f, out var q) && q.y > World.Water + .4f) return q; }
+        var face = Camera.main ? Camera.main.transform.forward : transform.forward;
+        face.y = 0; face = face.sqrMagnitude < .01f ? transform.forward : face.normalized;
         for (float r = 6; r <= 50; r += 4)
             for (int i = 0; i < 24; i++)
             {
-                var d = Quaternion.Euler(0, i * 15, 0) * Vector3.forward * r; float x = me.x + d.x, z = me.z + d.z; if (World.Shore(x, z) < 15) continue; float h = World.H(x, z);
+                var d = Quaternion.Euler(0, ((i + 1) / 2) * (i % 2 == 0 ? -15 : 15), 0) * face * r; float x = me.x + d.x, z = me.z + d.z; if (World.Shore(x, z) < 15) continue; float h = World.H(x, z);
                 if (h > World.Water - .3f && World.OnNav(new Vector3(x, h, z), 3, out var q) && World.Shore(q.x, q.z) > 8 && Mathf.Abs(q.y - h) < 2) return q;
             }
         return null;

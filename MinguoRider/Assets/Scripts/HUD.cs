@@ -16,7 +16,7 @@ public partial class HUD : MonoBehaviour
         var c = mark == 2 ? new Color(1, .22f, .14f, a) : mark == 1 ? new Color(1, .62f, .2f, a) : mark >= 3 ? new Color(1, .86f, .35f, a) : new Color(1, 1, 1, a); for (int i = 0; i < n; i++) { float d = r + i * 2; foreach (int x in new[] { -1, 1 }) foreach (int y in new[] { -1, 1 }) { Box(cx + x * d - 2, cy + y * d - 2, 4, 4, new Color(0, 0, 0, a * .4f)); Box(cx + x * d - 1.5f, cy + y * d - 1.5f, 3, 3, c); } }
     }
     static HUD I;
-    GUIStyle give; string title, body; (string t, Action a)[] opts; Vector2 scroll; bool map;
+    GUIStyle give; string title, body, footer; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
@@ -44,7 +44,7 @@ public partial class HUD : MonoBehaviour
     public static Action back;
     public static void ClearLog() { news.Clear(); I.toasts.Clear(); }
     int[] kind; public static void Group(int[] k) { if (page2 != null) { page2.grouped = true; return; } if (k.Any(q => q != 2)) I.kind = k; }
-    public static void Menu(string t, string b, params (string, Action)[] o) { if (page2 != null) { page2.title = t; page2.body = b; page2.opts = o; page2.grouped = false; return; } Shut(); I.kind = null; I.title = t; I.body = b; I.opts = o; I.scroll = Vector2.zero; }
+    public static void Menu(string t, string b, params (string, Action)[] o) { if (page2 != null) { page2.title = t; page2.body = b; page2.opts = o; page2.grouped = false; return; } Shut(); I.kind = null; I.title = t; I.footer = null; I.body = b; I.opts = o; I.scroll = Vector2.zero; }
     /// <summary>選單捲到第幾項附近。</summary>
     public static void ScrollTo(int i) => I.scroll.y = page2 != null ? I.scroll.y : Mathf.Max(0, (i - 4) * 52);
     public static void Choose(int i) { var a = I.opts[i].a; I.opts = null; a?.Invoke(); }
@@ -327,10 +327,17 @@ public partial class HUD : MonoBehaviour
                 if (realm && zoom < 1.5f && !s.Capturable) continue; var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; if (g.Threatened(s) && Time.unscaledTime % .8f < .5f) { Box(q.x - z - 9, q.y - z - 9, z * 2 + 18, z * 2 + 18, new Color(1, .2f, .1f, .95f)); Label(q.x - 60, q.y - z - 38, 120, 28, "告急", center, new Color(1, .45f, .35f)); } Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
                 if (zoom < 1.5f && s.kind != SiteKind.Town && !s.dock.HasValue) continue; Label(q.x - 100, q.y + z, 200, 26, s.kind == SiteKind.Town && zoom >= 1.5f ? $"{s.name}・{Factions.Name[(int)s.owner]}" : s.name, center, s.kind == SiteKind.Town ? Gold : s.dock.HasValue ? new Color(.62f, .86f, 1) : Paper);
             }
-            if (RailsOn || pick != null) foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
+            if (RailsOn) foreach (var r in g.rails) { Vector2 a0 = P(World.Sites[r[0]].Pos), b0 = P(World.Sites[r[1]].Pos); int m = Mathf.Max(2, (int)((b0 - a0).magnitude / 9)); bool on = g.day >= r[2]; for (int i = 0; i <= m; i++) { var q = Vector2.Lerp(a0, b0, i / (float)m); if (q.x < 0 || q.y < 0 || q.x > T || q.y > S) continue; Box(q.x - 3, q.y - 3, 6, 6, Ink); Box(q.x - 2, q.y - 2, 4, 4, on ? i % 2 == 0 ? Paper : Ink : new Color(.6f, .6f, .6f, .8f)); } }
             foreach (var b in Boat.All) if (b.used && !b.helm) { var q = P(b.transform.position); Label(q.x - 40, q.y - 13, 80, 26, "船", center, new Color(.62f, .86f, 1)); }
             if (pick != null) foreach (int k in pick) { var s = World.Sites[k]; var q = P(s.Pos); bool on = k == pickAt; float z = on ? 17 : 13 + 2 * Mathf.Sin(Time.unscaledTime * 5); foreach (var (x, y, w, h) in new[] { (-z, -z, z * 2, 3f), (-z, z - 3, z * 2, 3f), (-z, -z, 3f, z * 2), (z - 3, -z, 3f, z * 2) }) Box(q.x + x, q.y + y, w, h, on ? new Color(.35f, 1, .35f) : Color.white); if (on || zoom < 1.5f) { Box(q.x - 60, q.y + 16, 120, 28, new Color(0, 0, 0, .75f)); Label(q.x - 100, q.y + 16, 200, 28, s.name, center, on ? new Color(.35f, 1, .35f) : Color.white); } }
-            foreach (var h in g.Heroes) if (h.roam && !h.npc && (!realm || zoom >= 1.5f)) { var q = P(h.at); var k = new Color(.45f, 1, .45f); Box(q.x - 5, q.y - 5, 10, 10, Ink); Box(q.x - 4, q.y - 4, 8, 8, k); Label(q.x - 80, q.y - 30, 160, 24, $"{h.name} {h.squad.Count + 1}", center, k); }
+            foreach (var h in g.Heroes) if ((h.roam || h.guard != null) && pick == null) { var q = P(h.guard != null ? h.guard.Pos : h.npc ? h.npc.transform.position : h.at); var k = new Color(.45f, 1, .45f); Box(q.x - 5, q.y - 5, 10, 10, Ink); Box(q.x - 4, q.y - 4, 8, 8, k); Label(q.x - 80, q.y - 30, 160, 24, $"{h.name} {h.squad.Count + 1}", center, k); }
+            if (pick == null && zoom >= 1.5f)
+                foreach (var n in g.party) if (n && !n.dead)
+                {
+                    var q = P(n.transform.position);
+                    float r = n.hero != null ? 5 : 2;
+                    Box(q.x - r, q.y - r, r * 2, r * 2, n.hero != null ? Gold : Color.green);
+                }
             var tags = new List<Vector2>();
             foreach (var a in g.armies) if (a.n > 0 && (!realm || zoom >= 1.5f)) { var q = P(a.pos); var k = Game.AtWar(Fac.Player, a.fac) ? new Color(1, .35f, .3f) : Color.white; Box(q.x - 4, q.y - 4, 8, 8, Ink); Box(q.x - 3, q.y - 3, 6, 6, k); Label(q.x - 80, q.y - 28, 160, 24, Lang.Zh || zoom >= 1.5f ? $"{a.lord} {a.n}" : $"{a.n}", center, k); if (a.Fighting && !tags.Any(v => (v - (Vector2)q).magnitude < 60)) { tags.Add(q); Box(q.x - 28, q.y + 8, 56, 24, new Color(.6f, .3f, .05f, .9f)); Label(q.x - 28, q.y + 7, 56, 24, "交戰", center, Color.white); } }
             center.fontSize = 20;
@@ -346,7 +353,7 @@ public partial class HUD : MonoBehaviour
         float bx = x0 + T + 20, by = H - 514, bw = Mathf.Min(400, W - bx - 20);
         if (realm && ev.type == EventType.Repaint) RealmList(30, 74, Mathf.Min(300, x0 - 60));
         void Go(string s, Action a) { if (GUI.Button(new Rect(bx, by, bw, 46), s, btn)) a(); by += 54; }
-        if (pick != null) { if (pickAt >= 0) Go(pickSay(pickAt), PickOk); Go("返回", pickBack); return; }
+        if (pick != null) { if (pickAt >= 0) Go(pickSay(pickAt), PickOk); if (g.rails.Count > 0) Go(RailsOn ? "隱藏鐵路" : "顯示鐵路", () => RailsOn = !RailsOn); Go("返回", pickBack); return; }
         Go("進攻、宣戰、和解、投降", () => g.DiplomacyMenu(1)); Go("前往最近的雜貨鋪", () => g.SetWaypoint(g.NearestShop())); Go("前往最近的酒館", () => g.SetWaypoint(g.NearestTavern())); Go("前往最近的村莊", () => g.SetWaypoint(g.NearestSite(SiteKind.Village))); Go("前往最近的漁村（出海）", () => g.SetWaypoint(g.NearestPort()));
         if (g.battle != null) Go("前往" + g.battle.name, () => g.SetWaypoint(g.battle.pos)); if (g.feud != null) Go("前往川軍內鬥的地方", () => g.SetWaypoint(g.feud.pos));
         if (g.waypoint.HasValue) Go("清除標記", () => g.SetWaypoint(null)); if (g.rails.Count > 0) Go(RailsOn ? "隱藏鐵路" : "顯示鐵路", () => RailsOn = !RailsOn);
@@ -362,10 +369,13 @@ public partial class HUD : MonoBehaviour
     }
     public static float ListRoom;      // 測試用：選項區看得到的高度
     static float Row(string t) => t.Contains("\n") ? 80 : 52;      // 兩行的選項要高一點
+    public static void SetFooter(string value) { if (page2 == null) I.footer = value; }
     void Dialog()
     {
         float w = 900, bodyH = txt.CalcHeight(new GUIContent(body), w - 100), lead = 0; if (bodyH > H * .45f) { lead = bodyH + 14; bodyH = 0; }      // 說明太長：放進捲動區，選項才不會被擠出畫面
-        float rows = lead + opts.Sum(q => Row(q.t)) + (kind == null ? 0 : kind.Distinct().Count() * 40), list = Mathf.Min(rows, Web.Phone ? 470 : 600), h = Mathf.Min(140 + bodyH + list + 30, H - 40), x = W / 2 - w / 2, y = Mathf.Max(20, H / 2 - h / 2);
+        var tail = footer;
+        float tailHeight = string.IsNullOrEmpty(tail) ? 0 : txt.CalcHeight(new GUIContent(Lang.Show(tail)), w - 130) + 24;
+        float rows = tailHeight + lead + opts.Sum(q => Row(q.t)) + (kind == null ? 0 : kind.Distinct().Count() * 40), list = Mathf.Min(rows, Web.Phone ? 470 : 600), h = Mathf.Min(140 + bodyH + list + 30, H - 40), x = W / 2 - w / 2, y = Mathf.Max(20, H / 2 - h / 2);
         Box(0, 0, W, H, new Color(0, 0, 0, .35f)); Box(x, y, w, h, Ink); Box(x, y, 6, h, Red);
         Label(x + 48, y + 24, w - 90, 62, title, big, Gold); if (lead == 0) Label(x + 50, y + 104, w - 100, bodyH + 8, body, txt, Paper);
         if (Game.I.title && title == "民國亂世" && Web.HasSupport) { var r = new Rect(x + w - 338, y + 28, 300, 62); Box(r.x, r.y, r.width, r.height, new Color(.95f, .71f, .2f)); if (give == null) { give = new GUIStyle(txt) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 25 }; foreach (var q in new[] { give.normal, give.hover, give.active, give.focused }) q.textColor = new Color(.14f, .09f, .02f); } var gc = new UnityEngine.GUIContent(Lang.Show("贊助 AI token 費")); give.fontSize = 25; float gw = give.CalcSize(gc).x; if (gw > 280) give.fontSize = (int)(25 * 280 / gw); if (GUI.Button(r, gc, give)) Web.Support(); }
@@ -377,6 +387,7 @@ public partial class HUD : MonoBehaviour
             var c = new UnityEngine.GUIContent($"{i + 1}　" + Lang.Show(o[i].t)); btn.wordWrap = false; float need = btn.CalcSize(c).x; if (need > w - 112) btn.fontSize = Mathf.Max(13, (int)(22 * (w - 112) / need));      // 太長的一行縮小字，不要換行被切掉
             bool hit = GUI.Button(new Rect(0, at, w - 112, Row(o[i].t) - 6), c, btn); if (kd >= 0) Box(0, at, 6, Row(o[i].t) - 6, kc); at += Row(o[i].t); btn.fontSize = 22; btn.wordWrap = true; if (hit) { Choose(i); break; }
         }
+        if (tailHeight > 0) Label(10, at + 10, w - 130, tailHeight, tail, txt, Paper);
         GUI.EndScrollView();
     }
 }

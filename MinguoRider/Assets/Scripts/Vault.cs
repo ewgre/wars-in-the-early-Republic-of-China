@@ -16,7 +16,7 @@ public partial class Game
     void VaultOption(Npc n, List<(string, Action)> o)
     {
         var s = n.site; if (s == null || s.kind == SiteKind.Fort) return;
-        if (s.vault) { o.Add(($"打開物品庫（存有 {s.cash} 大洋、{s.store.Count} 件東西）", () => HUD.OpenBag(n, true))); return; }
+        if (s.vault) { o.Add(($"打開物品庫（{s.name}獨立存放，存有 {s.cash} 大洋、{s.store.Count} 件東西）", () => HUD.OpenBag(n, true))); return; }
         o.Add(($"購買{s.name}的物品庫　{VaultCost(s)} 大洋", () => BuyVault(n)));
     }
 

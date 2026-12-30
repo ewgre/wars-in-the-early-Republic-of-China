@@ -10,6 +10,15 @@ public partial class AutoTest
     {
         yield return W(.5f); HUD.Close(); World.Hour = 11; P.maxHp = P.hp = 1e6f; WipeAll(); G.skill[2] = 10; G.money = 999999; P.Teleport(Wild()); yield return null; string Nm(int id) => Weapon.All[id].name;
         // 固定武器
+        var emptyTown = World.Sites.First(q => q.kind == SiteKind.Town && !q.live && q.owner != Fac.Player && q.owner != Fac.Bandit && q.garrison.Count == 0);
+        var previous = G.battle; int ownerId = (int)emptyTown.owner; bool declaredBefore = G.declared[ownerId];
+        G.battle = null; G.declared[ownerId] = false;
+        Check("未宣戰不得偷城", !G.CanOccupyTown(emptyTown));
+        G.declared[ownerId] = true;
+        Check("正式宣戰且清空守軍可佔城", G.CanOccupyTown(emptyTown));
+        G.battle = new Battle { live = true, site = G_Site("青石村") };
+        Check("另一戰場進行時不能偷城", !G.CanOccupyTown(emptyTown));
+        G.battle = previous; G.declared[ownerId] = declaredBefore;
         for (int i = 0; i < 8; i++) G.Recruit(Fac.Jin); var men = G.party.Where(n => n.unit != null).ToList(); int k0 = Game.KeyOf(men[0].unit); Check("同一兵種拿一樣的槍", men.Select(n => n.w).Distinct().Count() == 1 && !men[0].w.auto, men[0].w.name);
         var seen = new List<string> { men[0].w.name }; for (int r = 0; r < 3; r++) { foreach (var n in men) n.unit[3] = 999; G.Upgrade(k0 + r, 99); seen.Add(men[0].w.name); Check($"升到{Game.RankOf(r + 1)}全部換槍", men.All(n => n.unit[2] == r + 1 && n.w.Id == Trait.ArmOf(6, 0, r + 1, n.Mounted) && n.w.Id == n.unit[4]), men[0].w.name); }
         Check("精銳拿湯姆生、王牌拿機槍", seen[2] == Nm(35) && seen[3] == Nm(Weapon.Mg) || men[0].Mounted, string.Join(" → ", seen)); for (int f = 0; f < 19; f++) for (int k = 0; k < 4; k++) for (int r = 0; r < 4; r++) if (Weapon.All[Trait.ArmOf(f, k, r, true)].Heavy) Check("騎馬的不拿機槍", false, $"{f} {k} {r}");

@@ -19,6 +19,25 @@ public partial class Game
         HUD.Toast(n > 0 ? $"撥了 {n} 名{UnitName(key)}給{h.name}" : $"{h.name}帶不了更多人了，讓他多殺敵升級"); return n;
     }
 
+    public void AssignAll()
+    {
+        var leaders = party.Where(n => n && !n.dead && n.hero != null).Select(n => n.hero).ToList();
+        var room = leaders.ToDictionary(h => h, h => CapOf(h) - LedBy(h));
+        int count = 0;
+        Hero Next() => leaders.Where(h => room[h] > 0).OrderBy(h => CapOf(h) - room[h]).FirstOrDefault();
+        foreach (var n in party.Where(n => n && !n.dead && n.unit != null && n.lead == null && n.hero == null))
+        {
+            var h = Next(); if (h == null) break;
+            n.lead = h; room[h]--; count++;
+        }
+        foreach (var r in rear.Where(r => r.lead == null))
+        {
+            var h = Next(); if (h == null) break;
+            r.lead = h; room[h]--; count++;
+        }
+        HUD.Toast($"已分派 {count} 名士兵");
+    }
+
     /// <summary>還沒撥給夥伴、直接聽你的士兵。</summary>
     IEnumerable<int[]> Loose => party.Where(n => n && n.unit != null && n.lead == null).Select(n => n.unit).Concat(rear.Where(r => r.lead == null).Select(r => r.u));
 

@@ -46,7 +46,10 @@ public class Bomb : MonoBehaviour
     }
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; v += Vector3.down * 9.8f * dt; var p = transform.position; var step = v * dt; if (shell > 0 && Strike(p, step, out var hitAt)) { transform.position = hitAt; Pop(); return; } transform.Rotate(540 * dt * Mathf.Min(1, v.magnitude / 5), 0, 0, Space.Self);
+        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; v += Vector3.down * 9.8f * dt; var p = transform.position; var step = v * dt;
+        // 榴彈初速用連續重力公式，位移也要用這一幀的平均速度。
+        if (shell > 0) step += Vector3.up * (4.9f * dt * dt);
+        if (shell > 0 && Strike(p, step, out var hitAt)) { transform.position = hitAt; Pop(); return; } transform.Rotate(540 * dt * Mathf.Min(1, v.magnitude / 5), 0, 0, Space.Self);
         if (Physics.Raycast(p, step.normalized, out var h, step.magnitude + .08f, Art.StaticMask | 1 << Art.VehicleLayer)) { transform.position = h.point + h.normal * .07f; if (anti || shell > 0) { Pop(); return; } v = Vector3.Reflect(v, h.normal) * .2f; } else transform.position = p + step;
         if (fuse <= 0 || p.y < -20) Pop();
     }

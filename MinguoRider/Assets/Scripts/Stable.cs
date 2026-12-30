@@ -8,6 +8,8 @@ using Random = UnityEngine.Random;
 public class Steed
 {
     public const int Home = 0, Out = 1, Hurt = 2, Mating = 3, Carrying = 4, Foal = 5, Unborn = 6, Len = 15;
+    public int cash;
+    public int CashMax => Space * 100;
     public int id, breed, coat, hp, spd, sta, bty, home, state, mom, dad, name, sack = 1; public bool male; public float until; public Horse obj;
 
     public static readonly string[] Breeds = { "蒙古馬", "河曲馬", "伊犁馬", "三河馬", "汗血馬", "川馬" };
@@ -184,7 +186,7 @@ public partial class Game
         o.Add(("返回", () => MyHorses(n))); HUD.Menu(k.Title, $"{Steed.Note[k.breed]}{(k.Divine ? "\n神駒：跑得比汽車快，挨得住幾十發子彈" : "")}\n{k.Stats}\n{StateText(k)}", o.ToArray()); HUD.back = () => MyHorses(n);
     }
     public void Saddle(Steed k) { var p = Player.I; if (p.horse) p.Dismount(false); if (!k.obj) Bring(k, p.transform.position + p.transform.right * 2); k.state = Steed.Out; marked = k.id; p.Ride(k.obj); }
-    public void SellSteed(Steed k) { PutAway(k); steeds.Remove(k); money += k.Value / 2; if (marked == k.id) marked = steeds.FirstOrDefault(x => x.Adult)?.id ?? 0; Sfx.Play("coin", Player.I.transform.position); }
+    public void SellSteed(Steed k) { if (!steeds.Contains(k)) return; PutAway(k); steeds.Remove(k); money += k.Value / 2 + k.cash; k.cash = 0; if (marked == k.id) marked = steeds.FirstOrDefault(x => x.Adult)?.id ?? 0; Sfx.Play("coin", Player.I.transform.position); }
 
     void MateMenu(Npc n, Steed mare = null)
     {
@@ -208,6 +210,12 @@ public partial class Game
         steeds.Clear(); rooms.Clear(); forSale.Clear(); feral.Clear(); callAt = -1; nextSteed = 1; marked = d.marked; feralT = 70;
         if (d.rooms != null) for (int i = 0; i + 3 < d.rooms.Length; i += 4) if (d.rooms[i] >= 0 && d.rooms[i] < World.Sites.Count) rooms[d.rooms[i]] = new[] { d.rooms[i + 1], d.rooms[i + 2], d.rooms[i + 3] };
         if (d.steeds != null) for (int i = 0; i + Steed.Len <= d.steeds.Length; i += Steed.Len) { var k = Steed.Read(d.steeds, i); if (k.home < 0 || k.home >= World.Sites.Count) continue; steeds.Add(k); nextSteed = Mathf.Max(nextSteed, k.id + 1); if (k.state == Steed.Out && k.id != marked && k.id != d.rode) k.state = Steed.Home; }
+        if (d.steedCash != null)
+            for (int i = 0; i + 1 < d.steedCash.Length; i += 2)
+            {
+                var horse = ById(d.steedCash[i]);
+                if (horse != null) horse.cash = Mathf.Max(0, d.steedCash[i + 1]);
+            }
     }
     void LoadMounts(SaveData d)
     {

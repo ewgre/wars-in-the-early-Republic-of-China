@@ -13,7 +13,8 @@ public class Horse : MonoBehaviour
     CharacterController cc; HorseRig rig; Transform body; float vy, deadT, bob;
     public float goredAt; public bool Grounded => cc.isGrounded;
     public Vector3 Velocity => transform.forward * speed;
-    public Vector3 Seat => body.position + transform.up * (.62f + bob);
+    public Quaternion SaddleRotation => body.rotation;
+    public Vector3 Seat => body.position + body.up * ((.62f + bob) * body.localScale.y);
 
     public static readonly string[] Coats = { "Horse", "HorseBlack", "HorseGold", "HorseWhite" };
     public static string AnyCoat => Coats[Random.Range(0, 4)]; public Site site;
@@ -100,7 +101,7 @@ public class Horse : MonoBehaviour
         if (cc.isGrounded) { vy = Divine ? -Mathf.Max(3, speed * .45f) : -3; if (jump && speed > 3) vy = 6.4f; }
         if (speed > 4)
         {
-            Trample();
+            Trample(dt);
             if (!water && Random.value < dt * speed) Art.Puff(transform.position - transform.forward, new Color(.62f, .55f, .43f, .3f), 1, .5f, .5f, .9f);
             if (water && Random.value < dt * 14) Art.Puff(transform.position + Vector3.up * .5f, new Color(.8f, .88f, .9f, .4f), 2, .4f, 1.5f, .5f);
         }
@@ -109,13 +110,17 @@ public class Horse : MonoBehaviour
     readonly Dictionary<Actor, float> trampled = new Dictionary<Actor, float>();
     public int bumps;
     /// <summary>馬撞到人：對方踉蹌、馬會慢下來，但沒有傷害、也不算犯案。</summary>
-    void Trample()
+    void Trample(float dt)
     {
         if (!rider) return;
         var p = transform.position + transform.forward * 1.2f;
+        float travel = Mathf.Max(0, speed * dt);
         foreach (var a in Actor.All.ToArray())
         {
-            if (a == rider || a.dead || a.Mounted || (a.transform.position - p).sqrMagnitude > 1.1f) continue;
+            if (a == rider || a.dead || a.Mounted) continue;
+            var delta = a.transform.position - p;
+            delta -= transform.forward * Mathf.Clamp(Vector3.Dot(delta, transform.forward), 0, travel);
+            if (delta.sqrMagnitude > 1.1f) continue;
             if (trampled.TryGetValue(a, out float t) && Time.time - t < 1.2f) continue;
             if (a.fac == Fac.Player) continue;
             trampled[a] = Time.time;
@@ -137,7 +142,7 @@ public class Horse : MonoBehaviour
         if (!rider)
         {
             if (led) Follow(dt); else if (called >= 0) Come(dt); else if (Wild) { if (cam < 150 * 150) Graze(dt); } else { if (tow) { if (cam > 60 * 60) { Destroy(gameObject); return; } Freed(); } speed = Mathf.MoveTowards(speed, 0, dt * 6); }      // 牽走牠的部隊離開了，馬也跟著離開
-            if (cam > 150 * 150) { if (lent && !friend && Game.I.stray != this) Destroy(gameObject); return; }
+            if (cam > 150 * 150) { if ((lent || loose) && !owned && !led && !Wild && called < 0 && !friend && Game.I.stray != this) Destroy(gameObject); return; }
         }
         vy -= 18 * dt;
         var before = transform.position;
@@ -152,7 +157,7 @@ public class Horse : MonoBehaviour
         bob = b;
         var f = transform.forward * 1.1f;
         float slope = Mathf.Atan2(World.Ground(transform.position - f) - World.Ground(transform.position + f), 2.2f) * Mathf.Rad2Deg;
-        body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(cc.isGrounded ? Mathf.Clamp(slope, -30, 30) : -vy * 1.5f, 0, 0), dt * 8);
+        body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(cc.isGrounded ? Mathf.Clamp(slope, -46, 46) : Mathf.Clamp(-vy * 1.5f, -35, 35), 0, 0), dt * 8);
         body.localPosition = Vector3.zero; rig.graze = Wild && speed < .1f && Time.time % 23 > 6 ? 1 : 0;
     }
 }

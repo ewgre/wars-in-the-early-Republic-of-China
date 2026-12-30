@@ -32,10 +32,16 @@ public partial class Game
 
     void Campaign(Site from)
     {
-        var to = World.Sites.Where(s => s.Capturable && s.owner != Fac.Player && AtWar(from.owner, s.owner)).OrderBy(s => Vector2.Distance(s.c, from.c)).FirstOrDefault();
+        var start = from.Pos + new Vector3(0, 0, -12);
+        var path = new UnityEngine.AI.NavMeshPath();
+        bool Reach(Site site) => World.OnNav(start, 12, out var a) && World.OnNav(site.Pos, 12, out var b)
+            && UnityEngine.AI.NavMesh.CalculatePath(a, b, UnityEngine.AI.NavMesh.AllAreas, path)
+            && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+        var to = World.Sites.Where(s => s.Capturable && s.isle == from.isle && s.owner != Fac.Player && AtWar(from.owner, s.owner))
+            .OrderBy(s => Vector2.Distance(s.c, from.c)).FirstOrDefault(Reach);
         if (to == null) { HUD.Toast("眼下沒有可打的敵人"); return; }
         quest = Quest.Campaign; questFac = from.owner; questSite = to; campaignOld = to.owner; questPos = to.Pos; questReward = 150;
-        questText = $"隨軍攻下{to.name}"; comrades.Clear(); comrades.AddRange(March(from.owner, from.Pos + new Vector3(0, 0, -12), to.Pos, 10));
+        questText = $"隨軍攻下{to.name}"; comrades.Clear(); comrades.AddRange(March(from.owner, start, to.Pos, 10));
         HUD.Toast($"大軍開拔，目標{to.name}！");
     }
 

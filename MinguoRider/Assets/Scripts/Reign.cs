@@ -15,7 +15,7 @@ public partial class Game
     void GovMenu()
     {
         var o = new List<(string, Action)>(); foreach (var x in World.Sites.Where(s => s.Capturable && Mine(s))) { var s = x; o.Add(($"{s.name}　縣長：{GovText(s)}　每日 {TaxOf(s)}　民心 {s.loyalty:0}", () => GovPick(s))); } o.Add(("返回", LordMenu));
-        HUD.Menu("派縣長", "清官：稅收少一成半，民心每月 +5\n能吏：稅收多三成，民心慢慢下降，有時會貪污，也比較容易有二心\n老部下：稅收多半成，民心每月 +2，絕不背叛；但他要離開隊伍", o.ToArray()); HUD.back = LordMenu;
+        HUD.Menu("派縣長", "縣長沒有任期。城池失守或密報中撤換縣長後，需重新指派。\n清官：稅收少一成半，民心每月 +5\n能吏：稅收多三成，民心慢慢下降，有時會貪污，也比較容易有二心\n老部下：稅收多半成，民心每月 +2，絕不背叛；但他要離開隊伍", o.ToArray()); HUD.back = LordMenu;
     }
     void GovPick(Site s)
     {
@@ -59,7 +59,7 @@ public partial class Game
     void PlotMenu(Site s)
     {
         HUD.Menu($"密報：{s.name}", $"有人看見{s.name}的人半夜和{Factions.Name[(int)Lure(s)]}的使者見面。\n縣長：{GovText(s)}　民心 {s.loyalty:0}\n\n再拖下去，兩個月內可能就反了。",
-            ("連夜換人　100 大洋", () => { if (!Pay(100)) { PlotMenu(s); return; } s.gov = 0; s.plot = 0; s.loyalty = Mathf.Max(0, s.loyalty - 5); HUD.Menu(s.name, "天亮前，新的人已經坐進了縣衙。記得再派一位縣長。", ("知道了", LordMenu)); }),
+            ("連夜換人　100 大洋", () => { if (!Pay(100)) { PlotMenu(s); return; } s.gov = 0; s.plot = 0; s.loyalty = Mathf.Max(0, s.loyalty - 5); HUD.Menu(s.name, "原任縣長已撤職，職位暫時懸缺。記得再派一位縣長。", ("知道了", LordMenu)); }),
             ("請他來喝酒，當面問清楚", () => { if (Random.value < .55f + karma / 200f) { s.plot = 0; s.loyalty = Mathf.Min(100, s.loyalty + 15); HUD.Menu(s.name, "三杯下肚，他把信拿出來燒了：「大人待我不薄，是我糊塗。」", ("知道了", LordMenu)); } else { Rebel(s); HUD.Menu(s.name, "他沒有來。天亮時，城頭已經換了旗。", ("知道了", LordMenu)); } }),
             ($"調兵進城鎮著　60 大洋", () => { if (!Pay(60)) { PlotMenu(s); return; } s.plot = 0; s.loyalty = Mathf.Max(0, s.loyalty - 8); if (s.live) for (int i = 0; i < 6; i++) Soldier(Fac.Player, Near(s, 8), s); else s.troops += 6; HUD.Menu(s.name, "一隊兵連夜進了城。沒有人再提那件事，百姓看你的眼神卻變了。", ("知道了", LordMenu)); }),
             ("空穴來風，不必理會", LordMenu)); HUD.back = LordMenu;
@@ -83,11 +83,12 @@ public partial class Game
     public List<int> Reachable(int from) { var seen = new List<int> { from }; for (int i = 0; i < seen.Count; i++) foreach (var r in rails.Where(RailOk)) { int o = r[0] == seen[i] ? r[1] : r[1] == seen[i] ? r[0] : -1; if (o >= 0 && !seen.Contains(o)) seen.Add(o); } seen.RemoveAt(0); return seen; }
     public void RailMenu()
     {
-        var o = new List<(string, Action)>(); int me = World.Sites.IndexOf(Local); if (InSettlement(Player.I.transform.position)) { var l = Reachable(me); if (l.Count > 0) o.Add(($"搭火車：在地圖上選城市　{RideCost} 大洋", () => HUD.PickSite(l, k => $"搭火車到{World.Sites[k].name}　{RideCost} 大洋", k => { if (Ride(k)) HUD.Close(); else RailMenu(); }, RailMenu))); }
+        var o = new List<(string, Action)>(); int me = World.Sites.IndexOf(Local);
         foreach (var x in RailPlans()) { var q = x; o.Add(($"修鐵路：{World.Sites[x.a].name}—{World.Sites[x.b].name}　{RailCost} 大洋", () => { Lay(q.a, q.b); RailMenu(); })); }
-        o.Add(("返回", LordMenu)); string t = $"每通一條鐵路，每日多收 {RailPay1} 大洋；人在城裡就能和全隊一起搭火車過去。\n兩頭有一座城丟了，那條線就停駛。\n"; string Line(int[] r) => $"{World.Sites[r[0]].name}—{World.Sites[r[1]].name}"; void Many(string say, IEnumerable<int[]> l) { var a = l.Select(Line).ToArray(); if (a.Length > 0) t += $"\n{say}　{string.Join("、", a)}"; }
+        if (InSettlement(Player.I.transform.position)) { var l = Reachable(me); if (l.Count > 0) o.Add(($"搭火車：在地圖上選城市　{RideCost} 大洋", () => HUD.PickSite(l, k => $"搭火車到{World.Sites[k].name}　{RideCost} 大洋", k => { if (Ride(k)) HUD.Close(); else RailMenu(); }, RailMenu))); }
+        o.Add(("返回", LordMenu)); string t = $"每通一條鐵路，每日多收 {RailPay1} 大洋；人在城裡就能和全隊一起搭火車過去。\n兩頭有一座城丟了，那條線就停駛。\n"; string intro = t; t = ""; string Line(int[] r) => $"{World.Sites[r[0]].name}—{World.Sites[r[1]].name}"; void Many(string say, IEnumerable<int[]> l) { var a = l.Select(Line).ToArray(); if (a.Length > 0) t += $"\n{say}　{string.Join("、", a)}"; }
         foreach (var g in rails.Where(r => day < r[2]).GroupBy(r => r[2] - day).OrderBy(g => g.Key)) Many($"施工中，還要 {g.Key} 個月", g); Many("停駛", rails.Where(r => day >= r[2] && !RailOk(r))); Many("通車", rails.Where(r => day >= r[2] && RailOk(r))); if (rails.Count == 0 && RailPlans().Count == 0) t += "\n要先有兩座自己的城。";
-        HUD.Menu("鐵路", t, o.ToArray()); HUD.back = LordMenu;
+        HUD.Menu("鐵路", intro, o.ToArray()); HUD.SetFooter(t.Trim()); HUD.back = LordMenu;
     }
     public bool Ride(int to)
     {
@@ -130,9 +131,9 @@ public partial class Game
     }
     void LoadReign(SaveData d)
     {
-        rails.Clear(); fates = d.fates; int at = 0; bool ok = d.gov != null && d.gov.Length == World.Sites.Count; for (int i = 0; i < World.Sites.Count; i++)
+        rails.Clear(); fates = d.fates; int at = 0; bool ok = d.gov != null; for (int i = 0; i < World.Sites.Count; i++)
         {
-            var s = World.Sites[i]; s.gov = ok ? d.gov[i] : 0; s.plot = ok ? d.plot[i] : 0; s.govUnit = null; if (s.gov != 3) continue; if (d.govUnits == null || d.govUnits.Length < (at + 1) * UnitLen) { s.gov = 0; continue; } s.govUnit = Cut(d.govUnits, at); mates[s.govUnit] = d.govMates.Skip(at * MateLen).Take(MateLen).ToArray(); at++;
+            var s = World.Sites[i]; s.gov = ok && i < d.gov.Length ? d.gov[i] : 0; s.plot = d.plot != null && i < d.plot.Length ? d.plot[i] : 0; s.govUnit = null; if (s.gov != 3) continue; if (d.govUnits == null || d.govUnits.Length < (at + 1) * UnitLen) { s.gov = 0; continue; } s.govUnit = Cut(d.govUnits, at); mates[s.govUnit] = d.govMates.Skip(at * MateLen).Take(MateLen).ToArray(); at++;
         }
         if (d.rails != null) for (int i = 0; i < d.rails.Length / 3; i++) rails.Add(d.rails.Skip(i * 3).Take(3).ToArray());
     }
