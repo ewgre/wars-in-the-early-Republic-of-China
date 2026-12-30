@@ -22,6 +22,7 @@ def endc():
     def go(d): line(d,W/2,H*.27,'民國亂世',font(190),WHITE,10); J.get('next') and line(d,W/2,H*.27+96,J['next'],font(50,800),GOLD,3); line(d,W/2,H*.80,'免費，打開瀏覽器就能玩',font(70),WHITE,3); line(d,W/2,H*.80+66,'Free. Plays in your browser.',font(38,700),WHITE,1); line(d,W/2,H*.80+134,'影片為電腦版畫面，網頁版玩法相同、畫質較簡單',font(32,700),GOLD,1)
     return shadowed(go)
 ZOOM=dict.fromkeys(('11u_porter','8u_works','8u_talks','4u_buy','4u_breed'),'crop=iw*.66:ih*.66:iw*.17:ih*.17,')
+ZOOM['6u_trade']='crop=iw*.56:ih*.56:iw*.10:ih*.17,'
 def seg(i):
     c,k,(n,clip,ss,zh,en)=SEG[i]; d=n*BAR; o=f'{T}/s{i:02}.mp4'
     if ONLY and i not in ONLY: return o

@@ -19,7 +19,7 @@ def sfx(ns):
         return y+q
     ns['crowd']=crowd; ns['engine']=lambda d,f0=31: lv(np.resize(raw('engine',f0/31),int(d*SR_)),.09)
 # 介面畫面只留選單那一塊：(寬, 左邊起點)，占整個畫面的比例
-CROP={'4u_buy':(.52,.24),'4u_breed':(.52,.24),'5u_wanted':(.62,.19),'6u_trade':(.80,.09),'7u_party':(.76,.12),'7u_board':(.76,.12),'8u_talks':(.52,.24),'8u_works':(.52,.24),'0u_map':(.70,.15),'0u_face':(.86,.14)}
+CROP={'4u_buy':(.52,.24),'4u_breed':(.52,.24),'5u_wanted':(.62,.19),'6u_trade':(.53,.105,.62,.17),'7u_party':(.76,.12),'7u_board':(.76,.12),'8u_talks':(.52,.24),'8u_works':(.52,.24),'0u_map':(.70,.15),'0u_face':(.86,.14)}
 # 小節數（一小節 2.4 秒）, 鏡頭, 從第幾秒開始, 字幕, 英文
 EP=json.load(open(f'{HERE}/daily.json',encoding='utf-8'))
 def tag(no):
@@ -43,7 +43,7 @@ def make(e):
     def one(i):
         bars,clip,ss,zh,en=segs[i]; last=i==len(segs)-1; d=bars*BAR; fr=round(d*60); o=f'{T}/s{i:02}.mp4'; ui=clip[1]=='u'; caps=[]
         cmd=[FF,'-y','-loglevel','error','-ss',str(ss),'-t',str(d+.2),'-i',find(clip,'.mp4')]
-        fc=f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,split[a][b];[a]crop=ih*0.5625:ih,scale=270:480,boxblur=14:2,scale=1080:1920,eq=brightness=-.16[bg];[b]crop={'iw*%s:ih:iw*%s:0'%CROP.get(clip,(1,0))},scale=1080:-2:flags=lanczos,unsharp=5:5:.4[fg];[bg][fg]overlay=0:(H-h)/2" if ui else f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,{GR}"
+        fc=f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,split[a][b];[a]crop=ih*0.5625:ih,scale=270:480,boxblur=14:2,scale=1080:1920,eq=brightness=-.16[bg];[b]crop={(lambda c:'iw*%s:ih*%s:iw*%s:ih*%s'%(c[0],c[2],c[1],c[3]))((tuple(CROP.get(clip,(1,0)))+(1,0))[:4])},scale=1080:-2:flags=lanczos,unsharp=5:5:.4[fg];[bg][fg]overlay=0:(H-h)/2" if ui else f"[0:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=3,{GR}"
         fc+=(',fade=t=in:st=0:d=0.12:color=white' if i and e.get('hard') else '')+(f',fade=t=out:st={d-.7}:d=0.7' if last else '')+'[v]'
         if zh: caps.append((cap(zh,en,i==0),0 if i==0 else .1,d-.02))
         if last: caps=[(end(no,e['next']),.15,d+1)]

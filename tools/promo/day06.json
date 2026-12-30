@@ -1,0 +1,189 @@
+{
+ "out": "第06天_買賣與出海_長片",
+ "sub": "每天發布一點實機影片　Day 6　做生意",
+ "next": "明天：從一個人到一支軍隊",
+ "chapters": [
+  {
+   "name": "不打仗也能發財",
+   "music": "swing",
+   "bars": [
+    0,
+    1,
+    10
+   ],
+   "hard": 1,
+   "segs": [
+    [
+     1.5,
+     "6b_street",
+     0.3,
+     "不打仗，也能發財嗎？",
+     "Can you get rich without a war?"
+    ],
+    [
+     1.25,
+     "6c_convoy",
+     0.6,
+     "跑商，出海",
+     "Trade by land and sea"
+    ],
+    [
+     1.75,
+     "6d_sail",
+     0,
+     "TITLE",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "第一步：進貨",
+   "en": "Buy the goods",
+   "music": "river",
+   "bars": [
+    0,
+    2,
+    4,
+    3,
+    6,
+    5
+   ],
+   "segs": [
+    [
+     1.25,
+     "6a_shop",
+     2.0,
+     "進城，找雜貨鋪或酒館",
+     "Find a shop or a tavern"
+    ],
+    [
+     2.75,
+     "6u_trade",
+     1.3,
+     "茶葉、絲綢、桐油，每座城價錢都不同",
+     "Tea, silk, tung oil: prices differ by city"
+    ]
+   ]
+  },
+  {
+   "name": "低買高賣",
+   "en": "Sell it elsewhere",
+   "music": "march",
+   "bars": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "segs": [
+    [
+     1.75,
+     "6b_street",
+     0.6,
+     "產地買最便宜，運到別的城賣",
+     "Buy at the source, sell far away"
+    ],
+    [
+     2,
+     "d_car",
+     0.3,
+     "買輛車，跑得更快",
+     "Buy a car, move faster"
+    ]
+   ]
+  },
+  {
+   "name": "路上有土匪",
+   "en": "Bandits on the road",
+   "music": "night",
+   "bars": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "segs": [
+    [
+     2,
+     "6c_convoy",
+     0.1,
+     "路上會有土匪攔路",
+     "Bandits may stop you on the way"
+    ]
+   ]
+  },
+  {
+   "name": "揚帆出海",
+   "en": "Set sail",
+   "music": "river",
+   "bars": [
+    5,
+    7,
+    8,
+    2,
+    3
+   ],
+   "segs": [
+    [
+     1.75,
+     "6d_sail",
+     0,
+     "漁村上船，連人帶馬一起走",
+     "Board at a fishing village, horses too"
+    ],
+    [
+     2,
+     "6e_deck",
+     0.1,
+     "去台灣、朝鮮、日本，都靠這艘船",
+     "Sail to Taiwan, Korea and Japan"
+    ]
+   ]
+  },
+  {
+   "name": "明天預告",
+   "music": "war",
+   "bars": [
+    15,
+    16,
+    17
+   ],
+   "segs": [
+    [
+     3,
+     "i_hero",
+     0.2,
+     "END",
+     ""
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "war": "@old",
+  "march": "march",
+  "river": "river",
+  "swing": "swing",
+  "night": "night"
+ },
+ "amb": {
+  "6c_convoy": [
+   "wind",
+   0.5
+  ],
+  "6d_sail": [
+   "sea",
+   1.0
+  ],
+  "6e_deck": [
+   "sea",
+   1.0
+  ],
+  "d_car": [
+   "engine",
+   0.9
+  ]
+ }
+}
