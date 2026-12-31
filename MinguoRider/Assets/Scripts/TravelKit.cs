@@ -76,13 +76,27 @@ public static class TravelKit
         else
         {
             // 斜背布包、包蓋滾邊、盤扣與縫線。
-            var c=new Vector3(.144f,1.109f,-.149f);
+            var c=new Vector3(.104f,1.109f,-.161f);
             Box(c,new Vector3(.215f,.19f,.088f),fabric,-8);
             Box(c+new Vector3(0,.048f,-.05f),new Vector3(.218f,.099f,.022f),fabric,-8);
             Box(c+new Vector3(0,0,-.063f),new Vector3(.215f,.009f,.006f),edge,-8);
             Box(c+new Vector3(.018f,-.018f,-.067f),new Vector3(.022f,.05f,.012f),leather,-8);
             Box(c+new Vector3(.018f,-.028f,-.076f),new Vector3(.013f,.012f,.006f),brass);
-            Box(new Vector3(-.02f,1.329f,-.15f),new Vector3(.032f,.405f,.015f),leather,36);
+            
+            // 背帶從包蓋沿背部向內收，越過肩頭後埋進衣領，避免端點懸空。
+            var path=new[]{new Vector3(.082f,1.18f,-.166f),new Vector3(-.043f,1.313f,-.148f),
+                new Vector3(-.1f,1.369f,-.144f),new Vector3(-.125f,1.404f,-.115f),
+                new Vector3(-.125f,1.412f,-.083f),new Vector3(-.112f,1.373f,-.04f)};
+            var last=Vector3.zero;
+            for(int i=0;i<path.Length;i++){
+                var a=path[Mathf.Max(0,i-1)];var b=path[i];
+                var w=Vector3.Slerp(new Vector3(.74f,.67f,0),Vector3.right,Mathf.Clamp01((i-1)*.5f))*.015f;
+                if(i>0){
+                    Quad(a-last,a+last,b+w,b-w,leather);
+                    Quad(b-w,b+w,a+last,a-last,leather);
+                }
+                last=w;
+            }
             if(!Web.On) for(int j=0;j<11;j++)
                 Box(c+new Vector3(-.09f+j*.018f,.022f-j*.0025f,-.064f),new Vector3(.01f,.002f,.002f),C(199,163,103),-8);
         }
