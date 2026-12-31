@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Les Alliés tiennent la plage
 　日軍控制灘頭	   Le Japon tient la plage
 {0}沉沒	{0} coulé
-美軍巡洋艦	Croiseur américain
-日軍巡洋艦	Croiseur japonais
+美軍戰艦	Cuirassé américain
+日軍戰艦	Cuirassé japonais
 全員分兵	Répartir à tous
 武器與裝備圖鑑	Collection d'armes et d'équipement
 　{0}　戰功 {1}	   {0}   Mérite {1}

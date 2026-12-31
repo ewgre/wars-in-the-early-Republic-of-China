@@ -332,6 +332,7 @@ public partial class World : MonoBehaviour
         sun.transform.rotation = Quaternion.LookRotation(-dir);
         sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .8f);
         sun.intensity = Web.On ? Mathf.Lerp(.62f, 1.4f, day) : Mathf.Lerp(.7f, 2.1f, day);
+        if (!Web.On && Cine.Look > .5f) { sun.intensity = Mathf.Lerp(.7f, 2.4f, day); sun.color = Color.Lerp(sun.color, sun.color * new Color(1, .958f, .952f), day); }      // 電腦版：正午約 5200K、稍亮
         var top = Color.Lerp(new Color(.04f, .06f, .13f), new Color(.13f, .33f, .64f), day);
         var hor = Color.Lerp(Color.Lerp(new Color(.12f, .16f, .25f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .65f);
         Shader.SetGlobalColor("_SkyTop", top); Shader.SetGlobalColor("_SkyHor", hor);
@@ -341,6 +342,7 @@ public partial class World : MonoBehaviour
         RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.32f, .33f, .32f), day);
         RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.17f, .15f, .12f), day);
         RenderSettings.fogColor = hor; RenderSettings.fogStartDistance = Web.Far * .16f; RenderSettings.fogEndDistance = Web.Far; if (Web.On) { RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .4f, .54f), new Color(.5f, .56f, .62f), day); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.45f, .44f, .4f), day); RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.24f, .21f, .17f), day); }
+        if (!Web.On && Cine.Look > .5f) { var cool = new Color(.80f, .92f, 1.10f); RenderSettings.ambientSkyColor *= cool; RenderSettings.ambientEquatorColor *= cool; RenderSettings.ambientGroundColor *= cool; }      // 陰影偏冷
         var cam = Camera.main; foreach (var l in lamps) { l.intensity = (1 - day) * 1.8f; l.enabled = day < .95f && cam && (cam.transform.position - l.transform.position).sqrMagnitude < 200 * 200; }
         foreach (var s in Sites) if (s.cloth) s.cloth.rotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 1.3f) * 9, 0) * s.clothRest;
     }

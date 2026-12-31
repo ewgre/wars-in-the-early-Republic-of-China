@@ -309,10 +309,7 @@ public partial class Game
         }
         if(++salvo%3!=0 || !fleet[0] || !fleet[1])return;
         int target=salvo/3%2;
-        var gun=fleet[1-target].transform.position+Vector3.up*4;
-        var hit=fleet[target].transform.position+Vector3.up*2;
-        Art.Puff(gun,Color.yellow,8,1,4,.4f);
-        StartCoroutine(OceanShell(gun,hit,fleet[target],k+2+target));
+        StartCoroutine(OceanShell(fleet[1-target],fleet[target],k+2+target));
     }
     /// <summary>朋友這邊：軍艦照房主的戰況擺出來，砲彈只有畫面。</summary>
     internal int[] friendOcean;
@@ -329,35 +326,44 @@ public partial class Game
         {
             bool want=on && friendOcean[k+1+side]>0;
             if(want && !fleet[side-1])fleet[side-1]=Warship(World.Pacific[zone],side);
-            else if(!want && fleet[side-1]){Destroy(fleet[side-1]);fleet[side-1]=null;}
+            else if(!want && fleet[side-1]){if(on && friendOcean[k+1+side]<=0)fleet[side-1].GetComponent<Battleship>().Sink();else Destroy(fleet[side-1]);fleet[side-1]=null;}
         }
         if(!on || friendOcean[k+1]!=0 || ++salvo%3!=0 || !fleet[0] || !fleet[1])return;
         int target=salvo/3%2;
-        var gun=fleet[1-target].transform.position+Vector3.up*4;
-        Art.Puff(gun,Color.yellow,8,1,4,.4f);
-        StartCoroutine(OceanShell(gun,fleet[target].transform.position+Vector3.up*2,fleet[target],0));
+        StartCoroutine(OceanShell(fleet[1-target],fleet[target],0));
     }
-    System.Collections.IEnumerator OceanShell(Vector3 a,Vector3 b,GameObject ship,int idx)
+    /// <summary>一次齊射：一發命中，其他落在船邊激起水柱。飛行一秒，傷害只算一次。</summary>
+    System.Collections.IEnumerator OceanShell(GameObject from,GameObject ship,int idx)
     {
-        Sfx.Play("boom",a,.65f);
+        var gun=from.GetComponent<Battleship>();var goal=ship.GetComponent<Battleship>();gun.foe=ship.transform;goal.foe=from.transform;
+        var a=gun.Salvo();var b=goal.HitPoint(a[0]);Sfx.Play("boom",a[0],.65f);
+        int n=Mathf.Min(a.Count,Web.Pick(6,4,2));var end=new Vector3[n];var way=(b-a[0]);way.y=0;way.Normalize();var along=new Vector3(way.z,0,-way.x);
+        for(int i=0;i<n;i++)end[i]=i==0?b:new Vector3(b.x,World.Water,b.z)+way*(i%2==0?Random.Range(14f,24f):-Random.Range(5f,13f))+along*Random.Range(-22f,22f);
         for(float t=0;t<1;t+=Time.deltaTime){
             if(!ship)yield break;
-            Art.Puff(Vector3.Lerp(a,b,t)+Vector3.up*(48*t*(1-t)),Color.yellow,1,.38f,0,.14f);
+            for(int i=0;i<n;i++)Art.Puff(Vector3.Lerp(a[i*a.Count/n],end[i],t)+Vector3.up*(48*t*(1-t)),new Color(1,.86f,.55f,1),1,.55f,0,.07f);
             yield return null;
         }
         if(!ship)yield break;
-        if(Coop.Guest){Art.Puff(b,Color.yellow,14,1.6f,5,.6f);yield break;}      // 傷害由房主算
+        for(int i=1;i<n;i++)Battleship.Column(end[i],gun.big?1:.6f);
+        goal.Struck(b);
+        if(Coop.Guest)yield break;      // 傷害由房主算
         Boom.Blast(b,5,30,0,null);
         pacificState[idx]=Mathf.Max(0,pacificState[idx]-25);
         if(pacificState[idx]==0){
-            HUD.Toast(ship.name+"沉沒");Coop.Share(ship.name+"沉沒");Destroy(ship);
-            foreach(var n in shoreMen)if(n && n.ocean==(idx%4)-1)n.reloadMul*=1.4f;
+            HUD.Toast(ship.name+"沉沒");Coop.Share(ship.name+"沉沒");goal.Sink();if(fleet[idx%4-2]==ship)fleet[idx%4-2]=null;
+            foreach(var m in shoreMen)if(m && m.ocean==(idx%4)-1)m.reloadMul*=1.4f;
         }
     }
     GameObject Warship(Vector3 p,int side)
     {
         float x=p.x+(side==1?70:-70),z=p.z+(p==World.Pacific[2]?170:230);
-        while(z< -500 && World.Shore(x,z)>-36)z+=10;
+        bool fine=Battleship.Fine(side);
+        while(z< -500 && (World.Shore(x,z)>-36 || fine && (World.Shore(x,z-44)>-14 || World.Shore(x,z+44)>-14)))z+=10;
+        if(fine){
+            var hd=Battleship.Make(side);hd.name=side==1?"美軍戰艦":"日軍戰艦";hd.AddComponent<OceanHull>();var foam=hd.AddComponent<Wake>();foam.bow=41;foam.side=5.6f;
+            hd.transform.SetPositionAndRotation(new Vector3(x,World.Water,z),Quaternion.Euler(0,side==1?180:0,0));hd.GetComponent<Battleship>().foe=fleet[2-side]?fleet[2-side].transform:null;return hd;
+        }
         var h=new IslandMesh();
         var metal=new Color(.32f,.4f,.44f);var hull=new Color(.19f,.23f,.26f);
         h.Box(Vector3.zero,new Vector3(7,3,36),hull);
@@ -372,10 +378,10 @@ public partial class Game
             h.Box(new Vector3(0,3,i*12),new Vector3(4,2,4),hull);
             for(int j=-1;j<=1;j+=2)h.Box(new Vector3(4,4,i*12+j),new Vector3(7,.45f,.45f),metal,8);
         }
-        var go=new GameObject(side==1?"美軍巡洋艦":"日軍巡洋艦");
+        var go=new GameObject(side==1?"美軍戰艦":"日軍戰艦");
         var mesh=new Mesh();mesh.SetVertices(h.v);mesh.SetColors(h.c);mesh.SetTriangles(h.t,0);mesh.RecalculateNormals();
         go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=Art.Static;
-        go.AddComponent<OceanHull>().owned=mesh;var wash=go.AddComponent<Wake>();wash.bow=18;wash.side=3.6f;
+        go.AddComponent<OceanHull>().owned=mesh;var wash=go.AddComponent<Wake>();wash.bow=18;wash.side=3.6f;go.AddComponent<Battleship>();
         go.transform.SetPositionAndRotation(new Vector3(x,World.Water,z),Quaternion.Euler(0,side==1?180:0,0));return go;
     }
 }

@@ -13,7 +13,7 @@ Shader "Minguo/Water"
             #pragma fragment frag
             #include "Cine.cginc"
             #include "Ripple.cginc"
-            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture); sampler2D _HdOpaque; float4x4 _HdView, _HdProj;
+            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture); sampler2D _HdOpaque; float4x4 _HdView, _HdProj; float _HdSsrOff;
             struct a { float4 v : POSITION; float4 c : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float4 c : COLOR; float3 w : TEXCOORD0; float4 s : TEXCOORD1; };
             v2f vert (a i) { v2f o; o.pos = UnityObjectToClipPos(i.v); o.c = i.c; o.w = mul(unity_ObjectToWorld, i.v).xyz; o.s = ComputeScreenPos(o.pos); return o; }
@@ -51,7 +51,7 @@ Shader "Minguo/Water"
                 float3 r = reflect(v, n); r.y = abs(r.y) + .01; r = normalize(r); float3 sky = SkyAt(r), refl = sky; float j = HdNoise(i.pos.xy), last = 0;
                 [loop] for (int k = 0; k < 28; k++)
                 {
-                    float q = (k + j + .3) / 28, t = q * q * 220; float4 vp = mul(_HdView, float4(i.w + r * t, 1)), cp = mul(_HdProj, vp); if (cp.w <= .1) break;
+                    float q = (k + j + .3) / 28, t = q * q * 220; float4 vp = mul(_HdView, float4(i.w + r * t, 1)), cp = mul(_HdProj, vp); if (cp.w <= .1 || _HdSsrOff > .5) break;
                     float2 su = cp.xy / cp.w * .5 + .5; if (any(su < 0) || any(su > 1)) break; float dz = -vp.z - Eye(su);
                     if (dz > 0 && dz < (t - last) * 1.6 + .4)
                     {

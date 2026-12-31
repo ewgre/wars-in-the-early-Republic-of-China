@@ -59,7 +59,7 @@ public class GrassField : MonoBehaviour
     {
         var r = new System.Random(k.x * 7919 + k.y * 104729); float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
         v.Clear(); nn.Clear(); uv.Clear(); col.Clear(); tri.Clear(); wild.Clear(); ex.Clear(); bool hd = !Web.On; var mid = new Vector2((k.x + .5f) * Cell, (k.y + .5f) * Cell); var cl = World.Climate(mid.x, mid.y); float bare = Mathf.Clamp01(cl.x * 1.05f), jun = mid.y < -600 ? World.Jungle(mid.x, mid.y) : 0; int fd = World.FieldAt(new Vector3(mid.x, 0, mid.y), 48); if (fd >= 0 && World.BuiltAt(fd)) bare = Mathf.Max(bare, .72f); Site near = null; foreach (var s in World.Sites) if (Vector2.Distance(s.c, mid) < s.r + 12) near = s;
-        for (int i = 0, per = Web.Pick(34, 34, 14); i < per; i++)
+        for (int i = 0, per = Web.Pick(190, 34, 14); i < per; i++)
         {
             float x = (k.x + F(0, 1)) * Cell, z = (k.y + F(0, 1)) * Cell, keep = F(0, 1);
             if (Mathf.Abs(x - World.MidX) > World.HalfX - 5 || Mathf.Abs(z) > World.HalfZ - 5 || World.RiverDist(x, z) < 12 || World.Shore(x, z) < 24 || keep < bare) continue;
@@ -73,7 +73,7 @@ public class GrassField : MonoBehaviour
             var p = World.At(x, z) + Vector3.down * .03f; var tint = Color.Lerp(Color.Lerp(Color.Lerp(new Color(.36f, .43f, .28f), new Color(.47f, .47f, .31f), pn), Color.Lerp(new Color(.27f, .41f, .2f), new Color(.38f, .47f, .25f), pn), cl.z), new Color(.68f, .68f, .6f), cl.y * .7f) * F(.85f, 1.12f); tint.a = 1;
             bool dry = cl.x > .4f && F(0, 1) < cl.x * 1.6f - .3f, fern = !dry && jun > .25f && i % 4 == 0 && F(0, 1) < jun; float u0 = fern ? .003f : .503f; var into = dry || fern ? wild : tri;      // 沙漠長乾草，叢林長半人高的蕨叢
             if (fern) { h = F(.75f, 1.45f); w = F(.7f, 1.15f); tint = Color.Lerp(new Color(.34f, .47f, .24f), new Color(.47f, .60f, .30f), pn) * F(.8f, 1.12f); tint.a = 1; } else if (dry) { if (i % 3 > 0) continue; h *= 1.15f; tint = Color.Lerp(new Color(.66f, .58f, .40f), new Color(.78f, .68f, .46f), pn); }
-            float e0 = 0, e1 = 0; if (hd) { bool snow = cl.y > .45f; float patch = Mathf.PerlinNoise(x * .11f + 31, z * .11f + 17); if (!fern && !dry && (patch < .42f || snow && i % 3 > 0)) continue; int cell = fern ? 10 : dry ? 13 : snow || cl.x > .3f && pn > .5f || patch < .47f ? 13 : i % 17 == 0 ? 15 : 12; e0 = cell % 4 / 4f + .002f; e1 = 1 - cell / 4 / 4f - .248f; float lush = Mathf.InverseLerp(.4f, .7f, patch); w *= fern ? 1 : cell == 15 ? .7f : .8f + .25f * lush; h *= fern ? .85f : .6f + .4f * lush; tint = Color.Lerp(tint * 1.8f, new Color(1, .97f, .78f), .4f) * F(.86f, 1.12f); tint.a = 1; }
+            float e0 = 0, e1 = 0; if (hd) { bool snow = cl.y > .45f; float patch = Mathf.PerlinNoise(x * .11f + 31, z * .11f + 17); if (!fern && !dry && (keep > Mathf.InverseLerp(.10f, .46f, patch) + .12f || snow && i % 3 > 0)) continue; int cell = fern ? 10 : dry ? 13 : snow || cl.x > .3f && pn > .5f || F(0, 1) > Mathf.InverseLerp(.18f, .52f, patch) + .1f ? 13 : i % 23 == 0 ? 15 : 12; e0 = cell % 4 / 4f + .002f; e1 = 1 - cell / 4 / 4f - .248f; float lush = Mathf.InverseLerp(.2f, .7f, patch) * F(.2f, 1); w *= fern ? 1 : cell == 15 ? .5f : .5f + .35f * lush; h *= fern ? .85f : .32f + .68f * lush; tint = Color.Lerp(tint * 1.6f, new Color(.86f, .81f, .68f), .5f) * F(.74f, 1.06f); tint.a = 1; }
             for (int q = 0; q < 2; q++)
             {
                 float b = a + q * 1.57f; var side = new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * w; int o = v.Count;

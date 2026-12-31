@@ -10,7 +10,7 @@ public partial class Player : Actor
     public readonly Weapon[] slots = { Weapon.Dadao, null, null, Weapon.Pistol };
     public readonly int[] worn = { -1, -1, -1, -1, -1 }; public float moveMul = 1, reloadMul = 1;
     public int slot; public float reloadT; public string prompt, alt; System.Action altUse;      // alt：和掉落物疊在一起的馬或車，按 J
-    CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil, fov = 62;
+    CharacterController cc; Vector3 dry; float vy, yaw, pitch = 12, camDist = 4.4f, hurtAt; Vector2 mouseAcc; Camera cam; Vector3 camPos; float recoil, recoilX, fov = 62;
     System.Action use;
     public override bool Mounted => horse; protected override bool Reloading => reloadT > 0; HeroLook hero; public HeroLook Look => hero;
     public bool Driving => car || boat;
@@ -338,7 +338,7 @@ public partial class Player : Actor
                 float move = velocity.magnitude * (Mounted ? .16f : .25f);
                 var at = AimPoint(); Fire(at, (Input.GetMouseButton(1) ? 0 : 1.5f) + move, Lean(at));
                 if (ammo[slot] == 0 && reserve[slot] > 0) Reload();
-                recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f; shake = Mathf.Max(shake, w.auto ? .2f : w.kind == 2 ? .34f : .24f);
+                recoil += w.auto ? .7f : w.kind == 2 ? 2.4f : 1.2f; shake = Mathf.Max(shake, w.auto ? .2f : w.kind == 2 ? .34f : .24f); if (!GunFx.Off) { recoilX += Random.Range(-1f, 1f) * (w.auto ? .35f : .5f); punch = Mathf.Max(punch, w.auto ? .5f : 1.6f); }
             }
             return;
         }
@@ -391,7 +391,7 @@ public partial class Player : Actor
     {
         if (dead) CarryPose(); if (FaceCam()) { Ghost(false); return; }
         float dt = Time.deltaTime;
-        recoil = Mathf.Lerp(recoil, 0, dt * 8);
+        float settle = dt * (GunFx.Off ? 8 : 6); recoil = Mathf.Lerp(recoil, 0, settle); recoilX = Mathf.Lerp(recoilX, 0, settle);
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
         var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * EyeAt(dt);
         if (car && !car.tank && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);
@@ -400,7 +400,7 @@ public partial class Player : Actor
         float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : AimBomb ? 2.8f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
         fov = Mathf.Lerp(fov, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
-        var rot = Quaternion.Euler(pitch - recoil, yaw, 0);
+        var rot = Quaternion.Euler(pitch - recoil, yaw + recoilX, 0);
         camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
         if (!Driving && !horse && !dead)      // 走路：鏡頭在肩膀旁邊，右邊有牆就換到左肩
         {

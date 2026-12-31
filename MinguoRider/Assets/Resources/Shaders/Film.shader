@@ -26,7 +26,7 @@ Shader "Minguo/Film"
                 if (d01 < .999) c = HdFog(c, _WorldSpaceCameraPos + HdRay(i.uv) * d01);
                 float v = 0, w = 0, d = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(i.uv, 0, 0)));      // 體積光是半解析度，依深度放大才不會在邊緣漏光
                 for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { float2 uv = i.uv + float2(x, y) * _HdVol_TexelSize.xy; float q = 1 / (.05 + abs(LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(uv, 0, 0))) - d) / d); v += tex2Dlod(_HdVol, float4(uv, 0, 0)).r * q; w += q; }
-                return float4(c + _SkySun.rgb * (v / w) * lerp(2.6, .5, _MinguoNight), 1);
+                return float4(c + _SkySun.rgb * (v / w) * lerp(lerp(2.6, 3.2, _HdLook), .5, _MinguoNight), 1);
             }
             ENDCG
         }
@@ -106,10 +106,10 @@ Shader "Minguo/Film"
                 float2 e = _MainTex_TexelSize.xy, q = i.uv - .5; float r2 = dot(q, q); float3 c;
                 c = T2(i.uv); float3 n = T2(i.uv + float2(e.x, 0)) + T2(i.uv - float2(e.x, 0)) + T2(i.uv + float2(0, e.y)) + T2(i.uv - float2(0, e.y)); float3 k = c / (1 + Lum(c)), nk = n / 4 / (1 + Lum(n / 4)); k = clamp(k + (k - nk) * .55, 0, .97); c = k / max(1 - Lum(k), .03);      // 銳化
                 if (_HdAim > .01) { float z = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture, float4(i.uv, 0, 0))), blur = saturate((r2 - .05) * 3) * _HdAim * .006; float3 b = 0; for (int t = 0; t < 12; t++) { float a = t * 2.39996; b += T2(i.uv + float2(cos(a) * .5625, sin(a)) * blur * sqrt((t + .5) / 12)); } c = lerp(c, b / 12, saturate(blur * 900)); }      // 瞄準時四周失焦
-                c += tex2Dlod(_HdBloom, float4(i.uv, 0, 0)).rgb * .085; c *= _HdExpo;
+                c += tex2Dlod(_HdBloom, float4(i.uv, 0, 0)).rgb * lerp(.085, .06, _HdLook); c *= _HdExpo;
                 c = Aces(c * 1.12); float l = Lum(c);
-                c = lerp(c, lerp(l * float3(.93, 1, 1.08), c, .9), .75 * (1 - l)); c *= lerp(float3(1.02, 1, .965), float3(.93, .99, 1.09), _MinguoNight); c = lerp(l.xxx, c, 1.16);      // 暗部偏冷、亮部偏暖
-                c *= 1 - smoothstep(.1, .62, r2) * .5; c += (HdHash(i.uv * 913 + frac(_Time.y)) - .5) * .012 * (1 - l);
+                c = lerp(c, lerp(l * float3(.93, 1, 1.08), c, .9), .75 * (1 - l)); c *= lerp(float3(1.02, 1, .965), float3(.93, .99, 1.09), _MinguoNight); c = lerp(l.xxx, c, lerp(1.16, 1.02, _HdLook)); c = .18 * pow(max(c, 0) / .18, lerp(1, 1.04, _HdLook));      // 暗部偏冷、亮部偏暖
+                c *= 1 - smoothstep(.1, .62, r2) * lerp(.5, .42, _HdLook); c += (HdHash(i.uv * 913 + frac(_Time.y)) - .5) * lerp(.012, .02, _HdLook) * (1 - l);
                 return float4(max(c, 0), 1);
             }
             ENDCG

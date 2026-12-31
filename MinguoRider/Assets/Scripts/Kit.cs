@@ -86,7 +86,7 @@ public static class Kit
                 m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); for (int k = 1; k < 5; k++) m.SetUVs(k, (List<Vector2>)null); m.UploadMeshData(true); return m;
             }).ToArray(); Object.DestroyImmediate(src);
         }
-        var hide = FineMat("HorseX" + coat, "HD2/Horse/HorseX", "HD2/Horse/HorseX" + coat.Substring(5) + "_A"); var lods = new LOD[3];
+        var hide = FineMat("HorseX" + coat, "HD2/Horse/HorseX", "HD2/Horse/HorseX" + coat.Substring(5) + "_A"); hide.SetFloat("_Wash", .5f); if (!coat.EndsWith("Black")) hide.SetColor("_Rest", new Color(.80f, .80f, .80f)); var lods = new LOD[3];
         for (int i = 0; i < 3; i++) lods[i] = new LOD(new[] { .24f, .08f, .006f }[i], Enumerable.Range(0, 2).Select(k =>
         {
             var g = new GameObject(part[k] + i); g.transform.SetParent(w.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = fine[k * 3 + i]; r.bones = bones; r.rootBone = bones[0]; r.sharedMaterial = k == 0 ? hide : Mat("Horse"); r.quality = i == 0 ? SkinQuality.Bone4 : i == 1 ? SkinQuality.Bone2 : SkinQuality.Bone1; r.updateWhenOffscreen = false; r.localBounds = new Bounds(new Vector3(0, -.1f, .15f), new Vector3(1.6f, 2.9f, 3.8f)); return (Renderer)r;

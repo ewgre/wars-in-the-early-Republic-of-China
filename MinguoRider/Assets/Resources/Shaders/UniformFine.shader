@@ -25,7 +25,7 @@ Shader "Minguo/UniformFine"
             float2 uv = IN.uv_MainTex; float3 c = tex2D(_MainTex, uv).rgb; float4 k = saturate(tex2D(_Mask, uv)), p = tex2D(_Pbr, uv); float3 m = k.rgb; float l = dot(c, float3(.3, .5, .2)), soft = saturate(m.r + m.g + m.b);
             float skin = saturate(p.b * 4 - 3), eye = saturate(1 - abs(p.b - .5) * 5) * (1 - soft), hard = saturate(1 - soft - skin - eye);
             float4 dt = tex2D(_Detail, uv * _WeaveK), dl = tex2D(_Detail, uv * 5.3); float pores = tex2D(_Detail, uv * _PoreK).b;
-            float3 cloth = _Cloth.rgb * max(l / .133, .30), acc = lerp(dot(_Accent.rgb, float3(.3, .5, .2)), _Accent.rgb, .72) * .85 * min(1.6, c.r / .32), wrap = lerp(c, _Cloth.rgb * l / .12, .45), rest = lerp(c * _Rest.rgb, c, skin + eye);
+            float3 dye = lerp(dot(_Cloth.rgb, float3(.3, .5, .2)) * float3(1.10, 1, .86), _Cloth.rgb, .62) * lerp(.86, 1.10, dl.g), cloth = dye * max(l / .133, .30), acc = lerp(dot(_Accent.rgb, float3(.3, .5, .2)), _Accent.rgb, .72) * .85 * min(1.6, c.r / .32), wrap = lerp(c, dye * l / .12, .45), rest = lerp(c * _Rest.rgb, c, skin + eye);
             rest = lerp(rest, _Canvas.rgb * clamp(l / .06, .45, 1.7), _Canvas.a * (1 - IN.tint.r) * smoothstep(.17, .09, l) * smoothstep(1.35, 1.9, c.r / max(c.b, .004)) * hard);
             float3 n = UnpackNormal(tex2D(_BumpMap, uv)), w = UnpackNormal(tex2D(_Weave, uv * _WeaveK)), q = UnpackNormal(tex2D(_Pore, uv * _PoreK)); n = normalize(float3(n.xy + w.xy * .55 * soft + q.xy * .16 * skin, n.z));
             float d = saturate(k.a * 1.25 - .12 + (1 - p.g) * .18) * _Dust.a * lerp(.55, 1.25, dl.g) * (1 - eye) * (1 - skin * .55);

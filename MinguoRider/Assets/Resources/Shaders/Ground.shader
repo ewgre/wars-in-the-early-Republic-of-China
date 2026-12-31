@@ -43,7 +43,7 @@
             tint = lerp(dot(tint, float3(.3, .6, .1)) * float3(1.04, 1, .84), tint, .66); tint = lerp(tint, float3(.72, .76, .83), w[5]) * lerp(.74, 1.2, big);
             tint *= lerp(1, lerp(float3(1.12, .97, .76), float3(.9, 1.02, .88), saturate(big * 2.4 - .7)), rest * .8 * (1 - w[5]));
             tint *= lerp(1, float3(1.28, 1.05, .8), saturate(w[7])); tint *= lerp(1, float3(.86, .74, .62), saturate(w[6]));
-            o.Albedo = col * tint; o.Normal = normalize(float3(nn.xy, 1));
+            float3 al = col * tint; al = lerp(al, dot(al, float3(.3, .6, .1)) * float3(1.12, 1, .74), rest * .42 * (1 - w[5])) * lerp(1, .82, rest * (1 - w[5])); o.Albedo = al; o.Normal = normalize(float3(nn.xy, 1));
             o.Smoothness = (1 - nn.z) * .75; o.Metallic = 0;
         }
         ENDCG

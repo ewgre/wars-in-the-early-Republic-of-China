@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Allies hold the beach
 　日軍控制灘頭	   Japan holds the beach
 {0}沉沒	{0} sunk
-美軍巡洋艦	US cruiser
-日軍巡洋艦	Japanese cruiser
+美軍戰艦	US battleship
+日軍戰艦	Japanese battleship
 全員分兵	Assign to all
 武器與裝備圖鑑	Weapons and gear collection
 　{0}　戰功 {1}	   {0}   Merit {1}

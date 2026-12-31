@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Los Aliados controlan la playa
 　日軍控制灘頭	   Japón controla la playa
 {0}沉沒	{0} hundido
-美軍巡洋艦	Crucero estadounidense
-日軍巡洋艦	Crucero japonés
+美軍戰艦	Acorazado estadounidense
+日軍戰艦	Acorazado japonés
 全員分兵	Repartir a todos
 武器與裝備圖鑑	Colección de armas y equipo
 　{0}　戰功 {1}	   {0}   Méritos {1}

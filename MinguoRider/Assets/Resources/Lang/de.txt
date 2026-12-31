@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Alliierte halten den Strand
 　日軍控制灘頭	   Japan hält den Strand
 {0}沉沒	{0} versenkt
-美軍巡洋艦	US-Kreuzer
-日軍巡洋艦	Japanischer Kreuzer
+美軍戰艦	US-Schlachtschiff
+日軍戰艦	Japanisches Schlachtschiff
 全員分兵	An alle verteilen
 武器與裝備圖鑑	Waffen- und Ausrüstungssammlung
 　{0}　戰功 {1}	   {0}   Verdienst {1}

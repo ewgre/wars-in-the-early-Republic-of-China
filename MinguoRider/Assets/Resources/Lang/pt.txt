@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Aliados controlam a praia
 　日軍控制灘頭	   Japão controla a praia
 {0}沉沒	{0} afundado
-美軍巡洋艦	Cruzador americano
-日軍巡洋艦	Cruzador japonês
+美軍戰艦	Couraçado americano
+日軍戰艦	Couraçado japonês
 全員分兵	Distribuir a todos
 武器與裝備圖鑑	Coleção de armas e equipamentos
 　{0}　戰功 {1}	   {0}   Mérito {1}

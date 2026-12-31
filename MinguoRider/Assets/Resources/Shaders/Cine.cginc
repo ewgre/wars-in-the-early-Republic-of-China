@@ -5,7 +5,7 @@
 
 float4 _HdBL, _HdBR, _HdTL, _HdTR;      // 畫面四角在遠平面上的方向（世界座標，未正規化）
 float4 _SkyTop, _SkyHor, _SkySun, _SunDir;
-float _MinguoNight, _HdFrame, _HdFogK, _HdCloud;
+float _HdLook, _MinguoNight, _HdFrame, _HdFogK, _HdCloud;
 
 float3 HdRay(float2 uv) { return lerp(lerp(_HdBL.xyz, _HdBR.xyz, uv.x), lerp(_HdTL.xyz, _HdTR.xyz, uv.x), uv.y); }
 float HdNoise(float2 px) { px += 5.588238 * fmod(_HdFrame, 64); return frac(52.9829189 * frac(dot(px, float2(0.06711056, 0.00583715)))); }      // 交錯梯度雜訊，每幀換位，交給 TAA 平均
@@ -46,7 +46,7 @@ float HdOptical(float3 wp)
 {
     float3 v = wp - _WorldSpaceCameraPos; float d = length(v), H = 34, h0 = max(_WorldSpaceCameraPos.y, -2), dy = v.y;
     float ground = .0026 * exp(-h0 / H) * (abs(dy) > .5 ? (1 - exp(-dy / H)) * H / dy : 1);      // 貼地的薄霧
-    return (ground * .75 + .0008) * d * _HdFogK;
+    return (ground * lerp(.75, .9, _HdLook) + .0008) * d * _HdFogK;
 }
 float3 HdFog(float3 c, float3 wp)
 {

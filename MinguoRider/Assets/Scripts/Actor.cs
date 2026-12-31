@@ -213,15 +213,15 @@ public abstract partial class Actor : MonoBehaviour
                     if (head && s == 0 && this is Player) HUD.Toast("爆頭！");
                 }
                 else if (hr) hr.Damage(w.dmg, this);
-                else if (v) { v.Damage(w.dmg * .6f, this); Art.Puff(h.point, new Color(1, .8f, .4f, 1), 5, .07f, 3, .2f); }
+                else if (v) { v.Damage(w.dmg * .6f, this); GunFx.Hit(h.point, h.normal, 2); }
                 else if (h.collider.GetComponentInParent<SiegeGate>() is SiegeGate sg && sg) { if (Game.I.MayBreach(this)) sg.Hit(w.dmg * dmgMul * (this is Player || this is Npc fn && fn.follower ? .35f : 1), h.point); }
-                else Art.Puff(h.point, new Color(.6f, .53f, .42f, .7f), w.pellets > 1 ? 2 : 6, .25f, 1.3f, .6f);
+                else GunFx.Hit(h.point, h.normal, GunFx.Kind(h.point), w.pellets > 1);
                 end = h.point;
                 break;
             }
             Art.Tracer(o, end);
         }
-        Sfx.Play(w.sound, o, 1, this is Player); if (suit) suit.Shot();
+        GunFx.Fire(o, (target - o).normalized, w.auto, this is Player); Sfx.Play(w.sound, o, 1, this is Player); if (suit) suit.Shot();
         Game.Noise(transform.position);
     }
 

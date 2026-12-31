@@ -21,7 +21,7 @@ public class ModelImport : AssetPostprocessor
     void Modern()
     {
         var t = (TextureImporter)assetImporter; string f = System.IO.Path.GetFileNameWithoutExtension(assetPath); t.mipmapEnabled = true; t.anisoLevel = 8; t.maxTextureSize = 8192; t.textureCompression = TextureImporterCompression.CompressedHQ; t.filterMode = FilterMode.Trilinear;
-        if (f.EndsWith("_N")) t.sRGBTexture = false;
+        if (f.EndsWith("_N")) t.sRGBTexture = false; if (assetPath.Contains("/HD2/Ship/")) { t.maxTextureSize = 4096; if (f.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap; if (f.EndsWith("_M")) t.sRGBTexture = false; }
         if (f.StartsWith("Surf_")) { var s = new TextureImporterSettings(); t.ReadTextureSettings(s); s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = 8; s.flipbookRows = 4; s.wrapMode = TextureWrapMode.Repeat; t.SetTextureSettings(s); }
         else if (f.EndsWith("_NM")) t.textureType = TextureImporterType.NormalMap;
         if (f.StartsWith("Leaf")) { t.wrapMode = TextureWrapMode.Clamp; t.alphaIsTransparency = f.EndsWith("_A"); t.mipMapsPreserveCoverage = f.EndsWith("_A"); t.alphaTestReferenceValue = .4f; }

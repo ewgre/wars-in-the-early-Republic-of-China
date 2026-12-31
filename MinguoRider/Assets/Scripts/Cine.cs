@@ -8,7 +8,9 @@ public class Cine : MonoBehaviour
     public const float Far = 1150; public static float ShadowDist = 150; static int MapSize = 4096;
     /// <summary>設定裡改陰影時重建陰影圖。</summary>
     public static void Fit(float dist, int map) { if (dist == ShadowDist && map == MapSize) return; ShadowDist = dist; MapSize = map; QualitySettings.shadowDistance = dist; if (I) I.Drop(); }
-    public static bool Off; public static float Expo = 1, Mood = 1; public static Cine I;
+    public static bool Off; public static float Expo = 1, Mood = 1; public static Cine I; /// <summary>測試用：0 舊的調色與光照，1 新的。</summary>
+    public static float Look = 0; static int skip; /// <summary>測試用：1 不算體積光，2 不算環境遮蔽。</summary>
+    public static void Skip(int k) { skip = k; if (I) I.Drop(); }
     Camera cam; Material film, occ, sunM; Light sun; CommandBuffer ao, copy, mask; RenderTexture vol, casc, hist, luma; Mesh full; int frame; bool fresh = true; Vector2 jitter; int w, h;
 
     void Awake()
@@ -30,11 +32,11 @@ public class Cine : MonoBehaviour
         sun.shadowCustomResolution = MapSize; sun.shadowBias = .03f; sun.shadowNormalBias = .35f; Shader.SetGlobalTexture("_HdCascades", casc); Shader.SetGlobalTexture("_HdVol", vol); Shader.SetGlobalTexture("_HdHistory", hist);
         // 陰影圖做好後複製一份原始深度，之後做柔和陰影與體積光
         copy = new CommandBuffer { name = "HD Cascades" }; copy.SetShadowSamplingMode(BuiltinRenderTextureType.CurrentActive, ShadowSamplingMode.RawDepth); copy.SetGlobalTexture("_HdShadowSrc", BuiltinRenderTextureType.CurrentActive); copy.SetRenderTarget(casc); copy.DrawMesh(full, Matrix4x4.identity, sunM, 0, 2); sun.AddCommandBuffer(LightEvent.AfterShadowMap, copy);
-        mask = new CommandBuffer { name = "HD Sun" }; mask.DrawMesh(full, Matrix4x4.identity, sunM, 0, 0); mask.SetRenderTarget(vol); mask.DrawMesh(full, Matrix4x4.identity, sunM, 0, 1); sun.AddCommandBuffer(LightEvent.AfterScreenspaceMask, mask);
-        ao = new CommandBuffer { name = "HD Occlusion" }; int aw = w / 2, ah = h / 2; ao.SetGlobalVector("_HdOccSize", new Vector4(aw, ah)); ao.GetTemporaryRT(Occ, aw, ah, 0, FilterMode.Bilinear, RenderTextureFormat.ARGBHalf); ao.GetTemporaryRT(Tmp, aw, ah, 0, FilterMode.Bilinear, RenderTextureFormat.ARGBHalf);
+        mask = new CommandBuffer { name = "HD Sun" }; mask.DrawMesh(full, Matrix4x4.identity, sunM, 0, 0); if (skip != 1) { mask.SetRenderTarget(vol); mask.DrawMesh(full, Matrix4x4.identity, sunM, 0, 1); } sun.AddCommandBuffer(LightEvent.AfterScreenspaceMask, mask);
+        ao = new CommandBuffer { name = "HD Occlusion" }; if (skip != 2) { int aw = w / 2, ah = h / 2; ao.SetGlobalVector("_HdOccSize", new Vector4(aw, ah)); ao.GetTemporaryRT(Occ, aw, ah, 0, FilterMode.Bilinear, RenderTextureFormat.ARGBHalf); ao.GetTemporaryRT(Tmp, aw, ah, 0, FilterMode.Bilinear, RenderTextureFormat.ARGBHalf);
         ao.SetRenderTarget(Occ); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 0);
         ao.SetGlobalTexture("_MainTex", Occ); ao.SetGlobalVector("_HdStep", new Vector2(1f / aw, 0)); ao.SetRenderTarget(Tmp); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 1); ao.SetGlobalTexture("_MainTex", Tmp); ao.SetGlobalVector("_HdStep", new Vector2(0, 1f / ah)); ao.SetRenderTarget(Occ); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 1);
-        ao.SetGlobalTexture("_HdOcc", Occ); ao.SetRenderTarget(new RenderTargetIdentifier[] { BuiltinRenderTextureType.GBuffer0, BuiltinRenderTextureType.CameraTarget }, BuiltinRenderTextureType.CameraTarget); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 2); ao.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 3); cam.AddCommandBuffer(CameraEvent.BeforeLighting, ao);
+        ao.SetGlobalTexture("_HdOcc", Occ); ao.SetRenderTarget(new RenderTargetIdentifier[] { BuiltinRenderTextureType.GBuffer0, BuiltinRenderTextureType.CameraTarget }, BuiltinRenderTextureType.CameraTarget); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 2); ao.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); ao.DrawMesh(full, Matrix4x4.identity, occ, 0, 3); } cam.AddCommandBuffer(CameraEvent.BeforeLighting, ao);
     }
 
     void Drop()
@@ -51,7 +53,7 @@ public class Cine : MonoBehaviour
         int k = frame % 8 + 1; jitter = new Vector2(Halton(k, 2) - .5f, Halton(k, 3) - .5f); var p = cam.projectionMatrix; p.m02 += jitter.x * 2 / w; p.m12 += jitter.y * 2 / h; cam.projectionMatrix = p; cam.useJitteredProjectionMatrixForTransparentRendering = true;
         Vector4 Ray(float x, float y) { var q = cam.nonJitteredProjectionMatrix; var v = new Vector3((x * 2 - 1) / q.m00, (y * 2 - 1) / q.m11, -1) * cam.farClipPlane; return cam.cameraToWorldMatrix.MultiplyVector(v); }
         Shader.SetGlobalVector("_HdBL", Ray(0, 0)); Shader.SetGlobalVector("_HdBR", Ray(1, 0)); Shader.SetGlobalVector("_HdTL", Ray(0, 1)); Shader.SetGlobalVector("_HdTR", Ray(1, 1)); Shader.SetGlobalFloat("_HdFrame", frame); Shader.SetGlobalFloat("_HdFocal", cam.nonJitteredProjectionMatrix.m11 * .5f);
-        Shader.SetGlobalMatrix("_HdView", cam.worldToCameraMatrix); Shader.SetGlobalMatrix("_HdProj", cam.nonJitteredProjectionMatrix); Shader.SetGlobalFloat("_HdShadowDist", ShadowDist); Shader.SetGlobalFloat("_HdFogK", 1); Expo = Mathf.Lerp(.74f, 1, Shader.GetGlobalFloat("_MinguoNight")) * Mood; Shader.SetGlobalFloat("_HdBounce", 1); Shader.SetGlobalFloat("_HdCloud", .45f + .3f * Mathf.Sin(World.Hour * .7f));
+        Shader.SetGlobalMatrix("_HdView", cam.worldToCameraMatrix); Shader.SetGlobalMatrix("_HdProj", cam.nonJitteredProjectionMatrix); Shader.SetGlobalFloat("_HdShadowDist", ShadowDist); Shader.SetGlobalFloat("_HdFogK", 1); Shader.SetGlobalFloat("_HdLook", Look); Expo = Mathf.Lerp(.74f, 1, Shader.GetGlobalFloat("_MinguoNight")) * Mood; Shader.SetGlobalFloat("_HdBounce", 1); Shader.SetGlobalFloat("_HdCloud", .45f + .3f * Mathf.Sin(World.Hour * .7f));
     }
     void OnPostRender() { cam.ResetProjectionMatrix(); }
 

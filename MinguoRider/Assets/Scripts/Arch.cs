@@ -54,10 +54,10 @@ public static class Arch
     static Bounds Attach(GameObject go, string file)
     {
         if (!mat) mat = new Material(Resources.Load<Shader>("Shaders/Build")) { enableInstancing = true };
-        var s = Load(file); var lods = new List<LOD>(); float size = Mathf.Max(s.b.size.x, Mathf.Max(s.b.size.y, s.b.size.z)), k = Mathf.InverseLerp(1.5f, 12, size); var far = new[] { Mathf.Lerp(16, 34, k), Mathf.Lerp(48, 120, k), size < 4 ? 130f : 520f };      // 大房子遠一點才換簡單版
+        var s = Load(file); var lods = new List<LOD>(); float size = Mathf.Max(s.b.size.x, Mathf.Max(s.b.size.y, s.b.size.z)), k = Mathf.InverseLerp(1.5f, 12, size); var far = new[] { Mathf.Lerp(16, 34, k), Mathf.Lerp(48, 120, k), size < 4 ? 130f : 520f }; bool leafy = flora.Contains(file.Split('_')[0]); if (leafy) { far[0] *= 1.8f; far[1] *= 1.45f; }      // 大房子遠一點才換簡單版
         for (int i = 0; i < 3; i++)
         {
-            if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = flora.Contains(file.Split('_')[0]) ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (s.lod[i].vertexCount == 0) continue; var g = new GameObject("Arch" + i) { layer = go.layer }; g.transform.SetParent(go.transform, false); g.AddComponent<MeshFilter>().sharedMesh = s.lod[i]; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = leafy ? Plant : mat; if (i == 2) r.shadowCastingMode = ShadowCastingMode.Off;
             lods.Add(new LOD(Mathf.Min(.98f - i * .01f, size / (1.2f * far[i]) * Opt.LodBase), new Renderer[] { r }));
         }
         for (int i = 1; i < lods.Count; i++) { var a = lods[i]; a.screenRelativeTransitionHeight = Mathf.Min(a.screenRelativeTransitionHeight, lods[i - 1].screenRelativeTransitionHeight - .005f); lods[i] = a; }

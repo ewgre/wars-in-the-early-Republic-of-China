@@ -31,7 +31,9 @@ Shader "Minguo/Flora"
             {
                 float2 dx = ddx(IN.tc) * _LeafA_TexelSize.z, dy = ddy(IN.tc) * _LeafA_TexelSize.w; float mip = max(0, .5 * log2(max(dot(dx, dx), dot(dy, dy))));
                 float4 t = tex2Dbias(_LeafA, float4(IN.tc, 0, -.4)); clip(t.a * (1 + mip * .28) * IN.fade - .42);
-                o.Albedo = t.rgb * c * lerp(.45, 1.12, ao); o.Smoothness = .24; o.Occlusion = lerp(.35, 1, ao); return;
+                float3 g = t.rgb * c; float2 seat = floor(IN.worldPos.xz * .09); float odd = frac(sin(dot(seat, float2(12.98, 78.23))) * 43758.5); g = lerp(dot(g, float3(.3, .6, .1)) * float3(1.07, 1, .80), g, .62) * lerp(float3(.84, .88, .90), float3(1.06, .98, .84), odd);      // 褪掉鮮綠，每一帶顏色略有不同
+                g *= lerp(1, .72, saturate(distance(IN.worldPos, _WorldSpaceCameraPos) / 90 - .35) * (1 - step(.5, _Fade)));      // 遠處葉片少、縫隙看不見，補回陰影
+                o.Albedo = g * lerp(.38, 1.05, ao); o.Smoothness = .24; o.Occlusion = lerp(.35, 1, ao); return;
             }
             float id = round(IN.ex.z); float3 a = UNITY_SAMPLE_TEX2DARRAY(_SurfA, float3(IN.tc, id)).rgb * 2.5, nr = UNITY_SAMPLE_TEX2DARRAY(_SurfN, float3(IN.tc, id)).rgb; float3 q = IN.worldPos; float big = n3(q * .7) * .6 + n3(q * 2.3) * .4;
             c *= a * lerp(.74, 1.2, big); float moss = saturate(IN.up.y * 1.3 - .25) * saturate(big * 2.6 - 1) * (id == 15 ? .55 : .3); c = lerp(c, float3(.075, .095, .035) * (.5 + a.g * .6), moss);

@@ -17,7 +17,7 @@ Shader "Minguo/Folk"
         void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.tc = v.texcoord.xy; o.me = v.texcoord1.xy; o.col = v.color; }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
-            int k = (int)floor(IN.col.a * 8); float base = IN.col.r / 4; float3 t = k == 0 ? _C1.rgb : k == 1 ? _C2.rgb : k == 2 ? _C3.rgb : k == 3 ? float3(.36, .25, .10) : k == 4 ? float3(.018, .017, .017) : k == 5 ? float3(.50, .46, .38) : k == 6 ? float3(.10, .045, .02) : float3(.55, .36, .10);
+            int k = (int)floor(IN.col.a * 8); float base = IN.col.r / 4; float3 t = k == 0 ? _C1.rgb : k == 1 ? _C2.rgb : k == 2 ? _C3.rgb : k == 3 ? float3(.36, .25, .10) : k == 4 ? float3(.018, .017, .017) : k == 5 ? float3(.50, .46, .38) : k == 6 ? float3(.10, .045, .02) : float3(.55, .36, .10); if (k < 3) t = lerp(dot(t, float3(.3, .55, .15)) * float3(1.10, 1, .84), t, .66);      // 洗舊的布，不要鮮豔
             float id = k == 3 ? 11 : k == 4 || k == 6 ? 3 : 1, s = k == 3 ? 2.2 : k == 7 ? 1 : 3.4; float3 a = UNITY_SAMPLE_TEX2DARRAY(_SurfA, float3(IN.me * s, id)).rgb * 2.5, n = UNITY_SAMPLE_TEX2DARRAY(_SurfN, float3(IN.me * s, id)).rgb;
             float has = step(.003, base); float l = lerp(1, clamp(dot(tex2D(_MainTex, IN.tc).rgb, float3(.3, .59, .11)) / max(base, .003), .3, 1.7), has); float3 nb = lerp(float3(0, 0, 1), UnpackNormal(tex2D(_BumpMap, IN.tc)), has);
             float dirt = n3(float3(IN.me * 5, k)) * .72 + saturate(a.g) * .28; float grey = dot(a, .333);
