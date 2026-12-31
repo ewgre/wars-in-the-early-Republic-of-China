@@ -11,14 +11,14 @@ using UnityEngine;
 /// <summary>多人連線（電腦版走區域網路，網頁版走房號）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
 public static partial class Coop
 {
-    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 7; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
-    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward, Order, Men, War, Mates, Cars, Rungs, Board, Keys, Wheel, Park, Dent, Task, Lead }
+    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 8; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
+    enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward, Order, Men, War, Mates, Cars, Rungs, Board, Keys, Wheel, Park, Dent, Task, Lead, House }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
     abstract class Link
     {
         public readonly ConcurrentQueue<byte[]> got = new ConcurrentQueue<byte[]>(); public volatile bool dead; public abstract void Send(byte[] b); public abstract void Close();
-        public Npc body; public Persona look; public string name = "朋友"; public readonly HashSet<int> told = new HashSet<int>(); public bool ready; public (string t, Action a)[] page; public int pageNo; public Npc with; public Horse pony; public float ponyT, stayT; public float born = Time.realtimeSinceStartup; public readonly List<Npc> men = new List<Npc>(); public readonly List<int[]> units = new List<int[]>(); public int mode, purse, lead = 10; public Vector3 spot;
+        public Npc body; public Persona look; public string name = "朋友"; public readonly HashSet<int> told = new HashSet<int>(); public bool ready; public (string t, Action a)[] page; public int pageNo; public Npc with; public Horse pony; public float ponyT, stayT; public float born = Time.realtimeSinceStartup; public readonly List<Npc> men = new List<Npc>(); public readonly List<int[]> units = new List<int[]>(); public int house; public int mode, purse, lead = 10; public Vector3 spot;
     }
     /// <summary>網頁版：瀏覽器之間直接對傳。</summary>
     class WebLink : Link
@@ -58,6 +58,7 @@ public static partial class Coop
             text = "開房的人帶著朋友打自己的天下，最多四人。"; o.Add(("開房間", () => { if (!Open()) HUD.Toast("開不了房間，連接埠 7777 被占用"); Menu(back); })); o.Add(("找附近的房間", () => Search(back)));
             o.Add(("加入剪貼簿裡的位址", () => { if (IPAddress.TryParse((GUIUtility.systemCopyBuffer ?? "").Trim(), out var ip)) Join(ip.ToString()); else { HUD.Toast("剪貼簿裡不是位址"); Menu(back); } }));
         }
+        if(On)o.Insert(0,("軍閥爭霸",()=>HouseMenu(()=>Menu(back))));
         o.Add(("返回", back)); HUD.Menu("一起玩", text, o.ToArray()); HUD.back = back;
     }
     const string Head = "一起玩";
@@ -78,6 +79,7 @@ public static partial class Coop
         {
             text = (s.StartsWith("err:") ? Why(s) + "\n\n" : "") + "和朋友在同一個世界打天下，最多四人。\n加入時帶自己最近的角色，賺到的錢、等級和裝備都會存回自己這邊。"; o.Add(("開房間，邀朋友進來", Invite)); string last = Room.Last; if (last.Length == 6) o.Add(($"回到朋友的房間　{last}", () => JoinRoom(last))); o.Add(("輸入房號加入", () => { string c = new string(Web.Ask(Lang.T("朋友的房號（六個字）"), "").Where(char.IsLetterOrDigit).ToArray()); if (c == "") Again(); else JoinRoom(c); }));
         }
+        if(On)o.Insert(0,("軍閥爭霸",()=>HouseMenu(Again)));
         o.Add(room && s.StartsWith("open:") ? ("回到遊戲", null) : ("返回", back)); HUD.Menu(Head, text, o.ToArray()); HUD.back = back;
     }
     static string Why(string s) => s == "err:none" ? "找不到這個房間。房號可能打錯，或朋友已經關掉了。" : s == "err:path" ? "找到房間，但兩邊的網路連不起來。換成手機熱點或另一個 Wi-Fi 再試。" : s == "err:old" ? "這個瀏覽器不支援一起玩，請換成 Chrome、Edge 或 Safari。" : "連不上配對伺服器，請檢查網路再試一次。";
@@ -128,9 +130,9 @@ public static partial class Coop
     }
     public static void Stop()
     {
-        foreach (var l in links) { l.Close(); DropMen(l); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null; if (Web.On) { room = joining = wantRoom = false; Room.Go("stop"); }
+        foreach (var l in links) { l.Close(); DropMen(l); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); } ResetHouses(); links.Clear(); ids.Clear(); try { door?.Stop(); beacon?.Close(); } catch (Exception) { } door = null; beacon = null; if (Web.On) { room = joining = wantRoom = false; Room.Go("stop"); }
     }
-    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; NoTask(); if (Web.On) Room.Go("stop"); ClearHerd(); ClearThings(); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); foreach (var k in loot.Values) if (k) UnityEngine.Object.Destroy(k.gameObject); loot.Clear(); Game.I.battle = null; Sitting = false; Game.I.downList.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
+    public static void Leave(string why) { if (!Guest) return; up.Close(); up = null; ResetHouses(); NoTask(); if (Web.On) Room.Go("stop"); ClearHerd(); ClearThings(); foreach (var p in puppets.Values) if (p) UnityEngine.Object.Destroy(p.gameObject); puppets.Clear(); foreach (var k in loot.Values) if (k) UnityEngine.Object.Destroy(k.gameObject); loot.Clear(); Game.I.battle = null; Sitting = false; Game.I.downList.Clear(); Game.I.LeaveFriend(); HUD.Toast(why); }
     public static void Quit() { bool want = wantRoom; Stop(); wantRoom = want; up?.Close(); up = null; }
 
     // ============================================================ 封包
@@ -162,7 +164,7 @@ public static partial class Coop
             l.Close(); links.Remove(l); DropMen(l); if (l.pony && !l.pony.rider) Drop(l.pony); if (l.body) UnityEngine.Object.Destroy(l.body.gameObject); if (l.ready) Say(l.name + "離開了");
         }
         foreach (var l in links) if (l.ready && !l.body) { l.body = Friend(l.name, l.look, Player.I.transform.position + Vector3.right * 2); l.body.netBack = l; RaiseMen(l); l.told.Clear(); l.Send(Pack(M.Welcome, w => { V(w, l.body.transform.position); w.Write(World.Hour); })); }      // 房主讀了別的進度
-        CarTick(); MenTick(dt); foreach (var a in ids.Keys.Where(a => !a).ToArray()) ids.Remove(a); if ((beat -= dt) > 0 || links.Count == 0) return; beat = Beat; bool lazy = (slow -= Beat) < 0; if (lazy) slow = 2;
+        CarTick(); MenTick(dt); HouseTick(dt); foreach (var a in ids.Keys.Where(a => !a).ToArray()) ids.Remove(a); if ((beat -= dt) > 0 || links.Count == 0) return; beat = Beat; bool lazy = (slow -= Beat) < 0; if (lazy) slow = 2;
         bool floor = (lootT -= Beat) < 0; if (floor) lootT = .4f; half = !half; foreach (var l in links) if (l.ready && l.body) { SendWorld(l, lazy); SendCars(l); if (half) { SendHerd(l); SendRungs(l); } if (floor) SendLoot(l); }
     }
     /// <summary>對房主來說：0 不相干、1 敵人、2 自己人。朋友的電腦照這個分敵我，不看他自己存檔的外交關係。</summary>
@@ -211,7 +213,7 @@ public static partial class Coop
     static void Pose(BinaryWriter w, Actor a, Npc me = null)
     {
         V(w, a.transform.position); w.Write((byte)(Mathf.Repeat(a.Facing, 360) / 360 * 255)); w.Write((sbyte)Mathf.Clamp(Mathf.RoundToInt(new Vector3(a.velocity.x, 0, a.velocity.z).magnitude * 8), 0, 127));
-        w.Write((byte)((a.dead ? 1 : 0) | (a.aiming ? 2 : 0) | (a.blocking ? 4 : 0) | (a.Mounted ? 8 : 0) | (a.Attacking ? 16 : 0) | (a.atkDir & 3) << 5 | (a.Kneeling ? 128 : 0))); w.Write((sbyte)(a.w != null ? a.w.Id : -1)); w.Write(a.shots); w.Write((byte)Mathf.Clamp(a.hp / Mathf.Max(1, a.maxHp) * 255, 0, 255)); w.Write((sbyte)Mathf.Clamp(a.Pitch, -80, 80)); w.Write((sbyte)CoatOf(a)); w.Write((byte)(!Host ? 0 : me && a is Npc q && q.pal == me ? 3 : Side(a)));
+        w.Write((byte)((a.dead ? 1 : 0) | (a.aiming ? 2 : 0) | (a.blocking ? 4 : 0) | (a.Mounted ? 8 : 0) | (a.Attacking ? 16 : 0) | (a.atkDir & 3) << 5 | (a.Kneeling ? 128 : 0))); w.Write((sbyte)(a.w != null ? a.w.Id : -1)); w.Write(a.shots); w.Write((byte)Mathf.Clamp(a.hp / Mathf.Max(1, a.maxHp) * 255, 0, 255)); w.Write((sbyte)Mathf.Clamp(a.Pitch, -80, 80)); w.Write((sbyte)CoatOf(a)); w.Write((byte)(!Host ? 0 : me && a is Npc q && q.pal == me ? 3 : Rival(me,a) ? 1 : Side(a)));
     }
     static void Pose(BinaryReader r, Npc n)
     {
@@ -224,10 +226,11 @@ public static partial class Coop
         if (m == M.Lead) { l.lead = Mathf.Clamp(r.ReadByte(), 1, 60); return; }
         if (m == M.Hello && !l.ready)
         {
-            if (r.ReadInt32() != Version) { l.Send(Pack(M.Say, w => w.Write("兩邊的遊戲版本不同，重新整理網頁再試"))); l.Close(); return; } l.name = S(r, 12); var look = l.look = Looks(r); var at = Player.I.transform.position + Vector3.right * 2; l.body = Friend(l.name, look, at); l.body.netBack = l; l.ready = true;
+            if (r.ReadInt32() != Version) { l.Send(Pack(M.Say, w => w.Write("兩邊的遊戲版本不同，重新整理網頁再試"))); l.Close(); return; } l.name = S(r, 12); var look = l.look = Looks(r); var at = Player.I.transform.position + Vector3.right * 2; l.body = Friend(l.name, look, at); l.body.netBack = l; l.ready = true; SendScore();
             l.Send(Pack(M.Welcome, w => { V(w, l.body.transform.position); w.Write(World.Hour); })); Say(l.name + "加入了"); if (HUD.LastTitle == Head && Web.On) RoomMenu(menuBack);
         }
         else if (!l.ready) l.dead = true;
+        else if(m==M.House)SetHouse(l,r.ReadByte());
         else if (m == M.State) Pose(r, l.body);
         else if (m == M.Miss) { int n = r.ReadByte(); for (int i = 0; i < n; i++) l.told.Remove(r.ReadUInt16()); }
         else if (m == M.Talk) { int id = r.ReadUInt16(); l.purse = Mathf.Clamp(r.ReadInt32(), 0, 9999999); HearTalk(l, id); } else if (m == M.Pick) { int no = r.ReadUInt16(), i = r.ReadByte(); l.purse = Mathf.Clamp(r.ReadInt32(), 0, 9999999); HearPick(l, no, i); } else if (m == M.Order) { int k = r.ReadByte(); HearOrder(l, k, V(r)); } else if (m == M.Ride) HearRide(l, r.ReadUInt16()); else if (m == M.Stay) HearStay(l, r); else if (m == M.Board) HearBoard(l, r.ReadUInt16()); else if (m == M.Wheel) HearWheel(l, r, false); else if (m == M.Park) HearWheel(l, r, true); else if (m == M.Dent) HearDent(l, r);
@@ -239,7 +242,7 @@ public static partial class Coop
         else if (m == M.Put) { int item = r.ReadInt16(); var p = V(r); if (!l.body || !Pickup.Real(item)) return; var at = l.body.transform.position; if ((p - at).sqrMagnitude > 10 * 10) p = at; Pickup.DropItem(item, p); lootT = 0; }
         else if (m == M.Hit)
         {
-            int id = r.ReadUInt16(); float d = F(r, 0, 900); var pt = V(r); var dir = V(r); var a = ids.FirstOrDefault(x => x.Value == id).Key; if (!a || a == l.body || a.fac == Fac.Player || a is Npc pal && pal.ally || (a.transform.position - l.body.transform.position).sqrMagnitude > 260 * 260) return; a.Damage(d, l.body, pt, dir);
+            int id = r.ReadUInt16(); float d = F(r, 0, 900); var pt = V(r); var dir = V(r); var a = ids.FirstOrDefault(x => x.Value == id).Key; if (!a || a == l.body || a.fac == Fac.Player && !Rival(a,l.body) || a is Npc pal && pal.ally || (a.transform.position - l.body.transform.position).sqrMagnitude > 260 * 260) return; a.Damage(d, l.body, pt, dir);
         }
     }
     static Npc Friend(string name, Persona look, Vector3 at) { var n = Npc.Make("CivMan", Fac.Player, at, Weapon.Dadao, false, null, true); n.title = name; n.maxHp = n.hp = 150; n.Puppet(look); return n; }
@@ -260,6 +263,7 @@ public static partial class Coop
         else if (m == M.Full) Leave("房間滿了"); else if (m == M.Task) ReadTask(r);
         else if (m == M.Reward) { int xp = Mathf.Clamp(r.ReadInt32(), 0, 5000), loot = Mathf.Clamp(r.ReadInt32(), 0, 6000); var g = Game.I; Earned += xp; Cash += loot; g.money += loot; if (loot > 0) { g.kills++; HUD.Toast($"搜得 {loot} 塊大洋"); } g.GainXp(xp); }
         else if (m == M.Say) HUD.Toast(S(r, 200));
+        else if(m==M.House)ReadScore(r);
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
         else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N && (int)World.Sites[i].owner != f) { World.Sites[i].owner = (Fac)f; World.SetFlag(World.Sites[i]); } } if (r.BaseStream.Position < r.BaseStream.Length) Banner.Turn(r.ReadBoolean()); if (r.BaseStream.Position < r.BaseStream.Length) { var hs = new List<WallSeg>(); int k = Mathf.Min(20, r.ReadByte()); for (int i = 0; i < k; i++) { int a = r.ReadByte(), b = r.ReadByte(); if (a < World.Sites.Count && b < World.Sites[a].segs.Count) hs.Add(World.Sites[a].segs[b]); } Game.I.SameHoles(hs); } }
         else if (m == M.Spec)
@@ -279,7 +283,7 @@ public static partial class Coop
     {
         Art.Puff(pt, new Color(.42f, .06f, .05f, .8f), 5, .13f, 1.6f, .4f); Sfx.Play("hit", pt, .7f); n.Stagger();
         if (Guest) { if (!(from is Player) || n.ally) return; int id = puppets.FirstOrDefault(x => x.Value == n).Key; if (id > 0) up.Send(Pack(M.Hit, w => { w.Write((ushort)id); w.Write(d); V(w, pt); V(w, dir); })); }
-        else if (n.netBack is Link l && !(from is Player)) l.Send(Pack(M.Hurt, w => { w.Write(d); V(w, dir); }));
+        else if (n.netBack is Link l && (!from || from.fac!=Fac.Player || Rival(n,from))) l.Send(Pack(M.Hurt, w => { w.Write(d); V(w, dir); }));
     }
     /// <summary>測試用：連自己開的房間時，模擬朋友那一端。</summary>
     public static Npc AnyFriend => links.FirstOrDefault(l => l.body)?.body; public static Npc[] Puppets => puppets.Values.Where(n => n).ToArray();

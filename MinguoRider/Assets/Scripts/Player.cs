@@ -56,7 +56,7 @@ public partial class Player : Actor
         var w5 = (int[])worn.Clone(); if (bare) w5[0] = -1; hero.Wear(w5, face[5] == 1 && !bare);
     }
 
-    protected override bool CanHit(Actor a) => a.fac != Fac.Player;   // 玩家可以攻擊任何人（後果自負）
+    protected override bool CanHit(Actor a) => a.fac != Fac.Player || Game.Hostile(this,a);   // 玩家可以攻擊任何人（後果自負）
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
