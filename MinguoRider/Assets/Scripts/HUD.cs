@@ -20,7 +20,7 @@ public partial class HUD : MonoBehaviour
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
     public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { if (page2 != null) { page2.opts = null; return; } EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.pick = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { if (page2 != null) { page2.opts = null; return; } I.ending=-1; EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.pick = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static string OptionAt(int i) => I.opts[i].t;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
@@ -81,7 +81,7 @@ public partial class HUD : MonoBehaviour
         center.fontSize = 18; Label(x - 100, y + 12, 200, 26, $"{far:0} 公尺", center, Paper); if (g.Guiding) { center.fontSize = 22; Label(x - 100, y - 44, 200, 30, g.GuideWord, center, c); } center.fontSize = 22;
     }
     public static void ShowHelp(string label = "開始", Action then = null) => Menu("民國亂世", Web.Phone ? TouchHelp : "民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n" +
-        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}　　蹲下／站起　{K(KeyCode.C)}\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
+        $"移動　{K(KeyCode.W)} {K(KeyCode.A)} {K(KeyCode.S)} {K(KeyCode.D)}　　疾跑／疾馳　{K(KeyCode.LeftShift)}　　跳躍／手煞車　{K(KeyCode.Space)}　　蹲下／站起　{K(KeyCode.C)}（連按兩次翻滾）\n撿東西、上馬、搶車、交談　{K(KeyCode.F)}　　搶劫路人　{K(KeyCode.G)}　　偷竊　{K(KeyCode.U)}　　喇叭　{K(KeyCode.H)}　　吹哨叫馬　{K(KeyCode.J)}　　叫車　{K(KeyCode.K)}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n" +
         $"攻擊　{K(KeyCode.Mouse0)}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{K(KeyCode.Mouse1)}　　換彈　{K(KeyCode.R)}　　金創藥　{K(KeyCode.T)}\n手榴彈　按住 {K(KeyCode.Q)} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{K(KeyCode.Z)}\n" +
         $"武器　滾輪切換，或 {K(KeyCode.Alpha1)} 大刀　{K(KeyCode.Alpha2)} 長槍　{K(KeyCode.Alpha3)} 步槍　{K(KeyCode.Alpha4)} 駁殼槍\n指揮　{K(KeyCode.F1)} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{K(KeyCode.F2)} 隨我來　{K(KeyCode.F3)} 衝鋒　{K(KeyCode.F4)} 前進　{K(KeyCode.F6)} 立定　　{K(KeyCode.B)} 把旗插在你看著的地方　　{K(KeyCode.N)} 自動拾取\n庫存　{K(KeyCode.E)}　　部隊　{K(KeyCode.P)}（升級、留守、夥伴）　　資料庫　{K(KeyCode.I)}（任務、外交、技能、領地）　　地圖　{K(KeyCode.M)}（點一下標記目的地）\n存檔 {K(KeyCode.F5)}　讀檔 {K(KeyCode.F9)}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。", (label, then));
 
@@ -167,6 +167,7 @@ public partial class HUD : MonoBehaviour
         if (Event.current.type == EventType.Repaint) { { float k = 1 - (Time.unscaledTime - curtain) / .9f; if (k > 0) Box(0, 0, W, H, new Color(0, 0, 0, Mathf.Min(1, k * 1.6f))); } if (hurt > 0) Rim(new Color(.62f, .03f, .02f, Mathf.Min(1, hurt * .9f))); float life = p.hp / p.maxHp; if (!p.dead && life < .4f && !g.title) Rim(new Color(.5f, 0, 0, (.4f - life) * 2 * (.75f + .25f * Mathf.Sin(Time.unscaledTime * 5)))); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
         var flat = GUI.matrix; if (panZoom > 1) GUI.matrix = PanelMatrix(s); if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g); GUI.matrix = flat;
+        if (opts != null && EndScene()) return;
         if (opts != null) { float bs = s * Web.Big; H = Screen.height / bs; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = Screen.height / s; W = Screen.width / s; GUI.matrix = flat; }
         if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn || cmd) return;
         bool low = inv || troops; float y = low ? 996 : live ? 312 : Web.Phone ? 210 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則

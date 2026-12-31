@@ -6,6 +6,7 @@ using UnityEngine;
 public partial class Trooper : MonoBehaviour
 {
     static GameObject prefab; static Material brow; static Mesh[] hats, far, badges; static readonly Dictionary<Mesh, Mesh> noGun = new Dictionary<Mesh, Mesh>();
+    public static Matrix4x4 PackRest;
     static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
     static Quaternion longRot, shortRot, pistolRot; static Vector3 shortPos;
     int face; Animation anim; string now, up; readonly Dictionary<string, AnimationState> st = new Dictionary<string, AnimationState>(); SkinnedMeshRenderer[] skin; Mesh[] full; Transform head, spine; Renderer hatR, farR, badgeR; float pitch, shotT = -9;
@@ -21,7 +22,7 @@ public partial class Trooper : MonoBehaviour
     /// <summary>一次算好：帽子放進頭部座標、握把方向。用綁定姿勢算，不受預設動作影響。</summary>
     static void Prepare()
     {
-        prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation;
+        prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation; PackRest = Rest(r, "spine_03");
         HeadUpPos = Rest(r, "head").GetColumn(3); var hp = Instantiate((Uniform.Fine && Resources.Load<GameObject>("HD2/Soldier/Hats") ? Resources.Load<GameObject>("HD2/Soldier/Hats") : Resources.Load<GameObject>("HD/Hats"))); var mf = hp.GetComponentsInChildren<MeshFilter>();
         Mesh Bake(string n)
         {
@@ -66,6 +67,7 @@ public partial class Trooper : MonoBehaviour
             Renderer[] L(int i) => skin.Where(r => r.name.EndsWith("LOD" + i) || i == 0 && r.name.StartsWith("Brow")).Concat(i == 2 ? new[] { farR } : new[] { hatR, badgeR }).ToArray();
             foreach (var r in skin) { r.updateWhenOffscreen = false; r.quality = r.name.EndsWith("LOD1") ? SkinQuality.Bone2 : r.name.EndsWith("LOD2") ? SkinQuality.Bone1 : SkinQuality.Auto; if (r.name.StartsWith("Brow")) { r.sharedMaterial = brow; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } }
             var g2 = gameObject.AddComponent<LODGroup>(); g2.SetLODs(new[] { new LOD(.30f, L(0)), new LOD(.09f, L(1)), new LOD(.006f, L(2)) }); g2.RecalculateBounds();
+            if (Kind > 0 && Kind < (int)Fac.Bandit) TravelKit.Add(Back, PackRest, g2, Kind % 2);
         }
         foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = Uniform.HatMat(Kind, side); badgeR.sharedMaterial = m.badge;
     }

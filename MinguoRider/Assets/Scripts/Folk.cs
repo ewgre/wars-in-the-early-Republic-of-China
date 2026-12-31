@@ -41,7 +41,8 @@ public class Folk : MonoBehaviour
             var g = new GameObject("Folk" + i); g.transform.SetParent(t.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = l.lod[i]; r.bones = l.bones.Select(n => bones[n]).ToArray(); r.rootBone = bones["pelvis"]; r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f); r.quality = i == 0 ? SkinQuality.Bone4 : i == 1 ? SkinQuality.Bone2 : SkinQuality.Bone1;
             r.sharedMaterials = l.lod[i].subMeshCount > 1 ? new[] { head, cloth } : new[] { cloth }; if (i == 2) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lods[i] = new LOD(i == 0 ? .30f : i == 1 ? .085f : .006f, new Renderer[] { r }); all.Add(r);
         }
-        f.group = t.gameObject.AddComponent<LODGroup>(); f.group.SetLODs(lods); f.group.localReferencePoint = Vector3.up * .9f; f.group.size = 1.9f; f.rs = all.ToArray(); f.anim = t.GetComponentInChildren<Animation>();
+        f.group = t.gameObject.AddComponent<LODGroup>(); f.group.SetLODs(lods);
+        if (k == "Porter" || k == "Student" || k == "Merchant" || k == "Clerk") TravelKit.Add(t.Back, Trooper.PackRest, f.group, 2 + (l.fem ? 1 : 0)); f.group.localReferencePoint = Vector3.up * .9f; f.group.size = 1.9f; f.rs = all.ToArray(); f.anim = t.GetComponentInChildren<Animation>();
         t.transform.localScale = Vector3.one * (l.fem ? Random.Range(.95f, 1.01f) : Random.Range(.99f, 1.06f)); f.next = Random.value; return f;
     }
     /// <summary>看不到的人不算動作，省處理器。</summary>

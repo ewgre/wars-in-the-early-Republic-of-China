@@ -27,7 +27,7 @@ public partial class Player : Actor
         p.cc = go.AddComponent<CharacterController>();
         p.cc.radius = .32f; p.cc.height = 1.8f; p.cc.center = Vector3.up * .98f; p.cc.stepOffset = .45f; p.cc.slopeLimit = 50;
         var c = new GameObject("Main Camera") { tag = "MainCamera" };
-        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; if (Web.On) Web.View(p.cam); else c.AddComponent<Cine>(); c.AddComponent<GrassField>(); p.Reshape();
+        p.cam = c.AddComponent<Camera>(); p.cam.nearClipPlane = .1f; p.cam.farClipPlane = 490; p.cam.fieldOfView = 62; p.cam.allowHDR = true; if (Web.On) Web.View(p.cam); else c.AddComponent<Cine>(); c.AddComponent<GrassField>(); c.AddComponent<Showers>(); p.Reshape();
         c.AddComponent<AudioListener>();
         c.transform.position = pos + new Vector3(0, 3, -5); p.camPos = c.transform.position;
         return p;
@@ -60,7 +60,7 @@ public partial class Player : Actor
 
     public override void Damage(float d, Actor from, Vector3 point, Vector3 dir)
     {
-        if (dead || Game.I.over || from != null && d < 9000 && Safe) return;
+        if (dead || Game.I.over || from != null && d < 9000 && (Safe || Rolling && rollTime > .12f && rollTime < .45f)) return;
         if (Mounted && from != null && Random.value < (horse.Divine ? .5f : .3f)) { horse.Damage(d, from); return; }
         if (Game.I.InRing) { if (Game.I.quest != Game.Quest.Duel) return; if (d >= hp - 15) { hp = Mathf.Min(hp, 15); Game.I.DuelOver(false, "你被打趴了"); return; } }
         hurtAt = Time.time; HUD.hurt = 1; if (from != null) Struck(d, dir);
@@ -89,7 +89,7 @@ public partial class Player : Actor
 
     public void Teleport(Vector3 p)
     {
-        if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
+        EndRoll(); emplacement=null; if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
         if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q; World.LandNow(p);      // 找不到落腳點也要放在地面上，不能掉到地底
         high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
@@ -156,7 +156,7 @@ public partial class Player : Actor
     // ------------------------------------------------------------ 互動
     void FindUse()
     {
-        prompt = null; use = null; alt = null; altUse = null; if (Game.I.InRing) return;
+        prompt = null; use = null; alt = null; altUse = null; if (Game.I.InRing || GunPrompt()) return;
         if (boat) { var at = boat.Landing; bool slow = Mathf.Abs(boat.speed) < 5; prompt = at.HasValue ? slow ? "[F] 登陸" : "可以靠岸了，先慢下來" : null; if (at.HasValue && slow) { var b = boat; use = () => { b.Leave(at.Value); HUD.Toast("全隊上岸，船會停在這裡等你"); }; } return; }
         if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
         void Off() { if (horse && horse.speed < 3) { alt = "[F] 下馬"; altUse = () => { if (horse && horse.speed < 3) Dismount(false); }; } }
@@ -208,8 +208,9 @@ public partial class Player : Actor
     void Update()
     {
         float dt = Time.deltaTime;
-        if (dead) { if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
+        if (dead) { EndRoll(); emplacement=null; if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
+        if (Rolling) { if (ui) EndRoll(); else { RollStep(dt); return; } }
         if (!ui)
         {
             float sens = HUD.sens * (aiming ? .55f : 1);
@@ -224,6 +225,11 @@ public partial class Player : Actor
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
 
         float x = ui ? 0 : Input.GetAxisRaw("Horizontal"), z = ui ? 0 : Input.GetAxisRaw("Vertical");
+        if (!ui && !HUD.Live && Input.GetKeyDown(KeyCode.C))
+        {
+            bool twice = Time.time-tapTime<.32f; tapTime=Time.time;
+            if (twice && BeginRoll(Quaternion.Euler(0,yaw,0)*new Vector3(x,0,z))) { tapTime=-10; RollStep(dt); return; }
+        }
         bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space); CrouchTick(ui, shift && (x != 0 || z != 0), ref jump);
         if (boat)
         {
@@ -237,7 +243,8 @@ public partial class Player : Actor
             transform.SetPositionAndRotation(car.transform.position + Vector3.up * .3f, car.transform.rotation); velocity = car.rb.linearVelocity;
             return;
         }
-        if (!ui && !HUD.Live && !rung && !hauling && !AimBomb) Fight(dt); else { aiming = blocking = false; wind = -1; }
+        if (emplacement) { aiming=true; FixedGun(!ui && !HUD.Live && !AimBomb && Input.GetMouseButton(0)); }
+        else if (!ui && !HUD.Live && !rung && !hauling && !AimBomb) Fight(dt); else { aiming = blocking = false; wind = -1; }
         TickMelee(dt, MeleeAim); TrailTick();
         if (reloadT > 0 && (reloadT -= dt) <= 0) { int need = Mathf.Min(w.mag - ammo[slot], reserve[slot]); ammo[slot] += need; reserve[slot] -= need; }
         if (horse)

@@ -71,7 +71,7 @@ public static class Chronicle
 public partial class Game
 {
     /// <summary>每個月初看看有沒有戰事。</summary>
-    void HistoryTick() { for (int i = 0; i < Chronicle.All.Length; i++) if (Chronicle.All[i].At == day && (Chronicle.Sure(i) || Random.value < Chronicle.Odds)) Campaign(i); if (Chronicle.Truce) { if (AtWar(Fac.Nra, Fac.Red)) { SetWar(Fac.Nra, Fac.Red, false); HUD.News("國共停止內戰，一致抗日"); } } else if (Chronicle.TruceEnds && !defeated[(int)Fac.Nra] && !defeated[(int)Fac.Red]) { SetWar(Fac.Nra, Fac.Red, true); HUD.Toast("號外！國共內戰全面爆發"); HUD.News("國共內戰全面爆發"); }
+    void HistoryTick() { LateDispatch(); for (int i = 0; i < Chronicle.All.Length; i++) if (Chronicle.All[i].At == day && (Chronicle.Sure(i) || Random.value < Chronicle.Odds)) Campaign(i); if (Chronicle.Truce) { if (AtWar(Fac.Nra, Fac.Red)) { SetWar(Fac.Nra, Fac.Red, false); HUD.News("國共停止內戰，一致抗日"); } } else if (Chronicle.TruceEnds && !defeated[(int)Fac.Nra] && !defeated[(int)Fac.Red]) { SetWar(Fac.Nra, Fac.Red, true); HUD.Toast("號外！國共內戰全面爆發"); HUD.News("國共內戰全面爆發"); }
         if (Chronicle.JapanWar) { if (armies.Count == ArmyBase) Muster(Chronicle.JapanArmies); } else if (armies.Count > ArmyBase) Muster(0); }
 
     public const int ArmyBase = 36;

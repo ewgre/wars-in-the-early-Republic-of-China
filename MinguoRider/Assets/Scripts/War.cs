@@ -154,7 +154,7 @@ public partial class Game
             {
                 if (Time.time - Mathf.Max(a.clash, foe.clash) > 30) HUD.News($"{Factions.Name[(int)a.fac]}{a.lord}與{Factions.Name[(int)foe.fac]}{foe.lord}在{World.Sites.OrderBy(s => Flat(s.Pos, a.pos)).First().name}附近交戰");
                 a.clash = foe.clash = Time.time; if (Random.value > .25f) continue;      // 慢慢打，讓人趕得到
-                float q = Chronicle.Era(a.fac) / Chronicle.Era(foe.fac); a.n -= Loss(3, 1 / q); foe.n -= Loss(3, q);
+                float q = LocalStrength(a.fac, a.pos) / LocalStrength(foe.fac, foe.pos); a.n -= Loss(3, 1 / q); foe.n -= Loss(3, q);
                 foreach (var d in new[] { a, foe }) if (d.n <= 0) { d.n = 0; d.wait = 100; HUD.News($"{Factions.Name[(int)d.fac]}{d.lord}的部隊被{(d == a ? foe : a).lord}擊潰"); }
                 continue;
             }
@@ -163,7 +163,7 @@ public partial class Game
             if (AtWar(a.fac, t.owner) && t.Capturable)
             {
                 if (t.live) continue;
-                float q = Chronicle.Era(a.fac) / Chronicle.Era(t.owner); if (Random.value < .3f + (Mine(t) ? DefSum(t) * .05f : 0)) a.n -= Loss(2, 1 / q); if (Random.value < (Mine(t) ? .4f : .3f)) t.troops -= Mine(t) ? Loss(2, q / Grip(t)) : Loss(3, q);      // 自己的城有城牆擋著，倒得慢
+                float q = LocalStrength(a.fac, t.Pos) / LocalStrength(t.owner, t.Pos); if (Random.value < .3f + (Mine(t) ? DefSum(t) * .05f : 0)) a.n -= Loss(2, 1 / q); if (Random.value < (Mine(t) ? .4f : .3f)) t.troops -= Mine(t) ? Loss(2, q / Grip(t)) : Loss(3, q);      // 自己的城有城牆擋著，倒得慢
                 if (t.troops <= 0 && GuardHolds(t)) { a.n -= Random.Range(0, 2); if (a.n <= 3) { a.wait = 0; PickTarget(a, true); } continue; }
                 if (t.troops <= 0 && !MayTake(t, a.fac)) { t.troops = 2; PickTarget(a, true); }
                 else if (t.troops <= 0) { Capture(t, a.fac); bool hold = a.fac == Fac.Japan && Chronicle.JapanWar; t.troops = Mathf.Max(hold ? 11 : 3, a.n / 2); a.n -= a.n / (hold ? 5 : 3); a.wait = 60; }

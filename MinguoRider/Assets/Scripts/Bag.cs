@@ -59,7 +59,7 @@ public partial class Player
         var g = Gear.All[k]; int now = worn[g.slot];
         if (now < 0 || Gear.All[now].price < g.price) { Wear(k); HUD.Toast($"撿到並穿上{g.name}（{g.Text}）"); }
         else { string at = Stow(Item.GearBase + k); if (at == null) { HUD.Toast("背包和馬鞍袋都滿了"); return false; } HUD.Toast($"{g.name}放進{at}"); }
-        Sfx.Play("coin", transform.position, .5f); return true;
+        Game.I.Discover(Item.GearBase + k); Sfx.Play("coin", transform.position, .5f); return true;
     }
 
     /// <summary>比手上的好就直接裝備，否則收進背包或馬鞍袋。fresh：槍裡還有子彈。</summary>
@@ -70,10 +70,10 @@ public partial class Player
         {
             string at = Stow(n.Id); if (at == null) { HUD.Toast("背包和馬鞍袋都滿了"); return false; }
             if (n.ranged && fresh) reserve[n.kind] += n.mag * 2;
-            HUD.Toast($"{n.name}放進{at}（可賣 {Item.Price(n.Id)} 大洋）"); Sfx.Play("clang", transform.position, .4f); return true;
+            Game.I.Discover(n.Id); HUD.Toast($"{n.name}放進{at}（可賣 {Item.Price(n.Id)} 大洋）"); Sfx.Play("clang", transform.position, .4f); return true;
         }
         if (n.ranged && fresh) { reserve[n.kind] += n.mag * 2; ammo[n.kind] = n.mag; }
-        Hold(n); if (old != null) PutAway(old.Id);
+        Hold(n); Game.I.Discover(n.Id); if (old != null) PutAway(old.Id);
         HUD.Toast((n.tier == 2 ? "獲得傳奇武器！" : "獲得") + n.name + $"（按 {n.kind + 1} 使用）"); Sfx.Play(n.tier == 2 ? "gong" : "clang", transform.position, .7f);
         return true;
     }

@@ -184,6 +184,7 @@ public partial class Game : MonoBehaviour
     {
         var k = Trait.Of(f); bool cav = cavalry || Random.value < k.cav;
         var n = Npc.Make(Factions.Model[(int)f], f, p, arm ?? ArmsFor(f, p, cav), cav); var (bh, bd) = Trait.Base(cav ? 1 : 0); k.Apply(n, bh, bd);
+        if (f == Fac.Japan && Chronicle.Year(day)>34 && MainlandFront(p)) n.dmgMul *= .8f;
         if (arm == null && f == Fac.Japan && !cav && Random.value < .05f) { n.Arm(Weapon.All[Weapon.Flamer]); n.FuelTank(); }
         if (s != null && Mine(s)) { Toughen(n, s); Corps(n); }
         n.site = s; if (s != null) { s.garrison.Add(n); s.npcs.Add(n); n.wander = Mathf.Min(24, s.r * .6f); }
@@ -505,6 +506,7 @@ public partial class Game : MonoBehaviour
         Coop.Tick(Time.deltaTime); if (Coop.Guest) { NavTick(Time.deltaTime); return; }      // 在朋友的世界：世界由房主算
         NavTick(Time.deltaTime); TrainRoll(Time.deltaTime); RingTick(); RampTick(); FlagTick(); RearTick(Time.deltaTime); Trap.Tick(); Bunker.Tick();
         if (downT > 0) DownTick(Time.deltaTime);
+        if (Time.time >= catalogueAt) { catalogueAt = Time.time + .4f; ObserveKit(); }
         LootTick(); if (!HUD.Modal && !HUD.Live && !over && !Player.I.dead)
         {
             if (Input.GetKeyDown(KeyCode.N)) ToggleLoot(); if (Input.GetKeyDown(KeyCode.J) && Player.I.alt == null) Whistle(); if (Input.GetKeyDown(KeyCode.K)) CallCar();
@@ -531,7 +533,8 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 存檔
     [Serializable] class SaveData
     {
-        public int[] steedCash;
+        public int[] steedCash, discoveries;
+        public int lastDispatch;
         public int[] events, works, bombs; public float[] calm; public int[] ships; public bool shipAgain, autoPension; public bool tank;
         public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear; public float awake = 99;
         public float[] rel, heat, loyalty; public int[] ammo, reserve, owners, tax, weapons, powers; public bool[] heroes, defeated, deals; public int[] cargo, troops; public int service; public bool[] legends, wars, own, declared; public int[] worn, bag, saddle, vault; public int vaultMoney; public bool[] vaultAt; public int[] troopFac, troopKind, recruits, armyN; public Vector3[] armyPos; public int[] letter, skills, units, stash, stashAt, storeItem, storeAt, lostItem, lostAt, cash, heroLv, face, lead, guard, guardUnits, guardN; public bool[] met, heroFree, fief; public bool vassal; public float[] shape; public int rule; public int[] debt; public bool truce, horse, ownHorse, beat, unified, leader; public int slot, ver; public string hero, clan; public float[] boats; public int[] flag; public int[] steeds, rooms, heroSteed; public int rode, marked; public bool lent; [NonSerialized] public bool moved; public int[] mates, stashMates, guardMates, fallen, hurt, hurtMates, hurtBack, kin; public int karma, mood, fates; public int saga, dormant, chiefs; public bool[] roam; public Vector3[] roamAt; public int[] locked; public bool trainDone; public int[] temper, pact, aidDay, mail, auto, inside, joins, genFac, capInfo, lordDay; public string[] genName, capName, lordName; public int[] clans, deeds, gov, plot, govUnits, govMates, rails;
@@ -547,6 +550,7 @@ public partial class Game : MonoBehaviour
             powers = Powers.Select(x => x.state).ToArray(), heroes = Heroes.Select(h => h.joined).ToArray(), defeated = defeated, deals = deals, troops = World.Sites.Select(s => s.live && !s.filling ? s.garrison.Count(n => n && !n.dead) : s.troops).ToArray(), legends = legends.Select(l => l.dead).ToArray(), wars = war.Cast<bool>().ToArray(), worn = p.worn, vaultAt = World.Sites.Select(s => s.vault).ToArray(), bag = p.bag.ToArray(), locked = p.locked.ToArray(), saddle = Horse.All.Where(h => h && h.owned && !h.dead).SelectMany(h => h.bag).ToArray(), declared = declared, vassal = vassal, fief = World.Sites.Select(s => s.fief).ToArray(), troopFac = party.Where(n => n.hero == null).Select(n => (int)n.origin).Concat(rear.Select(r => r.u[0])).ToArray(), troopKind = party.Where(n => n.hero == null).Select(n => n.kind).Concat(rear.Select(r => r.u[1])).ToArray(), recruits = World.Sites.Select(s => s.recruits).ToArray(), armyN = armies.Select(a => a.n).ToArray(), armyPos = armies.Select(a => a.pos).ToArray(),
             rule = rule, debt = debt, cargo = cargo, service = service, truce = truce, horse = p.horse, beat = beatWarlord, unified = unified, leader = worldLeader, ownHorse = Horse.All.Any(h => h && h.owned && h.steed == null && !h.dead), steedCash = steeds.SelectMany(k => new[] { k.id, k.cash }).ToArray(), steeds = steeds.SelectMany(k => k.Pack()).ToArray(), rooms = RoomState(), marked = marked, rode = p.horse && p.horse.owned && p.horse.steed != null ? p.horse.steed.id : 0, lent = p.horse && !p.horse.owned, slot = slot, letter = LetterState(), skills = SkillState(), events = (int[])Chronicle.Began.Clone(), ver = 5, hero = heroName, clan = Factions.Name[0], flag = Banner.Data(0)
         };
+        ObserveKit(); d.discoveries=foundGear.OrderBy(i=>i).ToArray(); d.lastDispatch=lastDispatch;
         SaveParty(d); SaveMates(d); SaveDeeds(d); SaveReign(d); SaveSaga(d); SavePact(d); SaveGenerals(d); return d;
     }
 
@@ -584,6 +588,7 @@ public partial class Game : MonoBehaviour
         LoadSteeds(d); StreamTick();
         LoadMounts(d);
         if (d.saddle != null && d.saddle.Length > 0) { var h = p.horse && p.horse.Mine ? p.horse : Horse.All.LastOrDefault(x => x && x.Mine); (h ? h.bag : p.bag).AddRange(d.saddle); }
+        service=Mathf.Max(0,d.service); lastDispatch=d.lastDispatch; foundGear.Clear(); if(d.discoveries!=null) foundGear.UnionWith(d.discoveries);
         LoadGuards(d); LoadHeroSteeds(d); LoadLetter(d.letter); LoadMates(d); LoadDeeds(d); LoadReign(d); LoadPact(d); LoadLords(d); FitAll(); shipments.Clear(); shipAgain = d.shipAgain; autoPension = d.autoPension; nagDay = -99; nagLate = 0; for (int i = 0; d.ships != null && i + 4 < d.ships.Length; i += 5) shipments.Add(new Shipment { left = d.ships[i], value = d.ships[i + 1], c = d.ships[i + 2], g = d.ships[i + 3], n = d.ships[i + 4] });
     }
 }

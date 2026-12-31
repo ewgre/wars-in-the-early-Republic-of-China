@@ -35,6 +35,8 @@ public static class Opt
         if (!Web.On) o.Add(($"整體　{(p < 0 ? "自訂" : preset[p])}", () => { int q = (p + 1) % kit.Length; for (int i = 0; i < 4; i++) Set(i, kit[q][i]); Me(); }));
         for (int i = 0; i < at.Length; i++) { if (i >= Stick ? !Web.Phone || i == StickAt && at[Stick] == 0 : Web.On && i != Men) continue; int k = i; o.Add(($"{title[i]}　{name[i][at[i]]}", () => { Set(k, (at[k] + 1) % name[k].Length); Me(); })); }
         if (Web.On && !Web.Phone) o.Add(($"畫質　{Web.LevelName}", () => { Web.NextLevel(); Me(); }));
+        o.Add(("雨天　" + new[] { "關閉", "隨天氣", "持續" }[Showers.Mode], () => { Showers.Mode = (Showers.Mode + 1) % 3; Showers.SaveOptions(); Me(); }));
+        if (!Web.Phone && Showers.Mode > 0) o.Add(("積水倒影　" + (Showers.Mirrors ? "開啟" : "關閉"), () => { Showers.Mirrors = !Showers.Mirrors; Showers.SaveOptions(); Me(); }));
         o.Add(("返回", back)); HUD.Menu("設定", "遊戲跑得慢時，可以把人數和畫質調低。", o.ToArray()); HUD.back = back;
     }
 }

@@ -119,7 +119,7 @@ public partial class Game
         int r = rails.Count(x => day >= x[2]); if (r > 0) t += $"\n你修的 {r} 條鐵路，後來一直有火車在跑。"; var d = deeds.LastOrDefault(x => x[0] >= 0 && x[6] >= 10); if (d != null) t += $"\n{World.Sites[d[2]].name}的人還記得你當年做過的事。";
         return t + $"\n\n{Chronicle.Date(day)}　據點 {Owned}　擊倒 {kills} 人　名聲 {KarmaWord(karma)}";
     }
-    public void Fate(int k) { fates |= 1 << k; Sfx.Play("gong", Player.I.transform.position); HUD.Menu("結局：" + FateName[k], FateText(k), ("接著玩下去", null)); }
+    public void Fate(int k) { fates |= 1 << k; Sfx.Play("gong", Player.I.transform.position); HUD.Menu("結局：" + FateName[k], FateText(k), ("接著玩下去", null)); HUD.BeginEnding(k); }
 
     void ReignOptions(List<(string, Action)> o)
     {

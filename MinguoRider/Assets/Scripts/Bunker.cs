@@ -6,6 +6,7 @@ using UnityEngine;
 public class Bunker : MonoBehaviour
 {
     public static readonly List<Bunker> All = new List<Bunker>(); public static int Blown; public Site site; public bool big; public float hp; public bool Broken => hp <= 0; GameObject ruin; public readonly List<Npc> men = new List<Npc>(); static float tick; static Site told;
+    public int belt=150; public float reloadAt;
     public float MaxHp => big ? 1100 : 600; public Vector3 Door => transform.TransformPoint(big ? new Vector3(2.4f, .1f, -6.4f) : new Vector3(0, .1f, -4.2f)); float Size => big ? 4.2f : 3;
     // 位置與面向，都是碉堡自己的座標；最後兩個大碉堡的位置在屋頂
     static readonly Vector3[] Small = { new Vector3(.75f, .06f, 1.45f), new Vector3(-.75f, .06f, 1.45f) }, Large = { new Vector3(1.9f, .06f, 2.8f), new Vector3(-1.9f, .06f, 2.8f), new Vector3(2.8f, .06f, 0), new Vector3(-2.8f, .06f, 0), new Vector3(2, 3.04f, 3.1f), new Vector3(-2, 3.04f, 3.1f) };
@@ -13,7 +14,7 @@ public class Bunker : MonoBehaviour
 
     public static Bunker Make(GameObject go, Site s, bool big) { var b = go.AddComponent<Bunker>(); b.site = s; b.big = big; b.hp = b.MaxHp; All.Add(b); return b; }
     void OnDestroy() => All.Remove(this);
-    public void Restore() { hp = MaxHp; men.Clear(); if (ruin) Destroy(ruin); ruin = null; gameObject.SetActive(true); }
+    public void Restore() { belt=150; reloadAt=0; hp = MaxHp; men.Clear(); if (ruin) Destroy(ruin); ruin = null; gameObject.SetActive(true); }
 
     public void Man(Npc n, int k)
     {

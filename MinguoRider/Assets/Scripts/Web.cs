@@ -41,10 +41,10 @@ public static class Web
 
     /// <summary>看得多遠。</summary>
     public static float Far => Phone ? 230 : Level == 0 ? 400 : Level == 1 ? 320 : 240;
-    /// <summary>電腦瀏覽器的畫質：0 精細、1 標準、2 流暢。平常自動：用流暢（不算光影），還是太慢就再把解析度降低。</summary>
+    /// <summary>電腦瀏覽器的畫質：0 精細、1 標準、2 流暢。自動從精細開始，低於 45 FPS 逐步降低光影，再降解析度。</summary>
     public static int Level { get; private set; } static int wish = -1; static float span, idle; static int frames; static bool lean;
     public static string LevelName => wish < 0 ? "自動" : new[] { "精細", "標準", "流暢" }[wish];
-    public static void NextLevel() { wish = wish == 2 ? -1 : wish + 1; Level = wish < 0 ? 2 : wish; lean = false; PlayerPrefs.SetInt("webq", wish); PlayerPrefs.Save(); idle = 0; Apply(); }
+    public static void NextLevel() { wish = wish == 2 ? -1 : wish + 1; Level = wish < 0 ? 0 : wish; lean = false; PlayerPrefs.SetInt("webq", wish); PlayerPrefs.Save(); idle = 0; Apply(); }
     /// <summary>測試用：直接指定畫質與畫面像素（百萬）。</summary>
     public static void Force(int k) { Level = k; if (On) Apply(); }
     public static void Pixels(float m)
@@ -60,7 +60,7 @@ public static class Web
         Pixels(k == 0 ? 2.1f : lean ? .8f : 1.3f);
     }
     /// <summary>每五秒看一次平均張數；剛進遊戲、開著選單時不算。</summary>
-    public static void Watch(bool play) { if (!On || Phone || wish >= 0 || lean) return; if (!play) { idle = 0; return; } if ((idle += Time.unscaledDeltaTime) < 6) { span = 0; frames = 0; return; } span += Time.unscaledDeltaTime; frames++; if (span < 5) return; float fps = frames / span; span = 0; frames = 0; if (fps < 45) { lean = true; Apply(); } }
+    public static void Watch(bool play) { if (!On || Phone || wish >= 0 || lean) return; if (!play) { idle = 0; return; } if ((idle += Time.unscaledDeltaTime) < 6) { span = 0; frames = 0; return; } span += Time.unscaledDeltaTime; frames++; if (span < 5) return; float fps = frames / span; span = 0; frames = 0; if (fps < 45) { if (Level < 2) Level++; else lean = true; Apply(); } }
     public static int Pick(int pc, int web, int phone) => Phone ? phone : On ? web : pc;
     /// <summary>手機上字太小，選單與狀態列放大。</summary>
     public static float Big => Phone ? 1.4f : 1;
@@ -82,7 +82,7 @@ public static class Web
     {
         cam.renderingPath = RenderingPath.Forward; cam.farClipPlane = Far + 20; cam.allowMSAA = !Phone; cam.allowHDR = true; cam.gameObject.AddComponent<Grade>();
         QualitySettings.pixelLightCount = 0; QualitySettings.shadowDistance = Phone ? 26 : 65; QualitySettings.shadowCascades = Phone ? 0 : 2; QualitySettings.shadowProjection = ShadowProjection.StableFit; QualitySettings.shadowResolution = Phone ? ShadowResolution.Low : ShadowResolution.Medium; QualitySettings.shadows = Phone ? ShadowQuality.HardOnly : ShadowQuality.All;
-        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; if (!Phone) { wish = AutoTest.Running ? -1 : Mathf.Clamp(PlayerPrefs.GetInt("webq", -1), -1, 2); Level = wish < 0 ? 2 : wish; Apply(); cam.gameObject.AddComponent<Feet>(); }
+        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; if (!Phone) { wish = AutoTest.Running ? -1 : Mathf.Clamp(PlayerPrefs.GetInt("webq", -1), -1, 2); Level = wish < 0 ? 0 : wish; Apply(); cam.gameObject.AddComponent<Feet>(); }
     }
 
     static readonly Dictionary<string, Font> own = new Dictionary<string, Font>(); static Font Own(string n) => own.TryGetValue(n, out var f) && f ? f : own[n] = Resources.Load<Font>("Web/" + n);
