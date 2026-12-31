@@ -242,7 +242,7 @@ public partial class HUD : MonoBehaviour
             if (!(a is Npc n) || n.dead || n.title == null || n.legend && !n.angry) continue;
             float d = Vector3.Distance(n.transform.position, p.transform.position); if (d > (n.army != null ? 110 : 22)) continue;
             var v = cam.WorldToScreenPoint(n.transform.position + Vector3.up * ((n.Mounted ? 3.1f : 2.15f) + (n.army != null ? .6f : 0))); if (v.z < 0) continue;
-            string t = n.army != null ? $"{Factions.Name[(int)n.fac]}・{n.title}　{Game.Force(n.battle != null ? Mathf.Max(1, n.battle.Na) : n.army.n)}" : n.title;
+            string t = n.army != null ? $"{Factions.Name[(int)n.fac]}・將領 {n.title}　{Game.Force(n.battle != null ? Mathf.Max(1, n.battle.Na) : n.army.n)}" : n.title;
             Label(v.x / s - 200, H - v.y / s - 15, 400, 30, t, center, n.army != null && Game.Hostile(n, p) ? new Color(1, .4f, .35f) : n.legend ? Gold : Paper);
         }
     }

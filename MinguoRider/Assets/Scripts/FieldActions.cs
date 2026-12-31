@@ -43,7 +43,7 @@ public partial class Player
         var local=b.transform.InverseTransformPoint(transform.position);
         return Mathf.Abs(local.x)<(b.big?3.4f:2.2f) && Mathf.Abs(local.z)<(b.big?3.7f:2.4f) && local.y>-.45f && local.y<1.05f;
     }
-    bool GunPrompt()
+    internal bool GunPrompt()
     {
         if (Coop.Guest || Game.I.InRing) return false;
         if (emplacement && !AtPort(emplacement)) emplacement=null;

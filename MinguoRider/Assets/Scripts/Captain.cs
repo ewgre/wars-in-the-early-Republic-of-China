@@ -46,7 +46,7 @@ public partial class Game
         var o = new List<(string, Action)>(); int have = LedBy(h);
         foreach (var g in Loose.GroupBy(KeyOf).OrderByDescending(g => g.Count()).Take(6)) { int key = g.Key; o.Add(($"撥 5 名{UnitName(key)}給他（你有 {g.Count()} 名）", () => { Assign(h, key, 5); SquadMenu(h); })); }
         if (have > 0) o.Add(("把兵全部收回來", () => { foreach (var m in MenOf(h).ToList()) m.lead = null; foreach (var r in rear) if (r.lead == h) r.lead = null; SquadMenu(h); }));
-        o.Add(("返回", () => HeroMenu(h))); HUD.Menu($"{h.name}的部隊", $"帶兵 {have}/{CapOf(h)}　　你自己還有 {Loose.Count()} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。", o.ToArray()); HUD.back = () => HeroMenu(h);
+        o.Add(("返回", () => HeroMenu(h))); HUD.Menu($"{h.name}的部隊", $"隊長 {h.name}　帶兵 {have}/{CapOf(h)}　　你自己還有 {Loose.Count()} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。", o.ToArray()); HUD.back = () => HeroMenu(h);
     }
 
     void HeroOrders(Hero h, List<(string, Action)> o)
