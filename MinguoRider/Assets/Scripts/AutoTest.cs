@@ -837,7 +837,8 @@ public partial class AutoTest : MonoBehaviour
         car.transform.rotation=Quaternion.Euler(0,90,0);
         P.EnterVehicle(car);car.enabled=true;drive=car;yield return W(1.6f);
         yield return Shot("s_car");Check("行車濺水",Showers.tires>0,$"{Showers.tires} 次");
-        car.rb.position+=Vector3.up*6; car.rb.linearVelocity=Vector3.right*7;
+        car.rb.position+=Vector3.up*6; car.rb.angularVelocity=Vector3.zero;
+        car.rb.rotation=Quaternion.Euler(0,90,0); car.rb.linearVelocity=Vector3.right*7;
         yield return W(.45f);
         Check("車輪離地不濺水",Showers.airborne==0 && car.Speed>1.5f,$"高空誤觸 {Showers.airborne} 速度 {car.Speed:F1}");
         drive=null;Showers.Force=false;

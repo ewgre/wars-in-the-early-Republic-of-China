@@ -1,4 +1,4 @@
-Shader "Minguo/Showers"
+﻿Shader "Minguo/Showers"
 {
  Properties { _MainTex ("", 2D) = "white" {} }
  SubShader
@@ -29,6 +29,22 @@ Shader "Minguo/Showers"
       if (_MainTex_TexelSize.y < 0) p.y=1-p.y;
       #endif
       return p;
+   }
+   float4 _LampL, _LampR;
+   float lampSpot(float4 lamp,float3 world,float3 reflectedRay,float ripple)
+   {
+       float3 delta=lamp.xyz-world;
+       float along=dot(delta,reflectedRay);
+       if(lamp.w<=0 || along<=0 || delta.y<.12) return 0;
+       float3 miss=delta-reflectedRay*along;
+       miss.y*=.58;
+       float d2=dot(miss,miss);
+       if(d2>.16) return 0;
+       float3 lightEye=mul(transpose((float3x3)_Eye),lamp.xyz-_WorldSpaceCameraPos);
+       float4 clip=mul(_ToClip,float4(lightEye,1));
+       float2 st=clip.xy/clip.w*.5+.5;
+       float visible=saturate((depthAt(st)+lightEye.z+.28)*6);
+       return visible*lamp.w*(.9+.1*ripple)*(exp2(-65*d2)+.22*exp2(-25*d2));
    }
    half4 frag(v2f_img i) : SV_Target
    {
@@ -72,6 +88,11 @@ Shader "Minguo/Showers"
                   }
                   last=travel;
               }
+          }
+          if(_LampL.w+_LampR.w>0 && wet>.08)
+          {
+              float3 bounce=reflect(normalize(ray),float3(0,1,0));
+              reflected+=float3(1,.81,.53)*(lampSpot(_LampL,world,bounce,ripple)+lampSpot(_LampR,world,bounce,ripple));
           }
           float fresnel=pow(1-saturate(abs(normalize(ray).y)),3);
           base=lerp(base,lerp(base*.76,reflected,wet*(.28+.47*fresnel))+ripple*.11*wet,floorMask*_Amount);
