@@ -32,12 +32,12 @@ public sealed class Showers : MonoBehaviour
     void Update()
     {
         var pl = Player.I;
-        if (!pl || Game.I == null || Game.I.title || Game.I.InRing) { intensity = 0; return; }
+        if (!pl || Game.I == null || Game.I.title || Game.I.InRing) { intensity = Ripples.Rain = 0; return; }
         float clock = Game.I.day * 24f + World.Hour;
         float weather = Mathf.PerlinNoise(clock * .14f, 2.237f);
         float desire = Force || Mode == 2 ? 1 : Mode == 0 || AutoTest.Running ? 0 : Mathf.SmoothStep(0,1,Mathf.InverseLerp(.60f,.71f,weather));
         intensity = Mathf.MoveTowards(intensity, desire, Time.deltaTime*.52f);
-        if (intensity <= .01f) return;
+        Ripples.Rain = intensity; if (intensity <= .01f) return;
         if (!wet)
         {
             var shader = Resources.Load<Shader>("Shaders/Showers");

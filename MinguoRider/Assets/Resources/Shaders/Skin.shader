@@ -7,10 +7,12 @@ Shader "Minguo/Skin"
         Tags { "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows addshadow
+        #pragma surface surf Lit fullforwardshadows addshadow finalcolor:air nofog
         #pragma target 3.0
+        #include "Air.cginc"
         sampler2D _MainTex; fixed4 _Color; float _Cut, _Hair, _Gloss;
-        struct Input { float2 uv_MainTex; float face : VFACE; };
+        struct Input { float2 uv_MainTex; float face : VFACE; float3 worldPos; };
+        void air (Input IN, SurfaceOutputStandard o, inout fixed4 c) { AIR(IN, o, c); }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             float4 c = tex2D(_MainTex, IN.uv_MainTex); clip(c.a - _Cut); float3 w = float3(.3, .5, .2); float l = dot(c.rgb, w), m = dot(tex2Dlod(_MainTex, float4(IN.uv_MainTex, 0, 9)).rgb, w);

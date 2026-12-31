@@ -24,11 +24,14 @@ public static class Web
     public static string Wish => MinguoLang(); [DllImport("__Internal")] static extern void MinguoSetLang(string id); public static void Tell(string lang) => MinguoSetLang(lang);
     [DllImport("__Internal")] static extern int MinguoSupport(int open); [DllImport("__Internal")] static extern void MinguoDownload(); [DllImport("__Internal")] static extern void MinguoBuzz(int ms); public static void Buzz(int ms) { if (Phone) MinguoBuzz(ms); }
     /// <summary>網頁有設定收款網址時才會出現贊助選項；電腦版不放，因為 Steam 不允許外部收款。</summary>
-    public static bool HasSupport => MinguoSupport(0) != 0; public static void Support() => MinguoSupport(1); public static void Download() => MinguoDownload();
+    public static bool HasSupport => MinguoSupport(0) != 0; public static void Support() => MinguoSupport(1); public static void Download() => MinguoDownload(); [DllImport("__Internal")] static extern int MinguoPortal(); [DllImport("__Internal")] static extern void MinguoBreak(string at);
+    /// <summary>放在遊戲平台（Y8）上的版本：不能有外部連結，廣告由平台提供。</summary>
+    public static bool Portal => MinguoPortal() != 0; /// <summary>玩家按了按鈕、不在戰鬥中的空檔；平台版在這裡放廣告，其他版本什麼都不做。</summary>
+    public static void Break(string at) { if (Portal) MinguoBreak(at); }
     [DllImport("__Internal")] static extern string MinguoTest(); static string[] args; public static string[] Args { get { if (args == null) { string t = MinguoTest(); args = t == "" ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }      // 只有在本機網址才會收到測試參數
 #else
     public static TimeSpan Zone => TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow); public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
-    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Buzz(int ms) { } public static void Download() { } public static string[] Args => Environment.GetCommandLineArgs();
+    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Buzz(int ms) { } public static void Download() { } public static bool Portal => false; public static void Break(string at) { } public static string[] Args => Environment.GetCommandLineArgs();
 #endif
     static Web()
     {
@@ -56,7 +59,7 @@ public static class Web
     static void Apply()
     {
         var cam = Camera.main; if (cam) { cam.farClipPlane = Far + 20; cam.allowMSAA = Level == 0; } int k = Level; QualitySettings.antiAliasing = k == 0 ? 2 : 0; QualitySettings.shadowDistance = k == 0 ? 65 : 28; QualitySettings.shadowCascades = k == 0 ? 2 : 0; QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadows = k == 2 ? ShadowQuality.Disable : k == 1 ? ShadowQuality.HardOnly : ShadowQuality.All;      // 光影最吃效能（量過：關掉省兩成多），所以標準只算身邊的，流暢改成腳下一圈影子
-        QualitySettings.lodBias = k == 0 ? .8f : k == 1 ? .65f : .5f;
+        QualitySettings.lodBias = k == 0 ? .8f : k == 1 ? .65f : .5f; foreach (var s in own2) if (s) s.maximumLOD = Fancy ? 600 : 200;
         Pixels(k == 0 ? 2.1f : lean ? .8f : 1.3f);
     }
     /// <summary>每五秒看一次平均張數；剛進遊戲、開著選單時不算。</summary>
@@ -75,8 +78,11 @@ public static class Web
 #endif
     }
 
+    static readonly List<Shader> own2 = new List<Shader>(); /// <summary>電腦瀏覽器的精細和標準用 PBR 打光，手機和「流暢」用便宜的。</summary>
+    static bool Fancy => !Phone && Level < 2; /// <summary>測試用：暫時換成便宜的打光。</summary>
+    public static void Cheap(bool on) { foreach (var s in own2) if (s) s.maximumLOD = !on && Fancy ? 600 : 200; }
     /// <summary>有網頁專用的就用網頁專用的。</summary>
-    public static Shader Shader(string n) { var s = On ? Resources.Load<Shader>("Shaders/Web/" + n) : null; return s ? s : Resources.Load<Shader>("Shaders/" + n); }
+    public static Shader Shader(string n) { var s = On ? Resources.Load<Shader>("Shaders/Web/" + n) : null; if (s && !own2.Contains(s)) { own2.Add(s); s.maximumLOD = Fancy ? 600 : 200; } return s ? s : Resources.Load<Shader>("Shaders/" + n); }
 
     public static void View(Camera cam)
     {

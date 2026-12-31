@@ -69,7 +69,7 @@ public static partial class Coop
         if (room && s.StartsWith("open:"))
         {
             text = $"房號　<size=40>{s.Substring(5)}</size>\n\n把房號或連結傳給朋友，最多三個人能進來。\n這是你專用的房號，下次開房還是同一個。\n傳完連結請回到這個畫面，朋友才進得來。\n\n" + (Count == 0 ? "還沒有人加入" : "已加入　" + string.Join("、", links.Where(l => l.ready).Select(l => l.name)));
-            if (Room.CanShare) o.Add(("分享連結", () => { Room.Go("share", Lang.T("來我的民國亂世一起打天下！")); Again(); })); o.Add(("複製連結", () => { Room.Go("link", Lang.T("複製這條連結給朋友")); HUD.Toast("連結複製好了，傳給朋友就能加入"); Again(); }));
+            if (!Web.Portal && Room.CanShare) o.Add(("分享連結", () => { Room.Go("share", Lang.T("來我的民國亂世一起打天下！")); Again(); })); if (!Web.Portal) o.Add(("複製連結", () => { Room.Go("link", Lang.T("複製這條連結給朋友")); HUD.Toast("連結複製好了，傳給朋友就能加入"); Again(); }));
             o.Add(("複製房號", () => { Room.Go("code", Lang.T("把房號告訴朋友")); HUD.Toast("房號複製好了"); Again(); })); o.Add(("換一個房號", () => { Stop(); room = true; Room.Go("fresh"); Again(); })); o.Add(("關閉房間", () => { Stop(); Again(); }));
         }
         else if (room) { text = "正在開房間……"; o.Add(("取消", () => { Stop(); Again(); })); }

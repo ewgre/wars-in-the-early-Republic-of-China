@@ -7,14 +7,16 @@ Shader "Minguo/Web/Leaf"
         Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf Wrap vertex:vert noforwardadd nolightmap
+        #pragma surface surf Wrap vertex:vert finalcolor:air noforwardadd nolightmap nofog exclude_path:deferred
         #pragma target 3.5
+        #include "../Air.cginc"
         sampler2D _Leaves; float4 _Leaves_TexelSize; float _Fade;
-        struct Input { float4 color : COLOR; float2 tc; float fade; };
-        half4 LightingWrap(SurfaceOutput s, half3 l, half atten)
+        struct Input { float4 color : COLOR; float2 tc; float fade; float3 worldPos; };
+        void air (Input IN, SurfaceOutput o, inout fixed4 c) { AIR(IN, o, c); }
+        half4 LightingWrap(SurfaceOutput s, half3 l, half3 v, half atten)
         {
-            half d = saturate(dot(s.Normal, l) * .62 + .38);
-            return half4(s.Albedo * _LightColor0.rgb * d * atten, 1);
+            half d = saturate(dot(s.Normal, l) * .62 + .38), b = saturate(dot(-v, l)); b *= b; b *= b;      // 逆光時葉子透亮
+            return half4(s.Albedo * _LightColor0.rgb * (d + b * (.5 + 1.2 * AirLow()) * half3(1.02, 1.08, .55)) * atten, 1);
         }
         void vert (inout appdata_full v, out Input o)
         {

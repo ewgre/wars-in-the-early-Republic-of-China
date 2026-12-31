@@ -10,7 +10,7 @@ public static class Boom
 {
     public static void Blast(Vector3 p, float r, float dmg, float piercing, Actor from, Func<Actor, bool> spare = null)
     {
-        Sfx.Play("boom", p, .9f); Game.Noise(p); Art.Puff(p, new Color(1, .6f, .2f, .9f), 16, 1.3f, 6, .45f); Art.Puff(p, new Color(.35f, .3f, .24f, .8f), 22, 1.9f, 5, 1.5f);
+        Sfx.Play("boom", p, .9f); Game.Noise(p); Ripples.Splash(p, r); Art.Puff(p, new Color(1, .6f, .2f, .9f), 16, 1.3f, 6, .45f); Art.Puff(p, new Color(.35f, .3f, .24f, .8f), 22, 1.9f, 5, 1.5f);
         foreach (var a in Actor.All.ToArray())
         {
             if (a.dead) continue; float d = Vector3.Distance(a.transform.position + Vector3.up * .8f, p); if (d > r || spare != null && spare(a)) continue;

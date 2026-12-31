@@ -31,6 +31,8 @@ float HdCloudShadow(float3 wp)
     return 1 - HdCover(p) * .62 * (1 - _MinguoNight);
 }
 
+// 太陽越低越明顯
+float HdLow() { return 1 - smoothstep(.16, .62, _SunDir.y); }
 float HdPhase(float c, float g) { float k = 1 + g * g - 2 * g * c; return (1 - g * g) / (12.566 * k * sqrt(k)); }
 
 // 遠景的大氣：越遠越接近天色，朝太陽的方向偏暖
@@ -38,18 +40,19 @@ float3 HdHaze(float3 dir)
 {
     float s = saturate(dot(dir, normalize(_SunDir.xyz)));
     float3 c = lerp(_SkyHor.rgb, _SkyTop.rgb, saturate(dir.y * 1.2) * .5);
-    return c * .92 + _SkySun.rgb * (pow(s, 6) * .22 + pow(s, 40) * .3) * (1 - _MinguoNight * .8);
+    return c * .92 + _SkySun.rgb * (pow(s, 6) * .22 + pow(s, 40) * .3) * (1 + HdLow() * .25) * (1 - _MinguoNight * .8);
 }
 float HdOptical(float3 wp)
 {
     float3 v = wp - _WorldSpaceCameraPos; float d = length(v), H = 34, h0 = max(_WorldSpaceCameraPos.y, -2), dy = v.y;
     float ground = .0026 * exp(-h0 / H) * (abs(dy) > .5 ? (1 - exp(-dy / H)) * H / dy : 1);      // 貼地的薄霧
-    return (ground * .75 + .0005) * d * _HdFogK;
+    return (ground * .75 + .0008) * d * _HdFogK;
 }
 float3 HdFog(float3 c, float3 wp)
 {
-    float od = HdOptical(wp); float3 T = exp(-od * float3(.8, .98, 1.25));
-    return c * T + HdHaze(normalize(wp - _WorldSpaceCameraPos)) * (1 - T);
+    float od = HdOptical(wp); float3 T = exp(-od * float3(.72, 1, 1.4)), h = HdHaze(normalize(wp - _WorldSpaceCameraPos));
+    h = lerp(lerp(h, _SkyTop.rgb * 1.3 + h * .3, .45 * (1 - _MinguoNight)), h, saturate(od * 1.1));      // 中景先染上散射的藍，最遠處才接到天邊的顏色
+    return c * T + h * (1 - T);
 }
 
 struct hd_v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };

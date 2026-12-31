@@ -14,7 +14,7 @@ public class Boat : MonoBehaviour
     public static Boat Make(Vector2 at, float yaw, Site port)
     {
         var go = new GameObject("Boat"); go.transform.SetPositionAndRotation(new Vector3(at.x, World.Water, at.y), Quaternion.Euler(0, yaw, 0)); var b = go.AddComponent<Boat>(); b.port = port; b.yaw = yaw;
-        b.body = Art.Spawn("Junk", go.transform.position, yaw, go.transform).transform; Art.SetLayer(go, Art.VehicleLayer); All.Add(b); return b;
+        b.body = Art.Spawn("Junk", go.transform.position, yaw, go.transform).transform; Art.SetLayer(go, Art.VehicleLayer); All.Add(b); go.AddComponent<Wake>(); return b;
     }
     void OnDestroy() => All.Remove(this);
 

@@ -13,7 +13,7 @@ public partial class Film
     IEnumerator Ep(string n) => n switch
     {
         "e1" => E1(), "e1b" => E1b(), "e2" => E2(), "e2b" => E2b(), "e3" => E3(), "e4" => E4(), "e4b" => E4b(), "e5" => E5(), "e5b" => E5b(), "e6" => E6(), "e7" => E7(), "e7b" => E7b(), "e8" => E8(), "e8b" => E8b(), "model" => Model(), "e1r" => E1r(), "e9" => E9(), "e9b" => E9b(), "e10" => E10(), "e10b" => E10b(),
-        "e11" => E11(), "e12" => E12(), "e20" => E20(), "e13" => E13(), "e13b" => E13b(), "u13" => U13(), "u11" => U11(), "live" => Live(), "u4" => U4(), "u5" => U5(), "u6" => U6(), "u7" => U7(), "u8" => U8(), "u10" => U10(), _ => throw new Exception("沒有 " + n)
+        "e11" => E11(), "e12" => E12(), "e20" => E20(), "e13" => E13(), "e13b" => E13b(), "u13" => U13(), "u11" => U11(), "live" => Live(), "y8" => Y8(), "u4" => U4(), "u5" => U5(), "u6" => U6(), "u7" => U7(), "u8" => U8(), "u10" => U10(), _ => throw new Exception("沒有 " + n)
     };
 
     // ------------------------------------------------------------ 共用
@@ -193,6 +193,21 @@ public partial class Film
     }
 
     // ------------------------------------------------------------ 帶介面的遊玩畫面（-ui）
+    /// <summary>平台要的實機影片：一鏡到底 24 秒，帶騎兵衝過去，下馬近戰。畫面就是玩家看到的樣子。</summary>
+    IEnumerator Y8()
+    {
+        World.Hour = 9.4f; var o = AutoTest.Wild(60, 200); Game.SetWarPublic(Fac.Player, Fac.Feng); P.Teleport(o); yield return Wait(.8f); Drop(n => n.site == null); Dress(); P.slots[0] = Weapon.All[20]; P.SetSlot(0); G.money = 860;
+        var h = Horse.Make(o + Vector3.right, 0, true); yield return null; P.Ride(h); P.TestLook(0, 9); var men = Men(16, Fac.Zhi, o - Vector3.forward * 5, 6, true); foreach (var n in men) n.maxHp = n.hp = 260; G.order = Game.Follow; var foes = new List<Npc>();
+        for (int i = 0; i < 30; i++) { var q = World.At(o.x + (i % 10 - 4.5f) * 2.4f + Random.Range(-.6f, .6f), o.z + 92 + i / 10 * 3.2f); var n = Npc.Make("Warlord", Fac.Feng, q, i % 4 == 0 ? Weapon.Rifle : Weapon.Dadao); n.JumpTo(q); n.maxHp = n.hp = 70; foes.Add(n); }
+        yield return Wait(.6f); HUD.Close(); HUD.ClearLog(); bool down = false; float next = 0, yaw = 0; P.testRide = true;
+        yield return Roll("y8_play", 24, t =>
+        {
+            Input.FakeDown.Clear(); var foe = foes.Where(n => n && !n.dead).OrderBy(n => Vector3.Distance(n.transform.position, P.transform.position)).FirstOrDefault(); if (!foe) { P.testWalk = false; return; }
+            var d = foe.transform.position - P.transform.position; d.y = 0; if (!down && (d.magnitude < 13 || t > 9)) { down = true; P.testRide = false; P.Dismount(false); G.order = Game.Charge; foreach (var n in foes) if (n && !n.dead) n.target = P; }
+            if (!down) { P.TestLook(0, 9); return; }
+            yaw = Mathf.LerpAngle(yaw, Quaternion.LookRotation(d).eulerAngles.y, .07f); P.TestLook(yaw, 9); P.testWalk = d.magnitude > 2.8f; if (t > next && d.magnitude < 3.6f) { next = t + .3f; Input.FakeDown.Add(KeyCode.Mouse0); }
+        }); Input.FakeDown.Clear(); P.testWalk = P.testRide = false; log.Add($"INFO 剩 {foes.Count(n => n && !n.dead)} 敵 {men.Count(n => n && !n.dead)} 友");
+    }
     IEnumerator U4()
     {
         World.Hour = 9; var s = Game.SiteOf("北京"); yield return Enter(s, s.Pos + new Vector3(18, 0, -18)); G.money = 20000; var man = Who(s, Role.Stable); if (!man) { log.Add("MISS 馬夫"); yield break; } P.Teleport(man.transform.position + man.transform.forward * 3); P.TestLook(Quaternion.LookRotation(man.transform.position - P.transform.position).eulerAngles.y, 6); yield return Wait(1); HUD.Close(); HUD.ClearLog(); G.Talk(man); var first = G.ForSale(s)[1]; int st = 0;

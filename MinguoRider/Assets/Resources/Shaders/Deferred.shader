@@ -19,7 +19,7 @@ Shader "Minguo/DeferredShading"
             #include "UnityStandardUtils.cginc"
             #include "UnityGBuffer.cginc"
             #include "UnityStandardBRDF.cginc"
-            sampler2D _CameraGBufferTexture0, _CameraGBufferTexture1, _CameraGBufferTexture2;
+            float4 _SunDir; sampler2D _CameraGBufferTexture0, _CameraGBufferTexture1, _CameraGBufferTexture2;
             half4 Calc (unity_v2f_deferred i)
             {
                 float3 wpos; float2 uv; float atten, fade; UnityLight light; UNITY_INITIALIZE_OUTPUT(UnityLight, light);
@@ -30,6 +30,9 @@ Shader "Minguo/DeferredShading"
                 half4 r = UNITY_BRDF_PBS(d.diffuseColor, d.specularColor, omr, d.smoothness, d.normalWorld, -eye, light, ind); float nl = dot(d.normalWorld, light.dir);
                 if (g2.a < .5) { float back = pow(saturate(dot(eye, light.dir)), 5); r.rgb += d.diffuseColor * light.color * (saturate(nl * .5 + .5) * .3 + back * 1.5) * half3(1.02, 1.08, .55); }
                 else if (g2.a < .85) { float wrap = saturate((nl + .35) / 1.35) - saturate(nl); r.rgb += d.diffuseColor * light.color * wrap * half3(.62, .30, .20); }
+                #if defined(DIRECTIONAL) || defined(DIRECTIONAL_COOKIE)
+                if (g2.a > .5) { float b = saturate(dot(eye, light.dir)), e = 1 - saturate(dot(d.normalWorld, -eye)); e *= e; r.rgb += (d.diffuseColor * .8 + .035) * light.color * (e * e * b * b * saturate(nl * .7 + .5) * (.5 + 1.9 * (1 - smoothstep(.16, .62, _SunDir.y)))); }      // 逆光的輪廓
+                #endif
                 return r;
             }
             #ifdef UNITY_HDR_ON

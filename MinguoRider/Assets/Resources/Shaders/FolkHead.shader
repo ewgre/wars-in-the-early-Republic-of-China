@@ -7,10 +7,12 @@ Shader "Minguo/FolkHead"
         Tags { "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows addshadow
+        #pragma surface surf Lit fullforwardshadows addshadow finalcolor:air nofog
         #pragma target 3.0
+        #include "Air.cginc"
         sampler2D _MainTex; fixed4 _Skin, _Hair;
-        struct Input { float2 uv_MainTex; float4 color : COLOR; float face : VFACE; };
+        struct Input { float2 uv_MainTex; float4 color : COLOR; float face : VFACE; float3 worldPos; };
+        void air (Input IN, SurfaceOutputStandard o, inout fixed4 c) { AIR(IN, o, c); }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             float4 c = tex2D(_MainTex, IN.uv_MainTex); float hair = step(.75, IN.color.r), eye = step(.25, IN.color.r) * (1 - hair); clip(c.a - .34 * hair);

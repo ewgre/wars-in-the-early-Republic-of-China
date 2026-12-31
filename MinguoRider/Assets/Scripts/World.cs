@@ -310,7 +310,7 @@ public partial class World : MonoBehaviour
     void MakeSky()
     {
         sky = new Material(Web.Shader("Sky"));
-        RenderSettings.skybox = sky;
+        RenderSettings.skybox = sky; Shine.Reset();
         sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .8f; sun.shadowBias = .04f;
         RenderSettings.sun = sun; RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -327,16 +327,16 @@ public partial class World : MonoBehaviour
     void Sky()
     {
         float a = (Hour - 6) / 12 * Mathf.PI, y = Mathf.Sin(a);
-        float day = SS(-.08f, .3f, y), dusk = Mathf.Clamp01(1 - Mathf.Abs(y - .08f) * 4);
+        float day = SS(-.08f, .3f, y), dusk = Mathf.Clamp01(1 - Mathf.Abs(y - .08f) * 3.2f);
         var dir = new Vector3(Mathf.Cos(a), Mathf.Max(Mathf.Abs(y), .12f), .45f).normalized;
         sun.transform.rotation = Quaternion.LookRotation(-dir);
-        sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .7f);
+        sun.color = Color.Lerp(Color.Lerp(new Color(.58f, .68f, .95f), new Color(1, .95f, .84f), day), new Color(1, .62f, .36f), dusk * .8f);
         sun.intensity = Web.On ? Mathf.Lerp(.62f, 1.4f, day) : Mathf.Lerp(.7f, 2.1f, day);
         var top = Color.Lerp(new Color(.04f, .06f, .13f), new Color(.13f, .33f, .64f), day);
-        var hor = Color.Lerp(Color.Lerp(new Color(.12f, .16f, .25f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .6f);
+        var hor = Color.Lerp(Color.Lerp(new Color(.12f, .16f, .25f), new Color(.68f, .72f, .7f), day), new Color(.85f, .5f, .3f), dusk * .65f);
         Shader.SetGlobalColor("_SkyTop", top); Shader.SetGlobalColor("_SkyHor", hor);
         Shader.SetGlobalColor("_SkySun", sun.color * Mathf.Lerp(.35f, 1, day)); Shader.SetGlobalVector("_SunDir", dir);
-        Shader.SetGlobalFloat("_MinguoNight", 1 - day);
+        Shader.SetGlobalFloat("_MinguoNight", 1 - day); Shader.SetGlobalVector("_AirK", new Vector4(Web.Far * .1f, 1 / (Web.Far * .9f), Web.On ? 1 : 0, day)); Shine.Tick(top, hor, sun.color * Mathf.Lerp(.35f, 1, day), dir, day);
         RenderSettings.ambientSkyColor = Color.Lerp(new Color(.34f, .4f, .54f), new Color(.36f, .44f, .54f), day);
         RenderSettings.ambientEquatorColor = Color.Lerp(new Color(.27f, .3f, .4f), new Color(.32f, .33f, .32f), day);
         RenderSettings.ambientGroundColor = Color.Lerp(new Color(.16f, .17f, .21f), new Color(.17f, .15f, .12f), day);

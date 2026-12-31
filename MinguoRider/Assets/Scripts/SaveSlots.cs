@@ -8,7 +8,8 @@ using UnityEngine;
 public partial class Game
 {
     public const int SlotCount = 5; public int slot = 1; public bool title; string pristine; float autoT;
-    static string Dir => Application.persistentDataPath;
+    static string dir; /// <summary>瀏覽器的存檔位置跟著網址走；平台每次更新網址可能不同，所以平台版固定放在同一個資料夾。</summary>
+    static string Dir { get { if (dir == null) { dir = Web.Portal ? "/idbfs/minguo" : Application.persistentDataPath; if (Web.Portal) System.IO.Directory.CreateDirectory(dir); } return dir; } }
     public static string SlotPath(int k) => Path.Combine(Dir, (AutoTest.Running ? "test_" + AutoTest.Part + "_" : "") + (k == 0 ? "save_auto.json" : k == 1 ? "save.json" : $"save{k}.json"));
     static string SlotName(int k) => k == 0 ? "自動存檔" : "存檔 " + k;
 

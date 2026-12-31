@@ -375,7 +375,7 @@ public partial class Game
         var go=new GameObject(side==1?"美軍巡洋艦":"日軍巡洋艦");
         var mesh=new Mesh();mesh.SetVertices(h.v);mesh.SetColors(h.c);mesh.SetTriangles(h.t,0);mesh.RecalculateNormals();
         go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=Art.Static;
-        go.AddComponent<OceanHull>().owned=mesh;
+        go.AddComponent<OceanHull>().owned=mesh;var wash=go.AddComponent<Wake>();wash.bow=18;wash.side=3.6f;
         go.transform.SetPositionAndRotation(new Vector3(x,World.Water,z),Quaternion.Euler(0,side==1?180:0,0));return go;
     }
 }

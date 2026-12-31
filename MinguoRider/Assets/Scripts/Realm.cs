@@ -184,7 +184,7 @@ public partial class Game
         SteedsFlee(); foreach (var h in Horse.All.ToArray()) if (h.owned && h.steed == null) { h.owned = false; h.bag.Clear(); }
         var v = WakePlace(cap);
         p.Respawn(v.pos); Rest(); lastLocal = null; World.Hour = (World.Hour + 10) % 24; lastHour = World.Hour;
-        HUD.Menu("你被俘了", $"{who}把你關了一夜。\n\n・{lost} 塊大洋被沒收\n{(pawn != null ? $"・你的 {pieces} 件武器裝備流落到{pawn.name}的雜貨鋪，可以花錢贖回\n" : "")}・{men} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n" + (World.Sites.Any(x => x.vault) ? $"・物品庫裡的 {World.Sites.Sum(x => x.cash)} 大洋與 {World.Sites.Sum(x => x.store.Count)} 件東西都還在，要到當地去領：{string.Join("、", World.Sites.Where(x => x.vault).Select(x => x.name))}\n" : "・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n") + (World.Sites.Any(x => x.stash.Count > 0) ? $"・留在村莊的 {World.Sites.Sum(x => x.stash.Count)} 名守軍還在等你\n" : "") + (Owned > 0 ? $"・你仍保有 {Owned} 座據點，明日稅收會助你東山再起" : "・你被丟在" + v.name + "外，只剩一把大刀"), ("從頭再來", null));
+        HUD.Menu("你被俘了", $"{who}把你關了一夜。\n\n・{lost} 塊大洋被沒收\n{(pawn != null ? $"・你的 {pieces} 件武器裝備流落到{pawn.name}的雜貨鋪，可以花錢贖回\n" : "")}・{men} 名士兵全數潰散\n・通緝已經一筆勾銷（你宣戰的國家除外）\n・夥伴們四散各地，可到各處酒館打聽、說服他們歸隊\n" + (World.Sites.Any(x => x.vault) ? $"・物品庫裡的 {World.Sites.Sum(x => x.cash)} 大洋與 {World.Sites.Sum(x => x.store.Count)} 件東西都還在，要到當地去領：{string.Join("、", World.Sites.Where(x => x.vault).Select(x => x.name))}\n" : "・在城裡或村莊買一座物品庫，存進去的錢和東西死掉也不會不見\n") + (World.Sites.Any(x => x.stash.Count > 0) ? $"・留在村莊的 {World.Sites.Sum(x => x.stash.Count)} 名守軍還在等你\n" : "") + (Owned > 0 ? $"・你仍保有 {Owned} 座據點，明日稅收會助你東山再起" : "・你被丟在" + v.name + "外，只剩一把大刀"), ("從頭再來", () => Web.Break("restart")));
     }
 
     // ============================================================ 夥伴與酒館

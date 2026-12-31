@@ -12,6 +12,7 @@ Shader "Minguo/Water"
             #pragma vertex vert
             #pragma fragment frag
             #include "Cine.cginc"
+            #include "Ripple.cginc"
             UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture); sampler2D _HdOpaque; float4x4 _HdView, _HdProj;
             struct a { float4 v : POSITION; float4 c : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float4 c : COLOR; float3 w : TEXCOORD0; float4 s : TEXCOORD1; };
@@ -35,6 +36,8 @@ Shader "Minguo/Water"
                 float2 uv = i.s.xy / i.s.w; float3 v = i.w - _WorldSpaceCameraPos; float dist = length(v); v /= dist;
                 float fine = saturate(1 - dist / 140), e = .12 + dist * .004, h0 = Height(i.w.xz, fine);
                 float2 g = float2(Height(i.w.xz + float2(e, 0), fine) - h0, Height(i.w.xz + float2(0, e), fine) - h0) / e;
+                float2 wk = Wake(i.w.xz); g += (float2(Wake(i.w.xz + float2(e, 0)).x, Wake(i.w.xz + float2(0, e)).x) - wk.x) / e; h0 += wk.x;      // 船尾流與漣漪
+                if (_RainK > .01 && dist < 60) g += (float2(Rain(i.w.xz + float2(.03, 0)), Rain(i.w.xz + float2(0, .03))) - Rain(i.w.xz)) / .03;
                 float3 n = normalize(float3(-g.x, 1 / (.55 + fine * .45), -g.y)); if (v.y > 0) n = -n;
 
                 // 折射：偏移後若取到水面前方的東西就退回原位
@@ -63,8 +66,8 @@ Shader "Minguo/Water"
                 float3 l = normalize(_SunDir.xyz), hv = normalize(l - v); float sp = pow(saturate(dot(n, hv)), lerp(220, 900, fine)); c += _SkySun.rgb * sp * lerp(3, 11, fine) * (1 - HdCover(i.w.xz + l.xz * 900 / max(l.y, .12)) * .8) * lerp(1, .25, _MinguoNight);
 
                 // 岸邊與船身旁的浪花
-                float edge = saturate(1 - max(Eye(uv) - ez, 0) * max(abs(v.y), .06) / .55), fn = HdFbm(i.w.xz * 1.4 + _Time.y * .16), wave = sin(edge * 9 - _Time.y * 1.6) * .5 + .5;
-                float foam = saturate(edge * 1.5 - fn * 1.1 + wave * edge * .35) * saturate(1.4 - dist / 160); c = lerp(c, (_SkyHor.rgb * .75 + _SkySun.rgb * .3) * .85, saturate(foam) * .75);
+                float edge = saturate(1 - max(Eye(uv) - ez, 0) * max(abs(v.y), .06) / .30), fn = HdFbm(i.w.xz * 1.4 + _Time.y * .16), wave = sin(edge * 9 - _Time.y * 1.6) * .5 + .5;
+                float foam = saturate(edge * 1.5 - fn * 1.1 + wave * edge * .35) * saturate(1.4 - dist / 160); foam = max(foam, saturate(wk.y * 1.5 - fn * .55)); c = lerp(c, (_SkyHor.rgb * .75 + _SkySun.rgb * .3) * .85, saturate(foam) * .62);
                 return float4(HdFog(max(c, 0), i.w), 1);
             }
             ENDCG

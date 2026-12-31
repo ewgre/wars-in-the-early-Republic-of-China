@@ -9,9 +9,9 @@ Shader "Minguo/Web/Sky"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "UnityCG.cginc"
-            float4 _SkyTop, _SkyHor, _SkySun;
-            float4 _SunDir;
+            #include "../Air.cginc"
+            
+            
             float _MinguoNight;
             struct v2f { float4 pos : SV_POSITION; float3 d : TEXCOORD0; };
             v2f vert (float4 v : POSITION) { v2f o; o.pos = UnityObjectToClipPos(v); o.d = v.xyz; return o; }
@@ -25,9 +25,9 @@ Shader "Minguo/Web/Sky"
             {
                 float3 d = normalize(i.d);
                 float up = saturate(d.y);
-                float3 c = lerp(_SkyHor.rgb, _SkyTop.rgb, pow(up, 0.55));
+                float3 c = AirSky(d);
                 float s = saturate(dot(d, _SunDir.xyz));
-                c += _SkySun.rgb * (pow(s, 900) * 6 + pow(s, 12) * 0.25);
+                c += _SkySun.rgb * pow(s, 900) * 6;
                 if (d.y > 0.02)
                 {
                     float2 uv = d.xz / (d.y + 0.15) * 1.6 + _Time.y * 0.006;

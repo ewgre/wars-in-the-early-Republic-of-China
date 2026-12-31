@@ -10,11 +10,13 @@ Shader "Minguo/Uniform"
     {
         Tags { "RenderType"="Opaque" }
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows
+        #pragma surface surf Lit fullforwardshadows finalcolor:air nofog
         #pragma target 3.0
         #pragma multi_compile_instancing
+        #include "Air.cginc"
         sampler2D _MainTex, _BumpMap, _Pbr, _Mask; fixed4 _Cloth, _Accent, _Rest, _Canvas; float _Dye;      // _Dye：整件染色，只留明暗，縫線和扣子不會變成一點一點的雜色
-        struct Input { float2 uv_MainTex; float4 tint : COLOR; };
+        struct Input { float2 uv_MainTex; float4 tint : COLOR; float3 worldPos; };
+        void air (Input IN, SurfaceOutputStandard o, inout fixed4 c) { AIR(IN, o, c); }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             float3 c = tex2D(_MainTex, IN.uv_MainTex).rgb, m = saturate(tex2D(_Mask, IN.uv_MainTex).rgb); float4 p = tex2D(_Pbr, IN.uv_MainTex); float l = dot(c, float3(.3, .5, .2));

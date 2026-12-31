@@ -7,11 +7,13 @@ Shader "Minguo/Folk"
         Tags { "RenderType"="Opaque" }
         Cull Off
         CGPROGRAM
-        #pragma surface surf Standard fullforwardshadows addshadow vertex:vert
+        #pragma surface surf Lit fullforwardshadows addshadow vertex:vert finalcolor:air nofog
         #pragma target 3.5
         #include "Surf.cginc"
+        #include "Air.cginc"
         sampler2D _MainTex, _BumpMap; float _Weave; fixed4 _C1, _C2, _C3;
-        struct Input { float2 tc; float2 me; float4 col; float face : VFACE; };
+        struct Input { float2 tc; float2 me; float4 col; float face : VFACE; float3 worldPos; };
+        void air (Input IN, SurfaceOutputStandard o, inout fixed4 c) { AIR(IN, o, c); }
         void vert (inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input, o); o.tc = v.texcoord.xy; o.me = v.texcoord1.xy; o.col = v.color; }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
