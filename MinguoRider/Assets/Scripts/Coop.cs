@@ -11,7 +11,7 @@ using UnityEngine;
 /// <summary>多人連線（電腦版走區域網路，網頁版走房號）：一人開房當房主，最多三個朋友加入房主的世界一起打仗。人物、傷害、時間都由房主算，朋友的電腦只負責自己的角色和畫面。</summary>
 public static partial class Coop
 {
-    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 8; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
+    public const int Port = 7777, FindPort = 7778, Guests = 3, Version = 9; const float See = 240, Beat = 1 / 14f; const int Most = 120, MaxPacket = 65536;
     enum M : byte { Hello = 1, State, Hit, Take, Put, Miss, Talk, Pick, Ride, Welcome = 10, Spec, Snap, Hurt, Owners, Say, Full, Loot, Got, Page, Herd, Steed, Stay, Reward, Order, Men, War, Mates, Cars, Rungs, Board, Keys, Wheel, Park, Dent, Task, Lead, House }
 
     /// <summary>一條連線。怎麼傳由子類別決定，之後要接 Steam 好友連線也是多一個子類別。</summary>
@@ -179,7 +179,7 @@ public static partial class Coop
         if (near.Count > Most) { var foes = near.Where(a => Side(a) == 1).Take(Most / 2).ToList(); var rest = near.Except(foes).Take(Most - foes.Count); near = rest.Concat(foes).ToList(); }      // 人太多時留一半名額給敵人，不然身邊全是友軍就看不到對面
         foreach (var a in near) { int id = Id(a); if (!l.told.Add(id)) continue; l.Send(Pack(M.Spec, w => Spec(w, id, a))); }
         l.Send(Pack(M.Snap, w => { w.Write(World.Hour); w.Write((ushort)Mathf.Clamp(Game.I.day, 0, 65000)); w.Write((byte)near.Count); foreach (var a in near) { w.Write((ushort)Id(a)); Pose(w, a, l.body); } }));
-        if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); w.Write(Banner.Turned); var hs = Game.I.holes.Take(20).ToList(); w.Write((byte)hs.Count); foreach (var g in hs) { w.Write((byte)World.Sites.IndexOf(g.site)); w.Write((byte)g.site.segs.IndexOf(g)); } }));
+        if (lazy) l.Send(Pack(M.Owners, w => { w.Write((byte)World.Sites.Count); foreach (var s in World.Sites) w.Write((byte)s.owner); w.Write(Banner.Turned); var hs = Game.I.holes.Take(20).ToList(); w.Write((byte)hs.Count); foreach (var g in hs) { w.Write((byte)World.Sites.IndexOf(g.site)); w.Write((byte)g.site.segs.IndexOf(g)); } foreach (int x in Game.I.pacificState) w.Write((byte)Mathf.Clamp(x, 0, 255)); }));
     }
     // ============================================================ 地上的東西：由房主保管，朋友要撿先問房主
     static readonly Dictionary<int, Pickup> loot = new Dictionary<int, Pickup>(); static int lootId; static float lootT, missT; static readonly List<int> miss = new List<int>(); const float LootSee = 90; const int LootMost = 60; static bool own;
@@ -206,7 +206,7 @@ public static partial class Coop
 
     static void Spec(BinaryWriter w, int id, Actor a)
     {
-        w.Write((ushort)id); var n = a as Npc; bool own = n == null || n.netLook != null; w.Write(own); w.Write(n ? n.name : "CivMan"); w.Write((byte)a.fac); w.Write(n ? n.title ?? "" : MyName); w.Write(n ? n.Known ?? "" : ""); w.Write(n ? n.Coat ?? "" : "Horse"); w.Write(n && n.Look && n.Suit.Kind < 0); w.Write((byte)(n ? n.role : Role.None)); w.Write((byte)(n && n.site != null ? World.Sites.IndexOf(n.site) : 255));
+        w.Write((ushort)id); var n = a as Npc; bool own = n == null || n.netLook != null; w.Write(own); w.Write(n ? n.name : "CivMan"); w.Write((byte)a.fac); w.Write(n ? n.title ?? "" : MyName); w.Write(n ? n.Known ?? "" : ""); w.Write(n ? n.Coat ?? "" : "Horse"); w.Write(n && n.Look && n.Suit.Kind < 0); w.Write((byte)(n ? n.role : Role.None)); w.Write((byte)(n && n.site != null ? World.Sites.IndexOf(n.site) : 255)); w.Write(n && n.Suit && n.Suit.PacificKit);
         if (n == null) Looks(w); else if (own) { var p = n.netLook; for (int i = 0; i < 5; i++) w.Write((sbyte)p.face[i]); foreach (float x in p.shape) w.Write(x); foreach (int x in p.worn) w.Write((sbyte)x); }
     }
     /// <summary>一個人的位置和動作，二十幾個位元組。</summary>
@@ -265,11 +265,11 @@ public static partial class Coop
         else if (m == M.Say) HUD.Toast(S(r, 200));
         else if(m==M.House)ReadScore(r);
         else if (m == M.Hurt) { float d = F(r, 0, 900); var dir = V(r); var p = Player.I; if (!p.dead) p.Damage(d, null, p.Chest, dir); }
-        else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N && (int)World.Sites[i].owner != f) { World.Sites[i].owner = (Fac)f; World.SetFlag(World.Sites[i]); } } if (r.BaseStream.Position < r.BaseStream.Length) Banner.Turn(r.ReadBoolean()); if (r.BaseStream.Position < r.BaseStream.Length) { var hs = new List<WallSeg>(); int k = Mathf.Min(20, r.ReadByte()); for (int i = 0; i < k; i++) { int a = r.ReadByte(), b = r.ReadByte(); if (a < World.Sites.Count && b < World.Sites[a].segs.Count) hs.Add(World.Sites[a].segs[b]); } Game.I.SameHoles(hs); } }
+        else if (m == M.Owners) { int n = r.ReadByte(); for (int i = 0; i < n; i++) { int f = r.ReadByte(); if (i < World.Sites.Count && f < Factions.N && (int)World.Sites[i].owner != f) { World.Sites[i].owner = (Fac)f; World.SetFlag(World.Sites[i]); } } if (r.BaseStream.Position < r.BaseStream.Length) Banner.Turn(r.ReadBoolean()); if (r.BaseStream.Position < r.BaseStream.Length) { var hs = new List<WallSeg>(); int k = Mathf.Min(20, r.ReadByte()); for (int i = 0; i < k; i++) { int a = r.ReadByte(), b = r.ReadByte(); if (a < World.Sites.Count && b < World.Sites[a].segs.Count) hs.Add(World.Sites[a].segs[b]); } Game.I.SameHoles(hs); } if (r.BaseStream.Length - r.BaseStream.Position >= 12) { var sea = new int[12]; for (int i = 0; i < 12; i++) sea[i] = r.ReadByte(); Game.I.friendOcean = sea; } }
         else if (m == M.Spec)
         {
-            int id = r.ReadUInt16(); bool own = r.ReadBoolean(); string model = S(r, 30); int f = r.ReadByte(); string title = S(r, 30), known = S(r, 20), coat = S(r, 30); bool civ = r.ReadBoolean(); int role = r.ReadByte(), at = r.ReadByte(); var look = own ? Looks(r) : null; if (f >= Factions.N || !own && !Real(model)) return;
-            if (puppets.TryGetValue(id, out var old) && old) UnityEngine.Object.Destroy(old.gameObject); var n = Npc.Make(own ? "CivMan" : model, (Fac)f, Player.I.transform.position, null, false, null, own || civ); if (title != "") n.title = title; if (role <= (int)Role.Porter) n.role = (Role)role; if (at < World.Sites.Count) n.site = World.Sites[at]; if (known != "") n.Become(known); n.netCoat = Array.IndexOf(Horse.Coats, coat) >= 0 ? coat : null; n.Puppet(look); if (own && !puppets.Values.Any(x => x && x.netHost)) n.netHost = true; puppets[id] = n; seen[id] = Time.realtimeSinceStartup + 2;
+            int id = r.ReadUInt16(); bool own = r.ReadBoolean(); string model = S(r, 30); int f = r.ReadByte(); string title = S(r, 30), known = S(r, 20), coat = S(r, 30); bool civ = r.ReadBoolean(); int role = r.ReadByte(), at = r.ReadByte(); bool gi = r.ReadBoolean(); var look = own ? Looks(r) : null; if (f >= Factions.N || !own && !Real(model)) return;
+            if (puppets.TryGetValue(id, out var old) && old) UnityEngine.Object.Destroy(old.gameObject); var n = Npc.Make(own ? "CivMan" : model, (Fac)f, Player.I.transform.position, null, false, null, own || civ); if (title != "") n.title = title; if (role <= (int)Role.Porter) n.role = (Role)role; if (at < World.Sites.Count) n.site = World.Sites[at]; if (known != "") n.Become(known); n.netCoat = Array.IndexOf(Horse.Coats, coat) >= 0 ? coat : null; n.Puppet(look); if (gi && n.Suit) n.Suit.DressPacific(); if (own && !puppets.Values.Any(x => x && x.netHost)) n.netHost = true; puppets[id] = n; seen[id] = Time.realtimeSinceStartup + 2;
         }
         else if (m == M.Snap)
         {

@@ -23,6 +23,7 @@ def endc():
     return shadowed(go)
 ZOOM=dict.fromkeys(('11u_porter','8u_works','8u_talks','4u_buy','4u_breed'),'crop=iw*.66:ih*.66:iw*.17:ih*.17,')
 ZOOM['6u_trade']='crop=iw*.56:ih*.56:iw*.10:ih*.17,'
+ZOOM['7u_party']='crop=iw*.64:ih*.64:iw*.10:0,'; ZOOM['7u_board']='crop=iw*.76:ih*.76:iw*.12:ih*.24,'
 def seg(i):
     c,k,(n,clip,ss,zh,en)=SEG[i]; d=n*BAR; o=f'{T}/s{i:02}.mp4'
     if ONLY and i not in ONLY: return o

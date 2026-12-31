@@ -2095,8 +2095,8 @@
 有人在追你，上不了車	Te persiguen; no puedes subir
 火車到了{0}	El tren llegó a {0}
 鐵路　{0} 條	Ferrocarriles  {0}
-一統天下	Unificar la nación
-割據一方	Señor de tu tierra
+一統天下	Unificador
+割據一方	Poder regional
 驅逐外敵	Expulsar al invasor
 下野歸隱	Retirarse
 有六座據點，而且平均民心 55 以上	Seis plazas con lealtad media de 55 o más
@@ -2874,3 +2874,126 @@
 {0}鎖住了，先解鎖	{0}: bloqueado. Desbloquéalo antes
 沒有東西可以賣	Nada que vender
 放了 {0} 件過去，按「成交」才會賣掉	{0} objetos puestos. Pulsa TRATO para vender
+{0} 找不到可以靠船的海岸	{0}: no hay costa donde desembarcar
+請輸入 1 到 999	Introduce de 1 a 999
+存 100（{0}/{1}）	Guardar 100 ({0}/{1})
+取 100	Sacar 100
+已分派 {0} 名士兵	{0} soldados asignados
+隊長 {0}　帶兵 {1}/{2}　　你自己還有 {3} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。	Capitán {0}   Hombres {1}/{2}    Te quedan {3}\nSus hombres lo siguen y no cuentan para tu límite de mando. Con más Mando dirige a más; cada uno tiene su propio límite.
+軍閥爭霸	Duelo de caudillos
+全軍：{0}！	¡Todos: {0}!
+{0}\n\n現在的命令：{1}\n離開房間時，活著的部下會跟你回去。	{0}\n\nOrden actual: {1}\nAl salir de la sala, los hombres vivos vuelven contigo.
+\n\n立場、領地和倉庫的事，要由房主來談。	\n\nDe lealtades, tierras y almacén debe hablar el anfitrión.
+略過	Saltar
+[F] 離開機槍　{0}/150	[F] Dejar la ametralladora   {0}/150
+[F] 使用碉堡機槍	[F] Usar la ametralladora del búnker
+朝正面射口瞄準	Apunta por la tronera frontal
+襲擊守軍	Atacar la guarnición
+加入商隊	Unirse a la caravana
+正在看　{0}	Viendo   {0}
+{0}・將領 {1}　{2}	{0} · General {1}   {2}
+{0}現在不方便下馬	{0} no puede desmontar ahora
+{0}　在{1}\n{2}	{0}   en {1}\n{2}
+你還沒有夥伴	Aún no tienes compañeros
+雨天　{0}	Lluvia   {0}
+隨天氣	Según el clima
+持續	Siempre
+積水倒影　{0}	Reflejos en charcos   {0}
+開啟	Activado
+菲律賓・呂宋	Luzón, Filipinas
+北婆羅洲	Borneo del Norte
+硫磺島	Iwo Jima
+北婆羅洲長屋	Casa larga de Borneo del Norte
+呂宋竹屋	Casa de bambú de Luzón
+太平洋戰爭爆發，日軍進攻呂宋。可由臺灣乘船南下參戰。	Estalla la guerra del Pacífico: Japón ataca Luzón. Navega al sur desde Taiwán para unirte.
+盟軍登陸呂宋，向島內推進。	Los Aliados desembarcan en Luzón y avanzan tierra adentro.
+硫磺島戰役打響。東南外海的灘頭爆發激戰。	Comienza la batalla de Iwo Jima. Duros combates en una playa al sureste.
+盟軍在北婆羅洲展開登陸作戰。	Los Aliados inician desembarcos en Borneo del Norte.
+太平洋停戰，交戰艦隊撤離。	Alto el fuego en el Pacífico. Las flotas se retiran.
+盟軍	Aliados
+美軍	Ejército de EE. UU.
+　登陸戰進行中	   Desembarco en curso
+　灘頭戰已結束	   Batalla de la playa terminada
+　盟軍控制灘頭	   Los Aliados controlan la playa
+　日軍控制灘頭	   Japón controla la playa
+{0}沉沒	{0} hundido
+美軍巡洋艦	Crucero estadounidense
+日軍巡洋艦	Crucero japonés
+全員分兵	Repartir a todos
+武器與裝備圖鑑	Colección de armas y equipo
+　{0}　戰功 {1}	   {0}   Méritos {1}
+縣長沒有任期。城池失守或密報中撤換縣長後，需重新指派。\n清官：稅收少一成半，民心每月 +5\n能吏：稅收多三成，民心慢慢下降，有時會貪污，也比較容易有二心\n老部下：稅收多半成，民心每月 +2，絕不背叛；但他要離開隊伍	El magistrado no tiene plazo. Nombra otro si cae la ciudad o lo destituyes tras un informe secreto.\nHonrado: 15% menos impuestos, lealtad +5 al mes\nCapaz: 30% más impuestos, la lealtad baja poco a poco, puede corromperse o traicionarte\nViejo camarada: 5% más impuestos, lealtad +2 al mes, nunca traiciona, pero deja tu grupo
+原任縣長已撤職，職位暫時懸缺。記得再派一位縣長。	El magistrado fue destituido y el puesto está vacante. Recuerda nombrar otro.
+休戰	Tregua
+該軍閥已有人選擇	Ese caudillo ya está elegido
+房主	Anfitrión
+退出軍閥戰	Salir del duelo de caudillos
+率領{0}軍參戰	Luchar con el ejército de {0}
+軍閥爭奪：{0}。在村中心 25 公尺內獨守 12 秒得一分。	Lucha por {0}: domina en solitario 25 m del centro del pueblo durante 12 s para puntuar.
+{0}軍拿下{1}	El ejército de {0} toma {1}
+{0}軍　{1} 分{2}	Ejército {0}   {1} pts{2}
+　我方	   (tú)
+標記爭奪地點	Marcar el lugar en disputa
+等待選軍閥	Esperando la elección de caudillos
+爭奪 {0}	Lucha por {0}
+　{0}軍 {1} / 12 秒	   Ejército {0} {1} / 12 s
+{0}\n選擇不同軍閥後，參戰玩家與各自部下可互相攻擊。兩軍以上參戰，獨守村中心 25 公尺內 12 秒得一分。只計本房戰果，不轉移城池。	{0}\nLos jugadores con caudillos distintos y sus hombres pueden atacarse. Con dos o más ejércitos, domina en solitario 25 m del centro del pueblo 12 s para puntuar. Solo cuenta en esta sala; ninguna ciudad cambia de dueño.
+讀不到下載資料夾 {0}	No se puede leer la carpeta Descargas {0}
+傳奇武器	Armas legendarias
+各地武器	Armas regionales
+裝備	Equipo
+已取得　	Obtenido   
+未取得　	Sin obtener   
+已取得 {0}/{1}	Obtenidos {0}/{1}
+{0}糧道受阻，三名守軍離隊	{0}: suministro cortado, tres defensores se van
+{0}新兵抵達，守軍增至 {1} 人	{0}: llegan reclutas, guarnición de {1}
+打開物品庫（{0}獨立存放，存有 {1} 大洋、{2} 件東西）	Abrir almacén (solo {0}: {1} de plata, {2} objetos)
+批量修建工事	Construir obras en todas
+{0}　{1} 座　共 {2} 大洋	{0}   {1} lugares   {2} de plata en total
+大洋 {0}　選一項讓所有空閒領地升一級。	Plata {0}   Elige una obra para subirla un nivel en cada dominio libre.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}（連按兩次翻滾）\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　按住 {17} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Los primeros años de la República de China. Los señores de la guerra se reparten el país y las potencias acechan. Tienes un caballo, un sable y una Mauser.\n\nMover  {0} {1} {2} {3}    Correr / galopar  {4}    Saltar / freno de mano  {5}    Agacharse / levantarse  {6} (dos veces: rodar)\nRecoger, montar, robar coches, hablar  {7}    Atracar  {8}　　Robar bolsillo　{9}    Bocina  {10}    Silbar al caballo  {11}　　Llamar coche　{12}\nNavegar  Pulsa [F] en el muelle de un pueblo pesquero; suben todos. Mismas teclas, [Shift] a toda vela, [F] para desembarcar\nAtacar  {13}: mantén para cargar, suelta para golpear; el gesto del ratón decide la dirección\nTres toques hacen un combo y el tercero es el más fuerte; bloquea justo antes del golpe para repeler al rival\nBloquear / apuntar  {14}    Recargar  {15}    Medicina  {16}\nGranada: mantén {17} para apuntar, suelta para lanzar    Cambiar granada, antitanque, mina o carga  {18}\nArmas  Rueda del ratón, o {19} espada  {20} lanza  {21} fusil  {22} pistola\nMando  {23} (1 2 3 eligen escuadrón; F1 ir, F2 seguir, F3 cargar, F4 avanzar, F5 atrás, F6 alto, F7 retirada, F9 tablero, X flanco, C altura)\nTodo el ejército  {24} seguir  {25} cargar  {26} avanzar  {27} alto    {28} bandera donde miras    {29} recogida automática\nInventario  {30}    Tropas  {31}    Códice  {32} (misiones, diplomacia, habilidades, tierras)    Mapa  {33} (clic para marcar)\nGuardar {34}  Cargar {35}    Menú Esc (teclas, partida nueva, guardados)\n\nLas tabernas venden almacenes. Lo guardado no se pierde al caer, pero solo se recoge allí.
+美軍迷彩鋼盔	Casco de camuflaje estadounidense
+太平洋野戰服	Uniforme de campaña del Pacífico
+成就	Logros
+成就　{0}/{1}	Logros   {0}/{1}
+已達成 {0}/{1}	Conseguidos {0}/{1}
+已達成　	Conseguido   
+未達成　	Pendiente   
+達成成就：{0}	Logro conseguido: {0}
+已補上 {0} 項成就	Se añadieron {0} logros anteriores
+獲得美軍迷彩鋼盔和太平洋野戰服，打開庫存就能穿上	Has recibido el casco y el uniforme del Pacífico. Abre el inventario para ponértelos
+\n\n獎勵：美軍迷彩鋼盔、太平洋野戰服	\n\nRecompensa: casco de camuflaje y uniforme del Pacífico
+初次交鋒	Primer combate
+打倒第一個敵人	Derrota a tu primer enemigo
+百人斬	Cien enemigos
+打倒 100 個敵人	Derrota a 100 enemigos
+千人斬	Mil enemigos
+打倒 1000 個敵人	Derrota a 1000 enemigos
+招兵買馬	Reclutador
+手下有 10 名士兵	Dirige a 10 soldados
+一呼百應	Cien a tu llamada
+手下有 100 名士兵	Dirige a 100 soldados
+桃園結義	Hermanos jurados
+同時有 3 名夥伴	Ten 3 compañeros a la vez
+一城之主	Señor de una plaza
+擁有第一座據點	Consigue tu primer bastión
+擁有 5 座據點	Controla 5 bastiones
+半壁江山	Medio país
+擁有 15 座據點	Controla 15 bastiones
+統一全國	Unifica todo el país
+步步高升	Ascenso imparable
+在一個勢力裡升到最高軍階	Alcanza el rango más alto de una facción
+家財萬貫	Fortuna
+身上有 10000 塊大洋	Lleva encima 10 000 de plata
+駿馬成群	Establo lleno
+馬廄裡有 5 匹馬	Ten 5 caballos en el establo
+神兵在手	Leyenda en mano
+取得一件傳奇武器	Consigue un arma legendaria
+神兵譜	Coleccionista de leyendas
+取得全部傳奇武器	Consigue todas las armas legendarias
+下南洋	Mares del Sur
+踏上呂宋、北婆羅洲或硫磺島	Pisa Luzón, Borneo del Norte o Iwo Jima
+灘頭堡	Cabeza de playa
+和盟軍一起拿下呂宋或硫磺島的灘頭	Toma con los Aliados la playa de Luzón o Iwo Jima
+橫掃太平洋	Barrido del Pacífico
+和盟軍一起拿下三座島的灘頭	Toma con los Aliados las playas de las tres islas

@@ -19,7 +19,7 @@ def sfx(ns):
         return y+q
     ns['crowd']=crowd; ns['engine']=lambda d,f0=31: lv(np.resize(raw('engine',f0/31),int(d*SR_)),.09)
 # 介面畫面只留選單那一塊：(寬, 左邊起點)，占整個畫面的比例
-CROP={'4u_buy':(.52,.24),'4u_breed':(.52,.24),'5u_wanted':(.62,.19),'6u_trade':(.53,.105,.62,.17),'7u_party':(.76,.12),'7u_board':(.76,.12),'8u_talks':(.52,.24),'8u_works':(.52,.24),'0u_map':(.70,.15),'0u_face':(.86,.14)}
+CROP={'4u_buy':(.52,.24),'4u_breed':(.52,.24),'5u_wanted':(.62,.19),'6u_trade':(.53,.105,.62,.17),'7u_party':(.37,.13,.46,.07),'7u_board':(.45,.138,.68,.18),'8u_talks':(.52,.24),'8u_works':(.52,.24),'0u_map':(.70,.15),'0u_face':(.86,.14)}
 # 小節數（一小節 2.4 秒）, 鏡頭, 從第幾秒開始, 字幕, 英文
 EP=json.load(open(f'{HERE}/daily.json',encoding='utf-8'))
 def tag(no):

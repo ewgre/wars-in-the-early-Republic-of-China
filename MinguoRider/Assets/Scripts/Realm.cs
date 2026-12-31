@@ -298,7 +298,7 @@ public partial class Game
         o.Add(("進攻與外交", () => DiplomacyMenu(2)));
         if (vassal) o.Add(($"離開{Factions.Name[(int)allegiance]}，自立門戶", () => LeaveMenu(LordMenu))); if (Lord && battle == null) o.Add(("調集大軍攻城　300 大洋", () => RaiseArmy())); if (battle != null && battle.side >= 0 && battle.site != null) { foreach (var f in Helpers(battle.side == 0 ? battle.b : battle.a)) { var x = f; o.Add(($"請{Factions.Name[(int)f]}出兵相助　{OddsWord(AidOdds(f, battle.side == 0 ? battle.b : battle.a))}", () => { if (CallAlly(x)) HUD.Close(); else LordMenu(); })); } if (Flat(battle.pos, Player.I.transform.position) < 260) o.Add(("帶隊撤退", () => { HUD.Close(); Withdraw(battle.pos); })); }
         if (Mine(Local) && InSettlement(Player.I.transform.position)) o.Add((SleepIn > 0 ? $"睡覺（再過 {SleepIn} 小時才會睏）" : "回府睡覺 8 小時", Sleep));
-        if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); ReignOptions(o); o.Add(("武器與裝備圖鑑", () => Arsenal())); if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
+        if (captives.Count > 0) o.Add(($"俘虜的敵將　{captives.Count} 人", CaptivesMenu)); ReignOptions(o); o.Add(("武器與裝備圖鑑", () => Arsenal())); if (!Coop.Guest) o.Add(($"成就　{FeatCount}/{Feats.Length}", () => FeatMenu())); if (unified) o.Add(("天下大勢：世界爭霸", WorldMenu));
         o.Add(("關閉", null));
         HUD.Menu("地位：" + Rank + (allegiance != Fac.Player ? $"　{Commission}　戰功 {service}" : ""), $"據點 {Owned}{(vassal ? $"　封地 {Fiefs}（稅收六成歸你）" : "")}　部隊 {OwnMen}/{PartyMax}　大洋 {money}\n每日收入 {Income}　每日軍餉 {Upkeep}" +
             (!Lord ? "\n\n攻下任一據點就能成為領主，開始收稅與對外貿易。" : unified ? $"\n國軍實力 {army}" : ""), o.ToArray());

@@ -505,7 +505,7 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 主迴圈
     void Update()
     {
-        Coop.Tick(Time.deltaTime); if (Coop.Guest) { NavTick(Time.deltaTime); return; }      // 在朋友的世界：世界由房主算
+        Coop.Tick(Time.deltaTime); if (Coop.Guest) { NavTick(Time.deltaTime); if ((tick -= Time.deltaTime) <= 0) { tick = 1; PacificTick(); } return; }      // 在朋友的世界：世界由房主算
         NavTick(Time.deltaTime); TrainRoll(Time.deltaTime); RingTick(); RampTick(); FlagTick(); RearTick(Time.deltaTime); Trap.Tick(); Bunker.Tick();
         if (downT > 0) DownTick(Time.deltaTime);
         if (Time.time >= catalogueAt) { catalogueAt = Time.time + .4f; ObserveKit(); }
@@ -524,7 +524,7 @@ public partial class Game : MonoBehaviour
         if (InRing && !Coop.Host) { QuestTick(); return; }      // 比武時外面的世界先停著
         StreamTick(); ArmyTick(); RoamTick(); AlarmTick(); TrafficTick(); WildTick(); AssaultTick(); StormTick(); BattleTick(); FellTick(); FeudTick(); TankTick(); SpoilTick(); SteedTick(); AutoTick(); MailTick(); BoatTick(); BrandTick(); MoraleTick(); FlankTick(); VoiceTick(); EchoTick(); AutoSave();
         foreach (var s in World.Sites) SiteTick(s, 1);
-        QuestTick(); JobTick(); PoliceTick(); LawTick(); ShipTick(); PacificTick();
+        QuestTick(); JobTick(); PoliceTick(); LawTick(); ShipTick(); PacificTick(); FeatTick();
         if (step == 0 && Player.I.horse) step = 1;
         if ((step == 1 || step == 2) && party.Count >= 2) step = 3;
         if ((step == 3 || step == 4) && Lord) step = 5;
@@ -535,7 +535,7 @@ public partial class Game : MonoBehaviour
     // ------------------------------------------------------------ 存檔
     [Serializable] class SaveData
     {
-        public int[] steedCash, discoveries;
+        public int[] steedCash, discoveries, feats;
         public int lastDispatch; public int[] pacificState;
         public int[] events, works, bombs; public float[] calm; public int[] ships; public bool shipAgain, autoPension; public bool tank;
         public Vector3 pos; public int money, kills, day, soldiers, step, meds, all, army; public float hp, hour, armor, gear; public float awake = 99;
@@ -552,7 +552,7 @@ public partial class Game : MonoBehaviour
             powers = Powers.Select(x => x.state).ToArray(), heroes = Heroes.Select(h => h.joined).ToArray(), defeated = defeated, deals = deals, troops = World.Sites.Select(s => s.live && !s.filling ? s.garrison.Count(n => n && !n.dead) : s.troops).ToArray(), legends = legends.Select(l => l.dead).ToArray(), wars = war.Cast<bool>().ToArray(), worn = p.worn, vaultAt = World.Sites.Select(s => s.vault).ToArray(), bag = p.bag.ToArray(), locked = p.locked.ToArray(), saddle = Horse.All.Where(h => h && h.owned && !h.dead).SelectMany(h => h.bag).ToArray(), declared = declared, vassal = vassal, fief = World.Sites.Select(s => s.fief).ToArray(), troopFac = party.Where(n => n.hero == null).Select(n => (int)n.origin).Concat(rear.Select(r => r.u[0])).ToArray(), troopKind = party.Where(n => n.hero == null).Select(n => n.kind).Concat(rear.Select(r => r.u[1])).ToArray(), recruits = World.Sites.Select(s => s.recruits).ToArray(), armyN = armies.Select(a => a.n).ToArray(), armyPos = armies.Select(a => a.pos).ToArray(),
             rule = rule, debt = debt, cargo = cargo, service = service, truce = truce, horse = p.horse, beat = beatWarlord, unified = unified, leader = worldLeader, ownHorse = Horse.All.Any(h => h && h.owned && h.steed == null && !h.dead), steedCash = steeds.SelectMany(k => new[] { k.id, k.cash }).ToArray(), steeds = steeds.SelectMany(k => k.Pack()).ToArray(), rooms = RoomState(), marked = marked, rode = p.horse && p.horse.owned && p.horse.steed != null ? p.horse.steed.id : 0, lent = p.horse && !p.horse.owned, slot = slot, letter = LetterState(), skills = SkillState(), events = (int[])Chronicle.Began.Clone(), ver = 5, hero = heroName, clan = Factions.Name[0], flag = Banner.Data(0)
         };
-        ObserveKit(); d.discoveries=foundGear.OrderBy(i=>i).ToArray(); d.lastDispatch=lastDispatch; d.pacificState=(int[])pacificState.Clone();
+        ObserveKit(); d.discoveries=foundGear.OrderBy(i=>i).ToArray(); d.feats=FeatIds(); d.lastDispatch=lastDispatch; d.pacificState=(int[])pacificState.Clone();
         SaveParty(d); SaveMates(d); SaveDeeds(d); SaveReign(d); SaveSaga(d); SavePact(d); SaveGenerals(d); return d;
     }
 
@@ -590,7 +590,7 @@ public partial class Game : MonoBehaviour
         LoadSteeds(d); StreamTick();
         LoadMounts(d);
         if (d.saddle != null && d.saddle.Length > 0) { var h = p.horse && p.horse.Mine ? p.horse : Horse.All.LastOrDefault(x => x && x.Mine); (h ? h.bag : p.bag).AddRange(d.saddle); }
-        service=Mathf.Max(0,d.service); lastDispatch=d.lastDispatch; foundGear.Clear(); if(d.discoveries!=null) foundGear.UnionWith(d.discoveries);
+        service=Mathf.Max(0,d.service); lastDispatch=d.lastDispatch; foundGear.Clear(); if(d.discoveries!=null) foundGear.UnionWith(d.discoveries); LoadFeats(d.feats);
         LoadGuards(d); LoadHeroSteeds(d); LoadLetter(d.letter); LoadMates(d); LoadDeeds(d); LoadReign(d); LoadPact(d); LoadLords(d); FitAll(); shipments.Clear(); shipAgain = d.shipAgain; autoPension = d.autoPension; nagDay = -99; nagLate = 0; for (int i = 0; d.ships != null && i + 4 < d.ships.Length; i += 5) shipments.Add(new Shipment { left = d.ships[i], value = d.ships[i + 1], c = d.ships[i + 2], g = d.ships[i + 3], n = d.ships[i + 4] });
     }
 }

@@ -2095,8 +2095,8 @@
 有人在追你，上不了車	You are being chased. You can't board
 火車到了{0}	The train has reached {0}
 鐵路　{0} 條	Railways  {0}
-一統天下	Unify the nation
-割據一方	Hold your own land
+一統天下	Unifier
+割據一方	Regional power
 驅逐外敵	Drive out the invader
 下野歸隱	Step down and retire
 有六座據點，而且平均民心 55 以上	Hold six sites with average loyalty 55 or more
@@ -2874,3 +2874,126 @@
 {0}鎖住了，先解鎖	{0} is locked. Unlock it first
 沒有東西可以賣	Nothing to sell
 放了 {0} 件過去，按「成交」才會賣掉	{0} items put up. Press DEAL to sell them
+{0} 找不到可以靠船的海岸	{0}: no shore to land on
+請輸入 1 到 999	Enter 1 to 999
+存 100（{0}/{1}）	Store 100 ({0}/{1})
+取 100	Take 100
+已分派 {0} 名士兵	Assigned {0} soldiers
+隊長 {0}　帶兵 {1}/{2}　　你自己還有 {3} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。	Captain {0}   Men {1}/{2}    You still have {3}\nHis men follow him and do not count toward your command limit. A higher Command skill lets him lead more; every captain has a different limit.
+軍閥爭霸	Warlord duel
+全軍：{0}！	All troops: {0}!
+{0}\n\n現在的命令：{1}\n離開房間時，活著的部下會跟你回去。	{0}\n\nCurrent order: {1}\nSurviving men go home with you when you leave the room.
+\n\n立場、領地和倉庫的事，要由房主來談。	\n\nAllegiance, land and storage are for the host to discuss.
+略過	Skip
+[F] 離開機槍　{0}/150	[F] Leave machine gun   {0}/150
+[F] 使用碉堡機槍	[F] Use the pillbox machine gun
+朝正面射口瞄準	Aim through the front slit
+襲擊守軍	Attack the garrison
+加入商隊	Join the caravan
+正在看　{0}	Viewing   {0}
+{0}・將領 {1}　{2}	{0} · General {1}   {2}
+{0}現在不方便下馬	{0} can't dismount right now
+{0}　在{1}\n{2}	{0}   at {1}\n{2}
+你還沒有夥伴	You have no companions yet
+雨天　{0}	Rain   {0}
+隨天氣	By weather
+持續	Always
+積水倒影　{0}	Puddle reflections   {0}
+開啟	On
+菲律賓・呂宋	Luzon, Philippines
+北婆羅洲	North Borneo
+硫磺島	Iwo Jima
+北婆羅洲長屋	North Borneo longhouse
+呂宋竹屋	Luzon bamboo house
+太平洋戰爭爆發，日軍進攻呂宋。可由臺灣乘船南下參戰。	The Pacific War begins: Japan attacks Luzon. Sail south from Taiwan to join in.
+盟軍登陸呂宋，向島內推進。	The Allies land on Luzon and push inland.
+硫磺島戰役打響。東南外海的灘頭爆發激戰。	The Battle of Iwo Jima begins. Fierce fighting on a beach far to the southeast.
+盟軍在北婆羅洲展開登陸作戰。	The Allies begin landings in North Borneo.
+太平洋停戰，交戰艦隊撤離。	Ceasefire in the Pacific. The fleets withdraw.
+盟軍	Allies
+美軍	US Army
+　登陸戰進行中	   Landing under way
+　灘頭戰已結束	   Beach battle over
+　盟軍控制灘頭	   Allies hold the beach
+　日軍控制灘頭	   Japan holds the beach
+{0}沉沒	{0} sunk
+美軍巡洋艦	US cruiser
+日軍巡洋艦	Japanese cruiser
+全員分兵	Assign to all
+武器與裝備圖鑑	Weapons and gear collection
+　{0}　戰功 {1}	   {0}   Merit {1}
+縣長沒有任期。城池失守或密報中撤換縣長後，需重新指派。\n清官：稅收少一成半，民心每月 +5\n能吏：稅收多三成，民心慢慢下降，有時會貪污，也比較容易有二心\n老部下：稅收多半成，民心每月 +2，絕不背叛；但他要離開隊伍	A magistrate serves with no fixed term. Appoint a new one if the city falls or you dismiss him after a secret report.\nHonest official: 15% less tax, loyalty +5 a month\nAble official: 30% more tax, loyalty slowly falls, may take bribes or turn on you\nOld comrade: 5% more tax, loyalty +2 a month, never betrays you, but leaves your party
+原任縣長已撤職，職位暫時懸缺。記得再派一位縣長。	The magistrate has been dismissed and the post is vacant. Remember to appoint another.
+休戰	Truce
+該軍閥已有人選擇	That warlord is already taken
+房主	Host
+退出軍閥戰	Leave the warlord duel
+率領{0}軍參戰	Fight for the {0} army
+軍閥爭奪：{0}。在村中心 25 公尺內獨守 12 秒得一分。	Fight for {0}: hold within 25 m of the village center alone for 12 s to score.
+{0}軍拿下{1}	The {0} army takes {1}
+{0}軍　{1} 分{2}	{0} army   {1} pts{2}
+　我方	   (you)
+標記爭奪地點	Mark a place to fight for
+等待選軍閥	Waiting for warlords
+爭奪 {0}	Fight for {0}
+　{0}軍 {1} / 12 秒	   {0} army {1} / 12 s
+{0}\n選擇不同軍閥後，參戰玩家與各自部下可互相攻擊。兩軍以上參戰，獨守村中心 25 公尺內 12 秒得一分。只計本房戰果，不轉移城池。	{0}\nPlayers who choose different warlords, and their men, can fight each other. With two or more armies, hold within 25 m of the village center alone for 12 s to score. Scores count only in this room; no cities change hands.
+讀不到下載資料夾 {0}	Can't read the Downloads folder {0}
+傳奇武器	Legendary weapons
+各地武器	Regional weapons
+裝備	Gear
+已取得　	Owned   
+未取得　	Not found   
+已取得 {0}/{1}	Collected {0}/{1}
+{0}糧道受阻，三名守軍離隊	{0}: supply road cut, three defenders leave
+{0}新兵抵達，守軍增至 {1} 人	{0}: recruits arrive, garrison now {1}
+打開物品庫（{0}獨立存放，存有 {1} 大洋、{2} 件東西）	Open storage ({0} only: {1} silver, {2} items)
+批量修建工事	Build works everywhere
+{0}　{1} 座　共 {2} 大洋	{0}   {1} sites   {2} silver total
+大洋 {0}　選一項讓所有空閒領地升一級。	Silver {0}   Pick one work to raise a level in every idle holding.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}（連按兩次翻滾）\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　按住 {17} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	The early Republic of China. Warlords carve up the land while foreign powers circle. You have a horse, a broadsword and a Mauser pistol.\n\nMove  {0} {1} {2} {3}    Sprint / gallop  {4}    Jump / handbrake  {5}    Crouch / stand  {6} (tap twice to roll)\nPick up, mount, steal cars, talk  {7}    Rob passers-by  {8}　　Pickpocket　{9}    Horn  {10}    Whistle for horse  {11}　　Call car　{12}\nSailing  Press [F] at a fishing village pier; everyone boards. Same movement keys, hold [Shift] for full sail, [F] to land\nAttack  {13}: hold to wind up, release to strike; flick the mouse to choose direction\nTap three times for a combo; the third hit is the heaviest. Block just before a blow lands to knock the attacker back\nBlock / aim  {14}    Reload  {15}    Medicine  {16}\nGrenade: hold {17} to aim, release to throw    Switch grenade, anti-tank grenade, mine, satchel  {18}\nWeapons  Mouse wheel, or {19} blade  {20} polearm  {21} rifle  {22} pistol\nCommand  {23} (then 1 2 3 pick a squad; F1 go to, F2 follow, F3 charge, F4 advance, F5 back, F6 halt, F7 retreat, F9 board, X flank, C high ground)\nWhole army, any time  {24} follow  {25} charge  {26} advance  {27} halt    {28} plant flag where you look    {29} auto-loot\nInventory  {30}    Troops  {31}    Codex  {32} (quests, diplomacy, skills, lands)    Map  {33} (click to mark)\nSave {34}  Load {35}    Menu Esc (key bindings, new game, saves)\n\nTaverns sell storehouses. Whatever you store there survives defeat, but can only be collected at that place.
+美軍迷彩鋼盔	US camouflage helmet
+太平洋野戰服	Pacific field uniform
+成就	Achievements
+成就　{0}/{1}	Achievements   {0}/{1}
+已達成 {0}/{1}	Unlocked {0}/{1}
+已達成　	Unlocked   
+未達成　	Locked   
+達成成就：{0}	Achievement unlocked: {0}
+已補上 {0} 項成就	{0} earlier achievements added
+獲得美軍迷彩鋼盔和太平洋野戰服，打開庫存就能穿上	You received the US camouflage helmet and Pacific field uniform. Open your inventory to wear them
+\n\n獎勵：美軍迷彩鋼盔、太平洋野戰服	\n\nReward: US camouflage helmet, Pacific field uniform
+初次交鋒	First blood
+打倒第一個敵人	Defeat your first enemy
+百人斬	Hundred foes
+打倒 100 個敵人	Defeat 100 enemies
+千人斬	Thousand foes
+打倒 1000 個敵人	Defeat 1000 enemies
+招兵買馬	Raising troops
+手下有 10 名士兵	Lead 10 soldiers
+一呼百應	A hundred answer
+手下有 100 名士兵	Lead 100 soldiers
+桃園結義	Sworn companions
+同時有 3 名夥伴	Have 3 companions at once
+一城之主	Lord of a town
+擁有第一座據點	Hold your first stronghold
+擁有 5 座據點	Hold 5 strongholds
+半壁江山	Half the realm
+擁有 15 座據點	Hold 15 strongholds
+統一全國	Unify the whole country
+步步高升	Rising star
+在一個勢力裡升到最高軍階	Reach the highest rank in a faction
+家財萬貫	Fortune
+身上有 10000 塊大洋	Carry 10,000 silver
+駿馬成群	Full stables
+馬廄裡有 5 匹馬	Keep 5 horses in your stables
+神兵在手	Legend in hand
+取得一件傳奇武器	Obtain a legendary weapon
+神兵譜	Legend collector
+取得全部傳奇武器	Obtain every legendary weapon
+下南洋	South Seas
+踏上呂宋、北婆羅洲或硫磺島	Set foot on Luzon, North Borneo or Iwo Jima
+灘頭堡	Beachhead
+和盟軍一起拿下呂宋或硫磺島的灘頭	Take the beach on Luzon or Iwo Jima with the Allies
+橫掃太平洋	Pacific sweep
+和盟軍一起拿下三座島的灘頭	Take the beaches of all three islands with the Allies

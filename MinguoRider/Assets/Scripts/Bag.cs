@@ -9,7 +9,7 @@ public static class Item
     public const int GearBase = 100, WareBase = 200;      // 200 起是跑商的貨物
     static readonly int[] Plain = { 8, 14, 60, 45 }, Fine = { 45, 55, 220, 160 };
     public static bool IsGear(int i) => i >= GearBase && i < WareBase; public static bool IsWare(int i) => i >= WareBase;
-    public static string Model(int i) => IsWare(i) ? new[] { "Jar", "Crate", "Hay" }[i - WareBase] : IsGear(i) ? G(i).hat >= 0 ? "Hat" + G(i).hat + "_" + (int)G(i).from[0] : "Gear" + Gear.Shape(i - GearBase) : W(i).model;
+    public static string Model(int i) => IsWare(i) ? new[] { "Jar", "Crate", "Hay" }[i - WareBase] : IsGear(i) ? G(i).hat >= 0 ? "Hat" + G(i).hat + "_" + (int)G(i).from.FirstOrDefault() : "Gear" + Gear.Shape(i - GearBase) : W(i).model;
     public static Weapon W(int i) => Weapon.All[i];
     public static Gear G(int i) => Gear.All[i - GearBase];
     public static string Name(int i) => IsWare(i) ? Game.Ware[i - WareBase] : IsGear(i) ? G(i).name : W(i).name;

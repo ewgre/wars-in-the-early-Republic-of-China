@@ -48,7 +48,7 @@ public partial class Trooper : MonoBehaviour
 
     /// <summary>頭部骨頭擺正時的方向：帽子單獨拿出來看時用。</summary>
     public static Quaternion HeadUp { get; private set; }
-    public static Mesh HatMesh(int k) { if (!prefab) Prepare(); return hats[k]; }
+    public static Mesh HatMesh(int k) { if (!prefab) Prepare(); return k == Gear.SteelHat ? SteelHat : hats[k]; }
     public Transform Head => head; bool bare;
     public Dictionary<string, Transform> Bones => skin.SelectMany(r => r.bones).Distinct().ToDictionary(b => b.name);
     /// <summary>只留骨架、動作和手上的步槍，外觀由 Hero 接手。</summary>

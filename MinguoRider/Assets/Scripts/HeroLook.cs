@@ -35,15 +35,16 @@ public class HeroLook : MonoBehaviour
 
     void Refresh()
     {
-        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; int top = Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" }; if (npc) want.Remove("Scarf"); if (only) { want = new List<string> { "Skin", "Eyes", "Brow" }; hk = 0; }
+        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; bool gi = worn[1] >= 0 && Gear.All[worn[1]].fatigue; int top = gi ? -1 : Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" }; if (npc) want.Remove("Scarf"); if (only) { want = new List<string> { "Skin", "Eyes", "Brow" }; hk = 0; }
         if (face[2] > 0) want.Add((hk >= 0 ? "HairH" : "Hair") + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (!only && top != 3) want.Add("Coat"); if (!only && foot != 11) want.Add("Wraps"); if (!only && foot < 0) want.Add("Shoes"); if (!only) foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
         foreach (var r in on) if (!want.Contains(r.Key)) r.Value.gameObject.SetActive(false);
         foreach (var n in want) { var r = Part(n); r.gameObject.SetActive(true); Bend(r); }
         if (top >= 0) on["G" + top].sharedMaterial = Dye(sex, Gear.All[worn[1]].tint);
+        if (!npc) foreach (var n in new[] { "Coat", "Legs", "Wraps" }) if (on.TryGetValue(n, out var gr) && gr) gr.sharedMaterial = gi ? Dye(sex, n == "Wraps" ? new Color(4.1f, 3.1f, 1.75f) : new Color(2.75f, 2.35f, 1.2f), true) : cloth[sex];
         if (npc && on.TryGetValue("Coat", out var cr) && cr) cr.sharedMaterial = Dye(sex, coat, true); if (only) { var r = on["Skin"]; r.sharedMesh = Trooper.HeadOnly(Load(sex).part["Skin"].mesh, r.bones); Bend(r); return; }
         if (hk < 0) { if (hat) hat.gameObject.SetActive(false); Far(); return; }
         if (!hat) { var g = new GameObject("Hat"); g.layer = gameObject.layer; g.transform.SetParent(bone["head"], false); g.AddComponent<MeshFilter>(); hat = g.AddComponent<MeshRenderer>(); }
-        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat; Far();
+        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = hk == Gear.SteelHat ? Art.Static : (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat; Far();
     }
     /// <summary>別人：太遠就不畫。</summary>
     void Far() { if (!npc) return; if (!group) { group = gameObject.AddComponent<LODGroup>(); group.localReferencePoint = Vector3.up * .9f; group.size = 1.9f; } group.SetLODs(new[] { new LOD(.012f, Parts) }); }

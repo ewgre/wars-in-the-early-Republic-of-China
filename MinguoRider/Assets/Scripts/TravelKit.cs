@@ -5,7 +5,9 @@ using System.Linq;
 // 只在近距離顯示。所有配件共用頂點色材質，整件行裝合為一個網格。
 public static class TravelKit
 {
-    static readonly Mesh[] cache = new Mesh[4];
+    static readonly Mesh[] cache = new Mesh[5];
+    /// <summary>美軍帆布背包：背包、捲毯、帆布帶，沒有皮件。</summary>
+    public static Mesh Haversack(Matrix4x4 rest) => cache[4] ? cache[4] : cache[4] = Make(rest.inverse, 4);
     public static void Add(Transform spine, Matrix4x4 rest, LODGroup group, int look)
     {
         if (!spine || !group || Web.Phone) return;
@@ -56,7 +58,26 @@ public static class TravelKit
                 Quad(p-end,p-end+b,p-end+a,p-end,colour);
             }
         }
-        if(look<2)
+        if(look==4)
+        {
+            var tan=C(150,134,92); var dark=C(118,105,70); var roll=C(82,80,54); var web=C(132,120,78);
+            Box(new Vector3(0,1.275f,-.188f),new Vector3(.262f,.258f,.138f),tan);
+            Box(new Vector3(0,1.352f,-.262f),new Vector3(.27f,.118f,.022f),dark);
+            Box(new Vector3(0,1.093f,-.178f),new Vector3(.236f,.112f,.112f),dark);
+            Roll(0,.372f,.056f,roll);
+            foreach(int side in new[]{-1,1})
+            {
+                float a=.083f*side;
+                Box(new Vector3(.162f*side,1.262f,-.206f),new Vector3(.086f,.33f,.098f),roll);
+                Box(new Vector3(.162f*side,1.19f,-.206f),new Vector3(.092f,.022f,.104f),web);
+                Box(new Vector3(.162f*side,1.33f,-.206f),new Vector3(.092f,.022f,.104f),web);
+                Roll(a,.022f,.059f,web);
+                Box(new Vector3(a,1.25f,-.276f),new Vector3(.022f,.25f,.009f),web);
+                Box(new Vector3(a,1.093f,-.237f),new Vector3(.02f,.115f,.008f),web);
+                if(!Web.On)Box(new Vector3(a,1.302f,-.283f),new Vector3(.032f,.024f,.007f),C(84,78,56));
+            }
+        }
+        else if(look<2)
         {
             Box(new Vector3(0,1.245f,-.19f),new Vector3(.306f,.272f,.142f),fabric);
             Box(new Vector3(0,1.323f,-.269f),new Vector3(.315f,.106f,.021f),fabric);

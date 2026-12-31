@@ -2095,8 +2095,8 @@
 有人在追你，上不了車	Du wirst verfolgt, kein Einsteigen
 火車到了{0}	Der Zug ist da: {0}
 鐵路　{0} 條	Bahnlinien  {0}
-一統天下	Das Reich einen
-割據一方	Herr im eigenen Land
+一統天下	Einiger des Reiches
+割據一方	Regionalmacht
 驅逐外敵	Den Eindringling vertreiben
 下野歸隱	Rücktritt
 有六座據點，而且平均民心 55 以上	Sechs Orte, mittlere Treue ab 55
@@ -2874,3 +2874,126 @@
 {0}鎖住了，先解鎖	{0} ist gesperrt. Erst entsperren
 沒有東西可以賣	Nichts zu verkaufen
 放了 {0} 件過去，按「成交」才會賣掉	{0} Sachen hingelegt. HANDEL drücken zum Verkaufen
+{0} 找不到可以靠船的海岸	{0}: kein Landeplatz an der Küste
+請輸入 1 到 999	1 bis 999 eingeben
+存 100（{0}/{1}）	100 einlagern ({0}/{1})
+取 100	100 entnehmen
+已分派 {0} 名士兵	{0} Soldaten zugeteilt
+隊長 {0}　帶兵 {1}/{2}　　你自己還有 {3} 名\n他帶的兵跟著他走，不佔你的統帥名額。統帥技能越高帶得越多，每個人的上限不一樣。	Hauptmann {0}   Männer {1}/{2}    Dir bleiben {3}\nSeine Männer folgen ihm und zählen nicht zu deinem Befehlslimit. Mit mehr Führung führt er mehr; jeder hat ein eigenes Limit.
+軍閥爭霸	Kampf der Kriegsherren
+全軍：{0}！	Alle Truppen: {0}!
+{0}\n\n現在的命令：{1}\n離開房間時，活著的部下會跟你回去。	{0}\n\nAktueller Befehl: {1}\nÜberlebende kehren mit dir zurück, wenn du den Raum verlässt.
+\n\n立場、領地和倉庫的事，要由房主來談。	\n\nÜber Bündnis, Land und Lager spricht nur der Gastgeber.
+略過	Überspringen
+[F] 離開機槍　{0}/150	[F] MG verlassen   {0}/150
+[F] 使用碉堡機槍	[F] Bunker-MG benutzen
+朝正面射口瞄準	Durch die vordere Scharte zielen
+襲擊守軍	Garnison angreifen
+加入商隊	Karawane beitreten
+正在看　{0}	Ansicht   {0}
+{0}・將領 {1}　{2}	{0} · General {1}   {2}
+{0}現在不方便下馬	{0} kann gerade nicht absteigen
+{0}　在{1}\n{2}	{0}   in {1}\n{2}
+你還沒有夥伴	Du hast noch keine Gefährten
+雨天　{0}	Regen   {0}
+隨天氣	Nach Wetter
+持續	Immer
+積水倒影　{0}	Pfützenspiegelung   {0}
+開啟	An
+菲律賓・呂宋	Luzon, Philippinen
+北婆羅洲	Nordborneo
+硫磺島	Iwojima
+北婆羅洲長屋	Langhaus in Nordborneo
+呂宋竹屋	Bambushaus auf Luzon
+太平洋戰爭爆發，日軍進攻呂宋。可由臺灣乘船南下參戰。	Der Pazifikkrieg beginnt: Japan greift Luzon an. Segle von Taiwan nach Süden, um mitzukämpfen.
+盟軍登陸呂宋，向島內推進。	Die Alliierten landen auf Luzon und rücken ins Landesinnere vor.
+硫磺島戰役打響。東南外海的灘頭爆發激戰。	Die Schlacht um Iwojima beginnt. Heftige Kämpfe an einem Strand weit im Südosten.
+盟軍在北婆羅洲展開登陸作戰。	Die Alliierten beginnen mit Landungen in Nordborneo.
+太平洋停戰，交戰艦隊撤離。	Waffenstillstand im Pazifik. Die Flotten ziehen ab.
+盟軍	Alliierte
+美軍	US-Armee
+　登陸戰進行中	   Landung im Gange
+　灘頭戰已結束	   Strandschlacht beendet
+　盟軍控制灘頭	   Alliierte halten den Strand
+　日軍控制灘頭	   Japan hält den Strand
+{0}沉沒	{0} versenkt
+美軍巡洋艦	US-Kreuzer
+日軍巡洋艦	Japanischer Kreuzer
+全員分兵	An alle verteilen
+武器與裝備圖鑑	Waffen- und Ausrüstungssammlung
+　{0}　戰功 {1}	   {0}   Verdienst {1}
+縣長沒有任期。城池失守或密報中撤換縣長後，需重新指派。\n清官：稅收少一成半，民心每月 +5\n能吏：稅收多三成，民心慢慢下降，有時會貪污，也比較容易有二心\n老部下：稅收多半成，民心每月 +2，絕不背叛；但他要離開隊伍	Ein Amtmann hat keine feste Amtszeit. Ernenne einen neuen, wenn die Stadt fällt oder du ihn nach einem Geheimbericht entlässt.\nEhrlich: 15% weniger Steuern, Treue +5 pro Monat\nFähig: 30% mehr Steuern, Treue sinkt langsam, kann bestechlich sein oder dich verraten\nAlter Kamerad: 5% mehr Steuern, Treue +2 pro Monat, verrät dich nie, verlässt aber den Trupp
+原任縣長已撤職，職位暫時懸缺。記得再派一位縣長。	Der Amtmann wurde entlassen, das Amt ist frei. Denk daran, einen neuen zu ernennen.
+休戰	Waffenruhe
+該軍閥已有人選擇	Dieser Kriegsherr ist schon vergeben
+房主	Gastgeber
+退出軍閥戰	Kampf der Kriegsherren verlassen
+率領{0}軍參戰	Mit der Armee {0} kämpfen
+軍閥爭奪：{0}。在村中心 25 公尺內獨守 12 秒得一分。	Kampf um {0}: Halte den Dorfkern (25 m) 12 s lang allein für einen Punkt.
+{0}軍拿下{1}	Die Armee {0} nimmt {1} ein
+{0}軍　{1} 分{2}	Armee {0}   {1} Pkt.{2}
+　我方	   (du)
+標記爭奪地點	Umkämpften Ort markieren
+等待選軍閥	Warten auf Wahl der Kriegsherren
+爭奪 {0}	Kampf um {0}
+　{0}軍 {1} / 12 秒	   Armee {0} {1} / 12 s
+{0}\n選擇不同軍閥後，參戰玩家與各自部下可互相攻擊。兩軍以上參戰，獨守村中心 25 公尺內 12 秒得一分。只計本房戰果，不轉移城池。	{0}\nSpieler mit verschiedenen Kriegsherren und ihre Männer können sich bekämpfen. Ab zwei Armeen: Halte den Dorfkern (25 m) 12 s allein für einen Punkt. Zählt nur in diesem Raum; keine Stadt wechselt den Besitzer.
+讀不到下載資料夾 {0}	Download-Ordner nicht lesbar {0}
+傳奇武器	Legendäre Waffen
+各地武器	Regionale Waffen
+裝備	Ausrüstung
+已取得　	Erhalten   
+未取得　	Fehlt   
+已取得 {0}/{1}	Gesammelt {0}/{1}
+{0}糧道受阻，三名守軍離隊	{0}: Nachschub unterbrochen, drei Verteidiger gehen
+{0}新兵抵達，守軍增至 {1} 人	{0}: Rekruten treffen ein, Garnison jetzt {1}
+打開物品庫（{0}獨立存放，存有 {1} 大洋、{2} 件東西）	Lager öffnen (nur {0}: {1} Silber, {2} Gegenstände)
+批量修建工事	Überall ausbauen
+{0}　{1} 座　共 {2} 大洋	{0}   {1} Orte   {2} Silber gesamt
+大洋 {0}　選一項讓所有空閒領地升一級。	Silber {0}   Wähle einen Bau, um ihn in jedem freien Besitz eine Stufe zu heben.
+民國初年，軍閥割據、列強環伺。你有一匹馬、一把大刀、一支駁殼槍。\n\n移動　{0} {1} {2} {3}　　疾跑／疾馳　{4}　　跳躍／手煞車　{5}　　蹲下／站起　{6}（連按兩次翻滾）\n撿東西、上馬、搶車、交談　{7}　　搶劫路人　{8}　　偷竊　{9}　　喇叭　{10}　　吹哨叫馬　{11}　　叫車　{12}\n出海　到漁村的碼頭按 F，全隊一起上船；同樣的方向鍵開船，按住 Shift 張滿帆，靠岸按 F 登陸\n攻擊　{13}，壓住蓄力、放開出手；按下前滑鼠甩的方向決定劈砍方向\n連點三下是連招，第三下最重；快被砍中時才按格擋，可以把對方彈開\n格擋／瞄準　{14}　　換彈　{15}　　金創藥　{16}\n手榴彈　按住 {17} 瞄準、放開丟出　　換手榴彈、反坦克手雷、地雷、炸藥包　{18}\n武器　滾輪切換，或 {19} 大刀　{20} 長槍　{21} 步槍　{22} 駁殼槍\n指揮　{23} 打開指揮（打開後 1 2 3 選隊，F1 就位、F2 隨我來、F3 衝鋒、F4 前進、F5 後退、F6 立定、F7 撤退、F9 棋盤、X 繞後、C 佔高地）\n不打開也能命令全軍　{24} 隨我來　{25} 衝鋒　{26} 前進　{27} 立定　　{28} 把旗插在你看著的地方　　{29} 自動拾取\n庫存　{30}　　部隊　{31}（升級、留守、夥伴）　　資料庫　{32}（任務、外交、技能、領地）　　地圖　{33}（點一下標記目的地）\n存檔 {34}　讀檔 {35}　　選單 Esc（自訂按鍵、開新遊戲、換存檔）\n\n城裡和村莊的酒館可以買物品庫，存進去的錢與東西死掉也不會不見，但只能回到那個地方領。	Die frühen Jahre der Republik China. Kriegsherren teilen das Land, fremde Mächte lauern. Du hast ein Pferd, einen Säbel und eine Mauser.\n\nBewegen  {0} {1} {2} {3}    Rennen / Galopp  {4}    Springen / Handbremse  {5}    Ducken / aufstehen  {6} (zweimal: Rolle)\nAufheben, aufsitzen, Autos stehlen, reden  {7}    Ausrauben  {8}　　Taschendiebstahl　{9}    Hupe  {10}    Nach Pferd pfeifen  {11}　　Auto rufen　{12}\nSegeln  Am Pier eines Fischerdorfs [F], alle gehen an Bord. Gleiche Tasten, [Shift] für volle Segel, [F] zum Landen\nAngriff  {13}: halten zum Ausholen, loslassen zum Schlagen; die Mausbewegung bestimmt die Richtung\nDreimal tippen ergibt eine Kombo, der dritte Hieb ist der stärkste; kurz vor dem Treffer blocken stößt den Gegner zurück\nBlocken / Zielen  {14}    Nachladen  {15}    Medizin  {16}\nGranate: {17} halten zum Zielen, loslassen zum Werfen    Granate, Panzergranate, Mine, Ladung wechseln  {18}\nWaffen  Mausrad oder {19} Klinge  {20} Speer  {21} Gewehr  {22} Pistole\nKommando  {23} (1 2 3 Trupp; F1 hin, F2 folgen, F3 Angriff, F4 vor, F5 zurück, F6 halt, F7 Rückzug, F9 Brett, X Flanke, C Höhe)\nGanze Armee  {24} folgen  {25} Angriff  {26} vor  {27} halt    {28} Fahne im Blickpunkt    {29} Auto-Beute\nInventar  {30}    Truppe  {31}    Kodex  {32} (Aufträge, Diplomatie, Fertigkeiten, Land)    Karte  {33} (Klick markiert)\nSpeichern {34}  Laden {35}    Menü Esc (Tasten, neues Spiel, Spielstände)\n\nTavernen verkaufen Lager. Was dort liegt, geht nie verloren, ist aber nur dort abholbar.
+美軍迷彩鋼盔	US-Tarnhelm
+太平洋野戰服	Pazifik-Felduniform
+成就	Erfolge
+成就　{0}/{1}	Erfolge   {0}/{1}
+已達成 {0}/{1}	Freigeschaltet {0}/{1}
+已達成　	Erreicht   
+未達成　	Offen   
+達成成就：{0}	Erfolg erreicht: {0}
+已補上 {0} 項成就	{0} frühere Erfolge nachgetragen
+獲得美軍迷彩鋼盔和太平洋野戰服，打開庫存就能穿上	Du erhältst US-Tarnhelm und Pazifik-Uniform. Öffne das Inventar, um sie anzuziehen
+\n\n獎勵：美軍迷彩鋼盔、太平洋野戰服	\n\nBelohnung: US-Tarnhelm, Pazifik-Felduniform
+初次交鋒	Erstes Gefecht
+打倒第一個敵人	Besiege deinen ersten Gegner
+百人斬	Hundert Gegner
+打倒 100 個敵人	Besiege 100 Gegner
+千人斬	Tausend Gegner
+打倒 1000 個敵人	Besiege 1000 Gegner
+招兵買馬	Truppen sammeln
+手下有 10 名士兵	Führe 10 Soldaten
+一呼百應	Hundert folgen dir
+手下有 100 名士兵	Führe 100 Soldaten
+桃園結義	Geschworene Gefährten
+同時有 3 名夥伴	Habe 3 Gefährten gleichzeitig
+一城之主	Herr einer Stadt
+擁有第一座據點	Halte deinen ersten Stützpunkt
+擁有 5 座據點	Halte 5 Stützpunkte
+半壁江山	Das halbe Reich
+擁有 15 座據點	Halte 15 Stützpunkte
+統一全國	Eine das ganze Land
+步步高升	Steiler Aufstieg
+在一個勢力裡升到最高軍階	Erreiche den höchsten Rang einer Fraktion
+家財萬貫	Reichtum
+身上有 10000 塊大洋	Trage 10.000 Silber bei dir
+駿馬成群	Voller Stall
+馬廄裡有 5 匹馬	Halte 5 Pferde im Stall
+神兵在手	Legende in der Hand
+取得一件傳奇武器	Erhalte eine legendäre Waffe
+神兵譜	Legendensammler
+取得全部傳奇武器	Erhalte alle legendären Waffen
+下南洋	In die Südsee
+踏上呂宋、北婆羅洲或硫磺島	Betritt Luzon, Nordborneo oder Iwojima
+灘頭堡	Brückenkopf
+和盟軍一起拿下呂宋或硫磺島的灘頭	Nimm mit den Alliierten den Strand von Luzon oder Iwojima ein
+橫掃太平洋	Sieg im Pazifik
+和盟軍一起拿下三座島的灘頭	Nimm mit den Alliierten die Strände aller drei Inseln ein

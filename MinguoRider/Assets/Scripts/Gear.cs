@@ -13,6 +13,8 @@ public class Gear
     /// <summary>hat：頭上戴哪一頂；look：身上借用哪一件的版型，tint 換顏色；from：哪幾派的地盤才有賣。</summary>
     public int hat = -1, look = -1; public Color tint = Color.white; public Fac[] from;
     static Gear Local(int hat, int look, Color tint, Gear g, params Fac[] from) { g.hat = hat; g.look = look; g.tint = tint; g.from = from; return g; }
+    public const int SteelHat = 13; public bool fatigue;
+    static Gear Fatigue(Gear g) { g.look = 3; g.fatigue = true; g.from = new Fac[0]; return g; }
     public bool Sold(Site s) => from == null || s != null && (from.Contains(s.owner) || s.owner == Fac.Player && from.Contains(s.home));
     /// <summary>借用哪個舊編號的模型（舊骨架與圖示用）。</summary>
     public static int Shape(int k) => k < 0 || All[k].from == null ? k : All[k].look;
@@ -35,7 +37,10 @@ public class Gear
         Local(-1, 3, new Color(1.05f, 1.25f, 1.6f), G(1, "羊皮襖", 75, .10f, 25), Fac.Ma, Fac.Xin, Fac.Xibei),
         Local(-1, 3, new Color(.5f, .36f, .28f), G(1, "貂皮大襖", 160, .15f, 45), Fac.Feng),
         Local(-1, 4, new Color(.95f, 1.2f, 1.1f), G(1, "藤甲", 80, .17f, 0, 0, .03f), Fac.Gui, Fac.Qian, Fac.Dian),
-        Local(-1, 5, new Color(.85f, .8f, .55f), G(1, "九二式胸甲", 260, .29f, 25), Fac.Japan)
+        Local(-1, 5, new Color(.85f, .8f, .55f), G(1, "九二式胸甲", 260, .29f, 25), Fac.Japan),
+        // 28 起：商店不賣，達成成就才有
+        Local(SteelHat, 1, Color.white, G(0, "美軍迷彩鋼盔", 180, .13f)),
+        Fatigue(G(1, "太平洋野戰服", 240, .2f, 35, 0, .04f))
     };
     public string Text
     {

@@ -1,0 +1,169 @@
+{
+ "out": "第07天_招兵買馬_長片",
+ "sub": "每天發布一點實機影片　Day 7　帶兵",
+ "next": "明天：壕溝戰",
+ "chapters": [
+  {
+   "name": "從一個人到一支軍隊",
+   "music": "war",
+   "bars": [
+    0,
+    1,
+    10
+   ],
+   "hard": 1,
+   "segs": [
+    [
+     1.5,
+     "a_charge",
+     2.1,
+     "這支軍隊，是從一個人開始的",
+     "This army began with one man"
+    ],
+    [
+     1.25,
+     "k_enlist",
+     3.0,
+     "一個一個招進來",
+     "Recruited one by one"
+    ],
+    [
+     1.75,
+     "7a_march",
+     0,
+     "TITLE",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "招第一個兵",
+   "en": "Recruit",
+   "music": "river",
+   "bars": [
+    0,
+    2,
+    4,
+    3
+   ],
+   "segs": [
+    [
+     2.25,
+     "k_enlist",
+     0.3,
+     "城外的村莊，招得到最強的精兵",
+     "The best recruits come from villages"
+    ]
+   ]
+  },
+  {
+   "name": "練成精兵",
+   "en": "Train them",
+   "music": "march",
+   "bars": [
+    0,
+    2,
+    5,
+    6,
+    7,
+    8
+   ],
+   "segs": [
+    [
+     2.5,
+     "7u_party",
+     0.4,
+     "打過仗就能升階，新兵練成王牌",
+     "Battle-tested men rise from rookie to ace"
+    ]
+   ]
+  },
+  {
+   "name": "找夥伴",
+   "en": "Find companions",
+   "music": "night",
+   "bars": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "segs": [
+    [
+     2,
+     "7c_heroes",
+     0.3,
+     "六位夥伴，分散在各地酒館",
+     "Six companions wait in taverns"
+    ]
+   ]
+  },
+  {
+   "name": "排兵布陣",
+   "en": "Give orders",
+   "music": "march",
+   "bars": [
+    7,
+    8,
+    11,
+    14,
+    5
+   ],
+   "segs": [
+    [
+     2.25,
+     "7u_board",
+     0.4,
+     "在地圖上，直接排兵布陣",
+     "Place your troops on the map"
+    ],
+    [
+     2,
+     "7a_march",
+     0.2,
+     "練滿統帥，一次帶兩百人",
+     "Command up to 200 men"
+    ]
+   ]
+  },
+  {
+   "name": "明天預告",
+   "music": "war",
+   "bars": [
+    15,
+    16,
+    17
+   ],
+   "segs": [
+    [
+     3,
+     "i_hero",
+     0.2,
+     "END",
+     ""
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "war": "@old",
+  "march": "march",
+  "river": "river",
+  "swing": "swing",
+  "night": "night"
+ },
+ "amb": {
+  "7a_march": [
+   "wind",
+   0.5
+  ],
+  "7b_line": [
+   "wind",
+   0.5
+  ],
+  "7c_heroes": [
+   "wind",
+   0.4
+  ]
+ }
+}
