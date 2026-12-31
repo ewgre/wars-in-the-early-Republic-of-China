@@ -30,7 +30,7 @@ public partial class Game
         if (quest == Quest.None) o.Add(("隨軍出征（150 大洋）", () => Campaign(n.site)));
     }
 
-    void Campaign(Site from)
+    internal Site CampaignTarget(Site from)
     {
         var start = from.Pos + new Vector3(0, 0, -12);
         var path = new UnityEngine.AI.NavMeshPath();
@@ -39,6 +39,12 @@ public partial class Game
             && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
         var to = World.Sites.Where(s => s.Capturable && s.isle == from.isle && s.owner != Fac.Player && AtWar(from.owner, s.owner))
             .OrderBy(s => Vector2.Distance(s.c, from.c)).FirstOrDefault(Reach);
+        return to;
+    }
+    void Campaign(Site from)
+    {
+        var start = from.Pos + new Vector3(0,0,-12);
+        var to = CampaignTarget(from);
         if (to == null) { HUD.Toast("眼下沒有可打的敵人"); return; }
         quest = Quest.Campaign; questFac = from.owner; questSite = to; campaignOld = to.owner; questPos = to.Pos; questReward = 150;
         questText = $"隨軍攻下{to.name}"; comrades.Clear(); comrades.AddRange(March(from.owner, start, to.Pos, 10));

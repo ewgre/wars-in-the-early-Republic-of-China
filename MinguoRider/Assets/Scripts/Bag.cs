@@ -144,7 +144,7 @@ public partial class HUD
 
     public static bool BagOpen => I && I.inv;
     /// <summary>n 不是 null 時是跟商人賣東西。</summary>
-    public static void OpenBag(Npc n = null, bool store = false) { Shut(); I.inv = true; I.fit = null; if (store) Game.I.UseVault(n.site); I.vaultMode = store; I.buyer = store ? null : n; I.host = n; I.selSrc = I.dragSrc = -1; I.page = I.sPage = 0; Game.I.Restock(store ? null : n); }
+    public static void OpenBag(Npc n = null, bool store = false) { Shut(); I.supplyCount="1"; I.inv = true; I.fit = null; if (store) Game.I.UseVault(n.site); I.vaultMode = store; I.buyer = store ? null : n; I.host = n; I.selSrc = I.dragSrc = -1; I.page = I.sPage = 0; Game.I.Restock(store ? null : n); }
     Npc host; const int Page = 20;
     /// <summary>有東西談到一半：先成交或還原，才能穿脫、丟東西。</summary>
     public static bool Haggling { get { if (!I || !I.inv || !I.buyer || !Game.I.Dealing) return false; Toast("先成交或還原，再換裝備"); return true; } }
@@ -154,6 +154,12 @@ public partial class HUD
     Vector2 InvOrigin => new Vector2(W / 2 - PanelW / 2, 90);
     int Count(int src) => src == 6 ? vaultMode || Fit != null ? 0 : 3 : src == 5 ? buyer ? Page : 0 : src == 4 ? vaultMode ? Page : 0 : src < 2 && Wide ? 0 : src == 0 ? Fit != null ? 1 : 4 : src == 1 ? 5 : src == 2 ? Player.BagMax : Mathf.Clamp(Player.I.SaddleMax - sPage * SaddlePage, 1, SaddlePage);
     string supplyCount = "1";
+    internal static bool AddSupply(Game g,int kind,string text)
+    {
+        if(kind<0 || kind>=g.extra.Length || !int.TryParse(text,out int count) || count<1 || count>999) return false;
+        g.extra[kind]=Mathf.Min(9999,g.extra[kind]+count);
+        return true;
+    }
     int sPage; const int SaddlePage = 16; int SaddlePages => (Player.I.SaddleMax + SaddlePage - 1) / SaddlePage; public static void TurnSaddle(int k) => I.sPage = k;
     int Index(int src, int i) => src == 4 || src == 5 ? page * Page + i : src == 3 ? sPage * SaddlePage + i : i;
     Rect CellRect(int src, int i)
@@ -224,8 +230,8 @@ public partial class HUD
             {
                 int c = q;
                 B($"＋{Game.ExtraName[c]} {Game.ExtraPrice[c]}", c == 2 ? 120 : 205, () => {
-                    if (!int.TryParse(supplyCount, out int count) || count <= 0) { HUD.Toast("請輸入 1 到 999"); return; }
-                    g.extra[c] = Mathf.Min(9999, g.extra[c] + count);
+                    if(!AddSupply(g,c,supplyCount)) HUD.Toast("請輸入 1 到 999");
+
                 });
             }
         }

@@ -22,7 +22,7 @@ public class Boat : MonoBehaviour
     static bool Edge(Vector3 p) => Mathf.Abs(p.x - World.MidX) > World.HalfX - 14 || Mathf.Abs(p.z) > World.HalfZ - 14; float edgeTold = -99;
     static bool OnPier(Vector3 q) { foreach (var s in World.Sites) if (s.dock.HasValue) { var d = new Vector2(q.x, q.z) - s.dock.Value; float k = Vector2.Dot(d, s.sea); if (k > 0 && k < 45 && Mathf.Abs(d.x * s.sea.y - d.y * s.sea.x) < 3.4f) return true; } return false; }      // 不撞進棧橋
     /// <summary>船身四周都要有夠深的水。</summary>
-    static bool Floats(Vector3 p, float yaw, float way = 0)
+    internal static bool Floats(Vector3 p, float yaw, float way = 0)
     {
         var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var r = new Vector3(f.z, 0, -f.x); if (Mathf.Abs(p.x - World.MidX) > World.HalfX - 12 || Mathf.Abs(p.z) > World.HalfZ - 12) return false;
         foreach (float k in new[] { -1f, 0, 1 }) foreach (float s in new[] { -1f, 1 }) { var q = p + f * (Bow * k) + r * (Side * s); if (World.Shore(q.x, q.z) > -5 || way != 0 && k == Mathf.Sign(way) && OnPier(q)) return false; }
@@ -54,14 +54,16 @@ public class Boat : MonoBehaviour
 
     // ------------------------------------------------------------ 靠岸
     /// <summary>附近能下船的地方；在自己的碼頭邊就下到棧橋上。</summary>
-    Vector3? Spot()
+    Vector3? Spot() => SpotFacing(Camera.main ? Camera.main.transform.forward : transform.forward);
+    internal Vector3? SpotFacing(Vector3 face)
     {
         var me = transform.position;
         foreach (var s in World.Sites) if (s.dock.HasValue) { var e = s.PierAt(39); if (Vector2.Distance(e, new Vector2(me.x, me.z)) < 26 && World.OnNav(new Vector3(e.x, World.PierY, e.y), 1.5f, out var q) && q.y > World.Water + .4f) return q; }
-        var face = Camera.main ? Camera.main.transform.forward : transform.forward;
+        // 第一輪只找前方左右 45 度，另一岸再近也不搶走選擇。
         face.y = 0; face = face.sqrMagnitude < .01f ? transform.forward : face.normalized;
+        for (int pass = 0; pass < 2; pass++)
         for (float r = 6; r <= 50; r += 4)
-            for (int i = 0; i < 24; i++)
+            for (int i = pass==0 ? 0 : 7; i < (pass==0 ? 7 : 24); i++)
             {
                 var d = Quaternion.Euler(0, ((i + 1) / 2) * (i % 2 == 0 ? -15 : 15), 0) * face * r; float x = me.x + d.x, z = me.z + d.z; if (World.Shore(x, z) < 15) continue; float h = World.H(x, z);
                 if (h > World.Water - .3f && World.OnNav(new Vector3(x, h, z), 3, out var q) && World.Shore(q.x, q.z) > 8 && Mathf.Abs(q.y - h) < 2) return q;

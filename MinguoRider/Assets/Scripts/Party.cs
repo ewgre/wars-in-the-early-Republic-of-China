@@ -167,6 +167,7 @@ public partial class Game
 public partial class HUD
 {
     bool troops, selHere; int selKey = -1; Vector2 scA, scB; public static bool PartyOpen => I && I.troops;
+    internal static IEnumerable<Site> GuardOrder(Game g) => World.Sites.Where(s => s.stash.Count > 0).OrderByDescending(g.Threatened);
     public static void OpenParty() { if (Coop.Guest) { Coop.MenMenu(); return; } Shut(); I.troops = true; I.selKey = -1; }
 
     void PartyPanel(Game g)
@@ -192,7 +193,7 @@ public partial class HUD
         }
         else
         {
-            ly = y + 146; foreach (var s in World.Sites.Where(s => s.stash.Count > 0).OrderByDescending(g.Threatened)) { Label(rx, ly, cw, 34, $"{s.name}　{s.stash.Count} 人", txt, Paper); ly += 38; }
+            ly = y + 146; foreach (var s in GuardOrder(g)) { Label(rx, ly, cw, 34, $"{s.name}　{s.stash.Count} 人", txt, Paper); ly += 38; }
             Label(rx, ly + 10, cw - 40, 100, "走進友軍或中立的村莊，就能把部隊留下當守軍。\n要領回，也得回到那一座村莊。", txt, new Color(1, 1, 1, .5f));
         }
         // 下方動作

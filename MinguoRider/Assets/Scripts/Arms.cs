@@ -31,7 +31,13 @@ public class Bomb : MonoBehaviour
     /// <summary>榴彈槍：打得又快又平，碰到人或東西就炸。</summary>
     public static void Shell(Actor who, Vector3 to, float dmg)
     {
-        var o = who.Chest + Vector3.up * .2f + (to - who.Chest).normalized * .9f; var d = to - o; float t = Mathf.Max(.05f, d.magnitude / 46); var go = Art.Spawn("Grenade", o, 0); var b = go.AddComponent<Bomb>(); b.v = (d + Vector3.up * (4.9f * t * t)) / t; b.from = who; b.fuse = 4; b.shell = dmg; Thrown++; Sfx.Play("rifle", o, .9f); Art.Puff(o, new Color(.8f, .78f, .7f, .7f), 10, .5f, 3, .6f);
+        var o = who.Chest + Vector3.up * .2f + (to - who.Chest).normalized * .9f; var d = to - o; float t = Mathf.Max(.05f, d.magnitude / 46); var go = Art.Spawn("Grenade", o, 0); var b = go.AddComponent<Bomb>(); b.v = ShellVelocity(d,t); b.from = who; b.fuse = 4; b.shell = dmg; Thrown++; Sfx.Play("rifle", o, .9f); Art.Puff(o, new Color(.8f, .78f, .7f, .7f), 10, .5f, 3, .6f);
+    }
+    internal static Vector3 ShellVelocity(Vector3 d,float t) => (d+Vector3.up*(4.9f*t*t))/t;
+    internal static Vector3 Advance(ref Vector3 velocity,float dt,bool shellRound)
+    {
+        velocity += Vector3.down * 9.8f * dt;
+        return velocity * dt + (shellRound ? Vector3.up * (4.9f * dt * dt) : Vector3.zero);
     }
     bool Strike(Vector3 a, Vector3 step, out Vector3 at)
     {
@@ -46,9 +52,9 @@ public class Bomb : MonoBehaviour
     }
     void Update()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; v += Vector3.down * 9.8f * dt; var p = transform.position; var step = v * dt;
+        float dt = Time.deltaTime; if (dt <= 0) return; fuse -= dt; var p = transform.position; var step = Advance(ref v,dt,shell>0);
         // 榴彈初速用連續重力公式，位移也要用這一幀的平均速度。
-        if (shell > 0) step += Vector3.up * (4.9f * dt * dt);
+        
         if (shell > 0 && Strike(p, step, out var hitAt)) { transform.position = hitAt; Pop(); return; } transform.Rotate(540 * dt * Mathf.Min(1, v.magnitude / 5), 0, 0, Space.Self);
         if (Physics.Raycast(p, step.normalized, out var h, step.magnitude + .08f, Art.StaticMask | 1 << Art.VehicleLayer)) { transform.position = h.point + h.normal * .07f; if (anti || shell > 0) { Pop(); return; } v = Vector3.Reflect(v, h.normal) * .2f; } else transform.position = p + step;
         if (fuse <= 0 || p.y < -20) Pop();
