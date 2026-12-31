@@ -34,7 +34,8 @@ public class Folk : MonoBehaviour
         var f = t.gameObject.AddComponent<Folk>(); var ks = Kinds[model]; string k = ks[Random.Range(0, ks.Length)]; var l = looks[k]; var bones = t.Bones; int sk = Random.Range(0, Skins.Length), hr = k == "Elder" ? 9 : Random.Range(0, Hairs.Length);
         var top = k == "Merchant" || k == "Gent" || k == "Elder" || k == "Clerk" ? Rich : k == "Farmer" || k == "Porter" || k == "Villager" ? Plain : Bright; int a = Random.Range(0, top.Length), b = Random.Range(0, Dark.Length), c = Random.Range(0, Trim.Length); if (k == "Student") a = Random.value < .5f ? 1 : 4;
         var head = Mat("FolkHead", l.fem, 100000 + sk * 100 + hr, m => { m.SetColor("_Skin", Skins[sk]); m.SetColor("_Hair", hr == 9 ? C(150, 146, 140) : Hairs[hr]); });
-        var cloth = Mat("Folk", l.fem, (top == Rich ? 0 : top == Plain ? 1 : 2) * 1000 + a * 100 + b * 10 + c, m => { m.SetColor("_C1", top[a]); m.SetColor("_C2", Dark[b]); m.SetColor("_C3", Trim[c]); });
+        int weave=k=="Student" || k=="Lady" ? 1 : k=="Clerk" || k=="Merchant" || k=="Gent" ? 2 : 0;
+        var cloth = Mat("Folk", l.fem, weave*4000+(top == Rich ? 0 : top == Plain ? 1 : 2) * 1000 + a * 100 + b * 10 + c, m => { m.SetFloat("_Weave", weave); m.SetColor("_C1", top[a]); m.SetColor("_C2", Dark[b]); m.SetColor("_C3", Trim[c]); });
         var lods = new LOD[3]; var all = new List<Renderer>();
         for (int i = 0; i < 3; i++)
         {
