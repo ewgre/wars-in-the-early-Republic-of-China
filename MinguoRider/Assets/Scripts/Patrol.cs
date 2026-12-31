@@ -48,11 +48,12 @@ public partial class Game
     }
 
     /// <summary>離你遠的時候，兩支部隊用數字對打。</summary>
+    internal float PatrolOdds(int level, Army a) => (1 + level * .03f) * CorpsPower / LocalStrength(a.fac,a.pos);
     void Clash(Hero h, Army a)
     {
         if (Time.time - Mathf.Max(h.clash, a.clash) > 30) HUD.News($"{h.name}與{Factions.Name[(int)a.fac]}{a.lord}在{World.Sites.OrderBy(s => Flat(s.Pos, h.at)).First().name}附近交戰");
         h.clash = a.clash = a.duel = Time.time; if (Random.value > .25f) return;
-        float k = (1 + h.level * .03f) * CorpsPower / Chronicle.Era(a.fac); int hit = Mathf.Min(a.n, Loss(3, k)), lost = Mathf.Min(h.squad.Count, Loss(3, 1 / k)); a.n -= hit; if (hit > 0) { HeroXp(h, hit * 22); foreach (var u in h.squad) u[3] += hit * 5; }
+        float k = PatrolOdds(h.level,a); int hit = Mathf.Min(a.n, Loss(3, k)), lost = Mathf.Min(h.squad.Count, Loss(3, 1 / k)); a.n -= hit; if (hit > 0) { HeroXp(h, hit * 22); foreach (var u in h.squad) u[3] += hit * 5; }
         for (int i = 0; i < lost; i++) { var u = h.squad[Random.Range(0, h.squad.Count)]; h.squad.Remove(u); mates.Remove(u); }
         if (a.n <= 0) { a.n = 0; a.wait = 100; string t = $"{h.name}打退了{Factions.Name[(int)a.fac]}{a.lord}的部隊，把他放了回去"; HUD.Toast(t); HUD.News(t); }
         else if (h.squad.Count == 0) { string t = $"{h.name}的部隊被{a.lord}打散了，可以用「召回」叫他回來"; HUD.Toast(t); HUD.News(t); Scatter(h); }

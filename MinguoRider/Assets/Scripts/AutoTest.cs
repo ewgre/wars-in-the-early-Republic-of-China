@@ -17,7 +17,7 @@ public partial class AutoTest : MonoBehaviour
         Running = true; Application.runInBackground = true; QualitySettings.vSyncCount = 0;
         var a = Web.Args; int i = Array.IndexOf(a, "-out"); if (i >= 0) dir = a[i + 1]; i = Array.IndexOf(a, "-part"); if (i >= 0) part = a[i + 1];
         Application.logMessageReceived += (m, st, t) => { if (t == LogType.Exception || t == LogType.Error) { if (errors++ < 12) log.Add("ERROR " + m + " | " + st.Split('\n').FirstOrDefault()); } };
-        StartCoroutine(Guard(part=="lamps" ? PartLamps() : part=="spray" ? PartSpray() : part=="grudge" ? PartGrudge() : part=="banks" ? PartBanks() : part=="passage" ? PartPassage() : part=="audit" ? PartAudit() : part=="belt" ? PartBelt() : part=="portraits" ? PartPortraits() : part=="lordhost" ? PartLordRoom(true) : part=="lordguest" ? PartLordRoom(false) : part == "ocean" ? PartOcean() : part == "field" ? PartFieldRecord() : part == "rain" ? PartRain() : part == "general" ? PartGeneral() : part == "fell" ? PartFell() : part == "storm" ? PartStorm() : part == "roam" ? PartRoam() : part == "recall" ? PartRecall() : part == "kit" ? PartKit() : part == "nade" ? PartNade() : part == "keephost" ? PartKeepHost() : part == "keepguest" || part == "newguest" ? PartKeepGuest() : part == "east" ? PartEast() : part == "file" ? PartFile() : part == "skirmish" ? PartSkirmish() : part == "duel" ? PartDuel() : part == "mount" ? PartMount() : part == "space" ? PartSpace() : part == "taskhost" ? PartTaskHost() : part == "taskguest" ? PartTaskGuest() : part.StartsWith("dune") ? PartDune() : part == "invite" ? PartInvite() : part == "realm" ? PartRealm() : part == "heap" ? PartHeap() : part == "sunk" ? PartSunk() : part == "alarm" ? PartAlarm() : part == "aim" ? PartAim() : part == "trade" ? PartTrade() : part == "flank" ? PartFlank() : part == "remount" ? PartRemount() : part == "look" ? PartLook() : part == "guide" ? PartGuide() : part == "kneel" ? PartKneel() : part == "arms" ? PartArms() : part == "near" ? PartNear() : part == "host" ? PartHost() : part == "guest" ? PartGuest() : part == "faces" ? PartFaces() : part == "warlord" ? PartWarlord() : part == "roster" ? PartRoster() : part == "edge" ? PartEdge() : part == "warhost" ? PartWarHost() : part == "warguest" ? PartWarGuest() : part == "thinghost" ? PartThingHost() : part == "thingguest" ? PartThingGuest() : part == "crouch" ? PartCrouch() : part == "upall" ? PartUpAll() : part == "squadhost" ? PartSquadHost() : part == "squadguest" ? PartSquadGuest() : part == "mini" ? PartMini() : part == "cohost" ? PartCoHost() : part == "coguest" ? PartCoGuest() : part == "morale" ? PartMorale() : part == "choice" ? PartChoice() : part == "reign" ? PartReign() : part == "saga" ? PartSaga() : part == "train" ? PartTrain() : part == "voice" ? PartVoice(): part == "ladder" ? PartLadder() : part == "cap" ? PartCap() : part == "rear" ? PartRear() : part == "plan" ? PartPlan() : part == "breach" ? PartBreach() : part == "inside" ? PartInside() : part == "pact" ? PartPact() : part == "theft" ? PartTheft() : part == "auto" ? PartAuto() : part == "flag" ? PartFlag() : part == "perf" ? PartPerf() : part == "feel" ? PartFeel() : part == "gait" ? PartGait() : part == "bunker" ? PartBunker() : part == "rescue" ? PartRescue() : part == "trench" ? PartTrench() : part == "stable" ? PartStable() : part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "2" ? Part2() : part == "3" ? Part3() : part == "4" ? Part4() : part == "5" ? Part5() : part == "6" ? Part6() : part == "7" ? Part7() : part == "8" ? Part8() : part == "9" ? Part9() : part == "0" ? Part0() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
+        StartCoroutine(Guard(part=="archive" ? PartArchive() : part=="frontier" ? PartFrontier() : part=="lamps" ? PartLamps() : part=="spray" ? PartSpray() : part=="grudge" ? PartGrudge() : part=="banks" ? PartBanks() : part=="passage" ? PartPassage() : part=="audit" ? PartAudit() : part=="belt" ? PartBelt() : part=="portraits" ? PartPortraits() : part=="lordhost" ? PartLordRoom(true) : part=="lordguest" ? PartLordRoom(false) : part == "ocean" ? PartOcean() : part == "field" ? PartFieldRecord() : part == "rain" ? PartRain() : part == "general" ? PartGeneral() : part == "fell" ? PartFell() : part == "storm" ? PartStorm() : part == "roam" ? PartRoam() : part == "recall" ? PartRecall() : part == "kit" ? PartKit() : part == "nade" ? PartNade() : part == "keephost" ? PartKeepHost() : part == "keepguest" || part == "newguest" ? PartKeepGuest() : part == "east" ? PartEast() : part == "file" ? PartFile() : part == "skirmish" ? PartSkirmish() : part == "duel" ? PartDuel() : part == "mount" ? PartMount() : part == "space" ? PartSpace() : part == "taskhost" ? PartTaskHost() : part == "taskguest" ? PartTaskGuest() : part.StartsWith("dune") ? PartDune() : part == "invite" ? PartInvite() : part == "realm" ? PartRealm() : part == "heap" ? PartHeap() : part == "sunk" ? PartSunk() : part == "alarm" ? PartAlarm() : part == "aim" ? PartAim() : part == "trade" ? PartTrade() : part == "flank" ? PartFlank() : part == "remount" ? PartRemount() : part == "look" ? PartLook() : part == "guide" ? PartGuide() : part == "kneel" ? PartKneel() : part == "arms" ? PartArms() : part == "near" ? PartNear() : part == "host" ? PartHost() : part == "guest" ? PartGuest() : part == "faces" ? PartFaces() : part == "warlord" ? PartWarlord() : part == "roster" ? PartRoster() : part == "edge" ? PartEdge() : part == "warhost" ? PartWarHost() : part == "warguest" ? PartWarGuest() : part == "thinghost" ? PartThingHost() : part == "thingguest" ? PartThingGuest() : part == "crouch" ? PartCrouch() : part == "upall" ? PartUpAll() : part == "squadhost" ? PartSquadHost() : part == "squadguest" ? PartSquadGuest() : part == "mini" ? PartMini() : part == "cohost" ? PartCoHost() : part == "coguest" ? PartCoGuest() : part == "morale" ? PartMorale() : part == "choice" ? PartChoice() : part == "reign" ? PartReign() : part == "saga" ? PartSaga() : part == "train" ? PartTrain() : part == "voice" ? PartVoice(): part == "ladder" ? PartLadder() : part == "cap" ? PartCap() : part == "rear" ? PartRear() : part == "plan" ? PartPlan() : part == "breach" ? PartBreach() : part == "inside" ? PartInside() : part == "pact" ? PartPact() : part == "theft" ? PartTheft() : part == "auto" ? PartAuto() : part == "flag" ? PartFlag() : part == "perf" ? PartPerf() : part == "feel" ? PartFeel() : part == "gait" ? PartGait() : part == "bunker" ? PartBunker() : part == "rescue" ? PartRescue() : part == "trench" ? PartTrench() : part == "stable" ? PartStable() : part == "a" ? PartA() : part == "b" ? PartB() : part == "c" ? PartC() : part == "d" ? PartD() : part == "e" ? PartE() : part == "f" ? PartF() : part == "g" ? PartG() : part == "h" ? PartH() : part == "i" ? PartI() : part == "j" ? PartJ() : part == "k" ? PartK() : part == "l" ? PartL() : part == "y" ? PartY() : part == "z" ? PartZ() : part == "1" ? Part1() : part == "2" ? Part2() : part == "3" ? Part3() : part == "4" ? Part4() : part == "5" ? Part5() : part == "6" ? Part6() : part == "7" ? Part7() : part == "8" ? Part8() : part == "9" ? Part9() : part == "0" ? Part0() : part == "m" ? PartM() : part == "n" ? PartN() : part == "p" ? PartP() : part == "q" ? PartQ() : part == "r" ? PartR() : part == "s" ? PartS() : part == "t" ? PartT() : part == "u" ? PartU() : part == "v" ? PartV() : part == "w" ? PartW() : part == "x" ? PartX() : PartO()));
     }
 
     IEnumerator Guard(IEnumerator e)
@@ -782,6 +782,82 @@ public partial class AutoTest : MonoBehaviour
         G.day=today;
         G.Fate(3); yield return W(2.4f); yield return Shot("field_ending"); HUD.Close();
     }
+
+    IEnumerator PartArchive()
+    {
+        yield return W(.6f); HUD.Close(); WipeAll();
+        G.slot=4; string file=Game.SlotPath(4);
+        if(!Path.GetFileName(file).StartsWith("test_archive_")) throw new InvalidOperationException("test slot only");
+        P.bag.Clear(); G.money=5000;
+        int rare=14, regional=20, gear=Item.GearBase+1;
+        int[] ids={rare,regional,gear};
+        G.stock.Clear(); G.stock.Add(new Game.Goods{item=regional,price=10});G.Mark();
+        Check("交易取消前未登錄", G.TakeWare(0) && !G.Found(regional)); G.CallOff(false);
+        Check("取消交易不解鎖",!G.Found(regional)&&!P.bag.Contains(regional));
+        Check("結帳立即登錄地方武器",G.TakeWare(0)&&G.Settle()&&G.Found(regional));
+        Check("拾取傳奇武器與裝備立即登錄",P.PickUp(Weapon.All[rare])&&P.PickUpGear(1)&&G.Found(rare)&&G.Found(gear));
+        for(int k=0;k<3;k++){
+            G.Arsenal(k); Check("圖鑑顯示已取得 "+Item.Name(ids[k]),HUD.Find("已取得　"+Item.Name(ids[k]))>=0,HUD.LastTitle);
+            yield return W(.2f); yield return Shot("archive_"+k);HUD.Close();
+        }
+        int sold=21; P.bag.Add(sold);G.Arsenal(1);HUD.Close();G.Mark();
+        int cash=G.money;bool done=G.GiveWare(2,P.bag.IndexOf(sold))&&G.Settle();
+        Check("出售背包武器",done && !P.bag.Contains(sold)&&G.money>cash);
+        P.bag.Add(15);G.Save(); string saved=File.ReadAllText(file);
+        G.Load(4);yield return W(.5f);HUD.Close();
+        Check("已售武器讀檔保留圖鑑",G.Found(sold)&&!P.bag.Contains(sold)&&ids.All(G.Found));
+        string old=System.Text.RegularExpressions.Regex.Replace(saved,"\\\"discoveries\\\":\\[[^\\]]*\\],","");
+        Check("模擬舊版缺少圖鑑欄位",old!=saved&&!old.Contains("\"discoveries\""));
+        File.WriteAllText(file,old);G.Load(4);HUD.Close();G.Arsenal();
+        Check("舊檔由背包回填且不沿用上一份紀錄",G.Found(15)&&!G.Found(sold)&&HUD.Find("已取得　"+Item.Name(15))>=0);
+        HUD.Close();G.Save();G.Load(4);Check("回填後再次存讀",G.Found(15)&&!G.Found(sold));
+        G.NewGame(5);HUD.FaceDone();HUD.Close();yield return W(.5f);
+        Check("新局與舊局互相獨立",!G.Found(15)&&!G.Found(rare)&&!G.Found(sold));
+    }
+
+    IEnumerator PartFrontier()
+    {
+        yield return W(.6f);HUD.Close(); WipeAll();
+        var bj=G_Site("北京"); var tokyo=G_Site("東京");
+        G.day=(35-Chronicle.Start)*12;
+        float Ratio(Site s)=>Game.LocalStrength(Fac.Japan,s.Pos)/Chronicle.Era(Fac.Japan);
+        Check("民國34年12月尚未減弱",Chronicle.Year(G.day)==34 && Mathf.Approximately(Ratio(bj),1));
+        G.day++;
+        foreach(var s in World.Sites.Where(t=>new[]{"北京","上海","南京","廣州","哈爾濱","瀋陽","烏魯木齊","東京","大阪","京都","首爾","漢城","京城","平壤","釜山","馬尼拉"}.Contains(t.name))){
+            bool china=new[]{"北京","上海","南京","廣州","哈爾濱","瀋陽","烏魯木齊"}.Contains(s.name);
+            Check("民國35年 "+s.name,Mathf.Approximately(Ratio(s),china ? .8f : 1),$"倍率 {Ratio(s)} 座標 {s.Pos}");
+        }
+        var patrol=new Army{fac=Fac.Japan,pos=tokyo.Pos};
+        float homeOdds=G.PatrolOdds(3,patrol); patrol.pos=bj.Pos;
+        Check("巡邏遭遇戰採用同一地區倍率",Mathf.Approximately(G.PatrolOdds(3,patrol)*.8f,homeOdds),$"北京 {G.PatrolOdds(3,patrol)} 東京 {homeOdds}");
+        var outside=new Vector3(1790,0,900);
+        Check("大陸邊界以東不套用減益",Mathf.Approximately(Game.LocalStrength(Fac.Japan,outside),Chronicle.Era(Fac.Japan)));
+        var a=G.Soldier(Fac.Japan,bj.Pos,null,true,Weapon.Rifle);var b=G.Soldier(Fac.Japan,tokyo.Pos,null,true,Weapon.Rifle);
+        Check("相同日軍實兵傷害只在大陸降兩成",Mathf.Approximately(a.dmgMul,b.dmgMul*.8f),$"{a.dmgMul} / {b.dmgMul}");
+        Check("其他派系不受影響",Mathf.Approximately(Game.LocalStrength(Fac.Zhi,bj.Pos),Chronicle.Era(Fac.Zhi)));
+        G.day=Chronicle.All.Max(e=>e.At)+Chronicle.Span;
+        int end=G.day;
+        int dispatch()=>JsonUtility.FromJson<ArchiveFields>(File.ReadAllText(Game.SlotPath(4))).lastDispatch;
+        G.slot=4;G.Save();Check("史實結束前未出隨機調令",dispatch()==0);
+        foreach(var s in World.Sites.Where(s=>s.Capturable&&!s.live))s.troops=7;
+        var counts=World.Sites.Select(s=>s.troops).ToArray();G.SimMonth();G.Save();
+        Check("史實結束後出現守軍事件",dispatch()==end+1&&World.Sites.Where((s,i)=>s.troops!=counts[i]).Any(),$"日 {G.day} 調令 {dispatch()}");
+        G.Load(4);HUD.Close();G.SimMonth();G.SimMonth();G.Save();
+        Check("讀檔後兩個月不重發",dispatch()==end+1);G.SimMonth();G.Save();
+        Check("第三個月恢復調令",dispatch()==end+4);
+        foreach(var army in G.armies){army.n=0;army.wait=9999;}
+        // 讀檔後 120 個軍隊更新步內，非原主不能直接擴張。照常推演到可攻佔為止。
+        for(int i=0;i<120;i++)G.SimTick();
+        var force=G.armies.FirstOrDefault(x=>x.fac==Fac.Zhi&&!x.live);
+        if(force==null){Check("直系仍有可調派部隊",false);yield break;}
+        var target=World.Sites.FirstOrDefault(s=>s.Capturable&&!s.live&&s.owner!=Fac.Zhi&&s.owner!=Fac.Player&&s.owner<Fac.Japan&&Vector3.Distance(P.transform.position,s.Pos)>400&&G.MayTake(s,Fac.Zhi));
+        if(target==null){Check("冷卻後可選攻佔目標",false);yield break;}
+        var owner=target.owner;Game.SetWarPublic(Fac.Zhi,owner);
+        force.target=target;force.pos=target.Pos;force.n=60;force.wait=0;force.duel=-99;target.troops=1;target.nextSpawn=99;
+        for(int i=0;i<80&&target.owner==owner;i++)G.SimTick();
+        Check("史實結束後軍閥仍能攻佔",target.owner==Fac.Zhi,$"{target.name} {owner} → {target.owner}");
+    }
+    [Serializable] class ArchiveFields { public int lastDispatch=-1; }
 
     IEnumerator PartLamps()
     {

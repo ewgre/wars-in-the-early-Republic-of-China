@@ -44,14 +44,10 @@ public partial class Game
         options.Add(("返回",LordMenu));
         HUD.Menu(sections[category], $"已取得 {total}/{end-begin}", options.ToArray()); HUD.back=LordMenu;
     }
-    static bool MainlandFront(Vector3 at) => World.Isle(at.x,at.z)==0 && !(at.x>1850 && at.z>450);
-    public static float LocalStrength(Fac side, Vector3 at)
-    {
-        float strength = Chronicle.Era(side);
-        if(side==Fac.Japan && Chronicle.Year(I.day)>34 && MainlandFront(at))
-            strength *= .8f;
-        return strength;
-    }
+    // 部隊推演與實兵共用地區倍率。編制人數沿用年代規則，避免再扣一次。
+    static float FrontFactor(Fac side, Vector3 at) =>
+        side==Fac.Japan && Chronicle.Year(I.day)>34 && World.MainlandFront(at) ? .8f : 1f;
+    public static float LocalStrength(Fac side, Vector3 at) => Chronicle.Era(side)*FrontFactor(side,at);
     int lastDispatch;
     void LateDispatch()
     {

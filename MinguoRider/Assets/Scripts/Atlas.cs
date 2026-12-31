@@ -69,6 +69,7 @@ public partial class World
     public static bool Drown(Vector3 p) => p.y < PierY - .6f && Sea(p.x, p.z);
 
     /// <summary>屬於哪塊陸地：0 是大陸，其他是各個島。</summary>
+    internal static bool MainlandFront(Vector3 p) => Inside(border,p.x,p.z) && Isle(p.x,p.z)==0;
     public static int Isle(float x, float z) { for (int i = 0; i < islands.Count; i++) if (Inside(islands[i], x, z)) return i + 1; return 0; }
     /// <summary>兩點之間隔著海。</summary>
     public static bool OverSea(Vector2 a, Vector2 b) { int n = Mathf.CeilToInt((b - a).magnitude / 14); for (int i = 0; i <= n; i++) { var p = Vector2.Lerp(a, b, n == 0 ? 0 : i / (float)n); if (Shore(p.x, p.y) < -4) return true; } return false; }

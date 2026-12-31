@@ -186,7 +186,7 @@ public partial class Game : MonoBehaviour
     {
         var k = Trait.Of(f); bool cav = cavalry || Random.value < k.cav;
         var n = Npc.Make(Factions.Model[(int)f], f, p, arm ?? ArmsFor(f, p, cav), cav); var (bh, bd) = Trait.Base(cav ? 1 : 0); k.Apply(n, bh, bd);
-        if (f == Fac.Japan && Chronicle.Year(day)>34 && MainlandFront(p)) n.dmgMul *= .8f;
+        n.dmgMul *= FrontFactor(f,p);
         if (arm == null && f == Fac.Japan && !cav && Random.value < .05f) { n.Arm(Weapon.All[Weapon.Flamer]); n.FuelTank(); }
         if (s != null && Mine(s)) { Toughen(n, s); Corps(n); }
         n.site = s; if (s != null) { s.garrison.Add(n); s.npcs.Add(n); n.wander = Mathf.Min(24, s.r * .6f); }
