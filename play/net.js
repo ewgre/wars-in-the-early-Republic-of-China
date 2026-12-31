@@ -65,11 +65,14 @@ const back=()=>{if(role!=='host'||!state.startsWith('open'))return;const s=ws;ws
 document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>8000)back()});addEventListener('online',back);
 // 開著好友房時切到別的分頁、別的視窗，瀏覽器會停掉畫面更新，房主的世界一停大家都卡住。
 // 背景計時器不會被停，用它接手推動遊戲；沒有連線的人照舊會停下來。手機把瀏覽器整個凍住時沒有辦法。
+const live=()=>state==='joined'||state.startsWith('open:');
 const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window),jobs=new Map();let job=0,drawn=0,clock=null;
 const step=(id,t)=>{const j=jobs.get(id);if(!j)return;jobs.delete(id);j.f(t)};
-window.requestAnimationFrame=f=>{const id=++job;jobs.set(id,{f,h:raf(t=>{drawn=performance.now();step(id,t)})});return id};
+// 平台版看廣告時（minguoHold）單人遊戲停住；好友房裡大家照樣繼續
+const ask=id=>{const j=jobs.get(id);if(j)j.h=raf(t=>{if(window.minguoHold&&!live()){ask(id);return}drawn=performance.now();step(id,t)})};
+window.requestAnimationFrame=f=>{const id=++job;jobs.set(id,{f,h:0});ask(id);return id};
 window.cancelAnimationFrame=id=>{const j=jobs.get(id);if(j){caf(j.h);jobs.delete(id)}};
-const push=()=>{if(state!=='joined'&&!state.startsWith('open:')||!document.hidden&&performance.now()-drawn<400)return;for(const[id,j]of[...jobs]){caf(j.h);step(id,performance.now())}};
+const push=()=>{if(!live()||!document.hidden&&performance.now()-drawn<400)return;for(const[id,j]of[...jobs]){caf(j.h);step(id,performance.now())}};
 try{clock=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));clock.onmessage=push}catch(e){setInterval(push,33)}
 window.minguoNet={
   state:()=>state,room:()=>clean(query.get('room')),last:()=>keep('minguo-last')||'',name:()=>{try{return localStorage.getItem('minguo-name')||''}catch(e){return ''}},
