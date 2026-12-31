@@ -11,6 +11,7 @@ public sealed class Showers : MonoBehaviour
     Material wet;
     float intensity, next, hoof;
     int cycle;
+    internal static int drops, steps, hooves, tires, airborne;
     static readonly Color spray = new Color(.64f,.79f,.91f,.52f);
     void Awake()
     {
@@ -54,6 +55,7 @@ public sealed class Showers : MonoBehaviour
             var r = Random.insideUnitCircle * 7;
             var p = pos + new Vector3(r.x,0,r.y);
             p.y = World.Ground(p)+.035f;
+            if (AutoTest.Running) drops++;
             Art.Puff(p, spray, 2,.045f,.47f,.17f);
         }
         if (pl.car)
@@ -62,8 +64,9 @@ public sealed class Showers : MonoBehaviour
             if (Mathf.Abs(car.Speed)>1.5f)
                 for (int j=0; j<4; j++)
                 {
-                    var p = car.transform.TransformPoint(j%2==0 ? -.86f:.86f,0,j<2 ? -1.32f:1.32f);
-                    p.y = World.Ground(p)+.05f;
+                    if (!car.WheelContact(j, out var p)) continue;
+                    p.y += .05f;
+                    if (AutoTest.Running) { tires++; if (car.transform.position.y-p.y>2) airborne++; }
                     Art.Puff(p,spray,4,.1f,1.7f,.26f);
                 }
         }
@@ -81,6 +84,7 @@ public sealed class Showers : MonoBehaviour
                     float floor = World.Ground(p);
                     if (Mathf.Abs(p.y-floor)>.52f) continue;
                     p.y = floor+.04f;
+                    if (AutoTest.Running) { if (pl.horse) hooves++; else steps++; }
                     Art.Puff(p,spray,5,.08f,1.1f,.24f);
                 }
             }

@@ -125,8 +125,18 @@ public partial class Vehicle : MonoBehaviour
         return l.z > near && l.z < dist && Mathf.Abs(l.x) < half && Mathf.Abs(l.y) < 3;
     }
 
+    // 沿用懸吊射線，水花只從接地的輪胎發出。
+    readonly Vector3[] contacts = new Vector3[4];
+    int contactMask;
+    internal bool WheelContact(int i, out Vector3 point)
+    {
+        point = contacts[i];
+        return (contactMask & (1 << i)) != 0;
+    }
+
     void FixedUpdate()
     {
+        contactMask = 0;
         if (Led) return; var pl = Player.I;
         bool far = pl && (pl.transform.position - transform.position).sqrMagnitude > 260 * 260;
         if (tank) TankTick(Time.fixedDeltaTime);
@@ -145,6 +155,7 @@ public partial class Vehicle : MonoBehaviour
             float full = .3f + radius + .15f, comp = 0;
             if (Physics.Raycast(o, -transform.up, out var h, full, Art.StaticMask))
             {
+                contacts[i] = h.point; contactMask |= 1 << i;
                 grounded = true; comp = full - h.distance;
                 var pv = rb.GetPointVelocity(h.point);
                 float up = Mathf.Clamp(comp * K - Vector3.Dot(pv, transform.up) * D, 0, load * 4);
