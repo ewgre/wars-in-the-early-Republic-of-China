@@ -119,7 +119,7 @@ public partial class HUD
             float d = Vector3.Distance(n.transform.position, eye); if (d > (n.follower && Game.I.party.Count > 30 ? 14 : 60) || d < 1.5f) continue;      // 帶大部隊時自己人只標近的，畫面不會全是徽章
             var top = n.transform.position + Vector3.up * (n.Mounted ? 2.95f : 2.12f); var v = cam.WorldToScreenPoint(top); if (v.z < 0) continue;
             if (!seen.TryGetValue(n, out var k) || Time.unscaledTime - k.t > .35f) seen[n] = k = (Time.unscaledTime + Random.value * .1f, !Physics.Linecast(eye, top, Art.StaticMask));
-            if (!k.see) continue; float size = Mathf.Lerp(34, 18, d / 45); bool named = n.title != null && d < 22 || n.army != null && n.title != null;
+            if (!k.see || n.ocean==1) continue; float size = Mathf.Lerp(34, 18, d / 45); bool named = n.title != null && d < 22 || n.army != null && n.title != null;
             DrawBadge((int)n.fac, v.x / s, H - v.y / s - size * .5f - (named ? 26 : 0), size, Mathf.Clamp01((60 - d) / 12));
         }
     }

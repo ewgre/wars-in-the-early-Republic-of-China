@@ -61,7 +61,7 @@ public partial class World : MonoBehaviour
             var f = Quaternion.Euler(0, h.y, 0); void Near(string m, float x, float z) { var p = f * new Vector3(x, 0, z); Put(m, h.x + p.x, h.z + p.z, h.y); }
             Near("Hut", 0, 0); Near("Stall", -7, 4); Near("Lamp", 5, 5); Near("Hay", 9, 0);
         }
-        DressAll(); Lap("建築"); Battlefields(); Lap("戰場"); GreatWall(); Lap("長城"); Nature(); JungleTrees(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
+        DressAll(); Lap("建築"); Battlefields(); Lap("戰場"); GreatWall(); Lap("長城"); Nature(); JungleTrees(); PacificBuild(); Lap("樹木"); Physics.SyncTransforms(); BuildNav(); Lap("導航");
         MakeSky();
     }
 

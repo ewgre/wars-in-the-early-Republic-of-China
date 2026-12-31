@@ -126,6 +126,7 @@ public partial class World
             float far = s.kind == SiteKind.Town ? s.r + 55 : s.r * 1.6f; if (d < far) h = Mathf.Lerp(h, s.h, 1 - SS(s.r * .95f, far, d));
         }
         float dr = RiverDist(x, z), sea = Shore(x, z); if (dr < 60) h *= SS(13, 48, dr);
+        if (PacificGround(x,z)) h = 2.8f + SS(50,95,sea)*4f;
         if (sea < 30) h = Mathf.Lerp(-9, h, SS(-14, 26, sea));
         return h - 2.4f * (1 - SS(6, 12, dr)) - DigDown(x, z);
     }
@@ -134,7 +135,7 @@ public partial class World
     void Survey()
     {
         Sites.Clear(); Roads.Clear(); Rivers.Clear(); Bridges.Clear(); Huts.Clear(); islands.Clear();
-        coast = Line(ChinaData.Coast); border = Line(ChinaData.Border); Fields = Line(ChinaData.Fields); foreach (var i in ChinaData.Islands) islands.Add(Line(i));
+        coast = Line(ChinaData.Coast); border = Line(ChinaData.Border); Fields = Line(ChinaData.Fields); foreach (var i in ChinaData.Islands) islands.Add(Line(i)); PacificSurvey();
         foreach (var r in ChinaData.Roads) Roads.Add(Line(r)); foreach (var r in ChinaData.Rivers) Rivers.Add(Line(r));
         for (int i = 0; i < ChinaData.Bridges.Length; i += 3) Bridges.Add(new Vector3(ChinaData.Bridges[i], ChinaData.Bridges[i + 2], ChinaData.Bridges[i + 1]));
         foreach (var p in ChinaData.Places)

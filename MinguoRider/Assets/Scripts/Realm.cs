@@ -131,6 +131,7 @@ public partial class Game
     void LawTick()
     {
         var s = Local; var p = Player.I;
+        if(World.OceanName(p.transform.position)!=null){lawT=0;return;}
         if (s != lastLocal) { if (lastLocal != null) LeaveArea(lastLocal); lastLocal = s; HUD.Toast($"進入{Factions.Name[(int)s.owner]}轄區（{s.Prov}・{s.name}）"); }
         if (Stars > 0 || p.dead || s.owner == Fac.Player || !InSettlement(p.transform.position)) { lawT = 0; return; }
         var l = Laws[(int)s.owner]; string bad = null;

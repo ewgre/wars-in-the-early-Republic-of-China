@@ -167,7 +167,7 @@ public static partial class Coop
     }
     /// <summary>對房主來說：0 不相干、1 敵人、2 自己人。朋友的電腦照這個分敵我，不看他自己存檔的外交關係。</summary>
     static int Side(Actor a) => a is Player || a.fac == Fac.Player || a is Npc n && n.ally ? 2 : Foe(a as Npc) ? 1 : 0;
-    static bool Foe(Npc n) => n && n.captive <= 0 && !n.duel && !n.neutral && (n.questTarget || n.angry || (n.fac == Fac.Police ? Game.Hostile(n, Player.I) : n.fac != Fac.Civil && Game.I.rel[(int)n.fac] <= -20));      // 房主倒下時也要分得出敵人
+    static bool Foe(Npc n) => n && n.ocean>0 ? Game.Hostile(n,Player.I) : n && n.captive <= 0 && !n.duel && !n.neutral && (n.questTarget || n.angry || (n.fac == Fac.Police ? Game.Hostile(n, Player.I) : n.fac != Fac.Civil && Game.I.rel[(int)n.fac] <= -20));      // 房主倒下時也要分得出敵人
     static int Id(Actor a) { if (!ids.TryGetValue(a, out int k)) ids[a] = k = serial = serial % 65000 + 1; return k; }
     static void Say(string s) { HUD.Toast(s); foreach (var l in links) if (l.ready) l.Send(Pack(M.Say, w => w.Write(s))); }
 

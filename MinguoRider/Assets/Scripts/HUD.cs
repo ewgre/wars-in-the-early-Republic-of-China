@@ -195,7 +195,7 @@ public partial class HUD : MonoBehaviour
         big.alignment = TextAnchor.MiddleLeft; txt.alignment = TextAnchor.UpperLeft;
         // 右上：時間、轄區、通緝
         int hr = (int)World.Hour, mi = (int)((World.Hour - hr) * 60);
-        Label(W - 540, 30, 500, 34, $"{hr:00}:{mi:00}", Right(txt), Paper); { float a = Fresh("date", Coop.Today + "/" + (int)g.Juris, 7); Label(W - 540, 60, 500, 30, Chronicle.Date(Coop.Today), Right(small), Paper); { if (g.Stars == 0 && a > 0) Label(W - (Lang.Zh ? 540 : 292), 86, Lang.Zh ? 500 : 252, 30, $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Fade(Gold, a)); } } txt.alignment = small.alignment = TextAnchor.UpperLeft;
+        Label(W - 540, 30, 500, 34, $"{hr:00}:{mi:00}", Right(txt), Paper); { float a = Fresh("date", Coop.Today + "/" + (int)g.Juris, 7); Label(W - 540, 60, 500, 30, Chronicle.Date(Coop.Today), Right(small), Paper); { if (g.Stars == 0 && a > 0) Label(W - (Lang.Zh ? 540 : 292), 86, Lang.Zh ? 500 : 252, 30, World.OceanName(Player.I.transform.position) ?? $"{Factions.Name[(int)g.Juris]}轄區", Right(small), Fade(Gold, a)); } } txt.alignment = small.alignment = TextAnchor.UpperLeft;
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
@@ -322,7 +322,11 @@ public partial class HUD : MonoBehaviour
             center.fontSize = zoom < 1.5f ? 15 : 18;
             if (!realm && (Lang.Zh || zoom >= 1.5f)) for (int i = 0; i < World.Fields.Length; i++) { var q = P(new Vector3(World.Fields[i].x, 0, World.Fields[i].y)); Label(q.x - 80, q.y - 12, 160, 24, $"{World.FieldName[i]}・{World.KindName[(int)World.Kinds[i]]}", center, new Color(.75f, .9f, .65f, .8f)); }
             center.fontSize = zoom < 1.5f ? 26 : zoom < 4 ? 40 : 56; for (int i = 0; i < World.ProvPos.Length; i++) { var q = P(new Vector3(World.ProvPos[i].x, 0, World.ProvPos[i].y)); Label(q.x - 199, q.y - 39, 400, 80, ChinaData.Prov[i], center, new Color(0, 0, 0, .45f)); Label(q.x - 200, q.y - 40, 400, 80, ChinaData.Prov[i], center, new Color(1, .95f, .8f, .5f)); }
-            center.fontSize = zoom < 1.5f ? 13 : 18;      // 據點多，縮到最小時只寫城名
+            center.fontSize = zoom < 1.5f ? 13 : 18;
+            for(int j=0;j<World.Pacific.Length;j++) {
+                var point=P(World.Pacific[j]); Box(point.x-3,point.y-3,6,6,Gold);
+                Label(point.x-110,point.y+2,220,26,World.PacificNames[j],center,Paper);
+            }      // 據點多，縮到最小時只寫城名
             foreach (var s in World.Sites)
             {
                 if (realm && zoom < 1.5f && !s.Capturable) continue; var q = P(s.Pos); float z = s.kind == SiteKind.Town ? zoom < 1.5f ? 7 : 9 : zoom < 1.5f ? 3 : 5; if (g.Threatened(s) && Time.unscaledTime % .8f < .5f) { Box(q.x - z - 9, q.y - z - 9, z * 2 + 18, z * 2 + 18, new Color(1, .2f, .1f, .95f)); Label(q.x - 60, q.y - z - 38, 120, 28, "告急", center, new Color(1, .45f, .35f)); } Box(q.x - z - 2, q.y - z - 2, z * 2 + 4, z * 2 + 4, Ink); Box(q.x - z, q.y - z, z * 2, z * 2, Factions.Color[(int)s.owner]);
