@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -251,16 +251,28 @@ public partial class Game
         if(other.fac!=Fac.Player) return false;
         return n.angry || (n.ocean==1?I.allegiance==Fac.Japan:I.allegiance!=Fac.Japan);
     }
+    readonly GameObject[] wrecks=new GameObject[2];
+    void SinkFleet(int slot)
+    {
+        if(wrecks[slot])Destroy(wrecks[slot]);
+        wrecks[slot]=fleet[slot];
+        fleet[slot]=null;
+        wrecks[slot].GetComponent<Battleship>().Sink();
+    }
     void ClearOcean()
     {
         foreach(var n in shoreMen) if(n) Destroy(n.gameObject);
         shoreMen.Clear();
-        for(int i=0;i<2;i++){if(fleet[i]) Destroy(fleet[i]);fleet[i]=null;}
+        for(int i=0;i<2;i++){
+            if(fleet[i])Destroy(fleet[i]);
+            if(wrecks[i])Destroy(wrecks[i]);
+            fleet[i]=wrecks[i]=null;
+        }
         oceanZone=-1;salvo=0;
     }
     void ResetOcean(int[] data)
     {
-        ClearOcean();pacificState=data!=null && data.Length==12?(int[])data.Clone():new int[12];
+        ClearOcean();friendOcean=null;pacificState=data!=null && data.Length==12?(int[])data.Clone():new int[12];
     }
     internal void PacificTick()
     {
@@ -326,7 +338,10 @@ public partial class Game
         {
             bool want=on && friendOcean[k+1+side]>0;
             if(want && !fleet[side-1])fleet[side-1]=Warship(World.Pacific[zone],side);
-            else if(!want && fleet[side-1]){if(on && friendOcean[k+1+side]<=0)fleet[side-1].GetComponent<Battleship>().Sink();else Destroy(fleet[side-1]);fleet[side-1]=null;}
+            else if(!want && fleet[side-1]){
+                if(on)SinkFleet(side-1);
+                else {Destroy(fleet[side-1]);fleet[side-1]=null;}
+            }
         }
         if(!on || friendOcean[k+1]!=0 || ++salvo%3!=0 || !fleet[0] || !fleet[1])return;
         int target=salvo/3%2;
@@ -336,7 +351,7 @@ public partial class Game
     System.Collections.IEnumerator OceanShell(GameObject from,GameObject ship,int idx)
     {
         var gun=from.GetComponent<Battleship>();var goal=ship.GetComponent<Battleship>();gun.foe=ship.transform;goal.foe=from.transform;
-        var a=gun.Salvo();var b=goal.HitPoint(a[0]);Sfx.Play("boom",a[0],.65f);
+        bool large=gun.big;var a=gun.Salvo();var b=goal.HitPoint(a[0]);Sfx.Play("boom",a[0],.65f);
         int n=Mathf.Min(a.Count,Web.Pick(6,4,2));var end=new Vector3[n];var way=(b-a[0]);way.y=0;way.Normalize();var along=new Vector3(way.z,0,-way.x);
         for(int i=0;i<n;i++)end[i]=i==0?b:new Vector3(b.x,World.Water,b.z)+way*(i%2==0?Random.Range(14f,24f):-Random.Range(5f,13f))+along*Random.Range(-22f,22f);
         for(float t=0;t<1;t+=Time.deltaTime){
@@ -345,13 +360,15 @@ public partial class Game
             yield return null;
         }
         if(!ship)yield break;
-        for(int i=1;i<n;i++)Battleship.Column(end[i],gun.big?1:.6f);
+        // 飛行期間可能已沉沒或切換戰場。訪客的 idx=0 永遠只能播特效。
+        if(idx!=0 && (Coop.Guest || fleet[idx%4-2]!=ship || pacificState[idx]<=0))yield break;
+        for(int i=1;i<n;i++)Battleship.Column(end[i],large?1:.6f);
         goal.Struck(b);
-        if(Coop.Guest)yield break;      // 傷害由房主算
+        if(idx==0)yield break;      // 傷害由房主算
         Boom.Blast(b,5,30,0,null);
         pacificState[idx]=Mathf.Max(0,pacificState[idx]-25);
         if(pacificState[idx]==0){
-            HUD.Toast(ship.name+"沉沒");Coop.Share(ship.name+"沉沒");goal.Sink();if(fleet[idx%4-2]==ship)fleet[idx%4-2]=null;
+            HUD.Toast(ship.name+"沉沒");Coop.Share(ship.name+"沉沒");SinkFleet(idx%4-2);
             foreach(var m in shoreMen)if(m && m.ocean==(idx%4)-1)m.reloadMul*=1.4f;
         }
     }

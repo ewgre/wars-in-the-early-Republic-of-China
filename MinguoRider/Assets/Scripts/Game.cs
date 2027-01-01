@@ -558,6 +558,7 @@ public partial class Game : MonoBehaviour
 
     void Apply(SaveData d)
     {
+        GunFx.ResetWorld();
         ResetOcean(d.pacificState); fellIn = 4; CloseRing(false); LoadGenerals(d); Chronicle.Load(d.events); LoadWorks(d.works, d.owners.Length); for (int i = 0; i < World.Sites.Count; i++) World.Sites[i].calm = d.calm != null && i < d.calm.Length ? d.calm[i] : 0; threats.Clear(); HUD.Quiet(); for (int i = 0; i < 4; i++) Player.I.bombs[i] = d.bombs != null && d.bombs.Length == 4 ? d.bombs[i] : i == 0 ? 2 : 0;
         var p = Player.I; ClearField(); brandT = -1; SetBrand(d.hero, d.clan, d.flag);
         for (int i = 0; i < legends.Count; i++) legends[i].dead = d.legends[i];

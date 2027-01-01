@@ -28,3 +28,42 @@ public partial class AutoTest
         Check("耐久歸零會沉", us && us.name == "沉船"); for (int i = 0; i < 6; i++) { yield return Shot($"ship_6_sink_{i:00}"); yield return W(2); } yield return W(3); Check("沉完會消失", !us);
     }
 }
+
+public partial class Game
+{
+    internal void TestSeaOverlap()
+    {
+        // 兩發同時瞄準僅剩一擊的日艦，另模擬訪客特效飛抵時已無連線。
+        StartCoroutine(OceanShell(fleet[0],fleet[1],3));
+        StartCoroutine(OceanShell(fleet[0],fleet[1],3));
+        StartCoroutine(OceanShell(fleet[1],fleet[0],0));
+    }
+}
+
+public partial class AutoTest
+{
+    IEnumerator PartSeaReset()
+    {
+        yield return W(.6f); HUD.Close(); WipeAll(); P.maxHp=P.hp=1e6f;
+        G.day=(34-Chronicle.Start)*12+6;
+        var p=World.Pacific[0]; P.Teleport(World.At(p.x,p.z-13));
+        G.PacificTick(); G.enabled=false;
+        Check("戰艦就位",G.ShipsSeen==2);
+        if(G.ShipsSeen!=2){G.enabled=true; yield break;}
+        var unit=System.Array.Find(FindObjectsOfType<Npc>(), x=>x.ocean==2);
+        float old=unit.reloadMul;
+        int phase=G.pacificState[0];
+        G.pacificState[0]=100; // 哨兵值，讓誤扣可被量測
+        G.pacificState[3]=25;
+        G.TestSeaOverlap(); yield return W(1.6f);
+        Check("訪客特效不改戰役欄位", G.pacificState[0]==100, $"100 → {G.pacificState[0]}");
+        G.pacificState[0]=phase;
+        Check("同一戰艦只罰一次", Mathf.Approximately(unit.reloadMul,old*1.4f), $"{unit.reloadMul/old:F2}");
+        Check("沉船動畫已開始",GameObject.Find("沉船")!=null);
+        GunFx.Hit(P.transform.position+Vector3.up*3,Vector3.up,1);
+        Check("產生彈孔",GunFx.HoleCount>0);
+        G.Save(); G.Load(); HUD.Close(); G.enabled=true; yield return W(.3f);
+        Check("讀檔清掉沉船",!GameObject.Find("沉船"));
+        Check("讀檔清掉彈孔",GunFx.HoleCount==0);
+    }
+}

@@ -11,6 +11,18 @@ public class GunFx : MonoBehaviour
     readonly Vector3[] hv = new Vector3[Holes * 4]; readonly Color[] hc = new Color[Holes * 4];
     static GunFx I { get { if (!me) { me = new GameObject("GunFx").AddComponent<GunFx>(); HoleCount = ShellCount = 0; } return me; } }
 
+    // 切換存檔時清除舊世界的特效，保留可重用的網格和材質。
+    internal static void ResetWorld()
+    {
+        LastKind = -1; HoleCount = ShellCount = 0;
+        if (!me) return;
+        me.hi = me.si = 0;
+        me.flash.enabled = false;
+        System.Array.Clear(me.shells, 0, me.shells.Length);
+        System.Array.Clear(me.hv, 0, me.hv.Length);
+        System.Array.Clear(me.hc, 0, me.hc.Length);
+    }
+
     void Awake()
     {
         flash = new GameObject("Flash").AddComponent<Light>(); flash.transform.SetParent(transform); flash.type = LightType.Point; flash.range = 9; flash.color = new Color(1, .72f, .38f); flash.shadows = LightShadows.None; flash.enabled = false;
