@@ -789,6 +789,9 @@ public partial class AutoTest : MonoBehaviour
             Check(name+" 清場",guards.All(n=>!n || n.dead));
             if(i==1){
                 G.Save();G.Load();HUD.Close();yield return W(.6f);
+                // 讀檔會清空活動戰區，等每秒的 PacificTick 自行載入，最多兩秒。
+                float until=Time.time+2f;
+                while(P.prompt?.Contains("占領")!=true && Time.time<until)yield return null;
                 Check("清場待占領可讀回",G.pacificState[5]==4);
             }
             Check(name+" 互動",P.prompt?.Contains("占領")==true,$"{P.prompt} hp={P.hp} dead={P.dead} pos={P.transform.position} ui={HUD.Modal} state={G.pacificState[i*4+1]} claim={G.CanClaimIsland()}");
