@@ -135,6 +135,7 @@ public partial class Game : MonoBehaviour
     static int Haul(Npc n) => Boss(n) ? 5000 : n.legend ? 300 : Random.Range(3, 14);
     public void OnKill(Npc n, Actor from)
     {
+        if(n.ocean>0) IslandFallen(n);
         Shock(n); if (n.pal) Coop.Fallen(n); if (from is Npc fk && !fk.pal && fk.unit != null && fk.fac == Fac.Player && n.fac != Fac.Civil) Merit(fk); SpillHaul(n); party.Remove(n); if (n.post != null) { n.post.stash.Remove(n.unit); HUD.Toast($"{n.post.name}的一名守軍陣亡"); }
         if (n.lead != null && (n.ward != null || n.lead.roam)) n.lead.squad.Remove(n.unit); if (n.hero != null) { HUD.Toast($"{n.hero.name}被打暈了，身上的裝備都還在。按 {Keys.Name(KeyCode.I)} 打開「召回」可以叫回來"); Scatter(n.hero); }
         if (raiders.Remove(n) && quest == Quest.Raid) { questText = $"擊退掃蕩隊：剩 {raiders.Count} 人"; if (raiders.Count == 0) QuestDone(); }

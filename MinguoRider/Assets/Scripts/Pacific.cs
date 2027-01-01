@@ -235,6 +235,49 @@ public partial class Game
         if(island==1) return d>=MonthNo(34,6)?2:0;
         return d>=MonthNo(34,1)?2:d>=MonthNo(30,12)?1:0;
     }
+    // 第二欄沿用 0 未決、1 盟軍、2 日軍。3 玩家領地，4 清場待占領。
+    const int IslandOwned=3, IslandVacant=4;
+    int IslandScene(int zone) => day>=MonthNo(34,9)?3:PacificPhase(day,zone);
+    static int GarrisonSide(int zone,int scene) => scene==3 || zone!=2 ? 1 : 2;
+    internal string IslandLabel(int zone,out Color tint)
+    {
+        int k=zone*4;
+        var state=Coop.Guest?friendOcean:pacificState;
+        tint=Color.white;
+        if(state==null)return "同步中";
+        int scene=Coop.Guest?state[k]:IslandScene(zone);
+        int result=state[k+1];
+        if(result==IslandOwned){tint=Factions.Color[(int)Fac.Player];return Factions.Name[(int)Fac.Player];}
+        if(state[k]!=scene)result=0;
+        if(result==IslandVacant)return "可占領";
+        if(result==0 && (scene==1 || scene==2)){tint=new Color(1,.75f,.25f);return "交戰中";}
+        int side=result==0?GarrisonSide(zone,scene):result;
+        if(side==2){tint=Factions.Color[(int)Fac.Japan];return "日軍";}
+        tint=new Color(.45f,.8f,1);return zone==1?"盟軍":"美軍";
+    }
+    void IslandFallen(Npc n)
+    {
+        if(Coop.Guest || oceanZone<0 || !shoreMen.Contains(n) || shoreMen.Exists(m=>m && !m.dead))return;
+        int k=4*oceanZone;
+        pacificState[k+1]=IslandVacant;
+        for(int i=0;i<2;i++){if(fleet[i])Destroy(fleet[i]);fleet[i]=null;}
+        HUD.Toast(World.PacificNames[oceanZone]+"　守軍已清除，步行到島心占領");
+    }
+    internal bool CanClaimIsland()
+    {
+        var p=Player.I;
+        if(Coop.Guest || oceanZone<0 || !p || p.dead || p.boat || p.car || p.horse)return false;
+        if(pacificState[oceanZone*4+1]!=IslandVacant || oceanPhase!=IslandScene(oceanZone))return false;
+        var d=p.transform.position-World.Pacific[oceanZone];
+        return d.x*d.x+d.z*d.z<=25*25 && !shoreMen.Exists(n=>n && !n.dead);
+    }
+    internal void ClaimIsland()
+    {
+        if(!CanClaimIsland())return;
+        pacificState[oceanZone*4+1]=IslandOwned;
+        string msg=Factions.Name[(int)Fac.Player]+" 已占領 "+World.PacificNames[oceanZone];
+        HUD.Toast(msg);Coop.Share(msg);
+    }
     void PacificNews()
     {
         if(day==MonthNo(30,12)) HUD.Toast("太平洋戰爭爆發，日軍進攻呂宋。可由臺灣乘船南下參戰。");
@@ -282,17 +325,20 @@ public partial class Game
         if(zone<0){if(oceanZone>=0)ClearOcean();return;}
         int phase=PacificPhase(day,zone),k=4*zone;
         var p=World.Pacific[zone];
-        bool after=day>=MonthNo(34,9);
-        int scene=after?3:phase;
+
+        int scene=IslandScene(zone);
         if(zone!=oceanZone || scene!=oceanPhase)
         {
             ClearOcean();oceanZone=zone;oceanPhase=scene;
+            if(pacificState[k+1]==IslandOwned){
+                HUD.Toast(World.PacificNames[zone]+"　我方領地");return;
+            }
             if(pacificState[k]!=scene){
                 pacificState[k]=scene;pacificState[k+1]=0;
                 pacificState[k+2]=pacificState[k+3]=100;
             }
             for(int side=1;side<=2;side++){
-                if(phase==0 && (after?side==2:zone==2?side==1:zone==1||side==2))continue;
+                if(phase==0 && side!=GarrisonSide(zone,scene))continue;
                 if(pacificState[k+1]!=0 && pacificState[k+1]!=side)continue;
                 bool landing=phase!=0 && side!=phase && pacificState[k+1]==0;
                 for(int i=0;i<Web.Pick(8,6,5);i++){
@@ -309,7 +355,7 @@ public partial class Game
                 }
                 if(phase!=0 && pacificState[k+side+1]>0)fleet[side-1]=Warship(p,side);
             }
-            HUD.Toast(World.PacificNames[zone]+(phase==0?"":pacificState[k+1]==0?"　登陸戰進行中":"　灘頭戰已結束"));
+            HUD.Toast(World.PacificNames[zone]+"　"+IslandLabel(zone,out _)+(pacificState[k+1]==IslandVacant?"　步行到島心占領":""));
         }
         if(phase==0 || pacificState[k+1]!=0)return;
         bool us=shoreMen.Exists(n=>n&&!n.dead&&n.ocean==1),jp=shoreMen.Exists(n=>n&&!n.dead&&n.ocean==2);
@@ -333,7 +379,7 @@ public partial class Game
         if(zone<0 || friendOcean==null){if(oceanZone>=0)ClearOcean();return;}
         if(zone!=oceanZone){ClearOcean();oceanZone=zone;}
         int k=4*zone;
-        bool on=friendOcean[k]==1 || friendOcean[k]==2;      // 月份以房主為準
+        bool on=friendOcean[k+1]<IslandOwned && (friendOcean[k]==1 || friendOcean[k]==2);      // 月份以房主為準
         for(int side=1;side<=2;side++)
         {
             bool want=on && friendOcean[k+1+side]>0;

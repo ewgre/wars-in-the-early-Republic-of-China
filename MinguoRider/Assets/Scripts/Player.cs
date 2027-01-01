@@ -169,6 +169,7 @@ public partial class Player : Actor
         }
         if (who) { prompt = "[F] 與「" + who.title + "」交談"; use = () => Game.I.Talk(who); Off(); return; }
         if (horse) { prompt = horse.speed < 3 ? "[F] 下馬" : null; use = () => { if (horse.speed < 3) Dismount(false); }; return; }
+        if(Game.I.CanClaimIsland()){prompt="[F] 占領島嶼";use=Game.I.ClaimIsland;return;}
         float best = 3.2f; var me = transform.position; if (LadderUse(me)) return; System.Action talk = null;
         foreach (var a in All)
             if (a is Npc n && !n.dead && n.role != Role.None && !Game.Hostile(n, this))

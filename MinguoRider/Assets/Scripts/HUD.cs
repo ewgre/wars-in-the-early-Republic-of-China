@@ -325,7 +325,9 @@ public partial class HUD : MonoBehaviour
             center.fontSize = zoom < 1.5f ? 26 : zoom < 4 ? 40 : 56; for (int i = 0; i < World.ProvPos.Length; i++) { var q = P(new Vector3(World.ProvPos[i].x, 0, World.ProvPos[i].y)); Label(q.x - 199, q.y - 39, 400, 80, ChinaData.Prov[i], center, new Color(0, 0, 0, .45f)); Label(q.x - 200, q.y - 40, 400, 80, ChinaData.Prov[i], center, new Color(1, .95f, .8f, .5f)); }
             center.fontSize = zoom < 1.5f ? 13 : 18;
             for(int j=0;j<World.Pacific.Length;j++) {
-                var point=P(World.Pacific[j]); Box(point.x-3,point.y-3,6,6,Gold);
+                var point=P(World.Pacific[j]); var owner=g.IslandLabel(j,out var tint);
+                Box(point.x-5,point.y-5,10,10,Ink); Box(point.x-4,point.y-4,8,8,tint);
+                Label(point.x-90,point.y-29,180,24,owner,center,tint);
                 Label(point.x-110,point.y+2,220,26,World.PacificNames[j],center,Paper);
             }      // 據點多，縮到最小時只寫城名
             foreach (var s in World.Sites)
