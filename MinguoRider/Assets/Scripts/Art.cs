@@ -45,7 +45,7 @@ public static class Art
     public static GameObject Spawn(string model, Vector3 pos, float yaw = 0, Transform parent = null, bool isStatic = false)
     {
         if (System.Array.IndexOf(Horse.Coats, model) >= 0 && Kit.Has("Horse")) return Kit.Horse(model, pos, yaw, parent);
-        if (model.StartsWith("Hat") && model.Contains("_")) { var q = model.Substring(3).Split('_'); var h = new GameObject(model); h.transform.SetParent(parent, false); h.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); var hm = new GameObject("Mesh"); hm.transform.SetParent(h.transform, false); hm.transform.localRotation = Trooper.HeadUp; hm.AddComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(int.Parse(q[0])); int u = int.Parse(q[1]); hm.AddComponent<MeshRenderer>().sharedMaterial = q[0] == "13" ? Static : Uniform.Mats(u, (Fac)u).hat; return h; }
+        if (model.StartsWith("Hat") && model.Contains("_")) { var q = model.Substring(3).Split('_'); var h = new GameObject(model); h.transform.SetParent(parent, false); h.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); var hm = new GameObject("Mesh"); hm.transform.SetParent(h.transform, false); hm.transform.localRotation = Trooper.HeadUp; hm.AddComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(int.Parse(q[0])); int u = int.Parse(q[1]); hm.AddComponent<MeshRenderer>().sharedMaterial = q[0] == "13" ? Static : Uniform.HatMat(u, (Fac)u); return h; }
         if (Kit.Has(model)) { var k = new GameObject(model); Kit.Spawn(model, k.transform); k.transform.SetParent(parent, false); k.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return k; }
         if (!cache.TryGetValue(model, out var prefab))
         {

@@ -101,11 +101,11 @@ public abstract partial class Actor : MonoBehaviour
     {
         if (weaponGo) Destroy(weaponGo); weaponGo = null;
         w = wp; wind = strike = -1;
-        if (suit) { bool own = wp != null && wp.model == "Rifle"; suit.ShowRifle(own); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : wp != null && wp.ranged && !wp.lob ? suit.PistolGrip : suit.ShortGrip; }
+        if (suit) { bool own = wp != null && wp.model == "Rifle"; suit.ShowRifle(own && !stowed); if (own) return; holder = wp != null && (wp.kind == 1 || wp.kind == 2) ? suit.LongGrip : wp != null && wp.ranged && !wp.lob ? suit.PistolGrip : suit.ShortGrip; }
         if (wp == null) return;
         weaponGo = Art.Spawn(wp.model, holder.position, 0, holder);
         weaponGo.transform.localPosition = Vector3.zero; weaponGo.transform.localRotation = Quaternion.identity;
-        Art.SetLayer(weaponGo, Art.ActorLayer);
+        Art.SetLayer(weaponGo, Art.ActorLayer); if (stowed) weaponGo.SetActive(false);
     }
 
     /// <summary>把穿戴模型的各個零件掛到同名的關節上，會跟著身體動。</summary>

@@ -324,7 +324,7 @@ public partial class Npc : Actor
             if (shot > 0) return;
             shot = w.auto && ++burst % 5 != 0 ? w.rate * 1.2f : ((w.auto ? .7f : w.rate) * Random.Range(1.5f, 2.6f) + .4f) * (legend ? .4f : fac == Fac.Japan && target is Player ? .75f : 1); if (w.flame) shot = w.rate;      // 連發槍打短點射
             float miss = 1.1f + d * .045f + target.velocity.magnitude * .28f; if (w.auto) miss *= 1.3f; if (onWall) miss *= follower ? 1.1f : 1.7f; else if (High(target)) miss *= .6f; miss *= AimMood; if (Game.I.Smoked(target)) miss *= 2.6f; if (target is Npc up && up.storm && up.Climbing) miss *= 1.8f;      // 爬梯的人有城下的弟兄壓著對面打      // 居高臨下射得急，攻方有時間瞄準垛口
-            Fire(target.Chest + Vector3.down * .15f, miss);
+            Fire(target.Chest + Vector3.down * .15f, miss, station ? station.Muzzle(target.Chest) : null);
             if (--ammo <= 0) reload = w.reload * reloadMul;
             return;
         }

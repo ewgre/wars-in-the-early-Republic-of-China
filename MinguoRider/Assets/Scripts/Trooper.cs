@@ -90,7 +90,9 @@ public partial class Trooper : MonoBehaviour
     public void Portrait(HeroLook h)
     {
         Beheaded = true; Realistic(Fac.Player);
-        var body = System.Array.Find(skin, r => r.name.EndsWith("LOD0") && !r.name.StartsWith("Brow")); int k = System.Array.IndexOf(skin, body); full[k] = Tidy(full[k], body.bones); int cap = Kind == (int)Fac.Feng || Kind == (int)Fac.Red || Kind == (int)Fac.Japan || Kind == (int)Fac.Ma ? Mathf.Max(0, Uniform.Hat[Kind]) : 0; hatR.GetComponent<MeshFilter>().sharedMesh = hats[cap]; farR.GetComponent<MeshFilter>().sharedMesh = far[cap]; badgeR.GetComponent<MeshFilter>().sharedMesh = badges[cap]; hatR.transform.localPosition = badgeR.transform.localPosition = Quaternion.Inverse(HeadUp) * Vector3.up * .017f;      // 帽簷抬高一點，看得到眼睛 body.sharedMesh = full[k]; foreach (var r in skin) if (r.name.StartsWith("Brow") || r.name.EndsWith("LOD1")) r.gameObject.SetActive(false); ShowRifle(false);
+        var body = System.Array.Find(skin, r => r.name.EndsWith("LOD0") && !r.name.StartsWith("Brow")); int k = System.Array.IndexOf(skin, body); full[k] = Tidy(full[k], body.bones); int cap = Kind == (int)Fac.Feng || Kind == (int)Fac.Red || Kind == (int)Fac.Japan || Kind == (int)Fac.Ma ? Mathf.Max(0, Uniform.Hat[Kind]) : 0; hatR.GetComponent<MeshFilter>().sharedMesh = hats[cap]; farR.GetComponent<MeshFilter>().sharedMesh = far[cap]; badgeR.GetComponent<MeshFilter>().sharedMesh = badges[cap]; hatR.transform.localPosition = badgeR.transform.localPosition = Quaternion.Inverse(HeadUp) * Vector3.up * .017f;      // 帽簷抬高一點，看得到眼睛
+        body.sharedMesh = full[k]; foreach (var r in skin) if (r.name.StartsWith("Brow") || r.name.EndsWith("LOD1")) r.gameObject.SetActive(false); ShowRifle(false);
+        h.Tuck(hats[cap], hatR.transform.localPosition);
         GetComponent<LODGroup>().SetLODs(new[] { new LOD(.06f, new Renderer[] { body, hatR, badgeR }.Concat(h.Parts).ToArray()), new LOD(.006f, skin.Where(r => r.name.EndsWith("LOD2")).Cast<Renderer>().Concat(new[] { farR }).ToArray()) });
     }
     static Mesh tidy;
@@ -131,7 +133,7 @@ public partial class Trooper : MonoBehaviour
 
     public void Drive(float spd, Weapon w, bool dead, bool seated, bool aiming, bool blocking, bool reloading, float wind, float strike, int dir, float flinch, float aimPitch)
     {
-        pitch = 0; aimNow = aiming || Time.time - shotT < .3f; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
+        pitch = 0; if (Gunner && !dead) { Over(null); Play("Idle"); return; } aimNow = aiming || Time.time - shotT < .3f; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
         bool two = w != null && (w.kind == 1 || w.kind == 2), gun = w != null && w.ranged; string s = two ? "" : "1"; float sg = spd < 0 ? -1 : 1; spd = Mathf.Abs(spd);
         string c = seated ? two ? "RideC" : "Ride" : (spd < .25f ? "Idle" : spd < 2.3f ? "Walk" : spd < 5.6f ? "Run" : "Sprint") + s; if (now == null) Play(c, 0, Random.value); else Play(c, .2f);
         if (Kneel && !Toss && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
@@ -169,7 +171,7 @@ public partial class Trooper : MonoBehaviour
             Point(i+3, -.8f + .48f * t, .62f + .3f * t); Point(i+4, -1, -.42f);
         }
     }
-    void LateUpdate() { if (OnLadder) { LadderPose(); return; } Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
+    void LateUpdate() { if (Gunner) { GunPose(); return; } if (OnLadder) { LadderPose(); return; } Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
 
     public IEnumerable<string> Clips => st.Keys;
     /// <summary>停在片段的某一刻（拍照用）。</summary>

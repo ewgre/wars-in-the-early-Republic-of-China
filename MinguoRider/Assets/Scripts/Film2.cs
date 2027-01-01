@@ -12,7 +12,7 @@ public partial class Film
     bool ui; HUD hud;
     IEnumerator Ep(string n) => n switch
     {
-        "e1" => E1(), "e1b" => E1b(), "e2" => E2(), "e2b" => E2b(), "e3" => E3(), "e4" => E4(), "e4b" => E4b(), "e5" => E5(), "e5b" => E5b(), "e6" => E6(), "e7" => E7(), "e7b" => E7b(), "e8" => E8(), "e8b" => E8b(), "model" => Model(), "e1r" => E1r(), "e9" => E9(), "e9b" => E9b(), "e10" => E10(), "e10b" => E10b(),
+        "e1" => E1(), "e1b" => E1b(), "e2" => E2(), "e2b" => E2b(), "e3" => E3(), "e4" => E4(), "e4b" => E4b(), "e5" => E5(), "e5b" => E5b(), "e6" => E6(), "e7" => E7(), "e7b" => E7b(), "e8" => E8(), "e8b" => E8b(), "e8c" => E8c(), "model" => Model(), "e1r" => E1r(), "e9" => E9(), "e9b" => E9b(), "e10" => E10(), "e10b" => E10b(),
         "e11" => E11(), "e12" => E12(), "e20" => E20(), "e13" => E13(), "e13b" => E13b(), "u13" => U13(), "u11" => U11(), "live" => Live(), "y8" => Y8(), "u4" => U4(), "u5" => U5(), "u6" => U6(), "u7" => U7(), "u8" => U8(), "u10" => U10(), _ => throw new Exception("沒有 " + n)
     };
 
@@ -157,6 +157,17 @@ public partial class Film
         int j = 0; foreach (var n in b.ua) if (n && !n.dead) { var q = c + d * (64 + j / 10 * 3) + r * ((j % 10 - 4.5f) * 2.4f); n.JumpTo(World.At(q.x, q.z)); j++; } float bang = 1;
         yield return Roll("8b_stakes", 6, t => { float k = S(0, 6, t); Look(H(sp - d * 5 + r * (6 - k * 5), .9f + k * .5f), H(sp + d * 12, 1.3f), 48, Mathf.Sin(t * 8) * .2f); if (t > bang) { bang += Random.Range(.6f, 1.1f); var q = c + d * Random.Range(46f, 62f) + r * Random.Range(-12f, 12f); Bang(G0(q, .2f), 4, 120); } });
         var gun = AtGun.All.FirstOrDefault(); if (gun) { var gp = gun.transform.position; var gf = gun.transform.forward; bang = .8f; yield return Roll("8c_gun", 5, t => { float k = S(0, 5, t); Look(H(gp - gf * 4.4f + Side(gf) * (2.6f - k), 1.9f), gp + gf * 9 + Up(1), 48); if (t > bang) { bang += 1.7f; var foe = b.ua.FirstOrDefault(n => n && !n.dead); gun.Shoot((foe ? foe.transform.position : gp + gf * 40) + Up(.5f), P); } }); }
+    }
+
+    /// <summary>坐在碉堡裡打重機槍。</summary>
+    IEnumerator E8c()
+    {
+        World.Hour = 9; var s = Game.SiteOf("雁門關"); G.Capture(s, Fac.Player); HUD.Close(); yield return Enter(s, s.Pos + new Vector3(3, 0, 5)); HUD.Close(); var b = Bunker.All.Where(x => x.site == s && !x.big && !x.Broken).OrderByDescending(x => x.Manned ? 1 : 0).First(); var o = b.transform; var f = o.forward; var r = o.right; P.maxHp = P.hp = 1e6f;
+        P.Place(o.TransformPoint(0, .1f, 1)); yield return Wait(.5f); P.GunPrompt(); P.TestUse(); yield return Wait(.5f); var foes = new List<Npc>(); for (int i = 0; i < 26; i++) { var q = o.position + f * (44 + i / 9 * 4) + r * ((i % 9 - 4) * 2.6f); foes.Add(Npc.Make("Japan", Fac.Japan, World.At(q.x, q.z), Weapon.Rifle)); } foreach (var n in foes) { n.maxHp = n.hp = 90; n.target = P; } Vector3 aim = default; log.Add("INFO 坐上 " + (P.Emplaced == b));
+        void Shoot(float t) { P.hp = P.maxHp; b.belt = 150; var n = foes.Where(x => x && !x.dead).OrderBy(x => Vector3.Distance(x.transform.position, o.position) + Mathf.Abs(Vector3.Dot(x.transform.position - o.position, r)) * .5f).FirstOrDefault(); var to = n ? n.Chest : o.position + f * 50 + Up(1); aim = aim == default ? to : Vector3.Lerp(aim, to, .10f); P.GunAt(aim + r * Mathf.Sin(t * 5) * .6f, t > .4f && t % 1.9f < 1.45f); }
+        yield return Roll("8g_mg", 5, t => { float k = S(0, 5, t); Shoot(t); Look(o.TransformPoint(.95f - k * .25f, 1.78f, .25f + k * .15f), o.TransformPoint(-.1f, 1.32f, 3), 52, Mathf.Sin(t * 31) * .12f); });
+        foreach (var n in foes) if (n && n.dead) { } for (int i = 0; i < 14; i++) { var q = o.position + f * (40 + i / 7 * 4) + r * ((i % 7 - 3) * 2.6f); var n = Npc.Make("Japan", Fac.Japan, World.At(q.x, q.z), Weapon.Rifle); n.maxHp = n.hp = 90; n.target = P; foes.Add(n); }
+        yield return Roll("8h_mgout", 4, t => { float k = S(0, 4, t); Shoot(t); Look(o.TransformPoint(1.7f - k * .5f, 1.75f, 5.6f - k * .7f), o.TransformPoint(0, 1.45f, 2.3f), 44, Mathf.Sin(t * 31) * .12f); });
     }
 
     // ------------------------------------------------------------ 第九集：戰車與爆破

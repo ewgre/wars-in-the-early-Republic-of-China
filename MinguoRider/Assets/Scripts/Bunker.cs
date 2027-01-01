@@ -3,18 +3,18 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>碉堡：子彈打不穿，守軍躲在裡面從射口開槍；繞到背後的門，或用手榴彈、炸藥包、砲把它炸掉。</summary>
-public class Bunker : MonoBehaviour
+public partial class Bunker : MonoBehaviour
 {
     public static readonly List<Bunker> All = new List<Bunker>(); public static int Blown; public Site site; public bool big; public float hp; public bool Broken => hp <= 0; GameObject ruin; public readonly List<Npc> men = new List<Npc>(); static float tick; static Site told;
     public int belt=150; public float reloadAt;
     public float MaxHp => big ? 1100 : 600; public Vector3 Door => transform.TransformPoint(big ? new Vector3(2.4f, .1f, -6.4f) : new Vector3(0, .1f, -4.2f)); float Size => big ? 4.2f : 3;
     // 位置與面向，都是碉堡自己的座標；最後兩個大碉堡的位置在屋頂
-    static readonly Vector3[] Small = { new Vector3(.75f, .06f, 1.45f), new Vector3(-.75f, .06f, 1.45f) }, Large = { new Vector3(1.9f, .06f, 2.8f), new Vector3(-1.9f, .06f, 2.8f), new Vector3(2.8f, .06f, 0), new Vector3(-2.8f, .06f, 0), new Vector3(2, 3.04f, 3.1f), new Vector3(-2, 3.04f, 3.1f) };
+    static readonly Vector3[] Small = { new Vector3(1.4f, .06f, 1.25f), new Vector3(-1.4f, .06f, 1.25f) }, Large = { new Vector3(1.9f, .06f, 2.8f), new Vector3(-1.9f, .06f, 2.8f), new Vector3(2.8f, .06f, 0), new Vector3(-2.8f, .06f, 0), new Vector3(2, 3.04f, 3.1f), new Vector3(-2, 3.04f, 3.1f) };
     public int Posts => (big ? Large : Small).Length;
 
-    public static Bunker Make(GameObject go, Site s, bool big) { var b = go.AddComponent<Bunker>(); b.site = s; b.big = big; b.hp = b.MaxHp; All.Add(b); return b; }
+    public static Bunker Make(GameObject go, Site s, bool big) { var b = go.AddComponent<Bunker>(); b.site = s; b.big = big; b.hp = b.MaxHp; All.Add(b); b.Mount(); return b; }
     void OnDestroy() => All.Remove(this);
-    public void Restore() { belt=150; reloadAt=0; hp = MaxHp; men.Clear(); if (ruin) Destroy(ruin); ruin = null; gameObject.SetActive(true); }
+    public void Restore() { belt=150; reloadAt=0; hp = MaxHp; men.Clear(); if (ruin) Destroy(ruin); ruin = null; gameObject.SetActive(true); gunner = null; Mount(); }
 
     public void Man(Npc n, int k)
     {
@@ -26,7 +26,7 @@ public class Bunker : MonoBehaviour
     {
         var bs = All.Where(b => b.site == s).ToList(); if (bs.Count == 0) return; foreach (var b in bs) b.Restore();
         var free = s.garrison.Where(n => n && !n.dead && !n.follower && !n.Mounted && !n.onWall && n.role == Role.None && !(n.w != null && (n.w.flame || n.w.lob))).OrderBy(n => n.w != null && n.w.kind == 2 ? 0 : 1).ToList(); int can = free.Count - 4, guns = 0;
-        for (int k = 0; k < 6; k++) foreach (var b in bs) { if (can <= 0) return; if (k >= b.Posts) continue; var n = free[0]; free.RemoveAt(0); can--; b.Man(n, k); if (k == 0 && !b.big && guns++ % 2 == 0) n.Arm(s.owner == Fac.Japan ? Weapon.All.First(x => x.model == "Type11") : Weapon.All[Weapon.Mg]); }
+        for (int k = 0; k < 6; k++) foreach (var b in bs) { if (can <= 0) return; if (k >= b.Posts) continue; var n = free[0]; free.RemoveAt(0); can--; b.Man(n, k); if (k == 0 && !b.big && guns++ % 2 == 0) { b.gunner = n; n.Arm(s.owner == Fac.Japan ? Weapon.All.First(x => x.model == "Type11") : Weapon.All[Weapon.Mg]); } }
     }
 
     /// <summary>圍攻的人站的位置：射口外十來公尺。</summary>

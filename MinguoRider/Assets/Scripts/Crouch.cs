@@ -14,7 +14,7 @@ public partial class Player
     /// <summary>每格看要蹲還是要站；蹲著按跳躍只會站起來，不會跳。</summary>
     void CrouchTick(bool ui, bool run, ref bool jump)
     {
-        if (Driving || horse || rung || hauling) { Crouch(false, true); return; }
+        if (Driving || horse || rung || hauling || emplacement) { Crouch(false, true); return; }
         if (!ui && !HUD.Live && Input.GetKeyDown(KeyCode.C)) Crouch(!low); else if (low && (jump || run && !aiming && !blocking && stamina > 1)) { Crouch(false); jump = false; }
     }
     float EyeAt(float dt) => eye = Mathf.Lerp(eye, low ? 1.12f : 1.6f, 1 - Mathf.Exp(-dt * 12));

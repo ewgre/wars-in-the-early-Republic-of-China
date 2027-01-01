@@ -102,7 +102,7 @@ public static class Kit
     }
     static Kit()
     {
-        Share("ArmsRifles", "Rifle", "Type38", "Mosin", "Liao13", "Zhongzheng", "Berthier", "Smle"); Share("ArmsAutos", "Smg", "Thompson", "Lmg", "Type11", "Shotgun", "Jingal", "Launcher", "Flamer");
+        Share("ArmsRifles", "Rifle", "Type38", "Mosin", "Liao13", "Zhongzheng", "Berthier", "Smle"); Share("ArmsHeavy", "MaximGun", "MaximBase", "Type92Gun", "Type92Base"); Share("ArmsAutos", "Smg", "Thompson", "Lmg", "Type11", "Shotgun", "Jingal", "Launcher", "Flamer");
         Share("ArmsSmall", "Pistol", "Revolver", "Nambu", "Browning", "Grenade", "AtGrenade", "Satchel", "FuelTank"); Share("ArmsBlades", "Dadao", "Miaodao", "Katana", "Sabre", "Spear", "Guandao", "Staff", "Axe"); Share("Works", "AtGun", "Spikes", "AtMine", "MineMound");
     }
 

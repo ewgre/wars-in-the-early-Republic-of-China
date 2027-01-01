@@ -89,7 +89,7 @@ public partial class Player : Actor
 
     public void Teleport(Vector3 p)
     {
-        Game.I.Disembark(); EndRoll(); emplacement=null; if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
+        Game.I.Disembark(); EndRoll(); Man(null); if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
         if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q; World.LandNow(p);      // 找不到落腳點也要放在地面上，不能掉到地底
         high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
@@ -222,18 +222,18 @@ public partial class Player : Actor
     {
         float dt = Time.deltaTime;
         Game.I.DutyTick();
-        if (dead) { EndRoll(); emplacement=null; if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
+        if (dead) { EndRoll(); Man(null); if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
         if (Rolling) { if (ui) EndRoll(); else { RollStep(dt); return; } }
         if (!ui)
         {
             float sens = HUD.sens * (aiming ? .55f : 1);
-            yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65);
+            yaw += Input.GetAxisRaw("Mouse X") * sens; pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * sens, -45, 65); Traverse();
             mouseAcc = Vector2.Lerp(mouseAcc, Vector2.zero, dt * 9) + new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
             for (int i = 0; i < 4; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) && !Driving && !HUD.Live) SetSlot(i); if (!Driving && !HUD.Live) WheelTick();
             if (rung) prompt = alt = null; else FindUse();
             if (!rung && Input.GetKeyDown(KeyCode.F)) use?.Invoke(); else if (alt != null && Input.GetKeyDown(KeyCode.J)) altUse?.Invoke();
-            if (Input.GetKeyDown(KeyCode.T)) UseMed(); BombKeys();
+            if (Input.GetKeyDown(KeyCode.T)) UseMed(); if (!emplacement) BombKeys();
         }
         else { prompt = alt = null; if (AimBomb) BombOff(); }
         if (Time.time - hurtAt > 9) hp = Mathf.Min(maxHp, hp + dt * 2);
@@ -267,7 +267,7 @@ public partial class Player : Actor
             horse.Drive(testRide ? 1 : z, x, testRide || shift, jump, dt); velocity = horse.Velocity;
             transform.SetPositionAndRotation(horse.transform.position, horse.transform.rotation);
         }
-        else if (rung) Climb(testWalk ? 1 : z, jump, dt); else Walk(x, testWalk ? 1 : z, shift && !hauling, jump, dt);
+        else if (rung) Climb(testWalk ? 1 : z, jump, dt); else if (emplacement) velocity = Vector3.zero; else Walk(x, testWalk ? 1 : z, shift && !hauling, jump, dt);
         aimPitch = pitch;
         Animate(horse ? 0 : new Vector2(velocity.x, velocity.z).magnitude * (Vector3.Dot(velocity, transform.forward) < -.5f ? -1 : 1), dt);
     }
@@ -415,7 +415,7 @@ public partial class Player : Actor
         bool spec = dead && watch; if (spec) focus = watch.transform.position + Vector3.up * (watch.Mounted ? 2.4f : 1.65f);
         float want = spec ? (watch.Mounted ? 6 : 4.6f) : dead ? 5.5f : boat ? 19 : car ? (car.truck || car.tank ? 10 : 7.5f) : horse ? (aiming ? 3.2f : 5.6f) : aiming ? 1.9f : AimBomb ? 2.8f : 4;
         camDist = Mathf.Lerp(camDist, want, dt * 8);
-        fov = Mathf.Lerp(fov, aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
+        fov = Mathf.Lerp(fov, emplacement ? 54 : aiming ? (w.kind == 2 ? 40 : 50) : 62 + Mathf.Clamp(velocity.magnitude - 7, 0, 14) * .9f, dt * 7); var jolt = Jolt(dt); cam.fieldOfView = fov - punch;
         var rot = Quaternion.Euler(pitch - recoil, yaw + recoilX, 0);
         camPos = (camPos - focus).sqrMagnitude > 400 ? focus : Vector3.Lerp(camPos, focus, 1 - Mathf.Exp(-22 * dt));
         if (!Driving && !horse && !dead)      // 走路：鏡頭在肩膀旁邊，右邊有牆就換到左肩
@@ -435,7 +435,7 @@ public partial class Player : Actor
     public bool testRide, testWalk; public Vector2? testDrive;
     public void JumpNear(Vector3 p) { if (Vector3.Distance(p, transform.position) > 12) Teleport(p + Vector3.right * 4); }
     public void TestLook(float y, float p) { yaw = y; pitch = p; }
-    public void TestAttack(int dir) { StartWind(dir); }
+    public void Ghost2(bool on) => Ghost(on); public void TestAttack(int dir) { StartWind(dir); }
     public void TestRelease() => Release();
     public void TestFire(Vector3 at) { ammo[slot]--; aiming = true; Fire(at, 0, Lean(at)); } public Vector3 TestAim() => AimPoint(); public bool Ghosted => ghost; public float Shoulder => shoulder;
 }

@@ -48,8 +48,8 @@ public static class Arch
     /// <summary>幫已經擺好的舊模型換上新外觀。</summary>
     public static void Dress(GameObject go, string model)
     {
-        var l = Looks(model); if (l == null) return; foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.enabled = false;
-        Attach(go, l[Hash(go.transform.position) % l.Count]); Dressed++;
+        var l = Looks(model); if (l == null) return; var file = l[Hash(go.transform.position) % l.Count]; if (!cache.ContainsKey(file) && !Resources.Load<TextAsset>("HD2/Arch/" + file)) return; foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.enabled = false;
+        Attach(go, file); Dressed++;
     }
     static Bounds Attach(GameObject go, string file)
     {

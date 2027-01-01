@@ -35,16 +35,38 @@ public class HeroLook : MonoBehaviour
 
     void Refresh()
     {
-        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; bool gi = worn[1] >= 0 && Gear.All[worn[1]].fatigue; int top = gi ? -1 : Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" }; if (npc) want.Remove("Scarf"); if (only) { want = new List<string> { "Skin", "Eyes", "Brow" }; hk = 0; }
-        if (face[2] > 0) want.Add((hk >= 0 ? "HairH" : "Hair") + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (!only && top != 3) want.Add("Coat"); if (!only && foot != 11) want.Add("Wraps"); if (!only && foot < 0) want.Add("Shoes"); if (!only) foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
+        if (sex < 0) return; var cap = worn[0] >= 0 ? Gear.All[worn[0]] : null; int hk = cap != null ? cap.hat >= 0 ? cap.hat : HatOf[worn[0]] : plainHat ? 11 : -1; bool gi = worn[1] >= 0 && Gear.All[worn[1]].fatigue; int top = gi ? -1 : Gear.Shape(worn[1]), hand = worn[2], foot = worn[3], extra = worn[4]; var want = new List<string> { "Skin", "Eyes", "Brow", "Scarf", "Belt", "Legs" }; if (npc || hk == 5) want.Remove("Scarf");      // 日式帽的布簾會跟圍巾打架
+        if (only) { want = new List<string> { "Skin", "Eyes", "Brow" }; hk = 0; }
+        if (face[2] > 0) want.Add("Hair" + face[2]); if (face[4] > 0) want.Add("Beard" + face[4]); if (!only && top != 3) want.Add("Coat"); if (!only && foot != 11) want.Add("Wraps"); if (!only && foot < 0) want.Add("Shoes"); if (!only) foreach (int k in new[] { top, hand, foot, extra }) if (k >= 0) want.Add("G" + k);
         foreach (var r in on) if (!want.Contains(r.Key)) r.Value.gameObject.SetActive(false);
         foreach (var n in want) { var r = Part(n); r.gameObject.SetActive(true); Bend(r); }
         if (top >= 0) on["G" + top].sharedMaterial = Dye(sex, Gear.All[worn[1]].tint);
         if (!npc) foreach (var n in new[] { "Coat", "Legs", "Wraps" }) if (on.TryGetValue(n, out var gr) && gr) gr.sharedMaterial = gi ? Dye(sex, n == "Wraps" ? new Color(4.1f, 3.1f, 1.75f) : new Color(2.75f, 2.35f, 1.2f), true) : cloth[sex];
         if (npc && on.TryGetValue("Coat", out var cr) && cr) cr.sharedMaterial = Dye(sex, coat, true); if (only) { var r = on["Skin"]; r.sharedMesh = Trooper.HeadOnly(Load(sex).part["Skin"].mesh, r.bones); Bend(r); return; }
-        if (hk < 0) { if (hat) hat.gameObject.SetActive(false); Far(); return; }
+        if (hk < 0) { if (hat) hat.gameObject.SetActive(false); Tuck(null, Vector3.zero); Far(); return; }
         if (!hat) { var g = new GameObject("Hat"); g.layer = gameObject.layer; g.transform.SetParent(bone["head"], false); g.AddComponent<MeshFilter>(); hat = g.AddComponent<MeshRenderer>(); }
-        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = hk == Gear.SteelHat ? Art.Static : (cap?.from != null ? Uniform.Mats((int)cap.from[0], cap.from[0]) : Uniform.Mats(hk == 2 ? 16 : 0, Fac.Player)).hat; Far();
+        hat.gameObject.SetActive(true); hat.GetComponent<MeshFilter>().sharedMesh = Trooper.HatMesh(hk); hat.sharedMaterial = hk == Gear.SteelHat ? Art.Static : (cap?.from != null ? Uniform.HatMat((int)cap.from[0], cap.from[0]) : Uniform.HatMat(hk == 2 ? 16 : 0, Fac.Player)); Tuck(Trooper.HatMesh(hk), Vector3.zero); Far();
+    }
+    static readonly Dictionary<(Mesh, Mesh, Vector3), Mesh> tucked = new Dictionary<(Mesh, Mesh, Vector3), Mesh>();
+    /// <summary>戴上帽子時，把頭髮和頭皮收進帽子裡；null 是脫帽，還原原本的形狀。</summary>
+    public void Tuck(Mesh cap, Vector3 shift)
+    {
+        foreach (var x in on)
+        {
+            var r = x.Value; string n = x.Key; if (!r || !r.gameObject.activeSelf || n != "Skin" && !n.StartsWith("Hair")) continue; var src = Load(sex).part[n].mesh; if (only && n == "Skin") src = Trooper.HeadOnly(src, r.bones);
+            if (!cap) { if (r.sharedMesh != src) { r.sharedMesh = src; Bend(r); } continue; }
+            if (!tucked.TryGetValue((src, cap, shift), out var m) || !m) m = tucked[(src, cap, shift)] = Press(src, cap, shift, n == "Skin" ? .005f : .012f); if (r.sharedMesh != m) { r.sharedMesh = m; Bend(r); }
+        }
+    }
+    /// <summary>從頭的中心往每個頂點看，比帽子內側還外面的就縮到內側。</summary>
+    Mesh Press(Mesh src, Mesh cap, Vector3 shift, float gap)
+    {
+        var skull = Load(sex).part["Skin"]; var bind = skull.mesh.bindposes[System.Array.IndexOf(skull.bones, "head")]; var back = bind.inverse; float u = transform.lossyScale.x / bone["head"].lossyScale.x; var mid = Quaternion.Inverse(Trooper.HeadUp) * Vector3.up * .10f * u;
+        var g = new GameObject("Press") { layer = 31 }; g.transform.position = new Vector3(0, -5000, 0); var shell = Instantiate(cap); var t = shell.triangles; shell.subMeshCount = 1; shell.triangles = t.Concat(t.Reverse()).ToArray(); var col = g.AddComponent<MeshCollider>(); col.sharedMesh = shell; Physics.SyncTransforms();
+        var m = Instantiate(src); m.name = src.name + "_Tuck"; var v = m.vertices; var o = g.transform.position; const float K = 10;      // 放大十倍量，小網格才準
+        g.transform.localScale = Vector3.one * (K / u); Physics.SyncTransforms(); for (int i = 0; i < v.Length; i++) { var p = bind.MultiplyPoint3x4(v[i]) - mid; float d = p.magnitude / u; if (d < .03f || d > .30f) continue; var dir = p.normalized; float lim = 9; var s1 = Vector3.Cross(dir, Mathf.Abs(dir.y) < .9f ? Vector3.up : Vector3.right).normalized * .09f; var s2 = Vector3.Cross(dir, s1); for (int k = 0; k < 9; k++) { var q = k == 0 ? dir : dir + s1 * Mathf.Cos(k * .785f) + s2 * Mathf.Sin(k * .785f); if (col.Raycast(new Ray(o + (mid - shift) * (K / u), q.normalized), out var h, .32f * K)) lim = Mathf.Min(lim, h.distance / K); } if (lim > 1) continue; lim -= gap;      // 連旁邊一圈一起看，帽子的接縫和邊緣才不會漏
+            if (d > lim) v[i] = back.MultiplyPoint3x4(mid + dir * lim * u); }
+        m.vertices = v; col.sharedMesh = null; DestroyImmediate(g); Destroy(shell); return m;
     }
     /// <summary>別人：太遠就不畫。</summary>
     void Far() { if (!npc) return; if (!group) { group = gameObject.AddComponent<LODGroup>(); group.localReferencePoint = Vector3.up * .9f; group.size = 1.9f; } group.SetLODs(new[] { new LOD(.012f, Parts) }); }
