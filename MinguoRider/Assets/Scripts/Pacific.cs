@@ -139,7 +139,7 @@ public partial class Trooper
     public void DressPacific()
     {
         if(PacificKit || !hatR)return;
-        PacificKit=true;
+        PacificKit=true; Realistic(Fac.Player);
         hatR.GetComponent<MeshFilter>().sharedMesh=SteelHat;
         farR.GetComponent<MeshFilter>().sharedMesh=distantSteel;
         hatR.sharedMaterial=farR.sharedMaterial=Art.Static;

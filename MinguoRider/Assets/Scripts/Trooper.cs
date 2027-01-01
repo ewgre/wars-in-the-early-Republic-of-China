@@ -69,7 +69,7 @@ public partial class Trooper : MonoBehaviour
             var g2 = gameObject.AddComponent<LODGroup>(); g2.SetLODs(new[] { new LOD(.30f, L(0)), new LOD(.09f, L(1)), new LOD(.006f, L(2)) }); g2.RecalculateBounds();
             if (Kind > 0 && Kind < (int)Fac.Bandit) TravelKit.Add(Back, PackRest, g2, Kind % 2);
         }
-        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = Uniform.HatMat(Kind, side); badgeR.sharedMaterial = m.badge;
+        foreach (var r in skin) if (!r.name.StartsWith("Brow")) r.sharedMaterial = Uniform.Body(Kind, side, face); hatR.sharedMaterial = farR.sharedMaterial = Uniform.HatMat(Kind, side); badgeR.sharedMaterial = m.badge; Realistic(side);
     }
 
     /// <summary>手上是不是模型自帶的步槍；拿別的武器時把那支槍的面拿掉。</summary>
@@ -89,6 +89,7 @@ public partial class Trooper : MonoBehaviour
     }
     public void Portrait(HeroLook h)
     {
+        Beheaded = true; Realistic(Fac.Player);
         var body = System.Array.Find(skin, r => r.name.EndsWith("LOD0") && !r.name.StartsWith("Brow")); int k = System.Array.IndexOf(skin, body); full[k] = Tidy(full[k], body.bones); int cap = Kind == (int)Fac.Feng || Kind == (int)Fac.Red || Kind == (int)Fac.Japan || Kind == (int)Fac.Ma ? Mathf.Max(0, Uniform.Hat[Kind]) : 0; hatR.GetComponent<MeshFilter>().sharedMesh = hats[cap]; farR.GetComponent<MeshFilter>().sharedMesh = far[cap]; badgeR.GetComponent<MeshFilter>().sharedMesh = badges[cap]; hatR.transform.localPosition = badgeR.transform.localPosition = Quaternion.Inverse(HeadUp) * Vector3.up * .017f;      // 帽簷抬高一點，看得到眼睛 body.sharedMesh = full[k]; foreach (var r in skin) if (r.name.StartsWith("Brow") || r.name.EndsWith("LOD1")) r.gameObject.SetActive(false); ShowRifle(false);
         GetComponent<LODGroup>().SetLODs(new[] { new LOD(.06f, new Renderer[] { body, hatR, badgeR }.Concat(h.Parts).ToArray()), new LOD(.006f, skin.Where(r => r.name.EndsWith("LOD2")).Cast<Renderer>().Concat(new[] { farR }).ToArray()) });
     }
