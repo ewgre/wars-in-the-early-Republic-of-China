@@ -184,6 +184,14 @@ public partial class HUD : MonoBehaviour
 
     void Status(Player p, Game g)
     {
+        if(g.OnDuty){
+            string mode=g.post==0?$"艦橋　{g.navalSpeed*1.944f:0} 節":g.post==1?"主砲":"前甲板";
+            string hint=g.post==0?"前進／後退　左右轉舵":g.post==2?"移動巡視甲板":!g.opponent || g.TheirHull<=0?"敵艦已沉":!g.Broadside?"請轉舵，讓船側對敵":Time.time<g.readyAt?$"裝填 {g.readyAt-Time.time:0.0} 秒":!p.GunElevation?"瞄準水線":Mathf.Abs(g.BearingError(p.CamYaw))<=7?(Web.Phone?"按主砲齊射":"左鍵齊射"):g.BearingError(p.CamYaw)>0?"向右瞄準 →":"← 向左瞄準";
+            Box(W/2-245,94,490,68,Ink);
+            Label(W/2-245,95,490,32,(g.drill?"演練　":"")+g.flagship.name+"　"+mode+$"　耐久 {g.OwnHull}　敵 {g.TheirHull}",center,Paper);
+            Label(W/2-245,126,490,32,hint+(Web.Phone?"":"　空白鍵切換視角"),center,Gold);
+            if(g.post==1){Box(W/2-18,H/2,36,2,Gold);Box(W/2,H/2-14,2,30,Gold);}
+        }
         FlagMarks(g, p); Marker(p, g);      // 左下：體力
         var keep = Move(30, H - 178, 330, 134); Label(40, H - 172, 600, 34, g.LedMen > 0 ? $"大洋 {g.money}　　部隊 {g.OwnMen}/{g.PartyMax}　　將領帶 {g.LedMen}" : $"大洋 {g.money}　　部隊 {g.OwnMen}/{g.PartyMax}", txt, Paper);
         Bar(42, H - 130, 320, 16, p.hp / p.maxHp, Red);
@@ -192,7 +200,7 @@ public partial class HUD : MonoBehaviour
         Label(40, H - 78, Lang.Zh ? 500 : 400, 28, $"金創藥 {p.meds} [T]　{Player.BombName[p.bombSel]} {p.bombs[p.bombSel]} [Q]", small, Paper); { float a = g.points > 0 ? Fresh("skill", g.points + "", 8) : 0; if (a > 0) Label(40, H - 212, 420, 30, $"有 {g.points} 點技能點可用 [I]", txt, Fade(Gold, a)); } GUI.matrix = keep;
         // 右下：武器
         string am = p.w.ranged ? (p.reloadT > 0 ? "裝填中…" : $"{p.ammo[p.slot]} / {p.reserve[p.slot]}") : "";
-        float wa = Fresh("weapon", p.slot + p.w.name, 3.5f); keep = Move(W - 40, H - 130, W - 40, 116); if (wa > 0) Label(W - 640, H - 130, 600, 56, p.w.name, Right(big), Fade(p.w.tier == 2 ? new Color(1, .75f, .25f) : p.w.tier == 1 ? new Color(.6f, .85f, 1) : Paper, wa)); Label(Web.Phone ? W - 1080 : W - 440, Web.Phone ? H - 118 : H - 76, 400, 40, am, Right(txt), Paper); GUI.matrix = keep;
+        float wa = g.OnDuty ? 0 : Fresh("weapon", p.slot + p.w.name, 3.5f); keep = Move(W - 40, H - 130, W - 40, 116); if (wa > 0) Label(W - 640, H - 130, 600, 56, p.w.name, Right(big), Fade(p.w.tier == 2 ? new Color(1, .75f, .25f) : p.w.tier == 1 ? new Color(.6f, .85f, 1) : Paper, wa)); Label(Web.Phone ? W - 1080 : W - 440, Web.Phone ? H - 118 : H - 76, 400, 40, g.OnDuty?"":am, Right(txt), Paper); GUI.matrix = keep;
         big.alignment = TextAnchor.MiddleLeft; txt.alignment = TextAnchor.UpperLeft;
         // 右上：時間、轄區、通緝
         int hr = (int)World.Hour, mi = (int)((World.Hour - hr) * 60);
@@ -200,7 +208,7 @@ public partial class HUD : MonoBehaviour
         int st = g.Stars;
         if (st > 0) for (int i = 0; i < 5; i++) Label(W - 240 + i * 40, 90, 44, 50, i < st ? "★" : "☆", big, i < st ? (Time.time - g.lastSeen > 3 && Time.unscaledTime % .6f < .3f ? new Color(1, 1, 1, .5f) : Gold) : new Color(1, 1, 1, .35f));
         // 左上：目標
-        string goal = Coop.Guest ? Coop.TaskText : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None || Coop.Guest ? Gold : Paper, ga)); }
+        string goal = g.OnDuty ? "" : Coop.Guest ? Coop.TaskText : g.quest != Game.Quest.None ? g.questText : g.StepText(); float ga = Fresh("goal", goal, 9); if (ga > 0 && goal != "") { Box(40, 34, 4, 32, Fade(Gold, ga)); Label(56, 32, 760, 34, goal, txt, Fade(g.quest != Game.Quest.None || Coop.Guest ? Gold : Paper, ga)); }
         DrawThreats(g); foreach (var x in World.Sites) if (x.Capturable && x.progress > 0 && Vector3.Distance(x.Pos, p.transform.position) < 80)
         { Label(W / 2 - 250, 60, 500, 34, $"{Factions.Name[(int)x.capturer]}正在佔領{x.name}", center, Paper); Bar(W / 2 - 180, 98, 360, 14, x.progress, Factions.Color[(int)x.capturer]); }
         var bt = g.battle;

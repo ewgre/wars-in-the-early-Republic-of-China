@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>戰艦：電腦版用大和級、愛荷華級的高階模型，網頁版用簡單模型。砲塔轉向、齊射、水柱、起火和沉沒都在這裡；傷害由 Pacific 算。</summary>
+/// <summary>戰艦：電腦與網頁共用大和級、愛荷華級模型。砲塔轉向、齊射、水柱、起火和沉沒都在這裡；傷害由 Pacific 算。</summary>
 public class Battleship : MonoBehaviour
 {
     const float K = 3.2f;      // 模型 1 單位是實際 10 公尺，遊戲裡縮成 84 公尺長
@@ -11,8 +11,8 @@ public class Battleship : MonoBehaviour
     public bool big; public float half = 3.6f, len = 14; public Transform foe;
     readonly List<(Transform t, Quaternion rest, Vector3 fwd, bool main)> guns = new List<(Transform, Quaternion, Vector3, bool)>(); readonly List<Vector3> burn = new List<Vector3>(); Light flash; float flashT, smokeT, sinkT = -1, yaw0; int salvo;
 
-    /// <summary>高階模型在不在：網頁版和沒有模型檔的電腦都會用簡單版。</summary>
-    public static bool Fine(int side) => !Web.On && Resources.Load<GameObject>("HD2/Ship/" + Name(side));
+    /// <summary>高階模型在不在：缺少模型時才使用簡單版。</summary>
+    public static bool Fine(int side) => Resources.Load<GameObject>("HD2/Ship/" + Name(side));
     static string Name(int side) => side == 1 ? "Iowa" : "Yamato";
     public static GameObject Make(int side)
     {

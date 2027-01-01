@@ -89,7 +89,7 @@ public partial class Player : Actor
 
     public void Teleport(Vector3 p)
     {
-        EndRoll(); emplacement=null; if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
+        Game.I.Disembark(); EndRoll(); emplacement=null; if (horse) Dismount(false); if (car) ExitVehicle(); if (boat) { boat.Leave(p); boat = null; }
         if (!World.OnNav(p, 12, out var q) && !World.OnNav(World.At(p.x, p.z), 30, out q)) q = World.At(p.x, p.z); p = q; World.LandNow(p);      // 找不到落腳點也要放在地面上，不能掉到地底
         high = false; cc.enabled = false; transform.position = dry = p + Vector3.up * .1f; cc.enabled = true; vy = 0;
     }
@@ -157,6 +157,18 @@ public partial class Player : Actor
     void FindUse()
     {
         prompt = null; use = null; alt = null; altUse = null; if (Game.I.InRing || GunPrompt()) return;
+        if (Game.I.OnDuty) { StationPrompt();return; }
+        if (boat && Game.I.CanEnlist()) {
+            prompt=Game.I.DrillAvailable?"[F] 登艦演練":"[F] 登上戰艦";use=Game.I.Enlist;
+            if(Game.I.DrillAvailable && !boat.Landing.HasValue){
+                prompt="[F] 愛荷華演練";use=()=>Game.I.EnlistAs(0);
+                alt="[F] 大和演練";altUse=()=>Game.I.EnlistAs(1);
+            }
+            if(boat.Landing.HasValue && Mathf.Abs(boat.speed)<5){
+                var landing=boat.Landing.Value;alt="[F] 登陸";altUse=()=>boat.Leave(landing);
+            }
+            return;
+        }
         if (boat) { var at = boat.Landing; bool slow = Mathf.Abs(boat.speed) < 5; prompt = at.HasValue ? slow ? "[F] 登陸" : "可以靠岸了，先慢下來" : null; if (at.HasValue && slow) { var b = boat; use = () => { b.Leave(at.Value); HUD.Toast("全隊上岸，船會停在這裡等你"); }; } return; }
         if (car) { prompt = "[F] 下車"; use = ExitVehicle; return; }
         void Off() { if (horse && horse.speed < 3) { alt = "[F] 下馬"; altUse = () => { if (horse && horse.speed < 3) Dismount(false); }; } }
@@ -209,6 +221,7 @@ public partial class Player : Actor
     void Update()
     {
         float dt = Time.deltaTime;
+        Game.I.DutyTick();
         if (dead) { EndRoll(); emplacement=null; if (AimBomb) BombOff(); rung = null; if (hauling) { hauling.Drop(); hauling = null; } Spectate(); Animate(0, dt); return; }
         bool ui = HUD.Modal || Game.I.over;
         if (Rolling) { if (ui) EndRoll(); else { RollStep(dt); return; } }
@@ -234,6 +247,7 @@ public partial class Player : Actor
         bool shift = !ui && Input.GetKey(KeyCode.LeftShift), jump = !ui && Input.GetKeyDown(KeyCode.Space); CrouchTick(ui, shift && (x != 0 || z != 0), ref jump);
         if (boat)
         {
+            if(Game.I.OnDuty){StationMove(x,z,ui,dt);return;}
             if (!boat.auto) boat.Steer(z, x, shift); transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation); velocity = Vector3.zero; aimPitch = 0; Animate(0, dt); return;
         }
         if (car)
@@ -393,6 +407,7 @@ public partial class Player : Actor
         if (dead) CarryPose(); if (FaceCam()) { Ghost(false); return; }
         float dt = Time.deltaTime;
         float settle = dt * (GunFx.Off ? 8 : 6); recoil = Mathf.Lerp(recoil, 0, settle); recoilX = Mathf.Lerp(recoilX, 0, settle);
+        if(Game.I.OnDuty){StationCamera();return;}
         if (boat) transform.SetPositionAndRotation(boat.HelmAt, boat.transform.rotation);
         var focus = boat ? new Vector3(boat.transform.position.x, World.Water + 5.5f, boat.transform.position.z) : car ? car.transform.position + Vector3.up * 1.9f : horse ? horse.transform.position + Vector3.up * 2.35f : transform.position + Vector3.up * EyeAt(dt);
         if (car && !car.tank && Mathf.Abs(car.Speed) > 3 && Mathf.Abs(Input.GetAxisRaw("Mouse X")) < .05f && !HUD.Modal) yaw = Mathf.LerpAngle(yaw, car.transform.eulerAngles.y, dt * 1.4f);

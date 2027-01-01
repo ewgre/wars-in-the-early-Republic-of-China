@@ -123,7 +123,7 @@ public partial class Game
     public void Board(Boat b)
     {
         if (Stars > 0) HUD.Toast("趁追兵還沒到，趕快開船"); var men = party.Where(n => n && !n.dead).ToList(); b.Board(Player.I, men);
-        HUD.Toast(men.Count > 0 ? $"全隊 {men.Count} 人上船。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸" : "上船了。方向鍵開船，按住 Shift 張滿帆，靠岸後按 F 登陸"); Sfx.Play("whistle", Player.I.transform.position, .4f);
+        HUD.Toast(men.Count > 0 ? $"全隊 {men.Count} 人上船。方向鍵開船，靠岸 F 登陸。太平洋三島近海可登戰艦" : "方向鍵開船，Shift 張帆，靠岸 F 登陸。到呂宋、北婆羅洲或硫磺島近海可登戰艦"); Sfx.Play("whistle", Player.I.transform.position, .4f);
     }
 
     /// <summary>離開港口的船也要存檔，免得讀檔後困在島上。</summary>

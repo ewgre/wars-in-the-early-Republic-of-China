@@ -43,7 +43,8 @@ public static class WebBuild
         {
             var path = AssetDatabase.GUIDToAssetPath(id); if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue; var ps = ti.GetPlatformTextureSettings("WebGL");
             var f = path.EndsWith("map.png") ? astc ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.DXT1 : astc ? TextureImporterFormat.ASTC_6x6 : ti.DoesSourceTextureHaveAlpha() || ti.textureType == TextureImporterType.NormalMap ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1;
-            if (ps.overridden && ps.format == f) continue; ps.overridden = true; ps.format = f; ps.maxTextureSize = ti.maxTextureSize; ti.SetPlatformTextureSettings(ps); ti.SaveAndReimport();
+            int size = path.StartsWith("Assets/Resources/HD2/Ship/") ? 1024 : ti.maxTextureSize;
+            if (ps.overridden && ps.format == f && ps.maxTextureSize == size) continue; ps.overridden = true; ps.format = f; ps.maxTextureSize = size; ti.SetPlatformTextureSettings(ps); ti.SaveAndReimport();
         }
         var t = NamedBuildTarget.WebGL; PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Low); PlayerSettings.stripEngineCode = false; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.nameFilesAsHashes = false; PlayerSettings.WebGL.dataCaching = false;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.FullWithoutStacktrace; PlayerSettings.WebGL.wasm2023 = true; PlayerSettings.WebGL.initialMemorySize = 256; PlayerSettings.WebGL.maximumMemorySize = 2048; PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance; PlayerSettings.runInBackground = false; PlayerSettings.SplashScreen.show = false;

@@ -242,6 +242,11 @@ public class Pad : MonoBehaviour
             }
             else if (can) now.Add(new Btn { x = vw / 2, y = VH - 118, r = Mathf.Max(80, Lang.T(Clean(p.prompt)).Length * (Lang.Zh ? 11 : 6) + 26), s = Clean(p.prompt), key = rob ? KeyCode.G : KeyCode.F, wide = true, c = new Color(.42f, .14f, .09f, .85f) }); }
         if (HUD.AlarmOn) now.Add(new Btn { x = vw / 2, y = 202, r = 78, s = "標出位置", key = KeyCode.Y, wide = true, c = new Color(.5f, .1f, .06f, .9f) });
+        if (g.OnDuty) {
+            Add(R-90,VH-100,43,"視角",KeyCode.Space);
+            if(g.post==1)Add(R-190,VH-90,46,"主砲",KeyCode.Mouse0);
+            return;
+        }
         if (p.boat) { Add(R - 90, VH - 100, 48, "張帆", KeyCode.LeftShift, true); return; }
         if (p.car) { Add(R - 90, VH - 100, 48, "煞車", KeyCode.Space, true); Add(R - 200, VH - 70, 38, p.car.tank ? "開砲" : "喇叭", p.car.tank ? KeyCode.Mouse0 : KeyCode.H, p.car.tank); if (p.car.tank) Add(R - 200, VH - 165, 36, "機槍", KeyCode.Mouse1, true); return; }
         bool gun = p.w != null && p.w.ranged;

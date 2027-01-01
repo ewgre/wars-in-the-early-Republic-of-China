@@ -259,6 +259,7 @@ public partial class Game
     {
         if(Coop.Guest || oceanZone<0 || !shoreMen.Contains(n) || shoreMen.Exists(m=>m && !m.dead))return;
         int k=4*oceanZone;
+        if(OnDuty && !drill)Disembark();
         pacificState[k+1]=IslandVacant;
         for(int i=0;i<2;i++){if(fleet[i])Destroy(fleet[i]);fleet[i]=null;}
         HUD.Toast(World.PacificNames[oceanZone]+"　守軍已清除，步行到島心占領");
@@ -304,6 +305,7 @@ public partial class Game
     }
     void ClearOcean()
     {
+        Disembark();readyAt=0;
         foreach(var n in shoreMen) if(n) Destroy(n.gameObject);
         shoreMen.Clear();
         for(int i=0;i<2;i++){
@@ -322,6 +324,7 @@ public partial class Game
         if(Coop.Guest){FriendOcean();return;}
         int zone=-1;
         for(int i=0;i<3;i++) if(Vector3.Distance(Player.I.transform.position,World.Pacific[i])<340){zone=i;break;}
+        if(OnDuty)zone=oceanZone;
         if(zone<0){if(oceanZone>=0)ClearOcean();return;}
         int phase=PacificPhase(day,zone),k=4*zone;
         var p=World.Pacific[zone];
@@ -353,25 +356,43 @@ public partial class Game
                     if(landing)n.march=World.At(x,p.z+9);
                     shoreMen.Add(n);
                 }
-                if(phase!=0 && pacificState[k+side+1]>0)fleet[side-1]=Warship(p,side);
+                if(ShipPresent(pacificState,k,side))fleet[side-1]=Warship(p,side);
             }
+            AimFleet();
             HUD.Toast(World.PacificNames[zone]+"　"+IslandLabel(zone,out _)+(pacificState[k+1]==IslandVacant?"　步行到島心占領":""));
         }
         if(phase==0 || pacificState[k+1]!=0)return;
         bool us=shoreMen.Exists(n=>n&&!n.dead&&n.ocean==1),jp=shoreMen.Exists(n=>n&&!n.dead&&n.ocean==2);
-        if(us!=jp){
+        if(us!=jp && !(OnDuty && !drill && fleet[0] && fleet[1])){
             pacificState[k+1]=us?1:2;
+            int retreat=us?1:0;
+            if(OnDuty && flagship.gameObject==fleet[retreat])Disembark();
+            if(fleet[retreat]){Destroy(fleet[retreat]);fleet[retreat]=null;}
             string result=World.PacificNames[zone]+(us?"　盟軍控制灘頭":"　日軍控制灘頭");
             HUD.Toast(result);Coop.Share(result);
             return;
         }
         if(++salvo%3!=0 || !fleet[0] || !fleet[1])return;
         int target=salvo/3%2;
+        if(OnDuty && 1-target==assigned){
+            if(post==1 || Time.time<readyAt || !Broadside)return;
+            readyAt=Time.time+4;
+        }
         StartCoroutine(OceanShell(fleet[1-target],fleet[target],k+2+target));
     }
     /// <summary>朋友這邊：軍艦照房主的戰況擺出來，砲彈只有畫面。</summary>
     internal int[] friendOcean;
     internal int ShipsSeen => fleet.Count(x=>x);
+    void AimFleet()
+    {
+        if(!fleet[0] || !fleet[1])return;
+        for(int i=0;i<2;i++){
+            var b=fleet[i].GetComponent<Battleship>();
+            if(b.foe!=fleet[1-i].transform)b.Face(fleet[1-i].transform);
+        }
+    }
+    internal static bool ShipPresent(int[] state,int k,int side) =>
+        (state[k]==1 || state[k]==2) && (state[k+1]==0 || state[k+1]==side) && state[k+1+side]>0;
     void FriendOcean()
     {
         int zone=-1;
@@ -382,13 +403,14 @@ public partial class Game
         bool on=friendOcean[k+1]<IslandOwned && (friendOcean[k]==1 || friendOcean[k]==2);      // 月份以房主為準
         for(int side=1;side<=2;side++)
         {
-            bool want=on && friendOcean[k+1+side]>0;
+            bool want=ShipPresent(friendOcean,k,side);
             if(want && !fleet[side-1])fleet[side-1]=Warship(World.Pacific[zone],side);
             else if(!want && fleet[side-1]){
-                if(on)SinkFleet(side-1);
+                if(on && friendOcean[k+1+side]==0)SinkFleet(side-1);
                 else {Destroy(fleet[side-1]);fleet[side-1]=null;}
             }
         }
+        AimFleet();
         if(!on || friendOcean[k+1]!=0 || ++salvo%3!=0 || !fleet[0] || !fleet[1])return;
         int target=salvo/3%2;
         StartCoroutine(OceanShell(fleet[1-target],fleet[target],0));
@@ -407,13 +429,15 @@ public partial class Game
         }
         if(!ship)yield break;
         // 飛行期間可能已沉沒或切換戰場。訪客的 idx=0 永遠只能播特效。
-        if(idx!=0 && (Coop.Guest || fleet[idx%4-2]!=ship || pacificState[idx]<=0))yield break;
+        if(idx>0 && (Coop.Guest || fleet[idx%4-2]!=ship || pacificState[idx]<=0))yield break;
         for(int i=1;i<n;i++)Battleship.Column(end[i],large?1:.6f);
         goal.Struck(b);
+        if(idx<0){PracticeHit(goal);yield break;}
         if(idx==0)yield break;      // 傷害由房主算
         Boom.Blast(b,5,30,0,null);
         pacificState[idx]=Mathf.Max(0,pacificState[idx]-25);
         if(pacificState[idx]==0){
+            if(goal==flagship)Disembark();
             HUD.Toast(ship.name+"沉沒");Coop.Share(ship.name+"沉沒");SinkFleet(idx%4-2);
             foreach(var m in shoreMen)if(m && m.ocean==(idx%4)-1)m.reloadMul*=1.4f;
         }
@@ -425,7 +449,7 @@ public partial class Game
         while(z< -500 && (World.Shore(x,z)>-36 || fine && (World.Shore(x,z-44)>-14 || World.Shore(x,z+44)>-14)))z+=10;
         if(fine){
             var hd=Battleship.Make(side);hd.name=side==1?"美軍戰艦":"日軍戰艦";hd.AddComponent<OceanHull>();var foam=hd.AddComponent<Wake>();foam.bow=41;foam.side=5.6f;
-            hd.transform.SetPositionAndRotation(new Vector3(x,World.Water,z),Quaternion.Euler(0,side==1?180:0,0));hd.GetComponent<Battleship>().foe=fleet[2-side]?fleet[2-side].transform:null;return hd;
+            hd.transform.SetPositionAndRotation(new Vector3(x,World.Water,z),Quaternion.Euler(0,side==1?180:0,0));return hd;
         }
         var h=new IslandMesh();
         var metal=new Color(.32f,.4f,.44f);var hull=new Color(.19f,.23f,.26f);
