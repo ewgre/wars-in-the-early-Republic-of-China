@@ -136,7 +136,7 @@ public partial class Trooper : MonoBehaviour
         pitch = 0; if (Gunner && !dead) { Over(null); Play("Idle"); return; } aimNow = aiming || Time.time - shotT < .3f; if (dead) { if (now != "Death") { Over(null); Play("Death", .12f, 0); } return; }
         bool two = w != null && (w.kind == 1 || w.kind == 2), gun = w != null && w.ranged; string s = two ? "" : "1"; float sg = spd < 0 ? -1 : 1; spd = Mathf.Abs(spd);
         string c = seated ? two ? "RideC" : "Ride" : (spd < .25f ? "Idle" : spd < 2.3f ? "Walk" : spd < 5.6f ? "Run" : "Sprint") + s; if (now == null) Play(c, 0, Random.value); else Play(c, .2f);
-        if (Kneel && !Toss && two && !seated && spd < .5f) { Over(null); Play(gun && aiming ? "CrouchAim" : "Crouch", .22f); pitch = aimPitch * (aiming ? 1 : 0) - (Time.time - shotT < .12f ? 3 : 0); return; } if (Low && two && !seated && spd > 2.3f) pitch = 11;
+        if (Kneel && !Toss && two && !seated && spd < .5f) knee = true; else knee = false; if (Low && two && !seated && spd > 2.3f) pitch = 11;
         st[c].speed = seated || spd < .25f ? 1 : sg * (spd < 2.3f ? Mathf.Max(.6f, spd / 1.4f) : spd < 5.6f ? spd / 3.6f : spd / 6.2f);
         if (Toss) Over("Over", Swing(wind, strike, .24f)); else if (gun && Time.time - shotT < .3f) { Over(two ? "Shoot" : "PShoot"); pitch = aimPitch; }
         else if (gun && reloading) Over(two ? "Bolt" : "PReload", -1, .65f);
@@ -171,7 +171,7 @@ public partial class Trooper : MonoBehaviour
             Point(i+3, -.8f + .48f * t, .62f + .3f * t); Point(i+4, -1, -.42f);
         }
     }
-    void LateUpdate() { if (Gunner) { GunPose(); return; } if (OnLadder) { LadderPose(); return; } Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; }
+    void LateUpdate() { if (Gunner) { GunPose(); return; } if (OnLadder) { LadderPose(); return; } Squat(Time.deltaTime); if (pitch > 1.5f || pitch < -1.5f) spine.rotation = Quaternion.AngleAxis(pitch, transform.right) * spine.rotation; Shoulder(Time.deltaTime); }
 
     public IEnumerable<string> Clips => st.Keys;
     /// <summary>停在片段的某一刻（拍照用）。</summary>
