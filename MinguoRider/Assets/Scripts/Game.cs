@@ -47,7 +47,7 @@ public partial class Game : MonoBehaviour
         Horse.Make(home.Pos + new Vector3(11, 0, -10), -40, true).hp = 220;
         lastHour = World.Hour;
         if (Web.Args.Contains("-autotest")) gameObject.AddComponent<AutoTest>();
-#if !UNITY_WEBGL
+#if !UNITY_WEBGL && !UNITY_ANDROID
         if (Web.Args.Contains("-film")) gameObject.AddComponent<Film>();
 #endif
         pristine = JsonUtility.ToJson(Snapshot()); if (!AutoTest.Running) { Title(); Coop.Invited(); } Web.Ready();

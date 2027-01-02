@@ -10,7 +10,7 @@ using E = UnityEngine.Input;
 /// 在電腦上用 -web 或 -web -phone 啟動 Windows 版也能看到同樣的畫面，方便測試。</summary>
 public static class Web
 {
-    public static readonly bool On, Phone;
+    public static readonly bool On, Phone, App;      // App：裝在 Android 手機上的版本，畫面和操作跟手機網頁版一樣
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] static extern int MinguoPhone();
     [DllImport("__Internal")] static extern int MinguoLocked(); [DllImport("__Internal")] static extern int MinguoZone();
@@ -30,15 +30,24 @@ public static class Web
     public static void Break(string at) { if (Portal) MinguoBreak(at); }
     [DllImport("__Internal")] static extern string MinguoTest(); static string[] args; public static string[] Args { get { if (args == null) { string t = MinguoTest(); args = t == "" ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }      // 只有在本機網址才會收到測試參數
 #else
+#if UNITY_ANDROID && !UNITY_EDITOR
+    static string[] args; /// <summary>只有開發用的版本才收得到測試參數。</summary>
+    public static string[] Args { get { if (args == null) { string t = null; if (Debug.isDebugBuild) try { using (var c = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var a = c.GetStatic<AndroidJavaObject>("currentActivity")) using (var i = a.Call<AndroidJavaObject>("getIntent")) t = i.Call<string>("getStringExtra", "part"); } catch (Exception) { } args = string.IsNullOrEmpty(t) ? new string[0] : new[] { "-autotest", "-part", t }; } return args; } }
+    static AndroidJavaObject shaker; public static void Buzz(int ms) { try { if (shaker == null) using (var c = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var a = c.GetStatic<AndroidJavaObject>("currentActivity")) shaker = a.Call<AndroidJavaObject>("getSystemService", "vibrator"); shaker?.Call("vibrate", (long)ms); } catch (Exception) { } }
+#else
+    public static void Buzz(int ms) { } public static string[] Args => Environment.GetCommandLineArgs();
+#endif
     public static TimeSpan Zone => TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow); public static bool Locked => true; public static void Ready() { } public static string Ask(string title, string now) => now;
-    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Buzz(int ms) { } public static void Download() { } public static bool Portal => false; public static void Break(string at) { } public static string[] Args => Environment.GetCommandLineArgs();
+    public static string Wish => ""; public static void Tell(string lang) { } public static bool HasSupport => false; public static void Support() { } public static void Download() { } public static bool Portal => false; public static void Break(string at) { }
 #endif
     static Web()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         On = true; Phone = MinguoPhone() != 0;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        On = Phone = App = true;
 #else
-        On = Args.Contains("-web"); Phone = On && Args.Contains("-phone");
+        On = Args.Contains("-web"); Phone = On && Args.Contains("-phone"); App = Phone && Args.Contains("-app");
 #endif
     }
 
@@ -88,7 +97,16 @@ public static class Web
     {
         cam.renderingPath = RenderingPath.Forward; cam.farClipPlane = Far + 20; cam.allowMSAA = !Phone; cam.allowHDR = true; cam.gameObject.AddComponent<Grade>();
         QualitySettings.pixelLightCount = 0; QualitySettings.shadowDistance = Phone ? 26 : 65; QualitySettings.shadowCascades = Phone ? 0 : 2; QualitySettings.shadowProjection = ShadowProjection.StableFit; QualitySettings.shadowResolution = Phone ? ShadowResolution.Low : ShadowResolution.Medium; QualitySettings.shadows = Phone ? ShadowQuality.HardOnly : ShadowQuality.All;
-        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; if (!Phone) { wish = AutoTest.Running ? -1 : Mathf.Clamp(PlayerPrefs.GetInt("webq", -1), -1, 2); Level = wish < 0 ? 0 : wish; Apply(); cam.gameObject.AddComponent<Feet>(); }
+        QualitySettings.antiAliasing = Phone ? 0 : 2; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; QualitySettings.lodBias = Phone ? .45f : .8f; QualitySettings.softParticles = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; if (App) Fit(); if (!Phone) { wish = AutoTest.Running ? -1 : Mathf.Clamp(PlayerPrefs.GetInt("webq", -1), -1, 2); Level = wish < 0 ? 0 : wish; Apply(); cam.gameObject.AddComponent<Feet>(); }
+    }
+
+    /// <summary>手機螢幕的像素很多，全畫會又燙又慢；短邊最多畫 720，和手機網頁版一樣。</summary>
+    static void Fit()
+    {
+        Screen.sleepTimeout = SleepTimeout.NeverSleep; if (AutoTest.Running) return; Application.targetFrameRate = 60;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        int a = Display.main.systemWidth, b = Display.main.systemHeight, w = Mathf.Max(a, b), h = Mathf.Min(a, b); if (h > 720) Screen.SetResolution(Mathf.RoundToInt(w * 720f / h), 720, true);
+#endif
     }
 
     static readonly Dictionary<string, Font> own = new Dictionary<string, Font>(); static Font Own(string n) => own.TryGetValue(n, out var f) && f ? f : own[n] = Resources.Load<Font>("Web/" + n);

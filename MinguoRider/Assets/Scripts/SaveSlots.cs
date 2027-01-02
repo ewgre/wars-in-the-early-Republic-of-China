@@ -89,8 +89,8 @@ public partial class Game
     {
         Coop.Quit(); title = true; int last = Latest(); var o = new List<(string, Action)>();
         if (last >= 0) o.Add(("繼續　" + Describe(last), () => Load(last)));
-        o.Add(("開新遊戲", NewMenu)); o.Add(last >= 0 ? ("讀取存檔", LoadMenu) : ("從檔案讀取進度", OpenFile));
-        o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title)));  if (!Web.On) o.Add(("離開遊戲", Application.Quit));
+        o.Add(("開新遊戲", NewMenu)); if (last >= 0) o.Add(("讀取存檔", LoadMenu)); else if (!Web.App) o.Add(("從檔案讀取進度", OpenFile));
+        if (!Web.App) o.Add(("一起玩", () => Coop.Menu(Title))); o.Add(("操作說明", () => { HUD.ShowHelp("返回", Title); HUD.back = Title; })); o.Add(("設定", () => Opt.Menu(Title))); o.Add(("聲音", Sfx.Menu)); o.Add(("語言　Language", () => Lang.Menu(Title)));  if (!Web.On || Web.App) o.Add(("離開遊戲", Application.Quit));
         HUD.Menu("民國亂世", "民國初年，軍閥割據、列強環伺。\n從一匹馬、一把大刀開始，打出自己的天下。", o.ToArray()); HUD.back = Title;
     }
 
@@ -99,7 +99,7 @@ public partial class Game
         var o = new List<(string, Action)> { ("繼續遊戲", null), ("勢力圖", HUD.OpenRealm), ("存檔", SaveMenu), ("讀取存檔", LoadMenu), ("開新遊戲", NewMenu), ("一起玩", () => Coop.Menu(PauseMenu)), ("操作說明", () => HUD.ShowHelp()), (Web.Phone ? "按鍵說明" : "自訂按鍵", () => { if (Web.Phone) HUD.ShowHelp(); else Keys.Menu(); }), ("設定", () => Opt.Menu(PauseMenu)), ("聲音", Sfx.Menu), ("語言　Language", () => Lang.Menu(PauseMenu)), ($"時間快慢　{PaceName[PaceAt]}", () => { PaceAt = (PaceAt + 1) % 3; PauseMenu(); }),
             ("靈敏度 +", () => { HUD.sens = Mathf.Min(6, HUD.sens + .4f); PauseMenu(); }), ("靈敏度 -", () => { HUD.sens = Mathf.Max(.4f, HUD.sens - .4f); PauseMenu(); }),
             ("存檔並回到開始畫面", () => { if (Save()) Title(); }), (Web.On ? "不存檔，回到開始畫面" : "存檔並離開遊戲", () => { if (Web.On) Title(); else if (Save()) Application.Quit(); }), (Web.On ? "返回遊戲" : "不存檔，直接離開", () => { if (!Web.On) Application.Quit(); }) };
-        if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助 AI token 費", () => { Web.Support(); PauseMenu(); }));
+        if (Web.App) o.RemoveAll(q => q.Item1 == "一起玩"); if (Web.HasSupport) o.Insert(o.Count - 3, ("贊助 AI token 費", () => { Web.Support(); PauseMenu(); }));
         HUD.Menu("暫停", $"目前使用：{SlotName(slot)}　　滑鼠靈敏度　{HUD.sens:0.0}", o.ToArray());
     }
 
@@ -115,8 +115,14 @@ public partial class Game
         if (last.HasValue) o.Add(last.Value); o.Add(("返回", Root)); HUD.Menu(head, text, o.ToArray()); HUD.back = Root;
     }
 
-    public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }), null, ("存成檔案，帶到別台裝置", SaveFile));
-    public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k), null, ("從檔案讀取進度", OpenFile));
+    public void SaveMenu() => SlotMenu("存檔", "選一個欄位存檔。之後按 F5 會存到同一個欄位。", false, false, k => Overwrite(k, k != slot, () => { slot = k; Save(); }), null, Web.App ? ((string, Action)?)null : ("存成檔案，帶到別台裝置", SaveFile));
+    public void LoadMenu() => SlotMenu("讀取存檔", "選擇要讀取的進度。" + Unsaved, true, true, k => Load(k), null, Web.App ? ((string, Action)?)null : ("從檔案讀取進度", OpenFile));
+    /// <summary>手機切到別的 App 就先自動存檔，系統隨時可能把遊戲關掉；回來時停在選單。</summary>
+    void OnApplicationPause(bool off)
+    {
+        if (!Web.App || title || over || AutoTest.Running && !testKeep || !Player.I || Player.I.dead) return; if (!off) { if (!HUD.Modal) PauseMenu(); return; }
+        if (battle != null && battle.live) return; autoT = 0; try { Write(0); } catch (Exception e) { Debug.LogWarning("自動存檔失敗 " + e.Message); }
+    }
     public void NewMenu() => SlotMenu("開新遊戲", (newMode == 0 ? "標準：照平常的難度。" : "史實：糧彈要花錢、欠餉會兵變、借款利息加倍、敵軍機槍與大砲更多。\n開局照民國十一年的版圖：孫傳芳、張宗昌、國民革命軍、共軍要到那一年才登場。") + "\n選一個欄位開始。" + Unsaved, false, false, k => Overwrite(k, true, () => NewGame(k)), ("模式　" + ModeName[newMode], () => { newMode = 1 - newMode; NewMenu(); }));
 
     void Overwrite(int k, bool ask, Action go)

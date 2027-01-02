@@ -25,7 +25,7 @@ public static class WebBuild
     /// <summary>地面與樹葉貼圖縮成一半；只在網頁版的專案副本裡做。</summary>
     public static void Shrink()
     {
-        if (!Path.GetFullPath(".").Contains("web_build")) throw new Exception("只能在 web_build 副本裡縮圖");
+        if (!Path.GetFullPath(".").Contains("web_build") && !Path.GetFullPath(".").Contains("android_build")) throw new Exception("只能在副本裡縮圖");
         foreach (var (n, layers) in new[] { ("surface", 16), ("leaves", 1), ("jungle", 1) })
         {
             string p = "Assets/Resources/Textures/" + n + ".bytes"; var a = File.ReadAllBytes(p); int w = Mathf.RoundToInt(Mathf.Sqrt(a.Length / 4 / layers)), h = w / 2; if (w <= (layers > 1 ? 256 : 512)) continue; var b = new byte[h * h * 4 * layers];
