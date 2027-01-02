@@ -13,7 +13,7 @@ public class ModelImport : AssetPostprocessor
     {
         if (assetPath.Contains("/Resources/HD2/")) { Modern(); if (Troop) { var q = (TextureImporter)assetImporter; if (assetPath.EndsWith("_N.png")) q.textureType = TextureImporterType.NormalMap; if (assetPath.EndsWith("_M.png") || assetPath.EndsWith("_C.png")) q.sRGBTexture = false; } return; }
         if (!assetPath.Contains("/Resources/HD/")) return;
-        var t = (TextureImporter)assetImporter; bool web = Light; t.maxTextureSize = web ? assetPath.Contains("/Kit/") ? 512 : 1024 : 2048; t.anisoLevel = web ? 2 : 8; t.mipmapEnabled = true;
+        var t = (TextureImporter)assetImporter; bool web = Light; t.maxTextureSize = web ? assetPath.Contains("/Kit/") && !assetPath.Contains("/HorseSet_") && !assetPath.Contains("Silver_") && !assetPath.Contains("Ebony_") ? 512 : 1024 : 2048; t.anisoLevel = web ? 2 : 8; t.mipmapEnabled = true;
         if (assetPath.EndsWith("_N.png")) t.textureType = TextureImporterType.NormalMap;
         if (assetPath.EndsWith("_M.png") || assetPath.EndsWith("_C.png")) t.sRGBTexture = false;
         if (assetPath.EndsWith("Brow.png")) { t.alphaIsTransparency = true; t.mipMapsPreserveCoverage = true; }

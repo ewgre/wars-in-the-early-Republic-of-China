@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Los Aliados controlan la playa
 　日軍控制灘頭	   Japón controla la playa
 {0}沉沒	{0} hundido
-美軍戰艦	Acorazado estadounidense
-日軍戰艦	Acorazado japonés
+美軍巡洋艦	Crucero estadounidense
+日軍巡洋艦	Crucero japonés
 全員分兵	Repartir a todos
 武器與裝備圖鑑	Colección de armas y equipo
 　{0}　戰功 {1}	   {0}   Méritos {1}
@@ -2997,3 +2997,50 @@
 和盟軍一起拿下呂宋或硫磺島的灘頭	Toma con los Aliados la playa de Luzón o Iwo Jima
 橫掃太平洋	Barrido del Pacífico
 和盟軍一起拿下三座島的灘頭	Toma con los Aliados las playas de las tres islas
+衣櫃	Vestuario
+衣服	Trajes
+戰馬	Caballo
+原本的樣子	Aspecto original
+使用中	En uso
+免費	Gratis
+已擁有	Comprado
+買下這套	Comprar
+商店還沒連上	La tienda aún no está conectada
+全套包：九套全部	Paquete completo: los nueve
+恢復購買	Restaurar compras
+只換外觀，不影響能力。買一次就一直是你的，換手機登入同一個 Google 帳號可以拿回來。	Solo cambia el aspecto, no las capacidades. Se compra una vez; en otro teléfono, recupéralo con la misma cuenta de Google.
+等商店回應…	Esperando a la tienda…
+先下車再開衣櫃	Baja primero del vehículo
+商店現在沒有回應，等一下再試	La tienda no responde. Inténtalo más tarde
+購買還沒完成確認，下次開遊戲會再處理	La compra aún no está confirmada; se procesará al volver a abrir el juego
+買好了，謝謝支持！	Comprado. ¡Gracias por tu apoyo!
+付款處理中，完成後會自動送到	Pago en proceso; llegará automáticamente al completarse
+沒有買成，也沒有扣款	La compra no se realizó y no se te cobró
+這個帳號已經買過了	Esta cuenta ya lo compró
+連不上商店，請確認網路和 Google Play	No se puede conectar con la tienda. Revisa la red y Google Play
+已經找回買過的外觀	Se recuperaron tus aspectos comprados
+墨綠布衣	Ropa verde oscuro
+赭紅布衣	Ropa rojo ocre
+大帥禮服	Uniforme de gala de mariscal
+黑呢大衣	Abrigo negro de lana
+江湖俠客	Espadachín errante
+西北皮襖	Zamarra del noroeste
+白馬銀鞍	Caballo blanco, silla de plata
+黑馬紅纓	Caballo negro, borlas rojas
+錦緞馬衣	Gualdrapa de brocado
+雕花銀槍	Armas de plata grabada
+烏木鎏金	Ébano y oro
+原本的衣服染成墨綠色。	Tu ropa de siempre, teñida de verde oscuro.
+原本的衣服染成赭紅色。	Tu ropa de siempre, teñida de rojo ocre.
+深藍禮服，金繡、綬帶、肩章一樣不少。	Uniforme azul oscuro con bordados de oro, banda y charreteras.
+長到膝下的黑呢大衣，配軟軍帽。	Abrigo negro hasta debajo de la rodilla y gorra blanda.
+斗笠、短披風，行走江湖的打扮。	Sombrero de bambú y capa corta, para recorrer caminos.
+羊皮襖、厚毛領，擋得住塞外的風雪。	Zamarra y cuello de piel contra la nieve de la frontera.
+白馬，銀釘胸帶和銀邊馬鞍。	Caballo blanco con petral y silla adornados de plata.
+黑馬，頭上、胸前掛滿紅纓。	Caballo negro con borlas rojas en cabeza y pecho.
+大紅錦緞馬衣，繡金花、鑲藍邊。	Brocado escarlata con flores de oro y ribete azul.
+長槍和短槍都換成銀色雕花、紅木槍托。	Fusiles y pistolas de plata grabada con culatas de palisandro.
+長槍和短槍都換成烏木槍托、鎏金花紋。	Fusiles y pistolas con culatas de ébano y motivos dorados.
+帽子	Gorros
+聖誕帽	Gorro de Navidad
+紅絨帽、白毛邊，帽尖垂著一顆毛球。	Fieltro rojo, borde de borreguito blanco y un pompón en la punta.

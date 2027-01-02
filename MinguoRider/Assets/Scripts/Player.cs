@@ -404,7 +404,7 @@ public partial class Player : Actor
 
     void CameraTick()
     {
-        if (dead) CarryPose(); if (FaceCam()) { Ghost(false); return; }
+        if (dead) CarryPose(); if (FaceCam() || WardCam()) { Ghost(false); return; }
         float dt = Time.deltaTime;
         float settle = dt * (GunFx.Off ? 8 : 6); recoil = Mathf.Lerp(recoil, 0, settle); recoilX = Mathf.Lerp(recoilX, 0, settle);
         if(Game.I.OnDuty){StationCamera();return;}

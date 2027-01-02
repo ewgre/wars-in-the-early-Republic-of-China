@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Les Alliés tiennent la plage
 　日軍控制灘頭	   Le Japon tient la plage
 {0}沉沒	{0} coulé
-美軍戰艦	Cuirassé américain
-日軍戰艦	Cuirassé japonais
+美軍巡洋艦	Croiseur américain
+日軍巡洋艦	Croiseur japonais
 全員分兵	Répartir à tous
 武器與裝備圖鑑	Collection d'armes et d'équipement
 　{0}　戰功 {1}	   {0}   Mérite {1}
@@ -2997,3 +2997,50 @@
 和盟軍一起拿下呂宋或硫磺島的灘頭	Prenez avec les Alliés la plage de Luçon ou d'Iwo Jima
 橫掃太平洋	Déferlante du Pacifique
 和盟軍一起拿下三座島的灘頭	Prenez avec les Alliés les plages des trois îles
+衣櫃	Garde-robe
+衣服	Tenues
+戰馬	Cheval
+原本的樣子	Apparence d'origine
+使用中	Équipé
+免費	Gratuit
+已擁有	Possédé
+買下這套	Acheter
+商店還沒連上	Boutique pas encore connectée
+全套包：九套全部	Pack complet : les neuf
+恢復購買	Restaurer les achats
+只換外觀，不影響能力。買一次就一直是你的，換手機登入同一個 Google 帳號可以拿回來。	Apparence seulement, aucun effet sur les capacités. Acheté une fois pour toutes ; sur un autre téléphone, retrouvez-le avec le même compte Google.
+等商店回應…	En attente de la boutique…
+先下車再開衣櫃	Descendez d'abord du véhicule
+商店現在沒有回應，等一下再試	La boutique ne répond pas. Réessayez plus tard
+購買還沒完成確認，下次開遊戲會再處理	Achat pas encore confirmé ; il sera traité au prochain lancement
+買好了，謝謝支持！	Achat effectué. Merci de votre soutien !
+付款處理中，完成後會自動送到	Paiement en cours ; l'article arrivera automatiquement
+沒有買成，也沒有扣款	L'achat n'a pas abouti et rien n'a été débité
+這個帳號已經買過了	Ce compte le possède déjà
+連不上商店，請確認網路和 Google Play	Boutique inaccessible. Vérifiez le réseau et Google Play
+已經找回買過的外觀	Vos apparences achetées sont de retour
+墨綠布衣	Habits vert foncé
+赭紅布衣	Habits rouge ocre
+大帥禮服	Grand uniforme de maréchal
+黑呢大衣	Capote de laine noire
+江湖俠客	Épéiste errant
+西北皮襖	Peau de mouton du Nord-Ouest
+白馬銀鞍	Cheval blanc, selle d'argent
+黑馬紅纓	Cheval noir, glands rouges
+錦緞馬衣	Caparaçon de brocart
+雕花銀槍	Armes d'argent gravées
+烏木鎏金	Ébène et or
+原本的衣服染成墨綠色。	Vos habits ordinaires, teints en vert foncé.
+原本的衣服染成赭紅色。	Vos habits ordinaires, teints en rouge ocre.
+深藍禮服，金繡、綬帶、肩章一樣不少。	Uniforme bleu nuit, broderies d'or, écharpe et épaulettes.
+長到膝下的黑呢大衣，配軟軍帽。	Capote noire sous le genou et casquette souple.
+斗笠、短披風，行走江湖的打扮。	Chapeau de bambou et courte cape, pour courir les routes.
+羊皮襖、厚毛領，擋得住塞外的風雪。	Peau de mouton et col épais contre les neiges des steppes.
+白馬，銀釘胸帶和銀邊馬鞍。	Cheval blanc, collier de chasse et selle garnis d'argent.
+黑馬，頭上、胸前掛滿紅纓。	Cheval noir, glands rouges à la tête et au poitrail.
+大紅錦緞馬衣，繡金花、鑲藍邊。	Brocart écarlate à fleurs d'or, bordé de bleu.
+長槍和短槍都換成銀色雕花、紅木槍托。	Fusils et pistolets en argent gravé, crosses en bois de rose.
+長槍和短槍都換成烏木槍托、鎏金花紋。	Fusils et pistolets à crosse d'ébène et rinceaux dorés.
+帽子	Chapeaux
+聖誕帽	Bonnet de Noël
+紅絨帽、白毛邊，帽尖垂著一顆毛球。	Feutre rouge, bord en mouton blanc et pompon au bout.

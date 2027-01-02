@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Alliierte halten den Strand
 　日軍控制灘頭	   Japan hält den Strand
 {0}沉沒	{0} versenkt
-美軍戰艦	US-Schlachtschiff
-日軍戰艦	Japanisches Schlachtschiff
+美軍巡洋艦	US-Kreuzer
+日軍巡洋艦	Japanischer Kreuzer
 全員分兵	An alle verteilen
 武器與裝備圖鑑	Waffen- und Ausrüstungssammlung
 　{0}　戰功 {1}	   {0}   Verdienst {1}
@@ -2997,3 +2997,50 @@
 和盟軍一起拿下呂宋或硫磺島的灘頭	Nimm mit den Alliierten den Strand von Luzon oder Iwojima ein
 橫掃太平洋	Sieg im Pazifik
 和盟軍一起拿下三座島的灘頭	Nimm mit den Alliierten die Strände aller drei Inseln ein
+衣櫃	Kleiderschrank
+衣服	Kleidung
+戰馬	Pferd
+原本的樣子	Ursprünglich
+使用中	Aktiv
+免費	Gratis
+已擁有	Im Besitz
+買下這套	Kaufen
+商店還沒連上	Shop noch nicht verbunden
+全套包：九套全部	Komplettpaket: alle neun
+恢復購買	Käufe wiederherstellen
+只換外觀，不影響能力。買一次就一直是你的，換手機登入同一個 Google 帳號可以拿回來。	Nur Aussehen, keine Wirkung auf Werte. Einmal kaufen und behalten; auf einem neuen Handy mit demselben Google-Konto wiederherstellen.
+等商店回應…	Warte auf den Shop…
+先下車再開衣櫃	Steig zuerst aus
+商店現在沒有回應，等一下再試	Der Shop antwortet nicht. Versuch es später erneut
+購買還沒完成確認，下次開遊戲會再處理	Kauf noch nicht bestätigt; wird beim nächsten Start erledigt
+買好了，謝謝支持！	Gekauft. Danke für die Unterstützung!
+付款處理中，完成後會自動送到	Zahlung wird bearbeitet; danach kommt alles automatisch an
+沒有買成，也沒有扣款	Der Kauf kam nicht zustande, es wurde nichts berechnet
+這個帳號已經買過了	Dieses Konto besitzt das schon
+連不上商店，請確認網路和 Google Play	Shop nicht erreichbar. Prüf Verbindung und Google Play
+已經找回買過的外觀	Deine gekauften Looks sind wieder da
+墨綠布衣	Dunkelgrüne Kleidung
+赭紅布衣	Ockerrote Kleidung
+大帥禮服	Galauniform des Marschalls
+黑呢大衣	Schwarzer Wollmantel
+江湖俠客	Wandernder Schwertkämpfer
+西北皮襖	Schaffell des Nordwestens
+白馬銀鞍	Schimmel mit Silbersattel
+黑馬紅纓	Rappe mit roten Quasten
+錦緞馬衣	Brokatschabracke
+雕花銀槍	Gravierte Silberwaffen
+烏木鎏金	Ebenholz und Gold
+原本的衣服染成墨綠色。	Deine gewohnte Kleidung, dunkelgrün gefärbt.
+原本的衣服染成赭紅色。	Deine gewohnte Kleidung, ockerrot gefärbt.
+深藍禮服，金繡、綬帶、肩章一樣不少。	Dunkelblaue Uniform mit Goldstickerei, Schärpe und Epauletten.
+長到膝下的黑呢大衣，配軟軍帽。	Schwarzer Mantel bis übers Knie, dazu eine weiche Feldmütze.
+斗笠、短披風，行走江湖的打扮。	Bambushut und kurzer Umhang, gemacht fürs Umherziehen.
+羊皮襖、厚毛領，擋得住塞外的風雪。	Schaffell und dicker Pelzkragen gegen den Schnee der Steppe.
+白馬，銀釘胸帶和銀邊馬鞍。	Schimmel mit silberbeschlagenem Brustgurt und Sattel.
+黑馬，頭上、胸前掛滿紅纓。	Rappe mit roten Quasten an Kopf und Brust.
+大紅錦緞馬衣，繡金花、鑲藍邊。	Scharlachroter Brokat mit Goldblumen und blauem Saum.
+長槍和短槍都換成銀色雕花、紅木槍托。	Gewehre und Pistolen in graviertem Silber mit Rosenholzschäften.
+長槍和短槍都換成烏木槍托、鎏金花紋。	Gewehre und Pistolen mit Ebenholzschäften und Goldranken.
+帽子	Hüte
+聖誕帽	Weihnachtsmütze
+紅絨帽、白毛邊，帽尖垂著一顆毛球。	Roter Filz, weißer Plüschrand und ein Bommel an der Spitze.

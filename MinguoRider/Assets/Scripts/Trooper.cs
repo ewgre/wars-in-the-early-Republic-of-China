@@ -7,7 +7,7 @@ public partial class Trooper : MonoBehaviour
 {
     static GameObject prefab; static Material brow; static Mesh[] hats, far, badges; static readonly Dictionary<Mesh, Mesh> noGun = new Dictionary<Mesh, Mesh>();
     public static Matrix4x4 PackRest;
-    static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
+    static Matrix4x4 headInv; static Mesh santa; static Vector3 HeadUpPos;      // 鋼盔往上抬一點，才不會蓋住眼睛
     static Quaternion longRot, shortRot, pistolRot; static Vector3 shortPos;
     int face; Animation anim; string now, up; readonly Dictionary<string, AnimationState> st = new Dictionary<string, AnimationState>(); SkinnedMeshRenderer[] skin; Mesh[] full; Transform head, spine; Renderer hatR, farR, badgeR; float pitch, shotT = -9;
     public Transform LongGrip, ShortGrip, PistolGrip, Back; public int Kind { get; private set; }
@@ -22,7 +22,7 @@ public partial class Trooper : MonoBehaviour
     /// <summary>一次算好：帽子放進頭部座標、握把方向。用綁定姿勢算，不受預設動作影響。</summary>
     static void Prepare()
     {
-        prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation; PackRest = Rest(r, "spine_03");
+        prefab = Resources.Load<GameObject>(Uniform.Fine ? "HD2/Soldier/Soldier" : "HD/Soldier"); brow = Resources.Load<Material>("HD/BrowMat"); var p = Instantiate(prefab); var r = p.GetComponentsInChildren<SkinnedMeshRenderer>().First(x => x.name.EndsWith("LOD0")); var inv = headInv = Rest(r, "head").inverse; HeadUp = Rest(r, "head").rotation; PackRest = Rest(r, "spine_03");
         HeadUpPos = Rest(r, "head").GetColumn(3); var hp = Instantiate((Uniform.Fine && Resources.Load<GameObject>("HD2/Soldier/Hats") ? Resources.Load<GameObject>("HD2/Soldier/Hats") : Resources.Load<GameObject>("HD/Hats"))); var mf = hp.GetComponentsInChildren<MeshFilter>();
         Mesh Bake(string n)
         {
@@ -48,7 +48,14 @@ public partial class Trooper : MonoBehaviour
 
     /// <summary>頭部骨頭擺正時的方向：帽子單獨拿出來看時用。</summary>
     public static Quaternion HeadUp { get; private set; }
-    public static Mesh HatMesh(int k) { if (!prefab) Prepare(); return k == Gear.SteelHat ? SteelHat : hats[k]; }
+    public static Mesh HatMesh(int k) { if (!prefab) Prepare(); return k == Gear.SteelHat ? SteelHat : k == Santa ? SantaHat() : hats[k]; }
+    /// <summary>衣櫃裡的聖誕帽；素材只有手機 App 有。</summary>
+    public const int Santa = 50;
+    static Mesh SantaHat()
+    {
+        if (santa) return santa; var f = Resources.Load<GameObject>("HD/Hero/Santa").GetComponentInChildren<MeshFilter>(); var m = Instantiate(f.sharedMesh); m.name = "Santa"; var k = headInv * f.transform.localToWorldMatrix; m.vertices = m.vertices.Select(v => k.MultiplyPoint3x4(v)).ToArray(); m.normals = m.normals.Select(v => k.MultiplyVector(v).normalized).ToArray();
+        m.tangents = m.tangents.Select(v => { var q = k.MultiplyVector(v).normalized; return new Vector4(q.x, q.y, q.z, v.w); }).ToArray(); m.RecalculateBounds(); return santa = m;
+    }
     public Transform Head => head; bool bare;
     public Dictionary<string, Transform> Bones => skin.SelectMany(r => r.bones).Distinct().ToDictionary(b => b.name);
     /// <summary>只留骨架、動作和手上的步槍，外觀由 Hero 接手。</summary>

@@ -238,7 +238,7 @@ public class Pad : MonoBehaviour
     void Layout(Player p, Game g, bool modal)
     {
         now.Clear(); float R = x1; if (g.over) return;
-        if (modal) { if (!g.title || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "×", KeyCode.Escape); return; }
+        if (modal) { if (!g.title || HUD.WardOpen || HUD.back != null && HUD.LastTitle != "民國亂世") Add(R - 40, 42, 28, "×", KeyCode.Escape); return; }
         if (g.title) return;
         if (p.dead && Coop.Guest) { if (Coop.Sitting) Add(R - 90, VH - 90, 46, "換人", KeyCode.Mouse0); return; }
         if (p.dead)
@@ -315,7 +315,7 @@ public partial class HUD
         if (!I) return; I.drag = false; if (I.map) { I.zoom = Mathf.Clamp(I.zoom * k, 1, 16); return; } if (I.opts != null) return;
         float s = HUD.Scale * 1.8f, z = Mathf.Clamp(I.panZoom * k, 1, 2.4f); var px = mid * s; I.panAt = px - (px - I.panAt) * (z / I.panZoom); I.panZoom = z; float mx = Screen.width * (1 - z), my = Screen.height * (1 - z); I.panAt = new Vector2(Mathf.Clamp(I.panAt.x, mx, 0), Mathf.Clamp(I.panAt.y, my, 0));
     }
-    void TouchTick() { if (E.touchCount == 0) listDrag = 0; if (!(inv || troops || loreOn || cmd || faceOn || brandOn)) { panZoom = 1; panAt = Vector2.zero; } }
+    void TouchTick() { if (E.touchCount == 0) listDrag = 0; if (!(inv || troops || loreOn || cmd || faceOn || wardOn || brandOn)) { panZoom = 1; panAt = Vector2.zero; } }
     Matrix4x4 PanelMatrix(float s) => Matrix4x4.TRS(panAt, Quaternion.identity, new Vector3(s * panZoom, s * panZoom, 1));
     /// <summary>把介面座標的方框換算成螢幕像素；直接畫貼圖（小地圖、指揮盤）時用。</summary>
     static Rect OnScreen(Matrix4x4 m, Rect r) { Vector2 a = m.MultiplyPoint3x4(new Vector3(r.x, r.y)), b = m.MultiplyPoint3x4(new Vector3(r.xMax, r.yMax)); return new Rect(a, b - a); }

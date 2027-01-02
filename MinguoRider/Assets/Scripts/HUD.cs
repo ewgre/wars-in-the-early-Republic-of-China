@@ -18,9 +18,9 @@ public partial class HUD : MonoBehaviour
     static HUD I;
     GUIStyle give; string title, body, footer; (string t, Action a)[] opts; Vector2 scroll; bool map;
     readonly List<(string s, float t)> toasts = new List<(string, float)>();
-    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.brandOn || I.loreOn || I.cmd);
+    public static bool Modal => I && (I.opts != null || I.map || I.inv || I.troops || I.faceOn || I.wardOn || I.brandOn || I.loreOn || I.cmd);
     /// <summary>關掉所有畫面。</summary>
-    static void Shut() { if (page2 != null) { page2.opts = null; return; } I.ending=-1; EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); back = null; I.opts = null; I.pick = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
+    static void Shut() { if (page2 != null) { page2.opts = null; return; } I.ending=-1; EndTrade(); bool f = I.faceOn; if (I.brandOn) I.EndBrand(); if (I.wardOn) I.EndWard(); back = null; I.opts = null; I.pick = null; I.map = I.inv = I.troops = I.faceOn = I.loreOn = I.cmd = false; I.EndLive(); I.dragSrc = -1; if (f) Player.I.RecalcGear(); }
     public static string LastTitle => I.opts == null ? null : I.title;
     public static string OptionAt(int i) => I.opts[i].t;
     public static int OptionCount => I.opts == null ? 0 : I.opts.Length;
@@ -93,13 +93,13 @@ public partial class HUD : MonoBehaviour
         Banner.Tick(); if (brandOn) { BrandTick(); if (Input.GetKeyDown(KeyCode.Escape) && Input.compositionString == "") Close(); else { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; if (!AutoTest.Running) Time.timeScale = Coop.On ? 1 : 0; return; } }      // 正在打字，其他快捷鍵都不動作
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (live) EndLive(); else if (faceOn) FaceDone(); else if (loreOn) Game.I.Codex(); else if (map && pick != null) pickBack(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
+            if (live) EndLive(); else if (faceOn) FaceDone(); else if (wardOn) WardDone(); else if (loreOn) Game.I.Codex(); else if (map && pick != null) pickBack(); else if (back != null && opts != null) back(); else if (Modal) Close(); else Game.I.PauseMenu();
         }
         if (live) LiveTick(); else if (Input.GetKeyDown(KeyCode.F1)) { if (cmd) Close(); else if (!Modal && !Player.I.dead && !Game.I.over && !Game.I.title) OpenLive(); }
         if (Input.GetKeyDown(KeyCode.E)) { if (inv) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenBag(); }
         if (Input.GetKeyDown(KeyCode.P)) { if (troops) Close(); else if (!Modal && !Player.I.dead && !Game.I.over) OpenParty(); }
-        if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle || loreOn) Close(); else if (opts == null && !faceOn && !cmd && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
-        if (Input.GetKeyDown(KeyCode.M) && opts == null && !faceOn && !loreOn && !cmd) { if (map) map = false; else OpenMap(); }
+        if (Input.GetKeyDown(KeyCode.I)) { if (LastTitle == Game.CodexTitle || loreOn) Close(); else if (opts == null && !faceOn && !wardOn && !cmd && !Player.I.dead && !Game.I.over) Game.I.Codex(); }
+        if (Input.GetKeyDown(KeyCode.M) && opts == null && !faceOn && !wardOn && !loreOn && !cmd) { if (map) map = false; else OpenMap(); }
         if (opts != null) for (int i = 0; i < Mathf.Min(10, opts.Length); i++) if (Input.RawDown(i == 9 ? KeyCode.Alpha0 : KeyCode.Alpha1 + i)) { Choose(i); break; }
         if (!AutoTest.Running) Time.timeScale = Modal && !Coop.On ? 0 : Game.I.Waiting && Input.GetKey(KeyCode.LeftShift) ? 3 : Slow;      // 昏迷等勝負時，按住 Shift 加快
         bool free = Modal || Web.Phone; var want = free ? CursorLockMode.None : CursorLockMode.Locked; if (Cursor.lockState != want || !Web.On) Cursor.lockState = want; Cursor.visible = free; if (Web.On) TouchTick();
@@ -165,12 +165,12 @@ public partial class HUD : MonoBehaviour
         if (txt == null || turn != Lang.Turn) { turn = Lang.Turn; field = null; Styles(); }
         float s = Scale; H = Screen.height / s; W = Screen.width / s; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
         var p = Player.I; var g = Game.I; if (!p || !g) return;
-        if (Event.current.type == EventType.Repaint) { { float k = 1 - (Time.unscaledTime - curtain) / .9f; if (k > 0) Box(0, 0, W, H, new Color(0, 0, 0, Mathf.Min(1, k * 1.6f))); } if (hurt > 0) Rim(new Color(.62f, .03f, .02f, Mathf.Min(1, hurt * .9f))); float life = p.hp / p.maxHp; if (!p.dead && life < .4f && !g.title) Rim(new Color(.5f, 0, 0, (.4f - life) * 2 * (.75f + .25f * Mathf.Sin(Time.unscaledTime * 5)))); if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
+        if (Event.current.type == EventType.Repaint) { { float k = 1 - (Time.unscaledTime - curtain) / .9f; if (k > 0) Box(0, 0, W, H, new Color(0, 0, 0, Mathf.Min(1, k * 1.6f))); } if (hurt > 0) Rim(new Color(.62f, .03f, .02f, Mathf.Min(1, hurt * .9f))); float life = p.hp / p.maxHp; if (!p.dead && life < .4f && !g.title) Rim(new Color(.5f, 0, 0, (.4f - life) * 2 * (.75f + .25f * Mathf.Sin(Time.unscaledTime * 5)))); if (wardOn) { } else if (g.title) Box(0, 0, W, H, new Color(.05f, .035f, .025f, .55f)); else if (!map && !faceOn) Status(p, g); }
         if (map) BigMap(g);
-        var flat = GUI.matrix; if (panZoom > 1) GUI.matrix = PanelMatrix(s); if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g); GUI.matrix = flat;
+        var flat = GUI.matrix; if (panZoom > 1) GUI.matrix = PanelMatrix(s); if (inv) Inventory(p, g); else if (troops) PartyPanel(g); else if (faceOn) FacePanel(p); else if (wardOn) WardPanel(p); else if (brandOn) BrandPanel(); else if (loreOn) LorePanel(g); else if (cmd) CommandPanel(p, g); GUI.matrix = flat;
         if (opts != null && EndScene()) return;
         if (opts != null) { float bs = s * Web.Big; H = Screen.height / bs; W = Screen.width / bs; GUI.matrix = Matrix4x4.Scale(new Vector3(bs, bs, 1)); Dialog(); H = Screen.height / s; W = Screen.width / s; GUI.matrix = flat; }
-        if (Event.current.type != EventType.Repaint || g.title || faceOn || brandOn || loreOn || cmd) return;
+        if (Event.current.type != EventType.Repaint || g.title || faceOn || wardOn || brandOn || loreOn || cmd) return;
         bool low = inv || troops; float y = low ? 996 : live ? 312 : Web.Phone ? 210 : 150;      // 開著物品欄時只在面板下方顯示最新的兩則
         if (alarms.Count > 0 && !Modal) { DrawAlarm(); y += AlarmH; }
         for (int i = low ? Mathf.Max(0, toasts.Count - 2) : 0; i < toasts.Count; i++)

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>高級道具模型（blender/hd 做的）：有掉漆、灰塵、木紋的烘焙材質，遠處自動換成省面數的版本。名稱結尾 _L1 的是遠景用。</summary>
-public static class Kit
+public static partial class Kit
 {
     static readonly Dictionary<string, GameObject> prefab = new Dictionary<string, GameObject>(); static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
     /// <summary>哪個模型用哪一組貼圖；沒列出來的就是同名。</summary>
@@ -52,7 +52,7 @@ public static class Kit
             {
                 var f = src.GetComponentsInChildren<MeshFilter>().First(x => x.name == "Skin" + i); var m = Object.Instantiate(f.sharedMesh); m.name = "Horse" + i; var a = new List<Vector2>(); var b = new List<Vector2>(); m.GetUVs(1, a); m.GetUVs(2, b);
                 m.boneWeights = a.Select((q, k) => new BoneWeight { boneIndex0 = Mathf.RoundToInt(q.x), weight0 = q.y, boneIndex1 = Mathf.RoundToInt(b[k].x), weight1 = b[k].y }).ToArray(); m.bindposes = bones.Select(t => t.worldToLocalMatrix * f.transform.localToWorldMatrix).ToArray(); m.SetUVs(1, (List<Vector2>)null); m.SetUVs(2, (List<Vector2>)null); bare[i] = Strip(m, f.transform.localToWorldMatrix); m.UploadMeshData(true); return m;
-            }).ToArray(); Object.DestroyImmediate(src);
+            }).ToArray(); rest = bones.Select(t => t.worldToLocalMatrix).ToArray(); Object.DestroyImmediate(src);
         }
         var mat = coat == "Horse" ? Mat("Horse") : Mat("Horse", coat.Substring(5), "HD/Kit/" + coat + "_A"); var lods = new LOD[3];
         for (int i = 0; i < 3; i++)

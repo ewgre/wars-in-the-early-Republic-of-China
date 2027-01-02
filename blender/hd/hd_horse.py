@@ -119,12 +119,14 @@ for s in (-1, 1):
     rg, nr = near((s * .07, -1.425, 1.615), .008); keep(tube([rg + Vector((0, math.cos(a) * .028, math.sin(a) * .028)) for a in [k * math.tau / 12 for k in range(13)]], .0042, IR, 6, 2), HEAD); keep(tube([rg, (s * .125, -1.24, 1.55), (s * .150, -1.0, 1.52), (s * .165, -.75, 1.54), (s * .11, -.45, 1.62), (s * .02, -.245, 1.655)], .007, LE, 6, 5))
     strap([(0, -1.535, 1.600), (s * .035, -1.510, 1.603), (s * .052, -1.455, 1.606)], .005, HEAD, .0015, IN, .001)
     strap([(s * .02, -.86, 1.04), (s * .13, -.80, 1.13), (s * .21, -.62, 1.21), (s * .25, -.36, 1.25)], .03, BODY, .008)      # 胸帶
+SETS = os.environ.get('SETS', '')      # SETS=1：改做付費外觀的三組馬飾（見 hd_horse_sets.py）
+if SETS: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_horse_sets.py'), encoding='utf8').read(), 'hd_horse_sets.py', 'exec'))
 print('BUILT', len(P))
 def hue(c, p, hr, hf=None):
     def fn():
         n1 = MATS['Coat'][0].node_tree.nodes; n1['c1'].outputs[0].default_value = (*c, 1); n1['c2'].outputs[0].default_value = (*p, 1); MATS['Hair'][0].node_tree.nodes['c1'].outputs[0].default_value = (*hr, 1)
     return fn
-bake('Horse', OUT, variants=(('Black', hue((.022, .017, .014), (.012, .010, .009), (.010, .009, .008))), ('Gold', hue((.40, .215, .075), (.30, .19, .09), (.62, .50, .32))), ('White', hue((.60, .565, .50), (.27, .245, .215), (.50, .47, .41)))))
+bake('HorseSet', OUT) if SETS else bake('Horse', OUT, variants=(('Black', hue((.022, .017, .014), (.012, .010, .009), (.010, .009, .008))), ('Gold', hue((.40, .215, .075), (.30, .19, .09), (.62, .50, .32))), ('White', hue((.60, .565, .50), (.27, .245, .215), (.50, .47, .41)))))
 # ── 權重：依位置決定跟著哪一節動；寫進第二、三組 UV（編號, 比重）──
 S1 = lambda v: 0 if v <= 0 else 1 if v >= 1 else v * v * (3 - 2 * v)
 def weigh(p):
@@ -137,16 +139,22 @@ def weigh(p):
         if z < .84: g = 1
         k += 0 if x > 0 else 2; c = S1((.665 - z) / .13); w = {BODY: 1 - g, k: g * (1 - c), k + 1: g * c}
     w = sorted(w.items(), key=lambda q: -q[1])[:2]; T = sum(q[1] for q in w); return [(i, q / T) for i, q in w] + ([(0, 0)] if len(w) < 2 else [])
-def skin(name, ratio, fine=True):
+def skin(name, ratio, fine=True, pick=0):
     out = []
-    for bn in sorted({o['bone'] for o in P}):
+    for bn in sorted({o['bone'] for o in P if o.get('set', 0) == pick}):
         for iscoat in (True, False):
-            g = [o for o in P if o['bone'] == bn and (o is coat) == iscoat and (fine or not o.get('fine'))]
+            g = [o for o in P if o.get('set', 0) == pick and o['bone'] == bn and (o is coat) == iscoat and (fine or not o.get('fine'))]
             if not g: continue
             o = join(g, 'q', (0, 0, 0), ratio); u1, u2 = [o.data.uv_layers.new(name=k) for k in ('W1', 'W2')]; u1, u2 = o.data.uv_layers['W1'], o.data.uv_layers['W2']; ws = [weigh(v.co) if bn < 0 else [(bn, 1), (0, 0)] for v in o.data.vertices]
             for l in o.data.loops: u1.data[l.index].uv = ws[l.vertex_index][0]; u2.data[l.index].uv = ws[l.vertex_index][1]
             out.append(o)
     r = join(out, name, (0, 0, 0)); print('LAYERS', [u.name for u in r.data.uv_layers]); [bpy.data.objects.remove(o) for o in out]; r.data.uv_layers.active_index = 0; return r
+if SETS:
+    obs = [skin('Set%d' % k, 1, True, k) for k in (1, 2, 3)]; export(OUT + r'\HorseSet.fbx', obs); print('SETS DONE')
+    for k in range(3):
+        for i, o in enumerate(obs): o.hide_render = i != k
+        preview(OUT + r'\HorseSet', W, obs[k:k + 1], (('s%d' % (k + 1), (-3.0, -2.6, 1.9), (0, -.15, 1.2), 52),), (1000, 700))
+    sys.exit(0)
 obs = [skin('Skin0', 1), skin('Skin1', .34, False), skin('Skin2', .10, False)]; export(OUT + r'\Horse.fbx', obs)
 for o in obs[1:]: o.hide_render = True
 preview(OUT + r'\Horse', W, obs[:1], (('h1', (-3.6, -2.9, 1.75), (0, -.25, 1.08), 48), ('h2', (3.4, 2.3, 1.9), (0, -.1, 1.05), 48), ('h3', (-1.35, -2.35, 1.9), (0, -1.0, 1.70), 60)))

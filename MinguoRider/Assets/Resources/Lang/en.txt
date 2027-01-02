@@ -2917,8 +2917,8 @@
 　盟軍控制灘頭	   Allies hold the beach
 　日軍控制灘頭	   Japan holds the beach
 {0}沉沒	{0} sunk
-美軍戰艦	US battleship
-日軍戰艦	Japanese battleship
+美軍巡洋艦	US cruiser
+日軍巡洋艦	Japanese cruiser
 全員分兵	Assign to all
 武器與裝備圖鑑	Weapons and gear collection
 　{0}　戰功 {1}	   {0}   Merit {1}
@@ -2997,3 +2997,50 @@
 和盟軍一起拿下呂宋或硫磺島的灘頭	Take the beach on Luzon or Iwo Jima with the Allies
 橫掃太平洋	Pacific sweep
 和盟軍一起拿下三座島的灘頭	Take the beaches of all three islands with the Allies
+衣櫃	Wardrobe
+衣服	Outfits
+戰馬	Horse
+原本的樣子	Default look
+使用中	In use
+免費	Free
+已擁有	Owned
+買下這套	Buy this
+商店還沒連上	Store not connected yet
+全套包：九套全部	Full set: all nine looks
+恢復購買	Restore purchases
+只換外觀，不影響能力。買一次就一直是你的，換手機登入同一個 Google 帳號可以拿回來。	Looks only, no effect on stats. Buy once and keep it; sign in with the same Google account on a new phone to get it back.
+等商店回應…	Waiting for the store…
+先下車再開衣櫃	Get out of the vehicle first
+商店現在沒有回應，等一下再試	The store is not responding. Try again later
+購買還沒完成確認，下次開遊戲會再處理	Purchase not confirmed yet; it will be handled next time you open the game
+買好了，謝謝支持！	Purchased. Thank you for your support!
+付款處理中，完成後會自動送到	Payment is processing; the item arrives automatically when it clears
+沒有買成，也沒有扣款	The purchase did not go through and you were not charged
+這個帳號已經買過了	This account already owns it
+連不上商店，請確認網路和 Google Play	Cannot reach the store. Check your connection and Google Play
+已經找回買過的外觀	Your purchased looks are back
+墨綠布衣	Dark green cloth
+赭紅布衣	Ochre red cloth
+大帥禮服	Marshal's dress uniform
+黑呢大衣	Black wool greatcoat
+江湖俠客	Wandering swordsman
+西北皮襖	Northwest sheepskin
+白馬銀鞍	White horse, silver saddle
+黑馬紅纓	Black horse, red tassels
+錦緞馬衣	Brocade caparison
+雕花銀槍	Engraved silver guns
+烏木鎏金	Ebony and gilt
+原本的衣服染成墨綠色。	Your usual clothes, dyed dark green.
+原本的衣服染成赭紅色。	Your usual clothes, dyed ochre red.
+深藍禮服，金繡、綬帶、肩章一樣不少。	Deep blue dress uniform with gold embroidery, sash and epaulettes.
+長到膝下的黑呢大衣，配軟軍帽。	A black wool coat past the knee, with a soft field cap.
+斗笠、短披風，行走江湖的打扮。	Bamboo hat and short cape, dressed for the road.
+羊皮襖、厚毛領，擋得住塞外的風雪。	Sheepskin and a thick fur collar against the frontier snow.
+白馬，銀釘胸帶和銀邊馬鞍。	A white horse with a silver-studded breast strap and silver-trimmed saddle.
+黑馬，頭上、胸前掛滿紅纓。	A black horse hung with red tassels on head and chest.
+大紅錦緞馬衣，繡金花、鑲藍邊。	Scarlet brocade with gold flowers and blue trim.
+長槍和短槍都換成銀色雕花、紅木槍托。	Rifles and pistols in engraved silver with redwood stocks.
+長槍和短槍都換成烏木槍托、鎏金花紋。	Rifles and pistols with ebony stocks and gilt scrollwork.
+帽子	Hats
+聖誕帽	Santa Hat
+紅絨帽、白毛邊，帽尖垂著一顆毛球。	Red felt, a white fleece brim and a pompom at the tip.

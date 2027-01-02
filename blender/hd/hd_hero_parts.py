@@ -163,17 +163,30 @@ for s in (-1, 1):
     c = p + Vector((s * .026, -.040, 0)); G[15] += [tube('bino', [c + Vector((0, 0, .040)), c + Vector((0, 0, .010)), c, c - Vector((0, 0, .050))], .015, BLK, 14), tube('binl', [c - Vector((0, 0, .030)), c - Vector((0, 0, .058))], .021, BLK, 16), tube('binr', [c - Vector((0, 0, .052)), c - Vector((0, 0, .060))], .022, GOLD, 16), cord(s * .040, bz + .03, s * .085, .0035, HIDE, .016)]
 G[15].append(box('binb', (.040, .014, .030), Matrix.Translation(p + Vector((0, -.040, .002))), BLK, .003))
 grp = {'Coat': [o for o in parts if not o.name.startswith(('Trousers', 'Puttees', 'Belt', 'Buckle', 'Strap'))], 'Belt': [o for o in parts if o.name.startswith(('Belt', 'Buckle', 'Strap'))], 'Scarf': scarf, 'Legs': [tro], 'Wraps': [wr], 'Shoes': [shoes], **{'G%d' % k: v for k, v in G.items()}}
+SKINS = os.environ.get('SKINS', ''); HX = {}; RTX = {}      # SKINS=1：改做付費外觀的四套衣服（見 hd_hero_skins.py）
+if SKINS: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_hero_skins.py'), encoding='utf8').read(), 'hd_hero_skins.py', 'exec'))
 # 皮膚只留頭、頸、手
 hx = wrist - .03; kill(skin_full, lambda c: False); bm = bmesh.new(); bm.from_mesh(b.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in body_set or not (v.co.z > necky - .02 and abs(v.co.x) < .14 or abs(v.co.x) > hx)], context='VERTS'); bm.to_mesh(b.data); bm.free(); smooth(b)
 for m in list(b.modifiers): b.modifiers.remove(m)
 bpy.data.objects.remove(tights)
 # ───── 合併、減面、烘焙 ─────
-RT = {'Coat': .16, 'Legs': .14, 'Wraps': .16, 'G3': .16, 'G4': .16, 'G5': .20, 'G6': .16, 'G7': .3, 'G9': .3, 'G8': .8, 'Scarf': .8}; HIs = []; LOs = []
+RT = {'Coat': .16, 'Legs': .14, 'Wraps': .16, 'G3': .16, 'G4': .16, 'G5': .20, 'G6': .16, 'G7': .3, 'G9': .3, 'G8': .8, 'Scarf': .8, **RTX}; HIs = []; LOs = []
 for i, (k, ob) in enumerate(grp.items()):
     for o in ob: o.vertex_groups.clear(); o.modifiers.clear(); o.parent = None
+    lo = []
+    for o in ob if SKINS else ():
+        q = o.copy(); q.data = o.data.copy(); S.collection.objects.link(q); lo.append(q)
+        if o.get('sm'): m = q.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = int(o['sm']); only(q); bpy.ops.object.modifier_apply(modifier='s')
     only(ob[0]); [o.select_set(True) for o in ob]
     if len(ob) > 1: bpy.ops.object.join()
-    h = bpy.context.object; h.name = 'Hi' + k; c = h.copy(); c.data = h.data.copy(); c.name = k; S.collection.objects.link(c); HIs.append(h); LOs.append(c); r = RT.get(k, 1)
+    h = bpy.context.object; h.name = 'Hi' + k
+    if lo:
+        only(lo[0]); [o.select_set(True) for o in lo]
+        if len(lo) > 1: bpy.ops.object.join()
+        c = bpy.context.object
+    else: c = h.copy(); c.data = h.data.copy(); S.collection.objects.link(c)
+    c.name = k; HIs.append(h); LOs.append(c); r = RT.get(k, 1)
+    if k in HX: only(h); [o.select_set(True) for o in HX[k]]; bpy.context.view_layer.objects.active = h; bpy.ops.object.join()      # 只給高模的細節，烘進貼圖
     if r < 1: only(c); m = c.modifiers.new('d', 'DECIMATE'); m.ratio = r; bpy.ops.object.modifier_apply(modifier='d')
     while c.data.uv_layers: c.data.uv_layers.remove(c.data.uv_layers[0])
     c.data.uv_layers.new(name='UV')
@@ -196,12 +209,12 @@ for h in HIs: a = h.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data
 only(HIs[0]); [h.select_set(True) for h in HIs]; bpy.ops.object.join(); HIs = [bpy.context.object]
 only(LOs[0]); [o.select_set(True) for o in LOs]; bpy.ops.object.duplicate(); bpy.ops.object.join(); LO = bpy.context.object; hid = [o for o in bpy.data.objects if o.type == 'MESH' and o not in HIs and o != LO]
 for o in hid: o.hide_render = True
-BK = S.render.bake; BK.use_selected_to_active = True; BK.cage_extrusion = .012; BK.max_ray_distance = .030; BK.margin = 6
+BK = S.render.bake; BK.use_selected_to_active = True; BK.cage_extrusion, BK.max_ray_distance = (.015, .036) if SKINS else (.012, .030); BK.margin = 6
 def bake(kind, name, cs, sm, **kw):
     im = bpy.data.images.new(name, Z, Z); im.colorspace_settings.name = cs; tn.image = im; S.cycles.samples = sm; only(LO); [h.select_set(True) for h in HIs]; bpy.context.view_layer.objects.active = LO; bpy.ops.object.bake(type=kind, **kw); return im
 px = lambda i: np.array(i.pixels[:], 'f').reshape(-1, 4)
 def save(arr, name, cs): i = bpy.data.images.new(name, Z, Z, alpha=True); i.colorspace_settings.name = cs; i.alpha_mode = 'CHANNEL_PACKED'; i.pixels.foreach_set(arr.ravel()); i.filepath_raw = RES + '\\' + name + '.png'; i.file_format = 'PNG'; i.save()
-nm = 'Hero' + HERO; N_ = px(bake('NORMAL', nm + '_n', 'Non-Color', 8)); R_ = px(bake('ROUGHNESS', 'r', 'Non-Color', 4)); O_ = px(bake('AO', 'o', 'Non-Color', 32)); met = {m: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value for m in mats_}
+nm = ('Skins' if SKINS else 'Hero') + HERO; N_ = px(bake('NORMAL', nm + '_n', 'Non-Color', 8)); R_ = px(bake('ROUGHNESS', 'r', 'Non-Color', 4)); O_ = px(bake('AO', 'o', 'Non-Color', 32)); met = {m: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value for m in mats_}
 for m in mats_: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0
 A_ = px(bake('DIFFUSE', 'a', 'sRGB', 4, pass_filter={'COLOR'}))
 # 皺褶裡有些點會烘到背面或落空：法線攤平，顏色拿旁邊的補
@@ -225,6 +238,7 @@ for c in LOs:
             for sd in 'lr':
                 far = [g for g in v_.groups if (n_ := c.vertex_groups[g.group].name).endswith('_' + sd) and n_.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]; w_ = sum(g.weight for g in far)
                 if w_ > 0: ids = [g.group for g in far]; [c.vertex_groups[i].remove([v_.index]) for i in ids]; (c.vertex_groups.get('lowerarm_' + sd) or c.vertex_groups.new(name='lowerarm_' + sd)).add([v_.index], w_, 'ADD')
+    if SKINS: hang(c)
     if c.name in ('G13', 'G15'): c.vertex_groups.clear(); c.vertex_groups.new(name='spine_03').add(range(len(c.data.vertices)), 1, 'REPLACE')
     if c.name == 'Scarf':      # 圍巾的尾巴跟胸口，不跟手臂
         for g in [g for g in c.vertex_groups if g.name not in ('neck_01', 'spine_01', 'spine_02', 'spine_03', 'head')]: c.vertex_groups.remove(g)
@@ -233,6 +247,7 @@ for c in LOs:
         only(c); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 sys.path.insert(0, r'C:\ting\game_hd\blender\hd'); import hd_armfix
 OUTS = list(LOs); heads = {'Skin': b, **FO}
+if SKINS: heads = {}; hairs = {}; beards = []
 def bind(o):
     for m in list(o.modifiers): o.modifiers.remove(m)
     o.parent = rig; o.matrix_parent_inverse = Matrix(); o.modifiers.new('Armature', 'ARMATURE').object = rig
@@ -255,7 +270,7 @@ tex(b, 'Skin' + HERO, 2048)
 if HERO == 'm': tex(eyes, 'Eyes', 512); tex(brow, 'HeroBrow', 512); [tex(o, 'Hair%d' % k, 1024) for k, o in hairs.items()]
 one = bpy.data.materials.new('One')
 for o in OUTS: o.data.materials.clear(); o.data.materials.append(one); [setattr(p, 'material_index', 0) for p in o.data.polygons]; o.data.calc_loop_triangles()
-print('TRIS', {o.name: len(o.data.loop_triangles) for o in OUTS}); bpy.ops.wm.save_as_mainfile(filepath=OUT + r'\hero.blend')
+print('UV', round(float(1 - bad.mean()), 3), 'TRIS', {o.name: len(o.data.loop_triangles) for o in OUTS}); bpy.ops.wm.save_as_mainfile(filepath=OUT + r'\hero.blend')
 for o in rig.data.bones: pass
 bpy.ops.object.select_all(action='DESELECT'); rig.hide_set(False); rig.select_set(True); [(o.hide_set(False), o.select_set(True)) for o in OUTS]
 bpy.ops.export_scene.fbx(filepath=RES + '\\' + nm + '.fbx', use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False, mesh_smooth_type='FACE', use_tspace=False, axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_ALL'); print('HERO DONE')

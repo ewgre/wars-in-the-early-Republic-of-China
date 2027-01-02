@@ -42,14 +42,14 @@ public static class AndroidBuild
     }
 }
 
-/// <summary>遊戲不連網，所以拿掉 Unity 自動加的網路權限；震動要另外寫上去。</summary>
+/// <summary>遊戲本身不連網：沒有內購時把 Unity 自動加的網路權限拿掉；有內購時 Google 的付款元件要用，所以留著。震動要另外寫上去。</summary>
 public class AndroidRights : IPostGenerateGradleAndroidProject
 {
     public int callbackOrder => 0;
     public void OnPostGenerateGradleAndroidProject(string path)
     {
         string f = path + "/src/main/AndroidManifest.xml", s = File.ReadAllText(f); if (!s.Contains("xmlns:tools")) s = s.Replace("<manifest ", "<manifest xmlns:tools=\"http://schemas.android.com/tools\" ");
-        if (Environment.GetEnvironmentVariable("MINGUO_DEV") != "1") foreach (var p in new[] { "INTERNET", "ACCESS_NETWORK_STATE" }) { s = System.Text.RegularExpressions.Regex.Replace(s, "\\s*<uses-permission[^>]*android.permission." + p + "\"[^>]*/>", ""); s = s.Replace("</manifest>", "  <uses-permission android:name=\"android.permission." + p + "\" tools:node=\"remove\" />\n</manifest>"); }
+        if (Environment.GetEnvironmentVariable("MINGUO_DEV") != "1" && Environment.GetEnvironmentVariable("MINGUO_IAP") != "1") foreach (var p in new[] { "INTERNET", "ACCESS_NETWORK_STATE" }) { s = System.Text.RegularExpressions.Regex.Replace(s, "\\s*<uses-permission[^>]*android.permission." + p + "\"[^>]*/>", ""); s = s.Replace("</manifest>", "  <uses-permission android:name=\"android.permission." + p + "\" tools:node=\"remove\" />\n</manifest>"); }
         if (!s.Contains("permission.VIBRATE")) s = s.Replace("</manifest>", "  <uses-permission android:name=\"android.permission.VIBRATE\" />\n</manifest>"); File.WriteAllText(f, s);
     }
 }

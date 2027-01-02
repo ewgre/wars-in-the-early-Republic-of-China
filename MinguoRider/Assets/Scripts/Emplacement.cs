@@ -40,7 +40,7 @@ public abstract partial class Actor
 {
     protected bool stowed;
     /// <summary>兩手要握機槍，隨身的武器先收起來。</summary>
-    protected void Stow(bool on) { stowed = on; if (weaponGo) weaponGo.SetActive(!on); if (suit) suit.ShowRifle(!on && w != null && w.model == "Rifle"); }
+    protected void Stow(bool on) { stowed = on; if (weaponGo) weaponGo.SetActive(!on); if (suit) suit.ShowRifle(!on && !weaponGo && w != null && w.model == "Rifle"); }
 }
 
 public partial class Npc

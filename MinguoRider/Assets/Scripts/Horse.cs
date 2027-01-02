@@ -2,7 +2,7 @@
 using UnityEngine;
 
 /// <summary>可騎的馬：有慣性、轉彎半徑隨速度變大、會跳躍、有體力。</summary>
-public class Horse : MonoBehaviour
+public partial class Horse : MonoBehaviour
 {
     public static readonly List<Horse> All = new List<Horse>();
     public Npc led; public float calm; bool tow; public Player rider; public float hp = 160, maxHp = 220, top = 14.5f, tire = 1, speed, stamina = 100; public bool owned, dead, loose;     // loose：騎手已死的無主馬，騎走不算偷
@@ -30,7 +30,7 @@ public class Horse : MonoBehaviour
         h.rig = new HorseRig(h.body);
         h.cc = go.AddComponent<CharacterController>();
         h.cc.radius = .55f; h.cc.height = 2.1f; h.cc.center = Vector3.up * 1.13f; h.cc.slopeLimit = 48; h.cc.stepOffset = .5f;
-        h.Fit(); if (owned) h.hp = h.maxHp; All.Add(h);
+        h.Fit(); if (owned) h.hp = h.maxHp; All.Add(h); h.Restyle();
         return h;
     }
     /// <summary>照品種和能力調整體力、速度、耐力和體型。</summary>
@@ -131,7 +131,7 @@ public class Horse : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; if (net) { NetTick(dt); return; } if (stowed && !dead) { rig.Gait(0, dt, transform.position); return; }
+        float dt = Time.deltaTime; if (Web.App) Restyle(); if (net) { NetTick(dt); return; } if (stowed && !dead) { rig.Gait(0, dt, transform.position); return; }
         if (dead)
         {
             deadT = Mathf.Min(1, deadT + dt * 1.6f);

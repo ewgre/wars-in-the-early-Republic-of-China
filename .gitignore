@@ -37,3 +37,13 @@ __pycache__/
 /blender/hd2_soldier*.py
 
 /tools/lang/miss.txt
+
+# Skins live in android_assets; copies inside the project are temporary
+/MinguoRider/Assets/Resources/HD/Hero/Skinsm*
+/MinguoRider/Assets/Resources/HD/Hero/Skinsf*
+/MinguoRider/Assets/Resources/HD/Hero/Santa*
+/MinguoRider/Assets/Resources/HD/Kit/HorseSet*
+/MinguoRider/Assets/Resources/HD/Kit/Arms*Silver_*
+/MinguoRider/Assets/Resources/HD/Kit/Arms*Ebony_*
+# Paid skins for the Android build stay on this PC
+/android_assets/
